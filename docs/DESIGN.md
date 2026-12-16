@@ -1,0 +1,42 @@
+# DESIGN — Diretrizes de interface
+
+Único design system: **Adobe Spectrum 2** via **React Spectrum S2** (`@react-spectrum/s2`). Não misturar outros sistemas. Consultar a Skill `react-spectrum-s2` (instalada em `.agents/skills/`, vinculada em `.claude/skills/`) e os tokens/style macro oficiais antes de criar ou customizar componentes.
+
+## 1. Princípios
+Compacta, neutra, funcional, responsiva; temas claro e escuro; sprites como principal elemento ilustrativo; densidade equilibrada. Evitar: aparência de landing page, excesso de cartões, gradientes decorativos, títulos gigantes, espaço desperdiçado, animações gratuitas.
+
+## 2. Layout
+- **Navegação lateral** (SideNav): módulos e seções transversais.
+- **Área central**: barra de ferramentas (busca, filtros, alternância grade/lista, progresso) + coleção.
+- **Painel contextual retrátil** (direita no desktop; sheet/dialog em telas estreitas).
+- Breakpoints a definir na implementação com tokens do Spectrum; critério: sem rolagem horizontal a 320 CSS px (WCAG 1.4.10).
+
+## 3. Componentes (preferência a oficiais)
+Coleções: `TableView`/`ListView`/`CardView` ou grade acessível; seleção por `Picker`, `ComboBox`, `SegmentedControl`, `ToggleButtonGroup`; progresso: `Meter`/`ProgressBar`; estado: `StatusLight`/`Badge`; ajuda: `ContextualHelp`/`Tooltip`; feedback: `Toast`/`InlineAlert`. Componente customizado só quando não houver oficial, construído sobre React Aria Components e tokens.
+
+## 4. Critérios verificáveis
+Cada critério é testável (automático = A, manual = M).
+
+| ID | Critério | Base | Verif. |
+|---|---|---|---|
+| D-01 | Contraste de texto ≥ 4,5:1 (≥ 3:1 texto grande e componentes de UI) nos dois temas | WCAG 1.4.3, 1.4.11 | A |
+| D-02 | Informação nunca só por cor (estado de evidência/progresso tem texto ou ícone) | WCAG 1.4.1 | M |
+| D-03 | Todo fluxo operável por teclado; sem armadilha de foco | WCAG 2.1.1, 2.1.2 | A+M |
+| D-04 | Foco visível e não obscurecido pelo painel/cabeçalho fixos | WCAG 2.4.7, 2.4.11 | M |
+| D-05 | Alvos de ponteiro ≥ 24×24 CSS px | WCAG 2.5.8 | A |
+| D-06 | Sem rolagem bidirecional a 320 px; zoom 200% sem perda | WCAG 1.4.4, 1.4.10 | M |
+| D-07 | Nomes acessíveis em controles; sprites com alt significativo ou `alt=""` se decorativos | WCAG 1.1.1, 4.1.2 | A |
+| D-08 | Padrões de widget conforme WAI-ARIA APG (grid, listbox, tabs, dialog, disclosure) | APG | A+M |
+| D-09 | Mudanças de estado (filtros, progresso) anunciadas a leitores de tela sem roubar foco | WCAG 4.1.3 | M |
+| D-10 | Respeitar `prefers-reduced-motion` e `prefers-color-scheme` (com escolha manual) | MDN | A |
+| D-11 | Mensagens de erro identificam o problema e como corrigir; ações destrutivas pedem confirmação ou são desfazíveis | Nielsen 5, 9; WCAG 3.3 | M |
+| D-12 | Consistência: mesmo padrão para o mesmo tipo de ação em todos os módulos | Nielsen 4; ISO 9241-110 | M |
+| D-13 | Estado do sistema visível (carregando, offline, dados desatualizados, evidência não verificada) | Nielsen 1 | M |
+| D-14 | Tarefas frequentes em ≤ 2 interações a partir da coleção (ex.: marcar estado; trocar origem) | ISO 9241-11 (eficiência) | M |
+| D-15 | Atalhos de teclado não conflitam com tecnologias assistivas e são descobertáveis | Nielsen 7; WCAG 2.1.4 | M |
+
+## 5. Estados de evidência na UI
+`Confirmado`, `Hipótese`, `Ausente`, `Conflitante` com rótulo textual + ícone/StatusLight; fonte acessível em ≤ 1 interação.
+
+## 6. Referências normativas
+WCAG 2.2 AA; WAI-ARIA APG; heurísticas de Nielsen; MDN; ISO 9241-11/-110/-112/-115 como referência complementar (princípios convertidos nos critérios acima; as normas ISO são pagas e **não** foram lidas — a conversão é interpretação de princípios, a revisar).

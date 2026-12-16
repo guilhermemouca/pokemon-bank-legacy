@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "react-spectrum-s2": {
+      "computedHash": "483979b872e7ccd34530756748d6917056585c42e60b799cf7595a0fe6966993",
+      "source": "react-spectrum.adobe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://react-spectrum.adobe.com",
+      "wellKnownDigest": "sha256:0f686be817f56f43cde1f7f12093c8b3a75acd0addc407174ed9347d6297c8b3"
+    }
+  },
+  "version": 2
+}

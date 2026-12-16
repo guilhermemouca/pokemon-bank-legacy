@@ -1,0 +1,23 @@
+# ROADMAP — Desenvolvimento incremental
+
+Cada fase tem entrada, saída verificável e não inicia sem a anterior concluída, salvo indicação. Escopo detalhado: PRODUCT.md. Alterações de plano entram em DECISIONS.md.
+
+| # | Fase | Saída verificável | Depende de |
+|---|---|---|---|
+| 1 | Validação das regras de origem e transferência | Regras de ORIGIN_RULES.md com fonte e data; casos Caterpie e Mew resolvidos (confirmado, hipótese ou conflitante); termos de uso das fontes | — |
+| 2 | Levantamento das oportunidades afetadas pelo encerramento do Bank | Lista de itens com dependência do Bank (`required/optional/unknown`) e fonte oficial do encerramento | 1 |
+| 3 | Modelagem e validação dos dados | Tipos e validadores conforme DATA_SCHEMA.md; migrações IndexedDB; backup/restauração especificados; testes de invariantes | 1, 2 |
+| 4 | Importação automatizada dos catálogos | Scripts determinísticos (PokéAPI + complementar), shards versionados, relatório de lacunas e conflitos | 3 |
+| 5 | Estrutura da interface | Projeto Vite/React/TS, shell Spectrum 2 (navegação lateral, painel retrátil, temas), orçamento de bundle no build | 3 |
+| 6 | Origin Living Dex | RF-OLD-01..10, painel contextual, seletor de origens | 4, 5 |
+| 7 | HOME Challenges | RF-HC-01..03 | 4, 5 |
+| 8 | Move Dex | RF-MV-01..04 | 4, 5 |
+| 9 | Ability Dex | RF-AB-01..03 | 4, 5 |
+| 10 | Special Pokémon | categorias de PRODUCT.md §1.5 | 4, 5 |
+| 11 | Integração, testes e publicação | Funcionalidades transversais (RF-TR), E2E, auditoria de acessibilidade e desempenho, deploy estático; publicação só com autorização | 6–10 |
+
+Observações:
+- Fases 3 e 5 podem avançar em paralelo após a fase 2, desde que não alterem contratos de dados sem registro em DECISIONS.md.
+- Fases 7–10 podem ser reordenadas conforme o resultado da fase 2 (prioridade pelo encerramento do Bank).
+- Funcionalidades transversais entram incrementalmente desde a fase 6; a fase 11 as consolida.
+- Extensões futuras (Ribbons, combinações de Poké Balls) ficam fora deste roadmap.

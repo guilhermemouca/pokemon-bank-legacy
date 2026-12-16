@@ -1,0 +1,46 @@
+# Dependências e build
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Testes
+playwright-report/
+test-results/
+blob-report/
+
+# Ambiente e logs
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code (configuração local do usuário)
+.claude/settings.local.json
+
+# Dados brutos baixados por scripts (reproduzíveis)
+data-raw/
+.cache/
+
+# Credenciais e segredos
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.*
+
+# Temporários
+tmp/
+temp/
+*.tmp
+*.swp
