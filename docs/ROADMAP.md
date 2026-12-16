@@ -25,3 +25,4 @@ Observações:
 - Extensões futuras (Ribbons, combinações de Poké Balls) ficam fora deste roadmap.
 
 - Tarefa 004 (importação PokéAPI CSV, candidatos de origem, cobertura): implementada; sem interface. Comandos: `npm run data:fetch`, `npm run data:build [-- --check]`.
+- Tarefa 005 (interface e Origin Living Dex): implementada — shell responsivo, tema, rota por hash, persistência IndexedDB, backup/restauração. Demais módulos: "Em breve". Sem PWA/Service Worker. Comandos: `npm run dev`, `npm run build`, `npm run preview`, `node scripts/measure-bundle.mjs`.

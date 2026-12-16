@@ -55,13 +55,13 @@ Stores (v1, proposta):
 
 Regras:
 - Migrações versionadas e idempotentes (`meta.schemaVersion`).
-- Backup = JSON exportado `{ app, schemaVersion, catalogVersion, exportedAt, data }`; restauração valida versão e esquema antes de gravar e nunca sobrescreve sem confirmação.
+- Backup = JSON exportado `{ app, schemaVersion, catalogVersion, exportedAt, data, settings }`; restauração valida versão e esquema antes de gravar e nunca sobrescreve sem confirmação.
 - Dados do usuário nunca são apagados por atualização de catálogo.
 
 ## 5. Estados e invariantes de progresso
 `state ∈ { pending, planned, obtained, transferred, registration_confirmed }`.
 - Estado é **por objetivo** (`goal`). Um `specimen` pode alimentar vários goals (RF-TR-06), mas cada goal só muda por ação explícita.
-- `desiredOriginId` e `obtainedOriginId` são independentes; `desiredOriginId` não altera `introGeneration`.
+- `desiredOriginId` e `obtainedOriginId` aceitam `game:` ou `version:` (D-020) e são independentes; `desiredOriginId` não altera `introGeneration`.
 - `transferred` exige `transferGameId` ou rota informada; `registration_confirmed` é declaração do usuário.
 - Exceções (ex.: registro sem posse) devem ser permitidas apenas onde a `RegistrationRule` indicar com `requiresPossession = false` e evidência ≥ documented (`checkRegistrationRecord`).
 - Distinções: exemplar (posse) ≠ registro (HOME) ≠ conquista (requisito sobre registros/ações) ≠ ação pessoal. O app não infere registro a partir de captura; candidatos indiretos (ex.: Shadow Tag por Gengar) são apenas sugeridos.

@@ -2,7 +2,7 @@
 
 Aplicação web pessoal para planejar, obter e gerenciar coleções Pokémon HOME, priorizando oportunidades afetadas pelo encerramento do Pokémon Bank.
 
-**Status:** modelagem de dados e domínio implementados (Tarefa 003): schemas, regras de origem/transferência/registro, progresso e catálogo semente, com testes. Não há interface, build Vite nem PWA ainda.
+**Status:** dados importados (Tarefa 004) e primeira interface (Tarefa 005): Origin Living Dex funcional sobre 1.025 espécies, com progresso local e backup. Demais módulos "em breve". Sem PWA. Comandos: `npm run dev` (http://localhost:5173), `npm run build`, `npm run preview`, `npm test`, `npm run typecheck`.
 
 **Estrutura:** `src/schema` (DSL de validação) · `src/catalog` (schema, validação, forma canônica, `seed/`) · `src/domain` (evidência, transferência, rotas, registro) · `src/progress` (schema e regras do progresso pessoal) · `tests/`. Comandos: `npm test`, `npm run typecheck`.
 

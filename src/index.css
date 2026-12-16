@@ -1,0 +1,2 @@
+/* Único CSS global: remove a margem padrão do body (o restante vem do Spectrum 2 via style macro). */
+html, body, #root { margin: 0; height: 100%; }

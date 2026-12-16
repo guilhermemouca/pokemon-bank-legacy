@@ -8,6 +8,12 @@ import { GOAL_KINDS, id, isoInstant } from '../catalog/schema';
 export const GOAL_STATES = lit('pending', 'planned', 'obtained', 'transferred', 'registration_confirmed');
 export type GoalState = Infer<typeof GOAL_STATES>;
 
+/**
+ * Origem referenciável pelo progresso: jogo do catálogo complementar (`game:`) ou versão importada sem jogo
+ * complementar (`version:`; D-020). Nenhuma das duas implica regra de transferência conhecida.
+ */
+export const originRef = str({ pattern: /^(?:game|version):[a-z0-9]+(?:[-:][a-z0-9]+)*$/ });
+
 export const MODULES = lit('origin-living-dex', 'home-challenges', 'move-dex', 'ability-dex', 'special-pokemon');
 
 export const goalSchema = obj({
@@ -16,10 +22,10 @@ export const goalSchema = obj({
   kind: GOAL_KINDS,
   subjectId: id(),
   /** Origem desejada (escolha do usuário) — independente da obtida e da geração de introdução. */
-  desiredOriginId: opt(id('game')),
+  desiredOriginId: opt(originRef),
   shiny: opt(bool()),
   /** Origem efetivamente obtida/registrada (declarada pelo usuário ou derivada do exemplar). */
-  obtainedOriginId: opt(id('game')),
+  obtainedOriginId: opt(originRef),
   state: GOAL_STATES,
   /** Informado quando state = transferred. */
   transferGameId: opt(id('game')),

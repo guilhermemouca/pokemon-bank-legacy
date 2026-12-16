@@ -1,0 +1,170 @@
+import type { CandidateTuple, Locations, SpeciesEntry } from './catalog';
+import type { Core, EncounterRow } from '../importer/types';
+import type { GoalState } from '../progress/schema';
+
+/** Candidato de obtenção decodificado (colunas do shard `origins/*.json`; ver `Candidate` em domain/origin-candidates). */
+export interface Cand {
+  rank: number;
+  origin: string;
+  start: string;
+  acquisition: 'encounter' | 'evolution' | 'complementary' | string;
+  viaSpecies: string | null;
+  routeStatus: 'rule-backed' | 'rule-unverified' | 'gap' | 'blocked' | string;
+  hops: string[];
+  verdict: string;
+  pendingFacts: string[];
+  grade: string;
+  availability: string;
+  bank: string;
+  provenance: string;
+  methods: string[];
+  notes: string[];
+  pathId: string | null;
+}
+
+export const decodeCandidates = (rows: readonly CandidateTuple[]): Cand[] =>
+  rows.map(([rank, origin, start, acquisition, viaSpecies, routeStatus, hops, verdict, pendingFacts, grade, availability, bank, provenance, methods, notes, pathId]) => ({
+    rank, origin, start, acquisition, viaSpecies, routeStatus, hops, verdict, pendingFacts, grade, availability, bank, provenance, methods, notes, pathId,
+  })).sort((a, b) => a.rank - b.rank);
+
+export interface OriginOption {
+  origin: string;
+  /** Melhor candidato (menor `rank`) para a origem. */
+  best: Cand;
+  /** Todos os candidatos da origem, em ordem de `rank` (alternativas de início/rota). */
+  all: Cand[];
+}
+
+/** Origens distintas em ordem do melhor candidato. A primeira é a *preferencial* segundo o motor (D-018), não uma conclusão. */
+export function groupOrigins(cands: readonly Cand[]): OriginOption[] {
+  const byOrigin = new Map<string, Cand[]>();
+  for (const c of cands) byOrigin.set(c.origin, [...(byOrigin.get(c.origin) ?? []), c]);
+  return [...byOrigin].map(([origin, all]) => ({ origin, best: all[0]!, all }));
+}
+
+// ---------------------------------------------------------------- nomes
+
+export const prettify = (id: string) => id.split('-').map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(' ');
+
+/** `game:red-vc` → `red`; `version:ultra-sun` → `ultra-sun`; demais → null. */
+export function originVersionIdentifier(origin: string): string | null {
+  const [kind, slug] = origin.split(':', 2);
+  if (!slug || (kind !== 'game' && kind !== 'version')) return null;
+  return slug.replace(/-vc$/, '');
+}
+
+export function originLabel(origin: string, versionNames: ReadonlyMap<string, string>): string {
+  if (origin === 'unknown') return 'Origem desconhecida';
+  const ident = originVersionIdentifier(origin);
+  if (!ident) return prettify(origin);
+  const base = versionNames.get(ident) ?? prettify(ident);
+  return origin.endsWith('-vc') ? `${base} (VC)` : base;
+}
+
+export const originKindLabel = (origin: string, gameEdition?: string) =>
+  origin.endsWith('-vc') || gameEdition === 'virtual-console' ? 'Virtual Console' : origin.startsWith('version:') ? 'Versão importada (sem jogo no catálogo complementar)' : 'Jogo do catálogo complementar';
+
+export const versionNameMap = (core: Core) => new Map(core.versions.map((v) => [v.identifier, v.name ?? prettify(v.identifier)]));
+
+export const ACQUISITION_LABEL: Record<string, string> = {
+  encounter: 'Encontro (dados importados)',
+  evolution: 'Evolução (herda a origem da pré-evolução; inferido)',
+  complementary: 'Caminho complementar',
+};
+export const ROUTE_LABEL: Record<string, string> = {
+  'rule-backed': 'Rota amparada por regras com evidência utilizável',
+  'rule-unverified': 'Rota com regra não verificada',
+  gap: 'Sem regra conhecida (lacuna; não implica impossibilidade)',
+  blocked: 'Restrição documentada impede a rota',
+};
+export const VERDICT_LABEL: Record<string, string> = { allowed: 'Permitido', denied: 'Negado', unverified: 'Não verificado' };
+export const BANK_LABEL: Record<string, string> = { none: 'Não depende do Bank', required: 'Depende do Bank', optional: 'Bank opcional', unknown: 'Dependência do Bank desconhecida' };
+export const AVAILABILITY_LABEL: Record<string, string> = {
+  executable: 'Executável', conditional: 'Condicional', 'event-ended': 'Evento encerrado',
+  'announced-alternative': 'Alternativa anunciada', impossible: 'Impossível (documentado)', unknown: 'Disponibilidade desconhecida',
+};
+export const FACT_LABEL: Record<string, string> = {
+  isEgg: 'Se o exemplar é um ovo', holdsMail: 'Se segura Mail', knowsGenIIMove: 'Se conhece golpe exclusivo da Gen II',
+  partyHasGenIIOnly: 'Se a equipe tem só Pokémon da Gen II', holdsItem: 'Se segura item',
+  mewLegitDistribution: 'Se Mew veio de distribuição legítima', hasDemoSaveData: 'Se há dados de salvamento da demo',
+};
+export const NOTE_LABEL: Record<string, string> = {
+  'encounter-assumed-same-as-cartridge': 'Encontros do Virtual Console assumidos iguais aos do cartucho (inferência).',
+  'evolution-inherits-origin-inferred': 'Origem herdada da pré-evolução (inferência do motor).',
+};
+export const STATE_LABEL: Record<GoalState, string> = {
+  pending: 'Pendente', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido ao HOME', registration_confirmed: 'Registro confirmado',
+};
+export const GOAL_STATE_ORDER: GoalState[] = ['pending', 'planned', 'obtained', 'transferred', 'registration_confirmed'];
+/** Estados em que há obtenção declarada pelo usuário. */
+export const isObtainedState = (s: GoalState) => s === 'obtained' || s === 'transferred' || s === 'registration_confirmed';
+
+// ---------------------------------------------------------------- busca e filtros
+
+export const normalizeText = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+export interface Filters { query: string; generation: number | null; region: number | null; state: GoalState | null }
+
+/** Região de introdução = região da geração de introdução (core.generations). */
+export function filterSpecies(
+  species: readonly SpeciesEntry[], f: Filters, regionOfGeneration: ReadonlyMap<number, number | null>,
+  stateOf: (identifier: string) => GoalState,
+): SpeciesEntry[] {
+  const q = normalizeText(f.query).replace(/^#/, '');
+  const numeric = /^\d+$/.test(q) ? String(Number(q)) : null;
+  return species.filter((s) => {
+    if (f.generation !== null && s.generationId !== f.generation) return false;
+    if (f.region !== null && regionOfGeneration.get(s.generationId) !== f.region) return false;
+    if (f.state !== null && stateOf(s.identifier) !== f.state) return false;
+    if (!q) return true;
+    if (numeric !== null) return String(s.id).startsWith(numeric);
+    return normalizeText(s.name).includes(q) || s.identifier.includes(q);
+  });
+}
+
+// ---------------------------------------------------------------- encontros
+
+export interface EncounterLine {
+  id: string;
+  location: string;
+  area: string;
+  method: string;
+  pokemonId: number;
+  minLevel: number;
+  maxLevel: number;
+  /** % agregado (D-019); `null` = desconhecida (nunca 0). */
+  chance: number | null;
+  conditions: string[];
+}
+
+export function encounterLines(rows: readonly EncounterRow[], versionId: number, core: Core, loc: Locations): EncounterLine[] {
+  const areas = new Map(loc.areas.map((a) => [a[0], a]));
+  const locs = new Map(loc.locations.map((l) => [l[0], l]));
+  const methods = new Map(core.encounterMethods.map((m) => [m.id, m]));
+  const conds = new Map(core.encounterConditionValues.map((c) => [c.id, c.identifier]));
+  const out: (EncounterLine & { order: number })[] = [];
+  rows.forEach((r, i) => {
+    if (r[1] !== versionId) return;
+    const area = areas.get(r[2]);
+    const location = area ? locs.get(area[1]) : undefined;
+    const m = methods.get(r[3]);
+    out.push({
+      id: `${i}`,
+      location: location ? (location[2] ?? prettify(location[1])) : `Área ${r[2]}`,
+      area: area?.[2] ? prettify(area[2]) : '',
+      method: m ? prettify(m.identifier) : `Método ${r[3]}`,
+      pokemonId: r[0],
+      minLevel: r[4],
+      maxLevel: r[5],
+      chance: r[6],
+      conditions: r[7].map((c) => prettify(conds.get(c) ?? String(c))),
+      order: m?.order ?? 999,
+    });
+  });
+  return out
+    .sort((a, b) => a.location.localeCompare(b.location) || a.area.localeCompare(b.area) || a.order - b.order || a.minLevel - b.minLevel)
+    .map(({ order: _o, ...l }) => l);
+}
+
+export const levelText = (l: { minLevel: number; maxLevel: number }) => (l.minLevel === l.maxLevel ? `${l.minLevel}` : `${l.minLevel}–${l.maxLevel}`);
+export const chanceText = (c: number | null) => (c === null ? 'Desconhecida' : `${c}%`);

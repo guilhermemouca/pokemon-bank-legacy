@@ -4,6 +4,8 @@ paths:
   - "src/catalog/**"
   - "src/progress/**"
   - "src/schema/**"
+  - "src/data/**"
+  - "src/importer/**"
   - "tests/**"
   - "scripts/**"
   - "public/data/**"

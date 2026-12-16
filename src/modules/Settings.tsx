@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '@react-spectrum/s2/Button';
+import { FileTrigger } from '@react-spectrum/s2/FileTrigger';
+import { DialogContainer } from '@react-spectrum/s2/Dialog';
+import { AlertDialog } from '@react-spectrum/s2/AlertDialog';
+import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
+import { LabeledValue } from '@react-spectrum/s2/LabeledValue';
+import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { useApp } from '../app/context';
+import { loadManifest } from '../data/catalog';
+import { makeBackup, parseBackup, type Backup } from '../progress/backup';
+
+interface Storage { persisted: boolean | null; usage: number | null; quota: number | null }
+const mb = (n: number | null) => (n === null ? 'indisponível' : `${(n / 1048576).toFixed(1)} MB`);
+
+export default function Settings() {
+  const { db, store, dbProblem } = useApp();
+  const [storage, setStorage] = useState<Storage>({ persisted: null, usage: null, quota: null });
+  const [pending, setPending] = useState<{ backup: Backup; goals: number; exportedAt: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const status = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    void (async () => {
+      const s = navigator.storage;
+      if (!s) return;
+      const est = s.estimate ? await s.estimate() : null;
+      setStorage({ persisted: s.persisted ? await s.persisted() : null, usage: est?.usage ?? null, quota: est?.quota ?? null });
+    })();
+  }, []);
+
+  async function exportBackup() {
+    if (!db) return setError('Sem IndexedDB: não há progresso persistido para exportar.');
+    setBusy(true);
+    try {
+      await store.flush();
+      const m = await loadManifest().catch(() => null);
+      const snap = await db.snapshot(m ? `import-${m.source.revision.slice(0, 10)}` : 'import-desconhecido');
+      const file = makeBackup(snap.progress, snap.settings);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pokemon-bank-legacy-backup-${file.exportedAt.slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      ToastQueue.positive(`Backup exportado (${snap.progress.goals.length} objetivos).`);
+      setError(null);
+    } catch (e) {
+      setError(`Falha ao exportar: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function chooseFile(files: FileList | null) {
+    const f = files?.[0];
+    if (!f) return;
+    const parsed = parseBackup(await f.text());
+    if (!parsed.ok) return setError(parsed.error);
+    setError(null);
+    setPending({ backup: parsed.backup, goals: parsed.summary.goals, exportedAt: parsed.summary.exportedAt });
+  }
+
+  async function restore() {
+    if (!pending || !db) return;
+    setBusy(true);
+    try {
+      await store.flush();
+      await db.replaceAll(pending.backup.data, pending.backup.settings);
+      await store.reload();
+      ToastQueue.positive('Backup restaurado. Recarregue a página para aplicar as preferências restauradas.');
+      setError(null);
+    } catch (e) {
+      setError(`Falha ao restaurar (nada foi alterado se a transação não concluiu): ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setPending(null);
+      setBusy(false);
+    }
+  }
+
+  async function requestPersist() {
+    const ok = await navigator.storage?.persist?.();
+    setStorage((s) => ({ ...s, persisted: ok ?? null }));
+    ToastQueue[ok ? 'positive' : 'neutral'](ok ? 'Armazenamento persistente concedido.' : 'O navegador não concedeu persistência; faça backups periódicos.');
+  }
+
+  return (
+    <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 })} ref={status}>
+      <h1 className={style({ font: 'heading-lg', margin: 0 })}>Configurações</h1>
+      {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
+      <section aria-labelledby="st-store" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+        <h2 id="st-store" className={style({ font: 'heading', margin: 0 })}>Armazenamento</h2>
+        <LabeledValue label="Progresso pessoal (IndexedDB pbl-progress)" value={db ? 'Ativo — salvo neste navegador' : `Indisponível${dbProblem ? `: ${dbProblem}` : ''}`} />
+        <LabeledValue label="Persistência do navegador" value={storage.persisted === null ? 'Não informada pelo navegador' : storage.persisted ? 'Concedida' : 'Não concedida (o navegador pode apagar dados em pouco espaço)'} />
+        <LabeledValue label="Uso estimado desta origem / cota" value={`${mb(storage.usage)} / ${mb(storage.quota)} (estimativa aproximada)`} />
+        {storage.persisted === false && <div><Button variant="secondary" onPress={() => void requestPersist()}>Solicitar armazenamento persistente</Button></div>}
+        <p className={style({ font: 'body-sm', margin: 0 })}>
+          O progresso fica apenas neste navegador e dispositivo. Atualizar o catálogo ou limpar cache não o apaga; limpar os dados do site no navegador apaga.
+        </p>
+      </section>
+      <section aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+        <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup do progresso</h2>
+        <p className={style({ font: 'body-sm', margin: 0 })}>O arquivo contém só o seu progresso e preferências (não catálogo, cache ou imagens).</p>
+        <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
+          <Button variant="accent" isDisabled={!db || busy} onPress={() => void exportBackup()}>Exportar backup</Button>
+          <FileTrigger acceptedFileTypes={['application/json', '.json']} onSelect={(f) => void chooseFile(f)}>
+            <Button variant="secondary" isDisabled={!db || busy}>Restaurar de arquivo…</Button>
+          </FileTrigger>
+        </div>
+      </section>
+      <DialogContainer onDismiss={() => setPending(null)}>
+        {pending && (
+          <AlertDialog
+            title="Substituir o progresso atual?"
+            variant="destructive"
+            primaryActionLabel="Substituir"
+            cancelLabel="Cancelar"
+            autoFocusButton="cancel"
+            onPrimaryAction={() => void restore()}
+            onCancel={() => setPending(null)}
+          >
+            O backup de {pending.exportedAt || 'data desconhecida'} tem {pending.goals} objetivo(s). Restaurar substitui todo o progresso atual neste navegador.
+            Exporte um backup antes se quiser guardar o estado atual.
+          </AlertDialog>
+        )}
+      </DialogContainer>
+    </div>
+  );
+}

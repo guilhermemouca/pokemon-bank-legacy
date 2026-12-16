@@ -1,0 +1,48 @@
+import { useCallback, useEffect, useState } from 'react';
+
+export type RouteId = 'overview' | 'origin-living-dex' | 'home-challenges' | 'move-dex' | 'ability-dex' | 'special-pokemon' | 'settings';
+
+export interface RouteDef { id: RouteId; path: string; title: string; implemented: boolean }
+
+/** Cinco módulos (PRODUCT.md §1) + visão geral + configurações. Só a Origin Living Dex é funcional nesta etapa. */
+export const ROUTES: RouteDef[] = [
+  { id: 'overview', path: '/', title: 'Visão geral', implemented: true },
+  { id: 'origin-living-dex', path: '/origin-living-dex', title: 'Origin Living Dex', implemented: true },
+  { id: 'home-challenges', path: '/home-challenges', title: 'HOME Challenges', implemented: false },
+  { id: 'move-dex', path: '/move-dex', title: 'Move Dex', implemented: false },
+  { id: 'ability-dex', path: '/ability-dex', title: 'Ability Dex', implemented: false },
+  { id: 'special-pokemon', path: '/special-pokemon', title: 'Special Pokémon', implemented: false },
+  { id: 'settings', path: '/settings', title: 'Configurações', implemented: true },
+];
+
+/** Roteamento por hash (D-010): não depende de fallback 404 nem do caminho base do GitHub Pages. */
+export const hrefFor = (r: RouteDef) => `#${r.path}`;
+
+export function parseHash(hash: string): RouteDef {
+  const path = hash.replace(/^#/, '').split('?')[0] || '/';
+  const norm = path.length > 1 ? path.replace(/\/+$/, '') : path;
+  return ROUTES.find((r) => r.path === norm) ?? ROUTES[0]!;
+}
+
+export function useHashRoute(): [RouteDef, (r: RouteDef) => void] {
+  const [route, setRoute] = useState(() => parseHash(window.location.hash));
+  useEffect(() => {
+    const on = () => setRoute(parseHash(window.location.hash));
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  const go = useCallback((r: RouteDef) => { window.location.hash = r.path; }, []);
+  return [route, go];
+}
+
+export function useMediaQuery(query: string): boolean {
+  const [m, setM] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    on();
+    return () => mq.removeEventListener('change', on);
+  }, [query]);
+  return m;
+}

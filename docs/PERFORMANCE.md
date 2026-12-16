@@ -62,6 +62,6 @@ Teste Playwright com catálogo completo: do evento de entrada ao próximo *paint
 ## 6. Registro de medições
 | Data | Build | Ambiente (navegador/SO/versão) | JS gzip | Transf. total | LCP | INP | CLS | Filtro | RAM incr. S1–S4 | Notas |
 |---|---|---|---|---|---|---|---|---|---|---|
-| — | nenhuma | — | — | — | — | — | — | — | — | — |
+| 2026-12-16 | Tarefa 005 (`vite build`) | Node 26 / Windows 11; Lighthouse e RAM **não medidos** | 195,4 KB (7 chunks, bruto 635,9 KB) | não medida | — | — | — | não medido | — | só bundle e dados iniciais (≈23 KB gzip); filtros sentidos fluidos, sem medição formal |
 
 Dependência nova: registrar custo em KB gzip e justificativa em DECISIONS.md.
