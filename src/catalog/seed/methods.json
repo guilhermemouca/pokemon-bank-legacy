@@ -1,0 +1,173 @@
+[
+  {
+    "id": "method:caterpie:crystal-vc:wild",
+    "subjectId": "species:caterpie",
+    "gameId": "game:crystal-vc",
+    "kind": "wild",
+    "conditions": [
+      "Cenário do caso de referência: captura em Crystal VC"
+    ],
+    "location": {
+      "missing": true,
+      "note": "local não verificado"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Presença de Caterpie em Crystal VC não verificada nesta tarefa."
+    }
+  },
+  {
+    "id": "method:celebi:crystal-vc:gs-ball",
+    "subjectId": "species:celebi",
+    "gameId": "game:crystal-vc",
+    "kind": "event",
+    "conditions": [
+      "GS Ball obtida após o Hall of Fame",
+      "Transporter exige nível mínimo 30"
+    ],
+    "location": {
+      "value": "Ilex Forest (requer GS Ball)",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-celebi"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-celebi"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "method:greninja-battle-bond:sun-moon-demo",
+    "subjectId": "form:greninja:battle-bond",
+    "gameId": "game:sun-moon-demo",
+    "kind": "event",
+    "conditions": [
+      "Transferência de dados da Special Demo Version; depende de acesso já existente"
+    ],
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-greninja"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "S12 (oficial) citado na pesquisa inicial; conteúdo não relido nesta tarefa."
+    }
+  },
+  {
+    "id": "method:mew:brilliant-diamond:floaroma",
+    "subjectId": "species:mew",
+    "gameId": "game:brilliant-diamond",
+    "kind": "other",
+    "conditions": [
+      "Apenas um por jogo (segundo a fonte)"
+    ],
+    "location": {
+      "value": "Floaroma Town",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-mew"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "method:mew:crystal-vc:event",
+    "subjectId": "species:mew",
+    "gameId": "game:crystal-vc",
+    "kind": "event",
+    "conditions": [
+      "Distribuição legítima verificável (OT/ID) para o Transporter"
+    ],
+    "location": {
+      "missing": true,
+      "note": "detalhes do evento ocultos na fonte"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "method:mew:red-vc:event",
+    "subjectId": "species:mew",
+    "gameId": "game:red-vc",
+    "kind": "event",
+    "conditions": [
+      "Distribuição legítima verificável (OT/ID) para o Transporter"
+    ],
+    "location": {
+      "missing": true,
+      "note": "detalhes do evento ocultos na fonte"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "method:mew:shining-pearl:floaroma",
+    "subjectId": "species:mew",
+    "gameId": "game:shining-pearl",
+    "kind": "other",
+    "conditions": [
+      "Apenas um por jogo (segundo a fonte)"
+    ],
+    "location": {
+      "value": "Floaroma Town",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-mew"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "method:vivillon-poke-ball:legends-za:mystery-gift",
+    "subjectId": "form:vivillon:poke-ball",
+    "gameId": "game:legends-za",
+    "kind": "event",
+    "conditions": [
+      "Mystery Gift em Legends: Z-A dentro da janela"
+    ],
+    "evidence": {
+      "grade": "official",
+      "sources": [
+        "src:pokemon-vivillon-za"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Janela citada na pesquisa inicial (S9): até 2027-02-26T01:59:00Z."
+    }
+  }
+]

@@ -1,0 +1,334 @@
+[
+  {
+    "id": "path:caterpie:crystal-vc",
+    "subjectId": "species:caterpie",
+    "rank": 2,
+    "recordedOriginGameId": "game:crystal-vc",
+    "methodId": "method:caterpie:crystal-vc:wild",
+    "hopRuleIds": [
+      "rule:transporter-crystal-vc-to-bank",
+      "rule:bank-to-home"
+    ],
+    "availability": {
+      "status": "conditional",
+      "asOf": "2026-12-16",
+      "note": "Só quem já possui Bank + Transporter + Crystal VC"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-poke-transporter"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:caterpie:red-vc",
+    "subjectId": "species:caterpie",
+    "rank": 1,
+    "recordedOriginGameId": "game:red-vc",
+    "methodId": "method:caterpie:crystal-vc:wild",
+    "hopRuleIds": [
+      "rule:time-capsule-crystal-vc-to-red-vc",
+      "rule:transporter-red-vc-to-bank",
+      "rule:bank-to-home"
+    ],
+    "availability": {
+      "status": "conditional",
+      "asOf": "2026-12-16",
+      "note": "Só quem já possui Bank + Transporter + Red/Crystal VC"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-time-capsule",
+        "src:bulbapedia-poke-transporter",
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Origem Red VC por captura em Crystal VC + Time Capsule: mecânica documentada; origem resultante só em Bulbapedia."
+    }
+  },
+  {
+    "id": "path:celebi:crystal-vc",
+    "subjectId": "species:celebi",
+    "rank": 1,
+    "recordedOriginGameId": "game:crystal-vc",
+    "methodId": "method:celebi:crystal-vc:gs-ball",
+    "hopRuleIds": [
+      "rule:transporter-crystal-vc-to-bank",
+      "rule:bank-to-home"
+    ],
+    "availability": {
+      "status": "conditional",
+      "asOf": "2026-12-16",
+      "note": "Só quem já possui Bank + Transporter + Crystal VC; exemplar shiny não verificado"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-celebi",
+        "src:bulbapedia-poke-transporter"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:greninja-battle-bond:sun",
+    "subjectId": "form:greninja:battle-bond",
+    "rank": 1,
+    "methodId": "method:greninja-battle-bond:sun-moon-demo",
+    "hopRuleIds": [
+      "rule:sun-moon-demo-to-sun",
+      "rule:sun-to-bank",
+      "rule:bank-to-home"
+    ],
+    "availability": {
+      "status": "conditional",
+      "asOf": "2026-12-16",
+      "note": "Depende de acesso já existente à demo/Bank; origem registrada não verificada"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-greninja"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Elo Gen VII → Bank não verificado."
+    }
+  },
+  {
+    "id": "path:mew:brilliant-diamond",
+    "subjectId": "species:mew",
+    "rank": 3,
+    "recordedOriginGameId": "game:brilliant-diamond",
+    "methodId": "method:mew:brilliant-diamond:floaroma",
+    "hopRuleIds": [
+      "rule:brilliant-diamond-to-home"
+    ],
+    "availability": {
+      "status": "unknown",
+      "asOf": "2026-12-16",
+      "note": "Disponibilidade atual não verificada"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:mew:crystal-vc",
+    "subjectId": "species:mew",
+    "rank": 2,
+    "recordedOriginGameId": "game:crystal-vc",
+    "methodId": "method:mew:crystal-vc:event",
+    "hopRuleIds": [
+      "rule:transporter-crystal-vc-to-bank",
+      "rule:bank-to-home"
+    ],
+    "availability": {
+      "status": "event-ended",
+      "asOf": "2026-12-16",
+      "note": "Distribuição já encerrada; vale só para exemplar legítimo existente"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew",
+        "src:bulbapedia-poke-transporter"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:mew:legends-arceus",
+    "subjectId": "species:mew",
+    "rank": 5,
+    "recordedOriginGameId": "game:legends-arceus",
+    "hopRuleIds": [],
+    "availability": {
+      "status": "impossible",
+      "asOf": "2026-12-16",
+      "note": "Fonte indica Unobtainable"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:mew:legends-za",
+    "subjectId": "species:mew",
+    "rank": 6,
+    "recordedOriginGameId": "game:legends-za",
+    "hopRuleIds": [],
+    "availability": {
+      "status": "impossible",
+      "asOf": "2026-12-16",
+      "note": "Fonte indica Unobtainable"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:mew:red-vc",
+    "subjectId": "species:mew",
+    "rank": 1,
+    "recordedOriginGameId": "game:red-vc",
+    "methodId": "method:mew:red-vc:event",
+    "hopRuleIds": [
+      "rule:transporter-red-vc-to-bank",
+      "rule:bank-to-home"
+    ],
+    "availability": {
+      "status": "event-ended",
+      "asOf": "2026-12-16",
+      "note": "Distribuição já encerrada; vale só para exemplar legítimo existente"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew",
+        "src:bulbapedia-poke-transporter"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:mew:shining-pearl",
+    "subjectId": "species:mew",
+    "rank": 4,
+    "recordedOriginGameId": "game:shining-pearl",
+    "methodId": "method:mew:shining-pearl:floaroma",
+    "hopRuleIds": [
+      "rule:shining-pearl-to-home"
+    ],
+    "availability": {
+      "status": "unknown",
+      "asOf": "2026-12-16",
+      "note": "Disponibilidade atual não verificada"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-mew"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:spinda:brilliant-diamond",
+    "subjectId": "species:spinda",
+    "rank": 2,
+    "recordedOriginGameId": "game:brilliant-diamond",
+    "hopRuleIds": [
+      "rule:brilliant-diamond-to-home"
+    ],
+    "availability": {
+      "status": "impossible",
+      "asOf": "2026-12-16",
+      "note": "Spinda de BDSP não sai desses jogos"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-spinda"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:spinda:omega-ruby",
+    "subjectId": "species:spinda",
+    "rank": 1,
+    "recordedOriginGameId": "game:omega-ruby",
+    "hopRuleIds": [],
+    "availability": {
+      "status": "unknown",
+      "asOf": "2026-12-16"
+    },
+    "evidence": {
+      "grade": "inferred",
+      "sources": [
+        "src:bulbapedia-spinda"
+      ],
+      "note": "Origem possível por exclusão das restrições conhecidas; rota e método não verificados."
+    }
+  },
+  {
+    "id": "path:spinda:pokemon-go",
+    "subjectId": "species:spinda",
+    "rank": 4,
+    "recordedOriginGameId": "game:pokemon-go",
+    "hopRuleIds": [
+      "rule:pokemon-go-to-home"
+    ],
+    "availability": {
+      "status": "impossible",
+      "asOf": "2026-12-16",
+      "note": "Spinda não é transferível do GO; revisar compatibilidade atual"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-spinda"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:spinda:shining-pearl",
+    "subjectId": "species:spinda",
+    "rank": 3,
+    "recordedOriginGameId": "game:shining-pearl",
+    "hopRuleIds": [
+      "rule:shining-pearl-to-home"
+    ],
+    "availability": {
+      "status": "impossible",
+      "asOf": "2026-12-16",
+      "note": "Spinda de BDSP não sai desses jogos"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-spinda"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "path:vivillon-poke-ball:legends-za",
+    "subjectId": "form:vivillon:poke-ball",
+    "rank": 1,
+    "recordedOriginGameId": "game:legends-za",
+    "methodId": "method:vivillon-poke-ball:legends-za:mystery-gift",
+    "hopRuleIds": [],
+    "availability": {
+      "status": "executable",
+      "asOf": "2026-12-16",
+      "note": "Mystery Gift em Legends: Z-A dentro da janela"
+    },
+    "evidence": {
+      "grade": "official",
+      "sources": [
+        "src:pokemon-vivillon-za"
+      ],
+      "verifiedAt": "2026-12-16"
+    },
+    "window": {
+      "closesAt": "2027-02-26T01:59:00Z"
+    }
+  }
+]

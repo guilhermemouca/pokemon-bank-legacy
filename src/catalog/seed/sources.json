@@ -1,0 +1,212 @@
+[
+  {
+    "id": "src:altissimo-bank-exclusives",
+    "title": "Altissimo — Bank-Exclusive Entities",
+    "url": "https://altissimo1.github.io/General/bank-exclusives.html",
+    "publisher": "Altissimo",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "note": "Levantamento comunitário; publicação não equivale a validação individual das entradas."
+  },
+  {
+    "id": "src:bulbapedia-celebi",
+    "title": "Bulbapedia — Celebi",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Celebi_(Pok%C3%A9mon)",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)"
+  },
+  {
+    "id": "src:bulbapedia-game-of-origin",
+    "title": "Bulbapedia — Game of origin",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Game_of_origin",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)"
+  },
+  {
+    "id": "src:bulbapedia-greninja",
+    "title": "Bulbapedia — Greninja",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Greninja_(Pok%C3%A9mon)",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)"
+  },
+  {
+    "id": "src:bulbapedia-home-pokedex",
+    "title": "Bulbapedia — Pokédex (HOME)",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9dex_(HOME)",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)",
+    "note": "S8 da pesquisa inicial; registros indiretos e categorias não registráveis."
+  },
+  {
+    "id": "src:bulbapedia-mew",
+    "title": "Bulbapedia — Mew",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Mew_(Pok%C3%A9mon)",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)",
+    "note": "Detalhes de eventos ocultos na página; não lidos."
+  },
+  {
+    "id": "src:bulbapedia-origin-mark",
+    "title": "Bulbapedia — Origin mark",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Origin_mark",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)",
+    "note": "Leitura parcial na Tarefa 002."
+  },
+  {
+    "id": "src:bulbapedia-poke-transporter",
+    "title": "Bulbapedia — Poké Transporter",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9_Transporter",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)"
+  },
+  {
+    "id": "src:bulbapedia-spinda",
+    "title": "Bulbapedia — Spinda",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Spinda_(Pok%C3%A9mon)",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)"
+  },
+  {
+    "id": "src:bulbapedia-time-capsule",
+    "title": "Bulbapedia — Time Capsule",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Time_Capsule",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)"
+  },
+  {
+    "id": "src:bulbapedia-virtual-console",
+    "title": "Bulbapedia — Virtual Console",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Virtual_Console",
+    "publisher": "Bulbapedia",
+    "kind": "community",
+    "consultedAt": "2026-12-16",
+    "license": "CC BY-NC-SA 2.5 (atribuição)"
+  },
+  {
+    "id": "src:nintendo-br-bank-eos",
+    "title": "Nintendo Brasil — fim de serviço do Pokémon Bank",
+    "url": "https://pt-americas-support.nintendo.com/app/answers/detail/a_id/61585/~/fim-de-servi%C3%A7o-de-pok%C3%A9mon-bank",
+    "publisher": "Nintendo",
+    "kind": "official",
+    "consultedAt": "2026-12-16",
+    "note": "Citada na pesquisa inicial (S1); conteúdo não relido nesta tarefa."
+  },
+  {
+    "id": "src:nintendo-home-history",
+    "title": "Nintendo — histórico de atualizações do HOME",
+    "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/49104/p/1076",
+    "publisher": "Nintendo",
+    "kind": "official",
+    "consultedAt": "2026-12-16",
+    "note": "S3 da pesquisa inicial: HOME 4.1.0 aceita FRLG de Switch (out/2026)."
+  },
+  {
+    "id": "src:nintendo-us-bank-eos",
+    "title": "Nintendo Support (EUA) — Pokémon Bank End of Service",
+    "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/61543/p/172",
+    "publisher": "Nintendo",
+    "kind": "official",
+    "consultedAt": "2026-12-16",
+    "note": "Lida na Tarefa 002 (data com fuso: 2027-02-25 19:00 PST)."
+  },
+  {
+    "id": "src:pokeapi",
+    "title": "PokéAPI v2",
+    "url": "https://pokeapi.co/docs/v2",
+    "publisher": "PokéAPI",
+    "kind": "open-data",
+    "consultedAt": "2026-12-16",
+    "license": "Código sob licença do projeto; arte Pokémon pertence à The Pokémon Company e não é licenciada automaticamente (S14).",
+    "note": "IDs/nomes/gerações conferidos por consulta direta em 2026-12-16."
+  },
+  {
+    "id": "src:pokemon-bank-eos-utc",
+    "title": "Pokémon.com — Pokémon Bank (fim em UTC)",
+    "url": "https://www.pokemon.com/uk/pokemon-video-games/pokemon-bank?lang=en_GB",
+    "publisher": "The Pokémon Company",
+    "kind": "official",
+    "consultedAt": "2026-12-16",
+    "note": "Citada na pesquisa inicial (S2); conteúdo não relido nesta tarefa."
+  },
+  {
+    "id": "src:pokemon-go-tour-alola",
+    "title": "Pokémon GO — GO Tour Alola",
+    "url": "https://pokemongo.com/pt-BR/gotour/global",
+    "publisher": "Niantic",
+    "kind": "official",
+    "consultedAt": "2026-12-16",
+    "note": "S10 da pesquisa inicial."
+  },
+  {
+    "id": "src:pokemon-sm-demo-notice",
+    "title": "Pokémon.com — comunicado sobre a demo de Sun/Moon",
+    "url": "https://press.pokemon.com/es-MX/NEW-Z-MOVE-DETAILS-AND-NEW-POKEMON-ANNOUNCED-FOR-POKEMON-SUN-AND-88494",
+    "publisher": "The Pokémon Company",
+    "kind": "official",
+    "consultedAt": "2026-12-16",
+    "note": "S12 da pesquisa inicial; conteúdo não relido nesta tarefa."
+  },
+  {
+    "id": "src:pokemon-support-bank-home",
+    "title": "Pokémon Support — Pokémon Bank and Pokémon HOME",
+    "url": "https://support.pokemon.com/hc/en-us/articles/52629477077012-Pok%C3%A9mon-Bank-and-Pok%C3%A9mon-HOME",
+    "publisher": "The Pokémon Company",
+    "kind": "official",
+    "consultedAt": "2026-12-16",
+    "note": "Lida na Tarefa 002."
+  },
+  {
+    "id": "src:pokemon-support-move-changes",
+    "title": "Pokémon Support — mudanças de movimentos",
+    "url": "https://support.pokemon.com/hc/en-us/articles/6372731346452-Why-did-my-Pok%C3%A9mon-s-moves-change",
+    "publisher": "The Pokémon Company",
+    "kind": "official",
+    "consultedAt": "2026-12-16",
+    "note": "S11 da pesquisa inicial."
+  },
+  {
+    "id": "src:pokemon-vivillon-za",
+    "title": "Pokémon.com — Vivillon com padrão Poké Ball em Legends: Z-A",
+    "url": "https://www.pokemon.com/br/noticias/receba-vivillon-com-padrao-poke-ball-no-pokemon-legends-z-a",
+    "publisher": "The Pokémon Company",
+    "kind": "official",
+    "consultedAt": "2026-12-16",
+    "note": "S9 da pesquisa inicial; conteúdo não relido nesta tarefa."
+  },
+  {
+    "id": "src:serebii-home-challenges",
+    "title": "Serebii — HOME Challenges",
+    "url": "https://www.serebii.net/pokemonhome/challenges.shtml",
+    "publisher": "Serebii",
+    "kind": "community",
+    "consultedAt": "2026-12-16"
+  },
+  {
+    "id": "src:smogon-transfer-guide",
+    "title": "Smogon — Transfer Guide",
+    "url": "https://www.smogon.com/ingame/guides/pokemon_transfer_guide",
+    "publisher": "Smogon",
+    "kind": "specialized",
+    "consultedAt": "2026-12-16",
+    "note": "Lida em 2026-12-16: Time Capsule na VC, restrições Gen I/II e itens no Transporter."
+  }
+]

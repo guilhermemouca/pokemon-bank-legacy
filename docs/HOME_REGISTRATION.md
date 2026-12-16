@@ -20,6 +20,9 @@ Define como o app modela **registro** (Pokédex, desafios, movimentos, habilidad
 ## 3. Estrutura de uma regra de registro (`RegistrationRule`)
 `id`, `kind`, `subject` (espécie/forma/move/habilidade/desafio), `criteria` (descrição estruturada), `requiresPossession` (`true|false|unknown`), `requiresBank` (`none|required|optional|unknown`), `indirectVia[]` (transformações/exceções), `status`, `sources[]`, `verifiedAt`, `notes`.
 
+## 3.1 Implementação (Tarefa 003)
+`RegistrationRule` está implementada em `src/catalog/schema.ts` com `requiresPossession`/`requiresBank` como `Claimed` (ausente ≠ falso). `requirement` é uma árvore (`all`/`any`/`registered`/`action`/`unverified`) que cobre requisitos individuais e combinados (ex.: Neuroforce). Registro indireto (ex.: Shadow Tag por Gengar) gera apenas **candidato** (`indirectAbilityCandidates`); o registro é sempre declarado pelo usuário. Registro sem posse só passa em `checkRegistrationRecord` se a regra declarar `requiresPossession = false` com evidência ≥ documented; caso contrário o resultado é `possession-exception-unverified` ou `possession-required`. Registro shiny (QR/Bank) é meta distinta de exemplar shiny.
+
 ## 4. Estados de progresso aplicáveis
 `pendente`, `planejado`, `obtido`, `transferido`, `registro confirmado` (ver PRODUCT.md §3). "Registro confirmado" só é atribuído pelo usuário (ou por importação futura verificável); o app **não infere** registro a partir de captura.
 

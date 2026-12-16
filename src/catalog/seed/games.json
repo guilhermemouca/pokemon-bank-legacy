@@ -1,0 +1,382 @@
+[
+  {
+    "id": "game:brilliant-diamond",
+    "titleFamily": "bdsp",
+    "title": "Pokémon Brilliant Diamond",
+    "generation": 8,
+    "edition": "remake",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "value": "bdsp",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:crystal",
+    "titleFamily": "crystal",
+    "title": "Pokémon Crystal Version",
+    "generation": 2,
+    "edition": "original",
+    "platform": "Game Boy Color",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:crystal-vc",
+    "titleFamily": "crystal",
+    "title": "Pokémon Crystal Version (Virtual Console)",
+    "generation": 2,
+    "edition": "virtual-console",
+    "platform": "Nintendo 3DS",
+    "variantOf": "game:crystal",
+    "originMark": {
+      "value": "game-boy",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-virtual-console"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:firered",
+    "titleFamily": "firered",
+    "title": "Pokémon FireRed Version",
+    "generation": 3,
+    "edition": "original",
+    "platform": "Game Boy Advance",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:firered-switch",
+    "titleFamily": "firered",
+    "title": "Pokémon FireRed Version (Switch)",
+    "generation": 3,
+    "edition": "relaunch",
+    "platform": "Nintendo Switch",
+    "variantOf": "game:firered",
+    "originMark": {
+      "value": "game-boy-advance",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "corroborated",
+      "sources": [
+        "src:nintendo-home-history",
+        "src:bulbapedia-origin-mark"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Suporte no HOME 4.1.0 (out/2026) oficial; marca pela Bulbapedia. Não confundir com a versão de GBA."
+    }
+  },
+  {
+    "id": "game:legends-arceus",
+    "titleFamily": "legends-arceus",
+    "title": "Pokémon Legends: Arceus",
+    "generation": 8,
+    "edition": "original",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "value": "legends-arceus",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:legends-za",
+    "titleFamily": "legends-za",
+    "title": "Pokémon Legends: Z-A",
+    "generation": 9,
+    "edition": "original",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "value": "legends-za",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:omega-ruby",
+    "titleFamily": "oras",
+    "title": "Pokémon Omega Ruby",
+    "generation": 6,
+    "edition": "remake",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "value": "blue-pentagon",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:pokemon-go",
+    "titleFamily": "pokemon-go",
+    "title": "Pokémon GO",
+    "edition": "original",
+    "platform": "Mobile",
+    "originMark": {
+      "value": "go",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:red",
+    "titleFamily": "red",
+    "title": "Pokémon Red Version",
+    "generation": 1,
+    "edition": "original",
+    "platform": "Game Boy",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:red-vc",
+    "titleFamily": "red",
+    "title": "Pokémon Red Version (Virtual Console)",
+    "generation": 1,
+    "edition": "virtual-console",
+    "platform": "Nintendo 3DS",
+    "variantOf": "game:red",
+    "originMark": {
+      "value": "game-boy",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-virtual-console"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:shining-pearl",
+    "titleFamily": "bdsp",
+    "title": "Pokémon Shining Pearl",
+    "generation": 8,
+    "edition": "remake",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "value": "bdsp",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:sun",
+    "titleFamily": "sun-moon",
+    "title": "Pokémon Sun",
+    "generation": 7,
+    "edition": "original",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "value": "clover",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:sun-moon-demo",
+    "titleFamily": "sun-moon",
+    "title": "Pokémon Sun & Moon Special Demo Version",
+    "generation": 7,
+    "edition": "demo",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:x",
+    "titleFamily": "xy",
+    "title": "Pokémon X",
+    "generation": 6,
+    "edition": "original",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "value": "blue-pentagon",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:y",
+    "titleFamily": "xy",
+    "title": "Pokémon Y",
+    "generation": 6,
+    "edition": "original",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "value": "blue-pentagon",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  }
+]

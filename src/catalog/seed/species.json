@@ -1,0 +1,262 @@
+[
+  {
+    "id": "species:caterpie",
+    "dexNumber": 10,
+    "name": "Caterpie",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 10,
+      "name": "caterpie"
+    },
+    "introGeneration": 1,
+    "introRegion": "kanto",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:celebi",
+    "dexNumber": 251,
+    "name": "Celebi",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 251,
+      "name": "celebi"
+    },
+    "introGeneration": 2,
+    "introRegion": "johto",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:diancie",
+    "dexNumber": 719,
+    "name": "Diancie",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 719,
+      "name": "diancie"
+    },
+    "introGeneration": 6,
+    "introRegion": "kalos",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:eevee",
+    "dexNumber": 133,
+    "name": "Eevee",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 133,
+      "name": "eevee"
+    },
+    "introGeneration": 1,
+    "introRegion": "kanto",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:gengar",
+    "dexNumber": 94,
+    "name": "Gengar",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 94,
+      "name": "gengar"
+    },
+    "introGeneration": 1,
+    "introRegion": "kanto",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:greninja",
+    "dexNumber": 658,
+    "name": "Greninja",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 658,
+      "name": "greninja"
+    },
+    "introGeneration": 6,
+    "introRegion": "kalos",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:litwick",
+    "dexNumber": 607,
+    "name": "Litwick",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 607,
+      "name": "litwick"
+    },
+    "introGeneration": 5,
+    "introRegion": "unova",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:lunala",
+    "dexNumber": 792,
+    "name": "Lunala",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 792,
+      "name": "lunala"
+    },
+    "introGeneration": 7,
+    "introRegion": "alola",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:mew",
+    "dexNumber": 151,
+    "name": "Mew",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 151,
+      "name": "mew"
+    },
+    "introGeneration": 1,
+    "introRegion": "kanto",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:necrozma",
+    "dexNumber": 800,
+    "name": "Necrozma",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 800,
+      "name": "necrozma"
+    },
+    "introGeneration": 7,
+    "introRegion": "alola",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:solgaleo",
+    "dexNumber": 791,
+    "name": "Solgaleo",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 791,
+      "name": "solgaleo"
+    },
+    "introGeneration": 7,
+    "introRegion": "alola",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:spinda",
+    "dexNumber": 327,
+    "name": "Spinda",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 327,
+      "name": "spinda"
+    },
+    "introGeneration": 3,
+    "introRegion": "hoenn",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  },
+  {
+    "id": "species:vivillon",
+    "dexNumber": 666,
+    "name": "Vivillon",
+    "pokeapi": {
+      "resource": "pokemon-species",
+      "id": 666,
+      "name": "vivillon"
+    },
+    "introGeneration": 6,
+    "introRegion": "kalos",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Número, espécie e geração conferidos na PokéAPI; região = main_region da geração."
+    }
+  }
+]

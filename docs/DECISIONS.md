@@ -28,17 +28,45 @@ Adotados como orçamentos iniciais a validar (PERFORMANCE.md).
 ### D-007 — Regras com escopo e repositório local (2026-12-16)
 Regras específicas em `.claude/rules/*.md` com `paths`, sem duplicar o CLAUDE.md; roadmap em ROADMAP.md; referências em REFERENCES.md. Repositório Git inicializado apenas localmente, sem remoto, sem commits e sem push.
 
+### D-008 — Regras documentais de origem/transferência (2026-12-16)
+Tarefa 002 registrou regras R-ORG/R-TC/R-PT em ORIGIN_RULES.md com evidência classificada (C-oficial, C-sec, H, P). Regras baseadas em uma única fonte comunitária permanecem **hipótese** (não executáveis pelo motor, per D-004). Data oficial do fim do Bank: 2027-02-25 19:00 PST. Evolução preservando origem é inferência (H) até 2ª fonte. Sem código nem catálogos importados.
+
+### D-009 — Hospedagem gratuita em GitHub Pages (2026-12-16)
+`https://<usuario>.github.io/<repo>/` com HTTPS; sem domínio próprio, servidor, backend ou pago. Build com `base` de subdiretório; publicação futura por GitHub Actions (workflow **não** criado). Nenhum repositório remoto criado e nada publicado nesta etapa.
+Consequências: origem `github.io` compartilhada → prefixo `pbl-` e escopo do SW restrito; sem cabeçalhos HTTP customizáveis (sem COOP/COEP). Pendente: confirmar limites e exigência de repositório público (docs.github.com não consultada).
+
+### D-010 — PWA instalável, sem wrappers (2026-12-16)
+Website convencional **e** PWA (Web App Manifest + Service Worker, `display: standalone`), sem Electron, Tauri ou wrappers; sem Node.js/servidor após publicação. **Roteamento por hash** (resolve a pendência de roteamento de D-001). Caminhos relativos ao `base`. Atualização do SW com confirmação do usuário.
+
+### D-011 — Offline e separação progresso × cache (2026-12-16)
+Três classes de armazenamento (A progresso, B pacotes offline, C cache descartável) em DATA_SCHEMA.md §7. Progresso em IndexedDB `pbl-progress` nunca é tocado por SW, atualização, migração ou limpeza de cache. Cache descartável limitado a 100 MB (configurável), LRU. Download seletivo; `storage.persist()` solicitado quando suportado; backup/restauração manuais como salvaguarda; sem sincronização nem autenticação.
+
+### D-012 — Eficiência de recursos e orçamentos ampliados (2026-12-16)
+PERFORMANCE.md passa a incluir RAM incremental (≤ 100 MB; ≤ 150 MB em consulta complexa), CPU ociosa ≈ 0, cache 100 MB, e procedimentos reproduzíveis sobre build de produção (bundle por script próprio, Lighthouse, Task Manager/DevTools). Distinção entre RAM da app, base do navegador e disco. Medição de campo descartada (sem backend). Metas, não garantias; D-006 mantida.
+
+### D-013 — Três eixos e veredito do motor (2026-12-16)
+Evidência (`official|corroborated|documented|inferred|unverified|conflicting`), disponibilidade (`Availability` + `asOf`) e impacto do Bank (`BankDependency` por salto, `BankEndStatus` calculado) são independentes. O motor devolve `allowed|denied|unverified` + `chainGrade` (elo mais fraco). `documented` (1 fonte) basta para `allowed`, com a evidência visível; `inferred|unverified|conflicting` ⇒ `unverified`. Substitui `confirmed|hypothesis|missing|conflicting` (equivalência em DATA_SCHEMA §2). Motivo: a seed exige separar qualidade, disponibilidade e impacto; a regra anterior ("uma fonte comunitária não é executável") impediria qualquer veredito sobre Caterpie.
+
+### D-014 — Origem, método, rota e alternativas (2026-12-16)
+`ObtainPath` separa origem registrada, método (`AcquisitionMethod`) e rota (saltos `TransferRule`), com `rank` ordenado por sujeito; campos desconhecidos ficam ausentes. Regras de salto valem só para as condições/espécies declaradas (Time Capsule do seed é restrita a Caterpie). Jogos distintos para cartucho, VC, relançamento e demo (`titleFamily`/`variantOf`).
+
+### D-015 — Progresso: exemplar, registro, conquista, ação pessoal (2026-12-16)
+Stores novos `goalLinks`, `registrations`, `personalActions`; `Goal.kind`. Uma obtenção serve a vários objetivos por vínculo explícito. Registro sem posse só onde a regra permitir. Atualização de catálogo devolve o progresso intacto e relata órfãos. Não houve migração (schema v1 ainda não gravado em IndexedDB).
+
+### D-016 — Validação sem dependência de runtime; ferramentas de desenvolvimento (2026-12-16)
+Schemas por DSL própria (`src/schema/core.ts`, ~190 linhas, tipos inferidos) em vez de zod: custo 0 KB no bundle e controle dos invariantes de evidência. Instaladas apenas devDependencies com versão fixa: `typescript@7.0.2` e `vitest@5.1.2` (autorizadas pelo usuário em 2026-12-16; custo de bundle: 0 KB, não entram no build). Catálogo semente em JSON sob `src/catalog/seed` (não é catálogo completo; substituído por shards gerados na fase 4). Globs das regras revisados: `src/schema/**` em data.md; `package.json` e `tsconfig*.json` em performance.md.
+
 ## Pendências (perguntas em aberto)
-1. Caso Caterpie (Time Capsule/VC/Poké Transporter): verificar mecânica antes de modelar a regra.
+1. Caso Caterpie: mecânica documentada (ORIGIN_RULES §8.1), mas com uma só fonte comunitária; buscar 2ª fonte.
 2. Origens de Mew por geração/versão.
 3. Fonte oficial da lista de HOME Challenges e dos critérios de registro de movimentos/habilidades.
 4. Termos de uso e licenças das fontes (PokéAPI, Bulbapedia, Serebii, PokémonDB, altissimo1) antes de gerar catálogo.
-5. Comunicado oficial do encerramento do Bank (datas e efeitos).
-6. Estratégia de roteamento no GitHub Pages (hash × fallback).
+5. Encerramento do Bank: data oficial obtida (ORIGIN_RULES §7); faltam destino dos dados, fim do Poké Transporter e anúncio FRLG/HOME.
+6. ~~Roteamento no GitHub Pages~~: hash (D-010). Novas: limites/plano do GitHub Pages (repositório público?); fonte, termos e formatos de sprites; comportamento de eviction no Safari/iOS; leitura de MDN Service Worker/Cache/IndexedDB; versão do Lighthouse e categoria PWA.
 7. Biblioteca de virtualização compatível com acessibilidade (ou a nativa do React Spectrum/React Aria `Virtualizer`).
 8. Gerenciador de pacotes e versões fixas do React Spectrum S2.
 9. Controle de versão: repositório local inicializado (D-007); falta decidir o primeiro commit e a convenção de branches.
 10. Texto da tarefa 001 terminava em "Solicite" (aparentemente truncado); nenhuma solicitação adicional foi assumida.
 
 ## Limitações conhecidas desta etapa
-Sem pesquisa externa, nenhuma informação de domínio Pokémon foi verificada; sem código; sem testes.
+Tarefa 003: catálogo semente pequeno (13 espécies, 15 caminhos), sem importação completa; várias fontes do seed não foram relidas (DATA_SOURCES §2.1); sem IndexedDB, interface, build Vite/PWA nem testes de migração/E2E. Pendências 1–2 desta lista: Caterpie e Mew parcialmente resolvidos (ORIGIN_RULES §8, §9.1).

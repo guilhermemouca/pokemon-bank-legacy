@@ -1,6 +1,6 @@
 # DATA_SCHEMA — Contratos de dados
 
-Contratos conceituais em TypeScript-like. Serão convertidos em tipos e validadores (ex.: schema JSON) na fase de implementação. **Catálogo** (somente leitura, versionado) é separado de **progresso pessoal** (IndexedDB).
+Contratos implementados em `src/schema` (DSL de validação sem dependências), `src/catalog/schema.ts` e `src/progress/schema.ts`; os tipos TypeScript são **inferidos dos schemas** (fonte única). Este documento descreve o contrato; em divergência, vale o código testado. **Catálogo** (somente leitura, versionado) é separado de **progresso pessoal** (IndexedDB).
 
 ## 1. Camadas
 | Camada | Origem | Mutável pelo usuário | Local |
@@ -12,30 +12,31 @@ Contratos conceituais em TypeScript-like. Serão convertidos em tipos e validado
 
 IDs de catálogo são estáveis e legíveis (`species:caterpie`, `form:...`, `game:crystal-vc`). O progresso referencia IDs; nunca copia dados do catálogo.
 
-## 2. Evidência (comum a todo fato do catálogo complementar)
+## 2. Evidência, disponibilidade e impacto do Bank (três eixos independentes)
+Implementado em `src/catalog/schema.ts`. Nenhum eixo é derivado de outro.
 ```ts
-type EvidenceStatus = 'confirmed' | 'hypothesis' | 'missing' | 'conflicting';
-interface Evidence {
-  status: EvidenceStatus;
-  sources: SourceRef[];        // ids de DATA_SOURCES
-  verifiedAt?: string;         // ISO date; obrigatório se confirmed
-  conflicts?: { sourceId: string; claim: string }[];
-  note?: string;
-}
+type EvidenceGrade = 'official' | 'corroborated' | 'documented' | 'inferred' | 'unverified' | 'conflicting';
+interface Evidence { grade; sources: SourceId[]; verifiedAt?: ISODate; conflicts?: { sourceId; claim }[]; note? }
+type Availability = 'executable' | 'conditional' | 'event-ended' | 'announced-alternative' | 'impossible' | 'unknown'; // + asOf
+type BankDependency = 'none' | 'required' | 'optional' | 'unknown';   // por salto; combinada ao longo da rota
+type BankEndStatus = 'unaffected' | 'open-until-deadline' | 'closed' | 'unknown'; // calculado, não armazenado
 ```
-Invariante: `confirmed` exige ≥1 fonte e `verifiedAt`. `missing` nunca é preenchido por inferência.
+Invariantes (validador): `official|corroborated|documented` exigem ≥1 fonte e `verifiedAt`; `official` exige fonte `kind: official`; `corroborated` exige ≥2 fontes distintas de ≥2 publicadores; `conflicting` exige `conflicts[]`; `inferred` exige `note` com a base. Rótulos de UI: official/corroborated = Confirmado; documented = Documentado; inferred = Hipótese; unverified = Não verificado; conflicting = Conflitante; dado ausente = Ausente (`evidenceLabel`).
+**Dado ausente**: `Claimed<T> = { value, evidence } | { missing: true, note? }`; campos opcionais ausentes significam "não conhecido". Nunca há valor padrão inventado.
+Equivalência com o contrato anterior (`confirmed|hypothesis|missing|conflicting`): confirmed → official/corroborated/documented; hypothesis → inferred; missing → `{ missing: true }`/unverified; conflicting inalterado.
 
-## 3. Catálogo (entidades)
-- `Species { id, dexNumber, introGeneration, introRegion, forms[] }`
-- `Form { id, speciesId, kind, relevantForLivingDex: boolean+Evidence }`
-- `Game { id, title, generation, platformKind: 'original'|'remake'|'virtual-console'|'relaunch', platform, hasHomePath, ... }`
-- `OriginOption { id, speciesOrFormId, gameId, viability: 'available-now'|'historical-event'|'impossible'|'unverified', methods[], evidence }`
-- `AcquisitionMethod { id, kind: 'wild'|'static'|'evolution'|'breeding'|'gift'|'trade'|'fossil'|'event'|'other', gameId, location?, level?, rate?, conditions[], access[], versionExclusive?, evidence }`
-- `TransferRule` e grafo de rotas: ver ORIGIN_RULES.md §4 (`from`, `to`, `conditions`, `restrictions`, `metadataChanges`, `bankDependency`, `evidence`).
-- `RegistrationRule`: ver HOME_REGISTRATION.md §3.
-- `Challenge { id, officialName, requirements, rewards, tiers[], gamesRequired[], originsRequired[], status: 'active'|'hidden'|'discontinued'|'unverified', bankAffected, evidence }`
-- `Move`, `Ability`: dados gerais da PokéAPI + `registrable: boolean+Evidence` (existência ≠ aprendizagem ≠ registro).
-- `SpecialEntry { id, category, subject, criteria, evidence }`
+## 3. Catálogo (entidades implementadas)
+IDs `<tipo>:<slug>` (prefixos: `src game service species form ability move method rule path regrule challenge action special`), únicos, imutáveis e nunca reutilizados. Referências à PokéAPI em `pokeapi: { resource, id, name }` (opcional).
+- `Source { id, title, url, publisher, kind: official|specialized|community|open-data|press, consultedAt, license? }`
+- `Game { id, titleFamily, title, generation?, edition: original|remake|virtual-console|relaunch|demo, platform, variantOf?, originMark: Claimed }` — cartucho, VC e relançamento são jogos distintos ligados por `titleFamily`/`variantOf`. `Service { bank|transporter|home|time-capsule }`.
+- `Species`, `Form` (`relevantForLivingDex: Claimed`), `Ability`/`Move` (`registrable: Claimed`; `Move.bankCandidate: Claimed` = lista de trabalho). Existência ≠ aprendizagem ≠ registro.
+- `AcquisitionMethod { subjectId, gameId, kind, location?: Claimed, level?, conditions[] }` — **como obter**, independente da rota.
+- `TransferRule { from, to, via?, conditions[], metadataChanges[], bankDependency, closesAt?, evidence }` — **salto** entre nós (jogo/serviço). Condições: `species-only | species-blocked | fact | min-level` (`appliesTo` restringe a espécies). Efeitos: `recorded-origin | origin-mark | held-item-removed | note`. `closesAt` só existe quando há data declarada.
+- `ObtainPath { subjectId, rank, recordedOriginGameId?, methodId?, hopRuleIds[], availability, window?, evidence }` — **alternativa ordenada** (`rank` contíguo a partir de 1 por sujeito) que separa origem registrada (resultado), método de obtenção, rota de transferência (saltos ordenados), disponibilidade e evidência. Origem/método ausentes = não conhecidos.
+- `RegistrationRule { kind: dex|origin|move|ability|shiny-registration, subjectId, requirement?, requiresPossession: Claimed, requiresBank: Claimed, indirectVia[], evidence }`; `Requirement` é árvore `all | any | registered | action | unverified`.
+- `Challenge { workingLabel, officialName: Claimed, requirement, status: Claimed, bankAffected: Claimed }` (rótulo de trabalho ≠ nome oficial); `PersonalActionDef { deadline? }`; `SpecialEntry { goalKind: specimen|registration|achievement|personal-action, category, subjectIds, pathIds, registrationRuleIds, requiresShiny? }`.
+- Montagem: `Catalog { manifest{schemaVersion,catalogVersion}, sources, games, services, species, forms, abilities, moves, methods, transferRules, paths, registrationRules, challenges, actions, specials }`; shards por coleção em `src/catalog/seed/*.json` (conjunto de teste; shards de produção na fase 4).
+- Determinismo: `canonicalize` (coleções ordenadas por `id`, chaves ordenadas, ordem semântica de rotas/condições preservada) e `catalogDigest` (SHA-256).
 
 ## 4. Progresso pessoal (IndexedDB)
 Stores (v1, proposta):
@@ -43,8 +44,11 @@ Stores (v1, proposta):
 |---|---|---|
 | `settings` | `key` | tema, visualização, filtros persistidos |
 | `ownedGames` | `gameId` | possuído, plataforma, notas |
-| `goals` | `goalId` | `{ module, subjectId, desiredOriginId?, obtainedOriginId?, state, updatedAt }` |
-| `specimens` | `id` | exemplares informados: `{ subjectId, captureGameId?, recordedOriginGameId?, originMark?, recordedRegion?, transferGameId?, currentLocation?, notes }` |
+| `goals` | `id` | `{ module, kind, subjectId, desiredOriginId?, obtainedOriginId?, shiny?, state, transferGameId?, transferRouteRuleIds?, updatedAt }` — `kind` ∈ specimen\|registration\|achievement\|personal-action |
+| `specimens` | `id` | **exemplares** (posse): `{ subjectId, captureGameId?, methodId?, routeRuleIds?, recordedOriginGameId?, originMark?, recordedRegion?, shiny?, currentLocation?, notes }` |
+| `goalLinks` | `specimenId+goalId` | vínculo N:N obtenção ↔ objetivos; não altera estado de nenhum objetivo |
+| `registrations` | `id` | **registros** declarados: `{ kind, subjectId, originGameId?, viaServiceId?, specimenId?, ruleId? }`; sem `specimenId` = registro sem posse (só onde a `RegistrationRule` permitir) |
+| `personalActions` | `id` | **ações pessoais** concluídas (`actionId`, `doneAt`) |
 | `tasks` | `id` | tarefas e anotações, vínculo opcional a objetivos |
 | `plans` | `id` | planejamento de captura por jogo/localização |
 | `meta` | `key` | `schemaVersion`, `catalogVersion`, datas |
@@ -59,7 +63,28 @@ Regras:
 - Estado é **por objetivo** (`goal`). Um `specimen` pode alimentar vários goals (RF-TR-06), mas cada goal só muda por ação explícita.
 - `desiredOriginId` e `obtainedOriginId` são independentes; `desiredOriginId` não altera `introGeneration`.
 - `transferred` exige `transferGameId` ou rota informada; `registration_confirmed` é declaração do usuário.
-- Exceções (ex.: registro sem posse) devem ser permitidas apenas onde a `RegistrationRule` indicar.
+- Exceções (ex.: registro sem posse) devem ser permitidas apenas onde a `RegistrationRule` indicar com `requiresPossession = false` e evidência ≥ documented (`checkRegistrationRecord`).
+- Distinções: exemplar (posse) ≠ registro (HOME) ≠ conquista (requisito sobre registros/ações) ≠ ação pessoal. O app não infere registro a partir de captura; candidatos indiretos (ex.: Shadow Tag por Gengar) são apenas sugeridos.
+- Atualização de catálogo devolve o mesmo progresso e relata referências órfãs (`reconcileWithCatalog`); nunca reescreve.
 
 ## 6. Convenções
 Datas ISO 8601; idiomas de nomes oficiais preservados em inglês; campos desconhecidos são `null`/ausentes, nunca valores padrão inventados; geração de dados por script com saída ordenada e hash (determinismo).
+
+## 7. Armazenamento: progresso × pacotes offline × cache descartável
+Todos os nomes usam o prefixo `pbl-` (a origem `github.io` é compartilhada com outros repositórios do usuário e as cotas valem por origem). Nenhum código de cache, Service Worker ou limpeza pode ler, listar ou apagar algo fora do prefixo, nem tocar `pbl-progress`.
+
+| Classe | Conteúdo | Local | Reconstruível? | Apagável pelo app |
+|---|---|---|---|---|
+| A. Progresso pessoal | stores do §4 (`settings`, `ownedGames`, `goals`, `specimens`, `tasks`, `plans`, `meta`) | IndexedDB `pbl-progress` | **não** | **nunca** automaticamente; só por ação explícita do usuário, com confirmação e backup oferecido |
+| B. Pacotes offline | shards de catálogo e dados de obtenção escolhidos pelo usuário | IndexedDB `pbl-catalog` (dados estruturados) + Cache API `pbl-shell-<v>` (app shell) | sim, por download | por pacote, ação do usuário; shell substituído a cada versão |
+| C. Cache descartável | sprites e respostas da PokéAPI | Cache API `pbl-cache-<v>` + índice `cacheIndex` em `pbl-catalog` (`url`, `kind`, `bytes`, `lastUsed`) | sim | automático por LRU ao exceder o limite (padrão **100 MB**, configurável) e por "Limpar cache" |
+
+Regras:
+- O limite de 100 MB aplica-se à classe C; B é exibido à parte; A é sempre exibido e nunca é contado como cache. A tela de armazenamento mostra A, B, C e a estimativa total do navegador (`storage.estimate()`, aproximada).
+- **Service Worker**: pré-cacheia apenas o app shell (assets com hash); dados via estratégia de cache explícita e versionada. Na ativação remove só caches `pbl-*` de versões antigas. Atualização: nova versão aguarda confirmação do usuário (aviso "nova versão disponível") em vez de recarregar durante o uso.
+- **Migrações** (`meta.schemaVersion`): idempotentes e aditivas; antes de migração destrutiva, exigir exportação. Tratar `versionchange` fechando a conexão (várias abas). Atualizar catálogo/SW não executa migração de A.
+- **Persistência**: chamar `navigator.storage.persist()` após ação do usuário (ex.: ao baixar o primeiro pacote ou salvar progresso relevante); exibir estado (concedida/negada/não suportada); negar **não** bloqueia uso, mas o app lembra de exportar backups.
+- **Backup**: contém apenas classe A (+ `schemaVersion`, `catalogVersion`, `exportedAt`); nunca B/C. Restaurar valida versão/esquema, mostra resumo e exige confirmação (substituir ou mesclar) antes de gravar; falha não altera dados.
+- **Indisponível offline**: cada consulta a B/C retorna `{ status: 'available' | 'not-downloaded' | 'offline-unavailable' }`; a UI usa isso para avisar (DESIGN.md D-16).
+- Configurações de sprites (`settings`): `spriteStyle`, `spriteQuality` (valores dependem da disponibilidade verificada em DATA_SOURCES.md — fonte de sprites **ainda não verificada**).
+- Catálogo de cache é descartável por definição: seu esquema é versionado por `catalogVersion`; troca de versão invalida B/C, nunca A.

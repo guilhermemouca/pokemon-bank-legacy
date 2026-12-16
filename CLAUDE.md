@@ -23,7 +23,7 @@ Desenvolver e manter uma aplicação web pessoal, leve, acessível e responsiva 
 - Separação entre interface, lógica de domínio, catálogo e progresso pessoal.
 - Processamento determinístico de dados em massa.
 - Carregamento sob demanda, cache e divisão de código.
-- Compatibilidade com hospedagem estática.
+- Hospedagem estática gratuita (GitHub Pages, subdiretório, HTTPS), PWA instalável e uso offline, sem backend (docs/PERFORMANCE.md §3, docs/DATA_SCHEMA.md §7).
 
 ## Interface
 
@@ -43,7 +43,7 @@ Desenvolver e manter uma aplicação web pessoal, leve, acessível e responsiva 
 - Utilize virtualização quando apropriada, preservando acessibilidade.
 - Evite requisições duplicadas e renderizações desnecessárias.
 - Não introduza bibliotecas adicionais sem justificativa.
-- Consulte docs/PERFORMANCE.md para métricas e critérios de validação.
+- Consulte docs/PERFORMANCE.md para métricas, memória e procedimentos de validação.
 
 ## Dados e coleções
 
@@ -52,6 +52,7 @@ Desenvolver e manter uma aplicação web pessoal, leve, acessível e responsiva 
 - Consulte docs/HOME_REGISTRATION.md para registros do HOME.
 - Consulte docs/DATA_SCHEMA.md para contratos de dados.
 - Consulte docs/DATA_SOURCES.md para fontes.
+- Progresso pessoal nunca é apagado por atualização, migração ou limpeza de cache.
 - Não confunda captura, transferência, posse e registro.
 - Não confunda geração de introdução, jogo de captura, jogo de origem e Origin Mark.
 

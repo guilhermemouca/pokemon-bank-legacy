@@ -2,7 +2,11 @@
 
 Aplicação web pessoal para planejar, obter e gerenciar coleções Pokémon HOME, priorizando oportunidades afetadas pelo encerramento do Pokémon Bank.
 
-**Status:** fase documental (Tarefa 001). A aplicação ainda não foi implementada.
+**Status:** modelagem de dados e domínio implementados (Tarefa 003): schemas, regras de origem/transferência/registro, progresso e catálogo semente, com testes. Não há interface, build Vite nem PWA ainda.
+
+**Estrutura:** `src/schema` (DSL de validação) · `src/catalog` (schema, validação, forma canônica, `seed/`) · `src/domain` (evidência, transferência, rotas, registro) · `src/progress` (schema e regras do progresso pessoal) · `tests/`. Comandos: `npm test`, `npm run typecheck`.
+
+**Distribuição prevista:** site estático e PWA instalável no GitHub Pages (gratuito, HTTPS, subdiretório), com uso offline e dados pessoais apenas no navegador. Nada foi publicado.
 
 ## Documentação
 | Arquivo | Conteúdo |
@@ -14,7 +18,7 @@ Aplicação web pessoal para planejar, obter e gerenciar coleções Pokémon HOM
 | [docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md) | Contratos de dados e IndexedDB |
 | [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | Fontes, verificações e conflitos |
 | [docs/DESIGN.md](docs/DESIGN.md) | Diretrizes e critérios de interface (Spectrum 2) |
-| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Orçamentos e validação |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Orçamentos, hospedagem, PWA e validação |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisões e pendências |
 | [docs/REFERENCES.md](docs/REFERENCES.md) | Referências de design, acessibilidade e desenvolvimento |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Desenvolvimento incremental |

@@ -1,33 +1,67 @@
-# PERFORMANCE — Orçamentos e validação
+# PERFORMANCE — Orçamentos, hospedagem, PWA e validação
 
-Valores são **orçamentos iniciais a validar**, não resultados garantidos. Nenhuma medição existe ainda.
+Valores são **metas projetuais iniciais a validar**, não garantias nem resultados. Nenhuma medição existe ainda. Não relaxar acessibilidade, integridade de dados ou funcionalidades para cumprir métricas artificialmente.
 
 ## 1. Orçamentos
 | Métrica | Meta | Como medir |
 |---|---|---|
-| JavaScript inicial | ≤ 200 KB gzip | análise do build (visualizador de bundle + soma dos chunks de entrada gzip) |
-| Transferência inicial total | ≤ 500 KB | Lighthouse / DevTools, cache frio, 4G simulado |
-| LCP | ≤ 2,5 s | Lighthouse (lab) + `web-vitals` em campo, se adotado |
-| INP | ≤ 200 ms | Playwright/trace (lab); `web-vitals` |
+| JavaScript inicial | ≤ 200 KB gzip | soma gzip dos chunks de entrada do build (§4.1) |
+| Transferência inicial total | ≤ 500 KB | Lighthouse/DevTools, cache frio, perfil móvel (§4.2) |
+| LCP | ≤ 2,5 s | Lighthouse (lab); critério oficial é p75 em campo (web.dev) — sem coleta em campo (sem backend), logo **lab** |
+| INP | ≤ 200 ms | traço do DevTools/Playwright (lab) |
 | CLS | ≤ 0,1 | Lighthouse |
 | Resposta visual a filtros locais | ≤ 100 ms | `performance.mark/measure` em teste Playwright com catálogo completo |
+| RAM incremental, uso normal | ≤ 100 MB | §4.3 (app − linha de base do navegador) |
+| RAM incremental, consulta complexa | ≤ 150 MB | §4.3 |
+| CPU ociosa | ≈ 0 % | §4.4 (sem timers, polling ou trabalho contínuo) |
+| Cache descartável | ≤ 100 MB (inicial, configurável) | `navigator.storage.estimate()` + índice próprio (DATA_SCHEMA.md §7) |
 
 ## 2. Estratégias
-- Divisão de código por módulo (rota) e por painel; importações seletivas do React Spectrum S2.
-- Catálogo em shards estáticos (por geração/região), carregados sob demanda; índice leve inicial (id, nome, dex, geração).
-- Sprites sob demanda (lazy, tamanho fixo para evitar CLS, `decoding=async`); sem sprites no caminho crítico além do viewport.
-- Virtualização de grade/lista com acessibilidade preservada (APG, `aria-rowcount/posinset` quando aplicável, foco gerenciado).
-- Cache: PokéAPI e shards em Cache Storage/IndexedDB com versão; sem requisições duplicadas (dedupe em voo).
-- Filtros locais em índice pré-computado; trabalho pesado fora da thread principal se > 50 ms.
-- Processamento em massa em scripts de build determinísticos, nunca no cliente.
-- Evitar re-render: estado local, seletores, memoização justificada por medição.
+- Divisão de código por módulo (rota) e por painel; importações seletivas do React Spectrum S2; *tree shaking*.
+- Catálogo em shards estáticos (geração/região), carregados sob demanda; no início, só índice leve (id, nome, dex, geração). Nunca carregar o catálogo inteiro em memória sem necessidade: consultas leem shards sob demanda e os liberam (sem referências retidas).
+- Sprites estáticos leves, sob demanda (`loading=lazy`, `decoding=async`, dimensões fixas contra CLS); sem sprites no caminho crítico além do viewport; qualidade/estilo configuráveis.
+- Virtualização de grade/lista com acessibilidade preservada (APG; `aria-rowcount/rowindex` quando aplicável; foco gerenciado).
+- Atualizar uma entrada re-renderiza só essa entrada: estado normalizado por id, seletores, `memo` justificado por medição.
+- Sem polling, sem *timers* recorrentes, sem trabalho em segundo plano; requisições com dedupe em voo e cache versionado.
+- Filtros e checklists operam sobre índice local pré-computado e **não dependem da latência da PokéAPI** (a rede só enriquece, de forma assíncrona e opcional).
+- Trabalho > 50 ms vai para Web Worker ou é pré-computado em build; processamento em massa só em scripts de build determinísticos.
+- Liberação de recursos: cancelar `fetch` com `AbortController` ao desmontar, `URL.revokeObjectURL`, fechar conexões IndexedDB em `versionchange`, remover listeners/observers no desmonte.
+- Sem animações gratuitas nem efeitos complexos (respeitar `prefers-reduced-motion`).
 
-## 3. Validação
-- Orçamento de bundle verificado no CI/`npm run build` (falha acima do limite).
-- Lighthouse e Playwright em perfis desktop e móvel; registrar resultados em `docs/DECISIONS.md` ao primeiro marco.
-- Qualquer dependência nova: registrar custo em KB gzip e justificativa.
+## 3. Hospedagem gratuita (GitHub Pages)
+- Alvo: `https://<usuario>.github.io/<repo>/` (HTTPS fornecido), sem domínio próprio, servidor, backend ou hospedagem paga. Nada de repositório remoto ou publicação nesta etapa.
+- **Subdiretório**: `base` do Vite = `/<repo>/` (configurável por variável de ambiente/flag de build); URLs de assets, manifesto, `start_url`, `scope` e registro do Service Worker **relativos ao base**, nunca `/` absoluto. Roteamento por **hash** (D-010): nenhuma dependência de fallback 404/rewrites.
+- Publicação futura via GitHub Actions: fonte "GitHub Actions" em Settings → Pages; fluxo `npm ci` → `npm run build` → artefato `dist` → deploy de Pages (modelo na documentação do Vite). **Não criar o workflow agora**; fixar versões das *actions* por SHA ao criar. Publicar só com autorização.
+- **Origem compartilhada**: o `github.io` do usuário é uma origem única para todos os seus repositórios; cotas e *eviction* do navegador valem **por origem** (MDN). Logo: prefixo `pbl-` em todos os bancos IndexedDB e caches, escopo do SW restrito ao subcaminho, e nada de ler/limpar dados de outros prefixos.
+- Sem controle de cabeçalhos HTTP no Pages: sem COOP/COEP (inviabiliza `measureUserAgentSpecificMemory`), CSP só via `<meta>` (limitada); cache HTTP do Pages não é configurável → assets com hash no nome e versionamento via SW.
+- **Não verificado** (docs.github.com não consultada): limites de tamanho/banda/builds do Pages, e se Pages gratuito exige repositório público (conhecimento geral sugere que sim; confirmar antes de criar o repositório). Código público ≠ dados pessoais: o progresso fica só no navegador do usuário.
 
-## 4. Registro de medições
-| Data | Build | JS gzip | Transf. total | LCP | INP | CLS | Filtro | Notas |
-|---|---|---|---|---|---|---|---|---|
-| — | nenhuma | — | — | — | — | — | — | — |
+## 4. Procedimentos de avaliação (build de produção, reproduzíveis)
+Sempre sobre `npm run build` + `npm run preview` (nunca `vite dev`), mesmo `base` do deploy, navegador estável sem extensões, perfil limpo, máquina e versões registradas na tabela §6. Mediana de ≥ 5 execuções; anotar dispersão.
+
+### 4.1 Bundle
+Script do projeto (Node, sem dependência nova) lê `dist/` após o build, soma tamanhos brutos e gzip (`zlib`) dos chunks da entrada e dos preloads iniciais, lista os 10 maiores chunks e **falha o build acima de 200 KB gzip** de JS inicial. Para inspeção visual, ferramenta externa pontual (ex.: `npx` sem instalar no projeto) apenas sob demanda e registrada.
+### 4.2 Lighthouse e transferência
+Lighthouse (DevTools ou CLI via `npx`), perfis **móvel** (padrão, CPU/rede simulados) e **desktop**, cache frio e depois cache quente; relatórios JSON arquivados fora do repositório ou resumidos na tabela. Transferência inicial total = bytes transferidos até *load* + LCP, cache frio. A categoria PWA do Lighthouse foi, ao que se sabe, removida em versões recentes: **verificar a versão usada**; instalabilidade e manifesto checados em DevTools → Application.
+### 4.3 Memória (RAM)
+Distinguir **três grandezas**: (a) **consumo da aplicação** = heap JS e DOM da aba; (b) **consumo base do navegador** = processo do navegador, GPU, renderer vazio; (c) **armazenamento em disco** = IndexedDB/Cache (`storage.estimate()`), que **não** é RAM.
+Método: Chrome/Edge Task Manager (Shift+Esc) e DevTools Memory/Performance Monitor. Linha de base = aba em branco no mesmo perfil. **RAM incremental = (memória da aba do app) − (aba em branco)**, com heap JS reportado à parte. Cenários: **S1** abrir módulo e rolar a grade; **S2** filtros sucessivos com catálogo completo; **S3** sessão longa (≈ 2 h simuladas por script Playwright: navegação entre módulos, alterações de estado, filtros) com *GC* forçado antes de cada leitura — o heap deve estabilizar, sem crescimento monotônico; **S4** consulta complexa (ex.: Move Dex cruzando aprendizado × jogos × origem). Meta ≤ 100 MB em S1–S3 e ≤ 150 MB em S4. Valores variam por navegador/SO; não comparar entre navegadores sem repetir a linha de base.
+### 4.4 CPU ociosa
+Após carregar e 60 s sem interação: Performance panel sem tarefas longas nem *timers* recorrentes; CPU da aba ≈ 0 % no Task Manager; abas em segundo plano sem trabalho.
+### 4.5 Offline e PWA
+DevTools → Network → Offline e Playwright `context.setOffline(true)`: cada módulo abre e funciona com os dados baixados; dado ausente exibe aviso explícito. Instalar como PWA (janela independente), atualizar a versão com dados já no armazenamento e verificar que o progresso permanece intacto (teste de regressão obrigatório).
+### 4.6 Filtros
+Teste Playwright com catálogo completo: do evento de entrada ao próximo *paint* ≤ 100 ms (p95 de 30 repetições).
+
+## 5. Limitações técnicas conhecidas
+- Resultados de lab não equivalem a campo (p75 real). Sem backend, não há coleta de campo.
+- Persistência de armazenamento (`navigator.storage.persist()`) é um **pedido**; o navegador pode negar. Safari/iOS tem políticas próprias de limpeza de dados de sites; **comportamento exato não verificado** — o backup manual é a salvaguarda.
+- Cotas variam por navegador/dispositivo; `storage.estimate()` é aproximado (respostas opacas ocupam mais).
+- Progresso fica por navegador/dispositivo; sem sincronização, a única migração entre dispositivos é o backup exportado.
+
+## 6. Registro de medições
+| Data | Build | Ambiente (navegador/SO/versão) | JS gzip | Transf. total | LCP | INP | CLS | Filtro | RAM incr. S1–S4 | Notas |
+|---|---|---|---|---|---|---|---|---|---|---|
+| — | nenhuma | — | — | — | — | — | — | — | — | — |
+
+Dependência nova: registrar custo em KB gzip e justificativa em DECISIONS.md.

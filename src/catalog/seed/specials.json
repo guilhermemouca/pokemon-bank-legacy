@@ -1,0 +1,133 @@
+[
+  {
+    "id": "special:ash-greninja-shiny-registration",
+    "goalKind": "registration",
+    "category": "shiny-registration",
+    "subjectIds": [
+      "form:greninja:ash"
+    ],
+    "pathIds": [],
+    "registrationRuleIds": [
+      "regrule:shiny:ash-greninja"
+    ],
+    "availability": {
+      "status": "unknown",
+      "asOf": "2026-12-16",
+      "note": "Códigos e registro a confirmar"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:altissimo-bank-exclusives"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "special:battle-bond-greninja",
+    "goalKind": "specimen",
+    "category": "ability-form",
+    "subjectIds": [
+      "form:greninja:battle-bond",
+      "ability:battle-bond"
+    ],
+    "pathIds": [
+      "path:greninja-battle-bond:sun"
+    ],
+    "registrationRuleIds": [
+      "regrule:ability:battle-bond"
+    ],
+    "availability": {
+      "status": "conditional",
+      "asOf": "2026-12-16",
+      "note": "Depende de acesso já existente"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-greninja",
+        "src:altissimo-bank-exclusives"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "special:celebi-crystal-shiny",
+    "goalKind": "specimen",
+    "category": "shiny-specimen",
+    "subjectIds": [
+      "species:celebi"
+    ],
+    "requiresShiny": true,
+    "pathIds": [
+      "path:celebi:crystal-vc"
+    ],
+    "registrationRuleIds": [],
+    "availability": {
+      "status": "conditional",
+      "asOf": "2026-12-16",
+      "note": "Outras origens não satisfazem a mesma meta"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-celebi"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "special:pokeball-vivillon",
+    "goalKind": "specimen",
+    "category": "event-specimen",
+    "subjectIds": [
+      "form:vivillon:poke-ball"
+    ],
+    "window": {
+      "closesAt": "2027-02-26T01:59:00Z"
+    },
+    "pathIds": [
+      "path:vivillon-poke-ball:legends-za"
+    ],
+    "registrationRuleIds": [],
+    "availability": {
+      "status": "executable",
+      "asOf": "2026-12-16"
+    },
+    "evidence": {
+      "grade": "official",
+      "sources": [
+        "src:pokemon-vivillon-za"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "special:spinda",
+    "goalKind": "specimen",
+    "category": "restricted-species",
+    "subjectIds": [
+      "species:spinda"
+    ],
+    "pathIds": [
+      "path:spinda:omega-ruby",
+      "path:spinda:brilliant-diamond",
+      "path:spinda:shining-pearl",
+      "path:spinda:pokemon-go"
+    ],
+    "registrationRuleIds": [],
+    "availability": {
+      "status": "unknown",
+      "asOf": "2026-12-16",
+      "note": "Revisar compatibilidade atual antes de publicar"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-spinda",
+        "src:altissimo-bank-exclusives"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  }
+]

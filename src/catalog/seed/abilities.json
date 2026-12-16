@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ability:battle-bond",
+    "name": "Battle Bond",
+    "pokeapi": {
+      "resource": "ability",
+      "id": 210,
+      "name": "battle-bond"
+    },
+    "registrable": {
+      "missing": true,
+      "note": "registrabilidade e regra de registro a verificar"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "ability:embody-aspect",
+    "name": "Embody Aspect",
+    "registrable": {
+      "value": false,
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-home-pokedex"
+        ],
+        "verifiedAt": "2026-12-16",
+        "note": "Excluída da lista registrável descrita pela fonte."
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-home-pokedex"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "ability:neuroforce",
+    "name": "Neuroforce",
+    "pokeapi": {
+      "resource": "ability",
+      "id": 233,
+      "name": "neuroforce"
+    },
+    "registrable": {
+      "value": true,
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-home-pokedex"
+        ],
+        "verifiedAt": "2026-12-16",
+        "note": "Condicionado a Ultra Necrozma e registros correspondentes."
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "ability:shadow-tag",
+    "name": "Shadow Tag",
+    "pokeapi": {
+      "resource": "ability",
+      "id": 23,
+      "name": "shadow-tag"
+    },
+    "registrable": {
+      "value": true,
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-home-pokedex"
+        ],
+        "verifiedAt": "2026-12-16",
+        "note": "Registro indireto ao depositar Gengar (Mega Evolução)."
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  }
+]

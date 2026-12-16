@@ -1,0 +1,107 @@
+[
+  {
+    "id": "form:gengar:mega",
+    "speciesId": "species:gengar",
+    "kind": "mega",
+    "label": "Mega Gengar",
+    "pokeapi": {
+      "resource": "pokemon",
+      "id": 10038,
+      "name": "gengar-mega"
+    },
+    "relevantForLivingDex": {
+      "missing": true
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "form:greninja:ash",
+    "speciesId": "species:greninja",
+    "kind": "special",
+    "label": "Ash-Greninja",
+    "pokeapi": {
+      "resource": "pokemon",
+      "id": 10117,
+      "name": "greninja-ash"
+    },
+    "relevantForLivingDex": {
+      "missing": true,
+      "note": "relevância para a Origin Living Dex não verificada"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "form:greninja:battle-bond",
+    "speciesId": "species:greninja",
+    "kind": "ability-bound",
+    "label": "Greninja (Battle Bond)",
+    "pokeapi": {
+      "resource": "pokemon",
+      "id": 10116,
+      "name": "greninja-battle-bond"
+    },
+    "relevantForLivingDex": {
+      "missing": true,
+      "note": "relevância para a Origin Living Dex não verificada"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi",
+        "src:bulbapedia-greninja"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "form:necrozma:ultra",
+    "speciesId": "species:necrozma",
+    "kind": "special",
+    "label": "Ultra Necrozma",
+    "pokeapi": {
+      "resource": "pokemon",
+      "id": 10157,
+      "name": "necrozma-ultra"
+    },
+    "relevantForLivingDex": {
+      "missing": true
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:pokeapi"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "form:vivillon:poke-ball",
+    "speciesId": "species:vivillon",
+    "kind": "cosmetic",
+    "label": "Vivillon (padrão Poké Ball)",
+    "relevantForLivingDex": {
+      "missing": true,
+      "note": "forma sem referência verificada na PokéAPI"
+    },
+    "evidence": {
+      "grade": "official",
+      "sources": [
+        "src:pokemon-vivillon-za"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Existência anunciada oficialmente (S9); conteúdo da página não relido nesta tarefa."
+    }
+  }
+]

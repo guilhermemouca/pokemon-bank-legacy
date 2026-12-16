@@ -1,0 +1,295 @@
+[
+  {
+    "id": "rule:bank-to-home",
+    "from": "service:bank",
+    "to": "service:home",
+    "conditions": [],
+    "metadataChanges": [],
+    "bankDependency": "required",
+    "closesAt": "2027-02-26T03:00:00Z",
+    "evidence": {
+      "grade": "official",
+      "sources": [
+        "src:nintendo-us-bank-eos",
+        "src:pokemon-support-bank-home",
+        "src:nintendo-br-bank-eos",
+        "src:pokemon-bank-eos-utc"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Transferência Bank → HOME encerra em 2027-02-26T03:00:00Z (25/02 19:00 PST; 26/02 00h em Brasília). Não infere encerramento do Transporter nem destino dos Pokémon remanescentes."
+    }
+  },
+  {
+    "id": "rule:brilliant-diamond-to-home",
+    "from": "game:brilliant-diamond",
+    "to": "service:home",
+    "conditions": [
+      {
+        "kind": "species-blocked",
+        "speciesIds": [
+          "species:spinda"
+        ],
+        "reason": "Spinda de BDSP não sai desses jogos (bug do padrão de manchas)"
+      }
+    ],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-spinda",
+        "src:bulbapedia-origin-mark"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Só a restrição de Spinda está verificada; a regra não afirma elegibilidade de outras espécies além do declarado. Nincada tem a mesma restrição (fora do catálogo)."
+    }
+  },
+  {
+    "id": "rule:pokemon-go-to-home",
+    "from": "game:pokemon-go",
+    "to": "service:home",
+    "conditions": [
+      {
+        "kind": "species-blocked",
+        "speciesIds": [
+          "species:spinda"
+        ],
+        "reason": "Spinda não é transferível do Pokémon GO"
+      }
+    ],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-spinda",
+        "src:bulbapedia-origin-mark"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Compatibilidade atual a revisar antes de publicação."
+    }
+  },
+  {
+    "id": "rule:shining-pearl-to-home",
+    "from": "game:shining-pearl",
+    "to": "service:home",
+    "conditions": [
+      {
+        "kind": "species-blocked",
+        "speciesIds": [
+          "species:spinda"
+        ],
+        "reason": "Spinda de BDSP não sai desses jogos (bug do padrão de manchas)"
+      }
+    ],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-spinda",
+        "src:bulbapedia-origin-mark"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Só a restrição de Spinda está verificada; a regra não afirma elegibilidade de outras espécies além do declarado. Nincada tem a mesma restrição (fora do catálogo)."
+    }
+  },
+  {
+    "id": "rule:sun-moon-demo-to-sun",
+    "from": "game:sun-moon-demo",
+    "to": "game:sun",
+    "conditions": [
+      {
+        "kind": "species-only",
+        "speciesIds": [
+          "species:greninja"
+        ]
+      },
+      {
+        "kind": "fact",
+        "key": "hasDemoSaveData",
+        "equals": true,
+        "reason": "Exige dados salvos da demo (acesso existente)"
+      }
+    ],
+    "metadataChanges": [
+      {
+        "kind": "note",
+        "text": "Origem registrada não verificada (hipótese: jogo receptor)."
+      }
+    ],
+    "bankDependency": "none",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-greninja"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Apenas Sun modelado; Moon análogo a verificar."
+    }
+  },
+  {
+    "id": "rule:sun-to-bank",
+    "from": "game:sun",
+    "to": "service:bank",
+    "conditions": [],
+    "metadataChanges": [],
+    "bankDependency": "required",
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Depósito Gen VII → Bank não verificado nesta tarefa; resultado deve ser nao-verificado."
+    }
+  },
+  {
+    "id": "rule:time-capsule-crystal-vc-to-red-vc",
+    "from": "game:crystal-vc",
+    "to": "game:red-vc",
+    "via": "service:time-capsule",
+    "conditions": [
+      {
+        "kind": "species-only",
+        "speciesIds": [
+          "species:caterpie"
+        ]
+      },
+      {
+        "kind": "fact",
+        "key": "knowsGenIIMove",
+        "equals": false,
+        "reason": "Nenhum Pokémon da party pode conhecer movimento de Gen II"
+      },
+      {
+        "kind": "fact",
+        "key": "holdsMail",
+        "equals": false,
+        "reason": "Pokémon com Mail não pode ser trocado"
+      },
+      {
+        "kind": "fact",
+        "key": "partyHasGenIIOnly",
+        "equals": false,
+        "reason": "Sem Pokémon/Ovos exclusivos de Gen II na party"
+      }
+    ],
+    "metadataChanges": [
+      {
+        "kind": "held-item-removed"
+      },
+      {
+        "kind": "note",
+        "text": "A captura em Crystal VC deixa de valer como origem; só Red VC é registrado ao sair pelo Transporter."
+      }
+    ],
+    "bankDependency": "none",
+    "evidence": {
+      "grade": "corroborated",
+      "sources": [
+        "src:bulbapedia-time-capsule",
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Escopo restrito a Caterpie (princípio: regra vale só para as condições declaradas). Restrições Gen I/II corroboradas; comportamento do item segurado de Gen II → Gen I não verificado."
+    }
+  },
+  {
+    "id": "rule:transporter-crystal-vc-to-bank",
+    "from": "game:crystal-vc",
+    "to": "service:bank",
+    "via": "service:poke-transporter",
+    "conditions": [
+      {
+        "kind": "fact",
+        "key": "isEgg",
+        "equals": false,
+        "reason": "Ovos nunca são transportados"
+      },
+      {
+        "kind": "fact",
+        "key": "holdsItem",
+        "equals": false,
+        "reason": "Pokémon com item segurado não é transportado (Gen II)"
+      },
+      {
+        "kind": "fact",
+        "key": "mewLegitDistribution",
+        "equals": true,
+        "reason": "Mew só é transportado se for a distribuição legítima (OT/ID verificados)",
+        "appliesTo": [
+          "species:mew"
+        ]
+      },
+      {
+        "kind": "min-level",
+        "level": 30,
+        "reason": "Celebi de Crystal VC exige nível mínimo 30 no Transporter",
+        "appliesTo": [
+          "species:celebi"
+        ]
+      }
+    ],
+    "metadataChanges": [
+      {
+        "kind": "recorded-origin",
+        "gameId": "from"
+      },
+      {
+        "kind": "origin-mark",
+        "markId": "game-boy"
+      }
+    ],
+    "bankDependency": "required",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-poke-transporter",
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Item segurado corroborado por Smogon; atribuição de origem e nível do Celebi só Bulbapedia."
+    }
+  },
+  {
+    "id": "rule:transporter-red-vc-to-bank",
+    "from": "game:red-vc",
+    "to": "service:bank",
+    "via": "service:poke-transporter",
+    "conditions": [
+      {
+        "kind": "fact",
+        "key": "isEgg",
+        "equals": false,
+        "reason": "Ovos nunca são transportados"
+      },
+      {
+        "kind": "fact",
+        "key": "mewLegitDistribution",
+        "equals": true,
+        "reason": "Mew só é transportado se for a distribuição legítima (OT/ID verificados)",
+        "appliesTo": [
+          "species:mew"
+        ]
+      }
+    ],
+    "metadataChanges": [
+      {
+        "kind": "recorded-origin",
+        "gameId": "from"
+      },
+      {
+        "kind": "origin-mark",
+        "markId": "game-boy"
+      }
+    ],
+    "bankDependency": "required",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-poke-transporter",
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Atribuição do jogo de origem = jogo VC de saída: só fontes Bulbapedia (sem 2ª fonte independente)."
+    }
+  }
+]

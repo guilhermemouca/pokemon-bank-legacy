@@ -30,8 +30,8 @@ Regras de escopo:
 - Não existem módulos independentes de Living Dex convencional nem de Origin Mark Living Dex.
 
 Casos de referência obrigatórios (critérios de aceitação de dados, não de código):
-- **Caterpie / Crystal VC → Time Capsule → Gen I**: tratar o comportamento descrito no requisito como **Hipótese** até verificação; documentar restrições e fontes; não generalizar para outras gerações. Ver ORIGIN_RULES.md §6.1.
-- **Mew**: permitir selecionar origens alternativas por geração e versão; classificar cada opção como evento histórico, método disponível atualmente ou impossível; não presumir encontros regulares em FireRed/LeafGreen. Ver ORIGIN_RULES.md §6.2.
+- **Caterpie / Crystal VC → Time Capsule → Gen I**: tratar o comportamento descrito no requisito como **Hipótese** até verificação; documentar restrições e fontes; não generalizar para outras gerações. Ver ORIGIN_RULES.md §8.1.
+- **Mew**: permitir selecionar origens alternativas por geração e versão; classificar cada opção como evento histórico, método disponível atualmente ou impossível; não presumir encontros regulares em FireRed/LeafGreen. Ver ORIGIN_RULES.md §8.2.
 
 ### 1.2 HOME Challenges
 - RF-HC-01 Checklist das conquistas reais do HOME com nome oficial, requisitos, recompensas, níveis, progresso, jogos e origens exigidas.
@@ -60,7 +60,18 @@ Ribbons e combinações de Poké Balls: extensões futuras, fora da prioridade d
 - RF-TR-04 Tarefas pessoais e anotações.
 - RF-TR-05 Planejamento de capturas por jogo e localização.
 - RF-TR-06 Identificar capturas que contribuem para múltiplos objetivos.
-- RF-TR-07 Backup e restauração dos dados pessoais (arquivo local, sem backend).
+- RF-TR-07 Exportação, importação e restauração de backups dos dados pessoais (arquivo local, sem backend); restauração valida versão/esquema e pede confirmação.
+
+## 2.1 Distribuição, PWA e offline (Tarefa 002-B)
+Não altera o escopo dos cinco módulos. Detalhes técnicos: PERFORMANCE.md §3–5, DATA_SCHEMA.md §7.
+- RF-PWA-01 Funcionar como website convencional **e** como PWA instalável (Web App Manifest + Service Worker), em janela independente quando instalada, em computadores e dispositivos móveis.
+- RF-PWA-02 Hospedagem estática gratuita (GitHub Pages, `github.io`, HTTPS, subdiretório); sem domínio próprio, servidor, backend, Electron, Tauri ou wrappers; sem Node.js, Claude Code ou servidor local após a publicação.
+- RF-OFF-01 Os cinco módulos funcionam offline mediante disponibilidade dos dados locais correspondentes.
+- RF-OFF-02 Download **seletivo** de catálogos, sprites e informações de obtenção.
+- RF-OFF-03 Informar claramente o que não está disponível offline (por seção/entrada), sem falhas silenciosas.
+- RF-OFF-04 Progresso pessoal isolado do cache descartável; atualizações, migrações e limpeza de cache nunca o apagam. Solicitar armazenamento persistente quando suportado.
+- RF-OFF-05 Sem sincronização remota nem autenticação nesta fase.
+- RF-CFG-01 Configurações: qualidade e estilo dos sprites (conforme disponibilidade); download seletivo offline; armazenamento utilizado (progresso, pacotes offline, cache descartável); limite do cache descartável (padrão 100 MB); limpar cache sem perda de progresso; exportar/restaurar backup; estado da persistência.
 
 ## 3. Estados de progresso
 `pendente` → `planejado` → `obtido` → `transferido` → `registro confirmado`.
@@ -69,7 +80,7 @@ Ribbons e combinações de Poké Balls: extensões futuras, fora da prioridade d
 - Definição formal e invariantes: DATA_SCHEMA.md §5.
 
 ## 4. Fora de escopo
-Backend, contas, sincronização em nuvem, serviços pagos, Living Dex convencional e Origin Mark Living Dex como módulos independentes, Ribbons e combinações de Poké Balls (futuro).
+Backend, contas, sincronização em nuvem, serviços pagos, Electron/Tauri/wrappers nativos, Living Dex convencional e Origin Mark Living Dex como módulos independentes, Ribbons e combinações de Poké Balls (futuro).
 
 ## 5. Perguntas em aberto
 Registradas em DECISIONS.md (seção "Pendências").

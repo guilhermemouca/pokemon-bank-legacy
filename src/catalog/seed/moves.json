@@ -1,0 +1,148 @@
+[
+  {
+    "id": "move:assist",
+    "name": "Assist",
+    "pokeapi": {
+      "resource": "move",
+      "id": 274,
+      "name": "assist"
+    },
+    "generation": 3,
+    "registrable": {
+      "missing": true,
+      "note": "registrabilidade no HOME a verificar"
+    },
+    "bankCandidate": {
+      "value": true,
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:altissimo-bank-exclusives"
+        ],
+        "verifiedAt": "2026-12-16",
+        "note": "Lista de trabalho; não afirma exclusividade permanente."
+      }
+    }
+  },
+  {
+    "id": "move:flame-burst",
+    "name": "Flame Burst",
+    "pokeapi": {
+      "resource": "move",
+      "id": 481,
+      "name": "flame-burst"
+    },
+    "generation": 5,
+    "registrable": {
+      "missing": true
+    },
+    "bankCandidate": {
+      "missing": true,
+      "note": "rota alternativa por FRLG Switch a testar"
+    },
+    "note": "Rota FRLG Switch a testar; espécies e níveis não verificados."
+  },
+  {
+    "id": "move:frustration",
+    "name": "Frustration",
+    "pokeapi": {
+      "resource": "move",
+      "id": 218,
+      "name": "frustration"
+    },
+    "generation": 2,
+    "registrable": {
+      "missing": true,
+      "note": "registrabilidade no HOME a verificar"
+    },
+    "bankCandidate": {
+      "value": true,
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:altissimo-bank-exclusives"
+        ],
+        "verifiedAt": "2026-12-16",
+        "note": "Lista de trabalho; não afirma exclusividade permanente."
+      }
+    }
+  },
+  {
+    "id": "move:nightmare",
+    "name": "Nightmare",
+    "pokeapi": {
+      "resource": "move",
+      "id": 171,
+      "name": "nightmare"
+    },
+    "generation": 2,
+    "registrable": {
+      "missing": true
+    },
+    "bankCandidate": {
+      "missing": true,
+      "note": "rota alternativa por GO a testar"
+    },
+    "note": "Rota GO a testar; espécies e níveis não verificados."
+  },
+  {
+    "id": "move:pursuit",
+    "name": "Pursuit",
+    "pokeapi": {
+      "resource": "move",
+      "id": 228,
+      "name": "pursuit"
+    },
+    "generation": 2,
+    "registrable": {
+      "missing": true
+    },
+    "bankCandidate": {
+      "missing": true,
+      "note": "rota alternativa por FRLG Switch a testar"
+    },
+    "note": "Rota FRLG Switch a testar (movimento atribuído na transferência); espécies e níveis não verificados."
+  },
+  {
+    "id": "move:refresh",
+    "name": "Refresh",
+    "pokeapi": {
+      "resource": "move",
+      "id": 287,
+      "name": "refresh"
+    },
+    "generation": 3,
+    "registrable": {
+      "missing": true
+    },
+    "bankCandidate": {
+      "missing": true,
+      "note": "rota alternativa por GO a testar"
+    },
+    "note": "Rota GO a testar; espécies e níveis não verificados."
+  },
+  {
+    "id": "move:struggle",
+    "name": "Struggle",
+    "pokeapi": {
+      "resource": "move",
+      "id": 165,
+      "name": "struggle"
+    },
+    "generation": 1,
+    "registrable": {
+      "value": false,
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-home-pokedex"
+        ],
+        "verifiedAt": "2026-12-16",
+        "note": "Categoria não registrável descrita pela fonte."
+      }
+    },
+    "bankCandidate": {
+      "missing": true
+    }
+  }
+]

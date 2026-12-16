@@ -1,0 +1,15 @@
+[
+  {
+    "id": "action:bank-to-home-transfer",
+    "label": "Transferir Pokémon do Bank ao HOME",
+    "deadline": "2027-02-26T03:00:00Z",
+    "evidence": {
+      "grade": "official",
+      "sources": [
+        "src:nintendo-us-bank-eos",
+        "src:pokemon-support-bank-home"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  }
+]

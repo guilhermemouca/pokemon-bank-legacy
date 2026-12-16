@@ -1,0 +1,123 @@
+[
+  {
+    "id": "regrule:ability:battle-bond",
+    "kind": "ability",
+    "subjectId": "ability:battle-bond",
+    "indirectVia": [],
+    "requirement": {
+      "kind": "unverified",
+      "text": "Critério de registro de Battle Bond ainda não verificado (inclui a mudança de Battle Bond na Gen IX)"
+    },
+    "requiresPossession": {
+      "missing": true
+    },
+    "requiresBank": {
+      "missing": true
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [
+        "src:altissimo-bank-exclusives"
+      ]
+    }
+  },
+  {
+    "id": "regrule:ability:neuroforce",
+    "kind": "ability",
+    "subjectId": "ability:neuroforce",
+    "indirectVia": [],
+    "requirement": {
+      "kind": "all",
+      "items": [
+        {
+          "kind": "registered",
+          "subjectId": "form:necrozma:ultra"
+        },
+        {
+          "kind": "registered",
+          "subjectId": "species:necrozma"
+        },
+        {
+          "kind": "any",
+          "items": [
+            {
+              "kind": "registered",
+              "subjectId": "species:solgaleo"
+            },
+            {
+              "kind": "registered",
+              "subjectId": "species:lunala"
+            }
+          ]
+        }
+      ]
+    },
+    "requiresPossession": {
+      "missing": true
+    },
+    "requiresBank": {
+      "missing": true
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-home-pokedex"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Leitura do requisito combinado conforme a pesquisa inicial; conferir texto exato."
+    }
+  },
+  {
+    "id": "regrule:ability:shadow-tag",
+    "kind": "ability",
+    "subjectId": "ability:shadow-tag",
+    "indirectVia": [
+      {
+        "kind": "mega-evolution",
+        "viaSubjectId": "species:gengar",
+        "description": "Depositar Gengar no HOME registra Shadow Tag por Mega Evolução"
+      }
+    ],
+    "requiresPossession": {
+      "missing": true
+    },
+    "requiresBank": {
+      "missing": true
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-home-pokedex"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "regrule:shiny:ash-greninja",
+    "kind": "shiny-registration",
+    "subjectId": "form:greninja:ash",
+    "indirectVia": [],
+    "requiresPossession": {
+      "value": false,
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:altissimo-bank-exclusives"
+        ],
+        "verifiedAt": "2026-12-16",
+        "note": "Registro shiny via QR/Bank sem criar exemplar; confirmar códigos e registro no HOME individualmente."
+      }
+    },
+    "requiresBank": {
+      "missing": true,
+      "note": "dependência do Bank a verificar"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:altissimo-bank-exclusives"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  }
+]

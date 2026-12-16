@@ -1,0 +1,51 @@
+[
+  {
+    "id": "service:bank",
+    "kind": "bank",
+    "name": "Pokémon Bank",
+    "evidence": {
+      "grade": "official",
+      "sources": [
+        "src:nintendo-us-bank-eos"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "service:home",
+    "kind": "home",
+    "name": "Pokémon HOME",
+    "evidence": {
+      "grade": "official",
+      "sources": [
+        "src:nintendo-home-history"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "service:poke-transporter",
+    "kind": "transporter",
+    "name": "Poké Transporter",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-poke-transporter"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "service:time-capsule",
+    "kind": "time-capsule",
+    "name": "Time Capsule (Virtual Console)",
+    "evidence": {
+      "grade": "corroborated",
+      "sources": [
+        "src:bulbapedia-time-capsule",
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  }
+]

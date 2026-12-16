@@ -1,0 +1,110 @@
+[
+  {
+    "id": "challenge:wip:bank-to-home-transfer",
+    "workingLabel": "Realizar a transferência do Bank",
+    "officialName": {
+      "missing": true,
+      "note": "nome oficial não verificado"
+    },
+    "requirement": {
+      "kind": "action",
+      "actionId": "action:bank-to-home-transfer"
+    },
+    "status": {
+      "missing": true,
+      "note": "pode estar oculto"
+    },
+    "bankAffected": {
+      "value": "required",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:serebii-home-challenges"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [
+        "src:serebii-home-challenges"
+      ],
+      "note": "Nome, requisitos e status a conferir em fonte oficial ou no aplicativo."
+    }
+  },
+  {
+    "id": "challenge:wip:diancie-xy",
+    "workingLabel": "Diancie de X/Y",
+    "officialName": {
+      "missing": true,
+      "note": "nome oficial não verificado"
+    },
+    "requirement": {
+      "kind": "registered",
+      "subjectId": "species:diancie",
+      "originGameIds": [
+        "game:x",
+        "game:y"
+      ]
+    },
+    "status": {
+      "missing": true,
+      "note": "pode estar oculto"
+    },
+    "bankAffected": {
+      "missing": true,
+      "note": "dependência do Bank a verificar"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [
+        "src:serebii-home-challenges"
+      ],
+      "note": "Nome, requisitos e status a conferir em fonte oficial ou no aplicativo."
+    }
+  },
+  {
+    "id": "challenge:wip:eevee-litwick-transporter",
+    "workingLabel": "Registrar Eevee e Litwick via Transporter",
+    "officialName": {
+      "missing": true,
+      "note": "nome oficial não verificado"
+    },
+    "requirement": {
+      "kind": "all",
+      "items": [
+        {
+          "kind": "registered",
+          "subjectId": "species:eevee",
+          "viaServiceId": "service:poke-transporter"
+        },
+        {
+          "kind": "registered",
+          "subjectId": "species:litwick",
+          "viaServiceId": "service:poke-transporter"
+        }
+      ]
+    },
+    "status": {
+      "missing": true,
+      "note": "pode estar oculto"
+    },
+    "bankAffected": {
+      "value": "required",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:serebii-home-challenges"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [
+        "src:serebii-home-challenges"
+      ],
+      "note": "Nome, requisitos e status a conferir em fonte oficial ou no aplicativo."
+    }
+  }
+]

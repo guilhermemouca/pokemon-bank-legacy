@@ -1,6 +1,6 @@
 # DATA_SOURCES — Fontes, verificações e conflitos
 
-Nenhuma fonte foi consultada nem verificada na Tarefa 001: **todas as entradas abaixo estão "não verificadas"** (acesso, conteúdo e termos de uso pendentes).
+Tarefa 001: nenhuma fonte consultada. Tarefa 002 (2026-12-16): consultadas as fontes com data na última coluna; termos de uso/licença **ainda não verificados**. Bulbapedia bloqueia busca automatizada (HTTP 403); lida via navegador do app, por página, sem cópia em massa.
 
 ## 1. Hierarquia de confiança
 1. Oficial (Nintendo, The Pokémon Company, Game Freak, suporte oficial HOME/Bank).
@@ -18,6 +18,19 @@ Nenhuma fonte foi consultada nem verificada na Tarefa 001: **todas as entradas a
 | S-BULBA | Bulbapedia | https://bulbapedia.bulbagarden.net/ | mecânicas, origens, transferências | comunitária (wiki; licença própria) | a verificar (conteúdo CC; atribuição) | — |
 | S-PKMNDB | PokémonDB | https://pokemondb.net/ | apoio (locais, movimentos) | comunitária | a verificar | — |
 | S-ALTISSIMO | Bank exclusives | https://altissimo1.github.io/General/bank-exclusives.html | lista de exclusividades do Bank | comunitária | a verificar | — |
+| S-NSUPPORT-US | Nintendo Support (EUA) — Pokémon Bank End of Service | https://en-americas-support.nintendo.com/app/answers/detail/a_id/61543/p/172 | data de encerramento do Bank | oficial | n/v | 2026-12-16 |
+| S-PKSUPPORT | Pokémon Support — Pokémon Bank and Pokémon HOME (atual. 2026-08-18) | https://support.pokemon.com/hc/en-us/articles/52629477077012-Pok%C3%A9mon-Bank-and-Pok%C3%A9mon-HOME | encerramento, Bank→HOME | oficial | n/v | 2026-12-16 |
+| S-POKEMONCOM-BANK | Pokemon.com — página Pokémon Bank | https://www.pokemon.com/us/pokemon-video-games/pokemon-bank | encerramento; Bank indisponível p/ download | oficial | n/v | 2026-12-16 |
+| B-GOO | Bulbapedia — Game of origin | https://bulbapedia.bulbagarden.net/wiki/Game_of_origin | origem registrada; IDs; met location | comunitária | CC BY-NC-SA 2.5 (rodapé); atribuição | 2026-12-16 |
+| B-MARK | Bulbapedia — Origin mark | https://bulbapedia.bulbagarden.net/wiki/Origin_mark | marcas e elegibilidade | comunitária | idem | 2026-12-16 (leitura parcial: texto truncado após a marca Scarlet/Violet) |
+| B-TC | Bulbapedia — Time Capsule | https://bulbapedia.bulbagarden.net/wiki/Time_Capsule | restrições Gen I↔II | comunitária | idem | 2026-12-16 |
+| B-TRANSP | Bulbapedia — Poké Transporter | https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9_Transporter | regras do Transporter | comunitária | idem | 2026-12-16 (lida até "From Generation I and II"; resto não lido) |
+| B-VC | Bulbapedia — Virtual Console | https://bulbapedia.bulbagarden.net/wiki/Virtual_Console | diferenças VC | comunitária | idem | 2026-12-16 |
+| B-MEW, B-CELEBI, B-SPINDA, B-GRENINJA | Bulbapedia — páginas das espécies | https://bulbapedia.bulbagarden.net/wiki/Mew_(Pok%C3%A9mon) (e análogas) | casos obrigatórios | comunitária | idem | 2026-12-16 (só trechos; tabelas de eventos ocultas não lidas; página "Ash-Greninja (Pokémon)" não existe) |
+| S-GEMATSU | Gematsu — fim do Bank e FRLG no HOME | https://www.gematsu.com/2026/08/pokemon-bank-to-end-service-on-february-26-2027-pokemon-home-to-add-pokemon-firered-and-leafgreen-version-support-in-october | anúncio; FRLG no HOME | secundária (imprensa) | n/v | 2026-12-16 (só resumo de busca) |
+
+### 2.1 Mapa da pesquisa inicial (`BANK_RESEARCH_SEED.md`) → fontes do catálogo (`src:`)
+S1 `nintendo-br-bank-eos` · S2 `pokemon-bank-eos-utc` · S3 `nintendo-home-history` · S4 `bulbapedia-*` (game-of-origin, poke-transporter, time-capsule, virtual-console) · S5 `smogon-transfer-guide` · S6 `altissimo-bank-exclusives` · S7 `serebii-home-challenges` · S8 `bulbapedia-home-pokedex` · S9 `pokemon-vivillon-za` · S10 `pokemon-go-tour-alola` · S11 `pokemon-support-move-changes` · S12 `pokemon-sm-demo-notice` · S14 `pokeapi`. S13 (limites do GitHub Pages) é de infraestrutura, não do catálogo. Fontes lidas na Tarefa 002 mantêm os IDs `src:nintendo-us-bank-eos` e `src:pokemon-support-bank-home`. Na Tarefa 003 foram conferidos diretamente: PokéAPI (IDs, gerações, `main_region`) e Smogon Transfer Guide. S1, S2, S9–S12 e S3 constam como citados pela pesquisa inicial e **não foram relidos**; o campo `note` de cada fonte registra isso.
 
 ## 3. Regras de uso
 - Registrar para cada fato: fonte, data de verificação, conflito, incerteza (ver `Evidence` em DATA_SCHEMA.md).
@@ -26,15 +39,19 @@ Nenhuma fonte foi consultada nem verificada na Tarefa 001: **todas as entradas a
 - Dados de PokéAPI não definem origem registrada, rotas de transferência nem registrabilidade no HOME; esses vêm do catálogo complementar.
 
 ## 4. Verificações pendentes (prioridade)
-1. Comunicado oficial sobre o encerramento do Bank (data, o que muda, rotas Poké Transporter/HOME).
+1. Encerramento do Bank: data/hora confirmadas (T002). Pendente: destino dos Pokémon no Bank após a data; fim do Poké Transporter; texto integral do anúncio no Pokemon.com (FRLG no HOME, out/2026).
 2. Regras oficiais de transferência Bank/Transporter/HOME e alterações de metadados.
-3. Mecânica Time Capsule + Virtual Console + Poké Transporter (caso Caterpie) — ORIGIN_RULES.md §6.1.
-4. Origens de Mew por geração/versão — ORIGIN_RULES.md §6.2.
+3. Caterpie/Time Capsule/Transporter: **hipótese forte (uma só fonte comunitária)** — ORIGIN_RULES.md §8.1; falta 2ª fonte independente.
+4. Origens de Mew por geração/versão — ORIGIN_RULES.md §8.2; eventos ocultos na fonte não lidos.
 5. Lista oficial de HOME Challenges.
 6. Registrabilidade de movimentos e habilidades no HOME.
 7. Termos de uso da PokéAPI, Bulbapedia e demais fontes.
 
+## 4.1 Pendências acrescentadas na Tarefa 003
+- Texto integral de S1/S2/S9–S12 (não relidos); Serebii (nomes oficiais, status oculto/ativo dos desafios); Altissimo (exclusividades e registros shiny via QR); termos de uso das fontes comunitárias antes da importação em massa.
+- Os 25 movimentos restantes da lista de trabalho de S6 (apenas Assist e Frustration entram no seed) e testes das rotas FRLG Switch/GO para Pursuit, Flame Burst, Nightmare e Refresh.
+
 ## 5. Registro de conflitos
 | Data | Assunto | Fonte A | Fonte B | Resolução |
 |---|---|---|---|---|
-| — | nenhum registrado | — | — | — |
+| 2026-12-16 | Data de fim do Bank | Oficial EUA: qui 2027-02-25 19:00 PST (= 02-26 03:00 UTC = 12:00 JST) | Gematsu/Bulbapedia: "26 fev" (sem fuso); Notebookcheck: 27 fev; Pokemon.com BR: 27 fev (**relatado por busca, não lido**) | Adotar A (oficial, com fuso); "26 fev" equivale em JST/UTC; "27 fev" não confirmado — **P** |

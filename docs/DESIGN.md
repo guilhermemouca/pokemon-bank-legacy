@@ -35,6 +35,10 @@ Cada critério é testável (automático = A, manual = M).
 | D-14 | Tarefas frequentes em ≤ 2 interações a partir da coleção (ex.: marcar estado; trocar origem) | ISO 9241-11 (eficiência) | M |
 | D-15 | Atalhos de teclado não conflitam com tecnologias assistivas e são descobertáveis | Nielsen 7; WCAG 2.1.4 | M |
 
+| D-16 | Indicar de forma textual o estado offline e o que não está disponível offline (por seção); nunca falha silenciosa | Nielsen 1, 9; WCAG 4.1.3 | M |
+| D-17 | Tela de Configurações com armazenamento (progresso, pacotes offline, cache), limite, limpar cache (declara que o progresso não é afetado), backup e persistência; ações destrutivas com confirmação | Nielsen 3, 5; WCAG 3.3 | M |
+| D-18 | Convite de instalação e aviso de nova versão não intrusivos, dispensáveis e acessíveis (não roubam foco) | WCAG 2.2.1, 4.1.3 | M |
+
 ## 5. Estados de evidência na UI
 `Confirmado`, `Hipótese`, `Ausente`, `Conflitante` com rótulo textual + ícone/StatusLight; fonte acessível em ≤ 1 interação.
 
