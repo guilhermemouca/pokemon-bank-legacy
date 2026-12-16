@@ -58,3 +58,6 @@ S1 `nintendo-br-bank-eos` · S2 `pokemon-bank-eos-utc` · S3 `nintendo-home-hist
 
 ## 6. Fonte importada: PokéAPI CSV (Tarefa 004)
 `src:pokeapi-csv` — `github.com/PokeAPI/pokeapi`, `data/v2/csv`, revisão `8ad646541e6b13fd4a51734ea7444bfd4da224be` (2026-12-13), BSD-3-Clause © 2013–2023 Paul Hallett e colaboradores; marcas Nintendo/TPC. Hashes: `scripts/import/source.lock.json`; atribuição em `public/data/v1/manifest.json`. Qualidade: dados gerais importados; **não** evidência de transferência ou registro no HOME. Sprites: `PokeAPI/sprites` rev. `d7b009d97244ac1454f6ef44ed808ad5b9f8edab`; só referências (arte protegida por direitos da TPC). Lacunas conhecidas: sem encontros de Gen IX (SV, Z-A); Spinda/Mew sem encontros convencionais em várias gerações. Cobertura: `docs/COVERAGE.md` (gerado).
+
+## 7. Fontes não acessadas na Tarefa 006
+Bulbapedia (Gender differences; Pokédex do HOME) retornou HTTP 403 a clientes automatizados: **nada foi verificado contra ela**. pokepc.net foi lido parcialmente; só os pontos citados em DECISIONS D-021 foram usados. A classificação de formas em `src/catalog/boxspec.ts` permanece curada e a revisar manualmente (armazenabilidade no HOME: hipótese).

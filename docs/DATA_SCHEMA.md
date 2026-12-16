@@ -91,3 +91,9 @@ Regras:
 
 ## 8. Dados importados (Tarefa 004)
 Camada separada do catálogo complementar, em `public/data/v1/` (gerada, reproduzível): `manifest.json` (fonte, hashes, contagens, bytes/gzip/sha256), `core.json`, `index.json` (colunas+linhas), `species/sNN.json`, `encounters/gN.json`, `learnsets/gN.json`, `moves|abilities|locations|sprites.json`, `origins/sNN.json` (candidatos, colunas declaradas), `coverage.json`. IDs de espécie: `species:<identificador PokéAPI>`. Catálogo complementar ganhou `ruleTemplates` (`ruletpl:`), `TransferRule.scope` (`generic|case`) e a condição `intro-generation`. Progresso pessoal não é lido nem escrito pela importação.
+
+## 9. Objetivos por forma e esquema v2 (Tarefa 006)
+- `meta.schemaVersion` = 2: mudança só de versão (registros intocados; ver D-021). Subjects aceitos: `species:<id>` e `form:<espécie>:<forma>`; sexo = forma `female`. Goal id: `goal:old-<espécie>[:<forma>]`.
+- Um objetivo existe por chave única; aparecer em duas caixas (alias) não cria objetivo nem progresso extra. Progresso por espécie/forma/origem/preenchimento/cobertura é derivado dos objetivos, nunca armazenado duplicado.
+- O layout das caixas é derivado (não persistido): plano do usuário, não leitura do HOME. Preferências persistidas em `settings` (`pbl-progress`): modo, caixa, nº de caixas, filtros.
+- Shard `forms.json` (`{d, f:[[chave, pokemonId, 'm'|'b'|'o']]}` por espécie com formas + `genderDifferences`), gerado por `npm run data:build`.

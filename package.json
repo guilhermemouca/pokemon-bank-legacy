@@ -27,6 +27,7 @@
   "dependencies": {
     "@react-spectrum/s2": "1.9.0",
     "react": "19.3.1",
+    "react-aria-components": "1.23.0",
     "react-dom": "19.3.1"
   }
 }

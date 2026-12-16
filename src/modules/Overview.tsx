@@ -46,13 +46,9 @@ export default function Overview() {
     <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 960 })}>
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>Visão geral</h1>
       {partial && (
-        <InlineAlert variant="notice">
-          <Heading>Cobertura de dados parcial</Heading>
-          <Content>
-            Os dados importados não cobrem todas as espécies e jogos (por exemplo, encontros de Scarlet/Violet e Legends: Z-A não constam da fonte).
-            As contagens abaixo refletem apenas o que você marcou e <strong>não indicam conclusão da coleção</strong>.
-          </Content>
-        </InlineAlert>
+        <p role="note" className={style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' })}>
+          Cobertura de dados parcial (ex.: encontros de Scarlet/Violet e Legends: Z-A não constam da fonte). As contagens refletem só o que você marcou.
+        </p>
       )}
       <section aria-labelledby="ov-prog" className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
         <h2 id="ov-prog" className={style({ font: 'heading', margin: 0 })}>Origin Living Dex — progresso declarado</h2>

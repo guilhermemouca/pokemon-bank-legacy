@@ -6,7 +6,8 @@ import type { Progress } from './schema';
  */
 export const DB_NAME = 'pbl-progress';
 export const DB_VERSION = 1;
-export const SCHEMA_VERSION = 1;
+/** v2 (Tarefa 006): objetivos por forma/sexo (`form:`) além dos de espécie. Sem alteração dos registros da v1. */
+export const SCHEMA_VERSION = 2;
 
 const KEYS = {
   settings: 'key',
@@ -42,6 +43,18 @@ export interface ProgressDb {
   close(): void;
 }
 
+/**
+ * Migração v1 → v2, aditiva e idempotente: só avança `meta.schemaVersion`. Objetivos, exemplares e registros não são lidos
+ * nem reescritos (os de espécie continuam válidos); os de forma/sexo são criados sob demanda pelo usuário.
+ */
+async function migrateMeta(db: IDBDatabase): Promise<void> {
+  const cur = await req<{ key: string; value: number } | undefined>(db.transaction('meta').objectStore('meta').get('schemaVersion'));
+  if (cur && cur.value >= SCHEMA_VERSION) return;
+  const tx = db.transaction('meta', 'readwrite');
+  tx.objectStore('meta').put({ key: 'schemaVersion', value: SCHEMA_VERSION });
+  await done(tx);
+}
+
 export async function openProgressDb(factory: IDBFactory = indexedDB): Promise<ProgressDb> {
   const open = factory.open(DB_NAME, DB_VERSION);
   open.onupgradeneeded = () => {
@@ -56,6 +69,7 @@ export async function openProgressDb(factory: IDBFactory = indexedDB): Promise<P
     open.onblocked = () => fail(new Error('Banco bloqueado por outra aba; feche as outras abas do aplicativo.'));
   });
   db.onversionchange = () => db.close(); // outra aba atualizando o esquema
+  await migrateMeta(db);
 
   const getAll = async <T>(store: StoreName) => req<T[]>(db.transaction(store).objectStore(store).getAll());
   const put = async (store: StoreName, value: unknown) => {

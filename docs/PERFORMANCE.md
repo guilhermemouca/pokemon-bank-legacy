@@ -63,5 +63,6 @@ Teste Playwright com catálogo completo: do evento de entrada ao próximo *paint
 | Data | Build | Ambiente (navegador/SO/versão) | JS gzip | Transf. total | LCP | INP | CLS | Filtro | RAM incr. S1–S4 | Notas |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-16 | Tarefa 005 (`vite build`) | Node 26 / Windows 11; Lighthouse e RAM **não medidos** | 195,4 KB (7 chunks, bruto 635,9 KB) | não medida | — | — | — | não medido | — | só bundle e dados iniciais (≈23 KB gzip); filtros sentidos fluidos, sem medição formal |
+| 2026-12-16 | Tarefa 006 (`vite build`) | Node 26 / Windows 11; Lighthouse e RAM **não medidos** | 191,6 KB (JS inicial; gzip) | não medida | — | — | — | não medido | — | Boxes renderiza só 1–3 caixas (30 células cada); Grid usa renderização progressiva; `forms.json` ≈4 KB gzip sob demanda; chunk OriginLivingDex 42,9 KB gzip |
 
 Dependência nova: registrar custo em KB gzip e justificativa em DECISIONS.md.

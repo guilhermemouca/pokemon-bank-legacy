@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { SideNavPanel, SideNav, SideNavItem, SideNavItemContent, SideNavItemLink, Text } from '@react-spectrum/s2/SideNavPanel';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
-import { Badge } from '@react-spectrum/s2/Badge';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Home from '@react-spectrum/s2/icons/Home';
 import Apps from '@react-spectrum/s2/icons/Apps';
@@ -70,7 +69,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       >
         <SideNav aria-label="Navegação principal" selectedRoute={hrefFor(route)} styles={style({ width: 'full' })}>
           {item(ROUTES[0]!)}
-          {modules.map((r) => item(r, r.implemented ? null : <Badge variant="neutral" size="S" fillStyle="subtle">Em breve</Badge>))}
+          {modules.map((r) => item(r, r.implemented || collapsed ? null : <span className={style({ font: 'detail-sm', color: 'neutral-subdued', marginStart: 'auto' })}>em breve</span>))}
           {item(ROUTES.find((r) => r.id === 'settings')!)}
         </SideNav>
       </SideNavPanel>

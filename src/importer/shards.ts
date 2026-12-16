@@ -48,5 +48,36 @@ export function buildFiles(n: Normalized, sprites: ReturnType<typeof spriteRefs>
   put('abilities.json', { columns: ['id', 'identifier', 'name', 'generationId', 'mainSeries'], rows: n.abilities });
   put('locations.json', { locationColumns: ['id', 'identifier', 'name', 'regionId'], areaColumns: ['id', 'locationId', 'identifier'], locations: n.locations.locations, areas: n.locations.areas });
   put('sprites.json', sprites);
+  put('forms.json', buildForms(n));
   return files;
+}
+
+/** Chave estável da forma: sufixo da forma (PokéAPI) ou da variedade; vazio = forma padrão da espécie. */
+export const formKeyOf = (speciesIdentifier: string, varietyIdentifier: string, formIdentifier: string) =>
+  formIdentifier || (varietyIdentifier.startsWith(speciesIdentifier + '-') ? varietyIdentifier.slice(speciesIdentifier.length + 1) : '');
+
+const FORM_KIND_CODE = { mega: 'm', 'battle-only': 'b', other: 'o', default: 'o' } as const;
+
+/**
+ * Índice compacto de formas por espécie (só espécies com variedade/forma além da padrão) e diferenças de sexo.
+ * Linha: [chave, pokemonId, tipo (m = Mega, b = só em batalha, o = demais)]; `d` = chave da forma padrão da espécie.
+ * NÃO classifica armazenabilidade no HOME: a seleção é feita pela especificação curada (src/catalog/boxspec.ts).
+ */
+export function buildForms(n: Normalized) {
+  const idents = new Map(n.index.map((r) => [r[0], r[1]]));
+  const species: Record<number, { d: string; f: [string, number, string][] }> = {};
+  for (const s of n.species.values()) {
+    const ident = idents.get(s.id)!;
+    const rows: [string, number, string][] = [];
+    let d = '';
+    for (const v of s.varieties) {
+      v.forms.forEach((f, i) => {
+        const key = formKeyOf(ident, v.identifier, f.formIdentifier);
+        if (v.isDefault && i === 0) { d = key; return; }
+        rows.push([key, v.id, FORM_KIND_CODE[f.kind]]);
+      });
+    }
+    if (rows.length) species[s.id] = { d, f: rows };
+  }
+  return { genderDifferences: n.genderDifferences, species };
 }

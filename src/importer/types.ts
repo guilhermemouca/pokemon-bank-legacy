@@ -72,6 +72,8 @@ export interface Normalized {
     locations: [id: number, identifier: string, name: string | null, regionId: number | null][];
     areas: [id: number, locationId: number, identifier: string][];
   };
+  /** Espécies com diferenças visuais entre sexos segundo a PokéAPI (pokemon_species.has_gender_differences). */
+  genderDifferences: number[];
   /** pokemon.id → species id (para localizar variedades). */
   pokemonSpecies: Map<number, number>;
 }

@@ -1,0 +1,182 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
+import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
+import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
+import { useApp } from '../../app/context';
+import { useProgressVersion } from '../../app/hooks';
+import { BOX_COLUMNS, BOX_ROWS, REGIONS } from '../../catalog/boxspec';
+import { boxProgress, locationText, primaryLocation, type Box, type BoxEntry, type BoxLayout, type Category } from '../../domain/boxes';
+import { isObtainedState } from '../../data/origins-view';
+import type { Sprites } from '../../data/catalog';
+import { EntryCell } from './EntryCell';
+
+const REGION_ITEMS = [...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
+const CATEGORY_ITEMS: { id: Category; name: string }[] = [
+  { id: 'dex', name: 'Pokédex regional' }, { id: 'females', name: 'Diferenças de sexo' }, { id: 'collection', name: 'Coleções' },
+  { id: 'alternates', name: 'Formas alternativas' }, { id: 'regional', name: 'Formas regionais' }, { id: 'unknown-origin', name: 'Unknown Origin' },
+];
+
+export interface BoxesViewProps {
+  layout: BoxLayout;
+  sprites: Sprites;
+  spriteIds: ReadonlySet<number>;
+  /** Entradas que NÃO devem ficar esmaecidas (filtros e destaque de faltantes só esmaecem; nunca movem posições). */
+  highlight: (e: BoxEntry) => boolean;
+  selectedKey: string | null;
+  onSelect: (key: string | null) => void;
+  results: BoxEntry[];
+  query: string;
+  focusRequest: { key: string; n: number } | null;
+}
+
+function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(1000);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => e && setW(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+
+const MIN_BOX_WIDTH = 440;
+const NAV = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' });
+const NAV_STICKY = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'base', paddingY: 4 });
+const RESERVED = style({ minHeight: 96, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
+const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
+
+export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, onSelect, results, query, focusRequest }: BoxesViewProps) {
+  const { prefs, setPref, store } = useApp();
+  const version = useProgressVersion();
+  const [wrap, width] = useWidth<HTMLDivElement>();
+  const total = layout.boxes.length;
+  const current = Math.min(Math.max(prefs.box, 0), total - 1);
+  const fit = Math.max(1, Math.floor((width + 12) / (MIN_BOX_WIDTH + 12)));
+  const count = Math.min(prefs.boxCount, fit, total - current);
+  const compact = (width - (Math.min(prefs.boxCount, fit) - 1) * 12) / Math.min(prefs.boxCount, fit) < 520;
+  const [active, setActive] = useState<Record<number, number>>({});
+  const gridsRef = useRef<HTMLDivElement>(null);
+
+  const done = useCallback((key: string) => isObtainedState(store.stateOf(key)), [store]);
+  const progress = useMemo(() => layout.boxes.map((b) => boxProgress(b, done)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [layout, done, version]);
+
+  const go = useCallback((i: number) => setPref('box', Math.min(Math.max(i, 0), total - 1)), [setPref, total]);
+  const first = (p: (b: Box) => boolean) => layout.boxes.find(p)?.index;
+  const box = layout.boxes[current]!;
+
+  const focusSlot = useCallback((boxIndex: number, slot: number) => {
+    setActive((a) => ({ ...a, [boxIndex]: slot }));
+    requestAnimationFrame(() => gridsRef.current?.querySelector<HTMLElement>(`[data-box="${boxIndex}"] [data-slot="${slot}"]`)?.focus());
+  }, []);
+
+  // pedido de foco vindo de pesquisa/painel: abre a caixa da entrada, seleciona e foca a posição
+  const lastReq = useRef(0);
+  useEffect(() => {
+    if (!focusRequest || focusRequest.n === lastReq.current) return;
+    lastReq.current = focusRequest.n;
+    const loc = primaryLocation(layout, focusRequest.key);
+    if (!loc) return;
+    if (loc.boxIndex < current || loc.boxIndex >= current + count) go(loc.boxIndex);
+    onSelect(focusRequest.key);
+    requestAnimationFrame(() => requestAnimationFrame(() => focusSlot(loc.boxIndex, loc.slot)));
+  }, [focusRequest, layout, current, count, go, onSelect, focusSlot]);
+
+  const onKey = (b: Box) => (ev: KeyboardEvent<HTMLDivElement>) => {
+    const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-slot]');
+    if (!el) return;
+    const slot = Number(el.dataset.slot);
+    const col = slot % BOX_COLUMNS;
+    const move = (n: number | null) => { if (n !== null) { ev.preventDefault(); focusSlot(b.index, n); } };
+    if (ev.key === 'ArrowRight') move(col < BOX_COLUMNS - 1 ? slot + 1 : null);
+    else if (ev.key === 'ArrowLeft') move(col > 0 ? slot - 1 : null);
+    else if (ev.key === 'ArrowDown') move(slot + BOX_COLUMNS < BOX_COLUMNS * BOX_ROWS ? slot + BOX_COLUMNS : null);
+    else if (ev.key === 'ArrowUp') move(slot - BOX_COLUMNS >= 0 ? slot - BOX_COLUMNS : null);
+    else if (ev.key === 'Home') move(ev.ctrlKey ? 0 : slot - col);
+    else if (ev.key === 'End') move(ev.ctrlKey ? BOX_COLUMNS * BOX_ROWS - 1 : slot - col + BOX_COLUMNS - 1);
+    else if (ev.key === 'PageDown' && b.index < total - 1) { ev.preventDefault(); go(b.index + 1); focusSlot(b.index + 1, slot); }
+    else if (ev.key === 'PageUp' && b.index > 0) { ev.preventDefault(); go(b.index - 1); focusSlot(b.index - 1, slot); }
+  };
+
+  const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), name: `${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
+
+  return (
+    <div ref={wrap} className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
+      <div role="group" aria-label="Navegação entre caixas" className={width >= 700 ? NAV_STICKY : NAV}>
+        <div className={style({ display: 'flex', gap: 4, alignItems: 'end', minWidth: 0, maxWidth: 'full' })}>
+          <ActionButton aria-label="Caixa anterior" isDisabled={current <= 0} onPress={() => go(current - 1)}><ChevronLeft /></ActionButton>
+          <Picker aria-label="Ir para a caixa" selectedKey={String(current)} onSelectionChange={(k) => go(Number(k))} items={items} styles={style({ width: 200, minWidth: 0, flexShrink: 1 })}>
+            {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+          </Picker>
+          <ActionButton aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => go(current + 1)}><ChevronRight /></ActionButton>
+        </div>
+        <Picker aria-label="Região" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 140 })}>
+          {(r) => <PickerItem id={r.id}>{r.name}</PickerItem>}
+        </Picker>
+        <Picker aria-label="Categoria" selectedKey={box.category} onSelectionChange={(k) => go(first((b) => b.category === k && b.region === box.region) ?? first((b) => b.category === k) ?? current)} items={CATEGORY_ITEMS} styles={style({ width: 190 })}>
+          {(c) => <PickerItem id={c.id}>{c.name}</PickerItem>}
+        </Picker>
+        {fit > 1 && (
+          <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(prefs.boxCount)} onSelectionChange={(k) => setPref('boxCount', Number(k) as 1 | 2 | 3)}>
+            <SegmentedControlItem id="1">1</SegmentedControlItem>
+            <SegmentedControlItem id="2">2</SegmentedControlItem>
+            {fit > 2 ? <SegmentedControlItem id="3">3</SegmentedControlItem> : null}
+          </SegmentedControl>
+        )}
+      </div>
+
+      {query.trim() && (
+        <div role="region" aria-label="Resultados da pesquisa" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center', font: 'body-sm' })}>
+          <span role="status" aria-live="polite">{results.length === 0 ? 'Nenhuma entrada encontrada.' : `${results.length} entrada(s). Abra a caixa:`}</span>
+          {results.slice(0, 12).map((e) => {
+            const l = primaryLocation(layout, e.key);
+            return l ? <ActionButton key={e.key} size="S" onPress={() => { go(l.boxIndex); onSelect(e.key); focusSlot(l.boxIndex, l.slot); }}>{`${e.label} — ${locationText(l)}`}</ActionButton> : null;
+          })}
+          {results.length > 12 && <span>e mais {results.length - 12}; refine a pesquisa.</span>}
+        </div>
+      )}
+
+      <div ref={gridsRef} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
+        {layout.boxes.slice(current, current + count).map((b) => (
+          <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 4 })}>
+            <div className={style({ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, paddingX: 4 })}>
+              <h2 id={`h-${b.index}`} className={style({ font: 'heading-sm', margin: 0 })}>{b.name}</h2>
+              <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Caixa {b.index + 1} de {total} · {progress[b.index]!.done} de {progress[b.index]!.total} obtidos</span>
+            </div>
+            <div
+              role="grid"
+              aria-label={`${b.name}: ${BOX_COLUMNS} colunas por ${BOX_ROWS} linhas, ${progress[b.index]!.total} posições ocupadas`}
+              onKeyDown={onKey(b)}
+              className={style({ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 'lg', backgroundColor: 'layer-1' })}
+            >
+              {b.slots.map((e, slot) => {
+                const rc = { row: Math.floor(slot / BOX_COLUMNS), col: slot % BOX_COLUMNS };
+                const act = active[b.index] ?? 0;
+                return e ? (
+                  <EntryCell key={slot} entry={e} slot={slot} sprites={sprites} spriteIds={spriteIds} selected={selectedKey === e.key} dim={!highlight(e)} compact={compact} active={act === slot} onSelect={onSelect} />
+                ) : (
+                  <div key={slot} role="gridcell" aria-label={`Posição reservada, linha ${rc.row + 1}, coluna ${rc.col + 1}, vazia`} data-slot-empty
+                    className={compact ? RESERVED_COMPACT : RESERVED} />
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 16, margin: 0, padding: 0, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
+        <li>Borda tracejada e sprite claro: faltante</li>
+        <li>Fundo verde com ✓: obtido (declarado)</li>
+        <li>⚠ Origem difere: obtida ≠ desejada</li>
+        <li>Pontilhado vazio: posição reservada</li>
+        <li>Caixas são um plano seu; não leem o HOME.</li>
+      </ul>
+    </div>
+  );
+}

@@ -4,7 +4,7 @@ import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { loadEncounters, loadLocations } from '../../data/catalog';
-import { chanceText, encounterLines, levelText, type EncounterLine } from '../../data/origins-view';
+import { chanceCell, encounterLines, levelText, type EncounterLine } from '../../data/origins-view';
 import type { Core } from '../../importer/types';
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; lines: EncounterLine[] };
@@ -38,7 +38,7 @@ export default function EncounterTable({ speciesId, versionId, generationId, cor
     <TableView aria-label={`Encontros em ${label}`} density="compact" overflowMode="wrap" styles={style({ width: 'full', height: 288 })}>
       <TableHeader>
         <Column id="loc" isRowHeader width={150}>Local</Column>
-        <Column id="method" width={100}>Método</Column>
+        <Column id="method" width={120}>Método</Column>
         <Column id="lvl" width={64}>Nível</Column>
         <Column id="chance" width={92}>Chance</Column>
         <Column id="cond" width={170}>Condições</Column>
@@ -49,7 +49,7 @@ export default function EncounterTable({ speciesId, versionId, generationId, cor
             <Cell>{(l.area ? `${l.location} (${l.area})` : l.location) + (l.pokemonId !== speciesId ? ` — variedade ${varieties?.get(l.pokemonId) ?? `#${l.pokemonId}`}` : '')}</Cell>
             <Cell>{l.method}</Cell>
             <Cell>{levelText(l)}</Cell>
-            <Cell>{chanceText(l.chance)}</Cell>
+            <Cell>{chanceCell(l)}</Cell>
             <Cell>{l.conditions.length ? l.conditions.join('; ') : '—'}</Cell>
           </Row>
         )}

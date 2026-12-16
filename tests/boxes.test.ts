@@ -1,0 +1,146 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { BOX_SIZE, REGIONS, UNKNOWN_ORIGIN_SPECIES } from '../src/catalog/boxspec';
+import { boxProgress, buildLayout, primaryLocation, regionOfSpecies, searchEntries, type FormsIndex, type SpeciesRef } from '../src/domain/boxes';
+import { normalizeText } from '../src/data/origins-view';
+
+const read = (p: string) => JSON.parse(readFileSync(new URL(`../public/data/v1/${p}`, import.meta.url), 'utf8'));
+const index = read('index.json') as { rows: [number, string, string, number][] };
+const species: SpeciesRef[] = index.rows.map(([id, identifier, name]) => ({ id, identifier, name }));
+const generationOf = new Map(index.rows.map((r) => [r[0], r[3]]));
+const forms = read('forms.json') as FormsIndex;
+const layout = buildLayout(species, forms);
+const boxesOf = (group: string) => layout.boxes.filter((b) => b.groupId === group);
+const filled = (b: { slots: unknown[] }) => b.slots.filter(Boolean).length;
+
+describe('Caixas: estrutura', () => {
+  it('toda caixa tem exatamente 30 posições (6×5), preenchidas em ordem; o resto é reservado', () => {
+    for (const b of layout.boxes) {
+      expect(b.slots).toHaveLength(BOX_SIZE);
+      const n = filled(b);
+      expect(b.slots.slice(0, n).every(Boolean), b.id).toBe(true);
+      expect(b.slots.slice(n).every((s) => s === null), b.id).toBe(true);
+    }
+    expect(layout.boxes.map((b) => b.index)).toEqual(layout.boxes.map((_, i) => i));
+  });
+
+  it('cada região começa em caixa nova, sem aproveitar posições sobrantes', () => {
+    for (const r of REGIONS) {
+      const first = boxesOf(`${r.id}-dex`)[0]!;
+      expect(first.slots[0]!.speciesId).toBe(r.from);
+      const last = boxesOf(`${r.id}-dex`).at(-1)!;
+      expect(last.slots.filter(Boolean).at(-1)!.speciesId).toBe(r.to);
+      // nenhuma caixa mistura regiões nem categorias
+      for (const b of boxesOf(`${r.id}-dex`)) for (const e of b.slots) if (e) expect(e.speciesId).toBeGreaterThanOrEqual(r.from), expect(e!.speciesId).toBeLessThanOrEqual(r.to);
+    }
+  });
+
+  it('preset regional clássico: número de caixas por região e nomes', () => {
+    const count = (g: string) => boxesOf(g).length;
+    expect(['kanto', 'johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola', 'galar', 'hisui', 'paldea'].map((r) => count(`${r}-dex`))).toEqual([6, 4, 5, 4, 6, 3, 3, 3, 1, 4]);
+    const names = layout.boxes.map((b) => b.name);
+    for (const n of ['Kanto 1', 'Kanto 6', 'Kanto Females', 'Cap Pikachu', 'Johto 4', 'Johto Females', 'Unown Dex', 'Hoenn 5', 'Hoenn Females', 'Hoenn Alternates', 'Vivillon Patt.', 'Alcremie 1', 'Alcremie 3', 'Unknown Origin']) expect(names, n).toContain(n);
+    expect(names.indexOf('Kanto Females')).toBeGreaterThan(names.indexOf('Kanto 6'));
+    expect(names.indexOf('Cap Pikachu')).toBeGreaterThan(names.indexOf('Kanto Females'));
+    expect(names.indexOf('Unown Dex')).toBeGreaterThan(names.indexOf('Johto Females'));
+    expect(names.indexOf('Hoenn Alternates')).toBeGreaterThan(names.indexOf('Hoenn Females'));
+    expect(names.at(-1)).toBe('Unknown Origin');
+  });
+
+  it('as faixas regionais coincidem com a geração do catálogo; exceções são só as documentadas', () => {
+    for (const s of species) {
+      const r = regionOfSpecies(s.id);
+      if (r === 'unknown') { expect(UNKNOWN_ORIGIN_SPECIES).toContain(s.id); continue; }
+      expect(generationOf.get(s.id), s.identifier).toBe(REGIONS.find((x) => x.id === r)!.generation);
+    }
+    expect(species).toHaveLength(1025);
+    const dex = layout.boxes.filter((b) => b.category === 'dex').flatMap((b) => b.slots.filter(Boolean));
+    expect(dex.length + UNKNOWN_ORIGIN_SPECIES.length).toBe(1025);
+    expect(new Set(dex.map((e) => e!.key)).size).toBe(dex.length);
+  });
+
+  it('Unknown Origin contém só espécies sem região convencional (Meltan e Melmetal)', () => {
+    expect(boxesOf('unknown-origin')[0]!.slots.filter(Boolean).map((e) => e!.speciesIdentifier)).toEqual(['meltan', 'melmetal']);
+  });
+});
+
+describe('Caixas: formas, variantes e sexo', () => {
+  const keys = (g: string) => boxesOf(g).flatMap((b) => b.slots.filter(Boolean).map((e) => e!.key));
+  it('formas regionais ficam na região de introdução da forma', () => {
+    expect(keys('alola-forms')).toContain('rattata/alola');
+    expect(keys('galar-forms')).toContain('meowth/galar');
+    expect(keys('galar-forms')).toContain('darmanitan/galar-standard');
+    expect(keys('hisui-forms')).toContain('growlithe/hisui');
+    expect(keys('paldea-forms')).toEqual(expect.arrayContaining(['wooper/paldea', 'tauros/paldea-combat-breed']));
+    expect(keys('kanto-forms')).toEqual([]);
+    expect(keys('alola-forms')).not.toContain('pikachu/alola-cap');
+  });
+  it('coleções com contagens esperadas e forma padrão como alias', () => {
+    const count = (g: string) => keys(g).length;
+    expect(count('johto-unown')).toBe(28);
+    expect(count('kalos-vivillon')).toBe(20);
+    expect(count('galar-alcremie')).toBe(63);
+    expect(count('kanto-cap-pikachu')).toBe(8);
+    expect(boxesOf('galar-alcremie').map((b) => filled(b))).toEqual([30, 30, 3]);
+    const unownA = layout.locations.get('unown')!;
+    expect(unownA).toHaveLength(2); // caixa regional + Unown Dex
+    expect(unownA.filter((l) => l.alias)).toHaveLength(1);
+    expect(layout.locations.get('unown/b')).toHaveLength(1);
+  });
+  it('diferenças de sexo viram entradas independentes na caixa Females da região da espécie', () => {
+    expect(keys('kanto-females')).toEqual(expect.arrayContaining(['pikachu/female', 'venusaur/female']));
+    expect(keys('johto-females')).toContain('meganium/female');
+    expect(keys('kalos-females')).toContain('meowstic/female');
+    expect(keys('hisui-females')).toContain('basculegion/female');
+    expect(layout.entries.get('pikachu/female')!.key).not.toBe('pikachu');
+  });
+  it('Mega, Gigantamax e formas só de batalha nunca ocupam posição', () => {
+    const forms = [...layout.entries.values()].filter((e) => e.formKey);
+    expect(forms.filter((e) => /(^|-)(mega|gmax|primal|totem|zen|eternamax)(-|$)/.test(e.formKey))).toEqual([]);
+  });
+  it('objetivos são únicos: aliases não criam entrada nem progresso extra', () => {
+    const slots = layout.boxes.flatMap((b) => b.slots.filter(Boolean));
+    const aliases = slots.filter((e) => e!.alias);
+    expect(aliases.length).toBeGreaterThan(0);
+    expect(layout.entries.size).toBe(slots.length - aliases.length);
+    for (const a of aliases) expect(layout.entries.get(a!.key)!.alias).toBe(false);
+  });
+});
+
+describe('Caixas: estabilidade e lacunas', () => {
+  it('o layout é determinístico e independente da ordem de entrada', () => {
+    const shuffled = buildLayout([...species].reverse(), forms);
+    const sig = (l: typeof layout) => l.boxes.map((b) => `${b.id}|${b.slots.map((e) => e?.key ?? '-').join(',')}`);
+    expect(sig(shuffled)).toEqual(sig(layout));
+  });
+  it('filtros e alterações de origem não alteram posições (o layout é função só do catálogo)', () => {
+    const before = [...layout.locations].map(([k, v]) => `${k}:${v.map((l) => `${l.boxIndex}.${l.slot}`)}`);
+    const visible = species.filter((s) => s.name.startsWith('A')); // "filtro": nada do layout depende dele
+    expect(visible.length).toBeGreaterThan(0);
+    expect([...buildLayout(species, forms).locations].map(([k, v]) => `${k}:${v.map((l) => `${l.boxIndex}.${l.slot}`)}`)).toEqual(before);
+  });
+  it('adicionar espécie ao fim do catálogo não desloca posições existentes', () => {
+    const extra = buildLayout([...species, { id: 1026, identifier: 'novamon', name: 'Novamon' }], forms);
+    for (const [k, locs] of layout.locations) expect(extra.locations.get(k)!.map((l) => `${l.boxId}.${l.slot}`)).toEqual(locs.map((l) => `${l.boxId}.${l.slot}`));
+  });
+  it('lacunas de dados: formas sem classificação são reportadas, nunca presumidas', () => {
+    const un = layout.unclassified.map((u) => `${u.speciesIdentifier}/${u.formKey}`);
+    expect(un).toEqual(expect.arrayContaining(['greninja/battle-bond', 'floette/eternal']));
+    for (const k of un) expect(layout.entries.has(k)).toBe(false);
+    const missing = buildLayout(species, { genderDifferences: [], species: {} });
+    expect(missing.boxes.some((b) => b.category === 'females')).toBe(false);
+    expect(missing.unclassified).toEqual([]);
+  });
+  it('localiza espécie por caixa, linha e coluna e a pesquisa encontra a caixa', () => {
+    const l = primaryLocation(layout, 'pikachu')!;
+    expect([l.boxName, l.row, l.column]).toEqual(['Kanto 1', 5, 1]); // #25 → posição 24 (0-based) = linha 5, coluna 1
+    const hit = searchEntries(layout, 'pikachu', normalizeText);
+    expect(hit.map((e) => e.key)).toEqual(expect.arrayContaining(['pikachu', 'pikachu/female']));
+  });
+  it('progresso por caixa usa objetivos únicos', () => {
+    const b = layout.boxes[0]!;
+    expect(boxProgress(b, (k) => k === 'bulbasaur' || k === 'ivysaur')).toEqual({ done: 2, total: 30 });
+    const unown = boxesOf('johto-unown')[0]!;
+    expect(boxProgress(unown, () => true)).toEqual({ done: 28, total: 28 });
+  });
+});

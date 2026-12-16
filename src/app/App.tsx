@@ -1,7 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Provider } from '@react-spectrum/s2/Provider';
 import { ToastContainer, ToastQueue } from '@react-spectrum/s2/Toast';
-import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { openProgressDb, type ProgressDb } from '../progress/db';
@@ -77,11 +76,8 @@ function Root({ boot: b }: { boot: Boot }) {
         <ToastContainer placement="bottom" />
         <Shell route={route}>
           {b.dbProblem && (
-            <div className={style({ padding: 12 })}>
-              <InlineAlert variant="negative">
-                <Heading>Progresso não será salvo</Heading>
-                <Content>{b.dbProblem}. As alterações valem apenas nesta sessão; exporte um backup em Configurações assim que possível.</Content>
-              </InlineAlert>
+            <div role="alert" className={style({ paddingX: 12, paddingY: 4, font: 'body-sm', color: 'negative', backgroundColor: 'negative-subtle' })}>
+              <strong>Progresso não será salvo:</strong> {b.dbProblem}. Vale só nesta sessão; exporte um backup em Configurações.
             </div>
           )}
           <Suspense fallback={<Loading />}>

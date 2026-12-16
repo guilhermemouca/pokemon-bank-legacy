@@ -198,6 +198,7 @@ export function normalize(t: Tables): Normalized {
   const locNames = names(need(t, 'location_names'), 'location_id', 'name');
   return {
     core, index, species, encounters, learnsets, pokemonSpecies,
+    genderDifferences: speciesRows.filter((r) => r.has_gender_differences === '1').map((r) => Number(r.id)),
     moves: byNum(need(t, 'moves').map((r) => [Number(r.id), r.identifier!, moveNames.get(Number(r.id)) ?? null, Number(r.generation_id)] as Normalized['moves'][number]), (x) => x[0]),
     abilities: byNum(need(t, 'abilities').map((r) => [Number(r.id), r.identifier!, abilityNames.get(Number(r.id)) ?? null, Number(r.generation_id), flag(r.is_main_series)] as Normalized['abilities'][number]), (x) => x[0]),
     locations: {

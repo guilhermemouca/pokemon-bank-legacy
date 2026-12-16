@@ -42,7 +42,7 @@ export function parseBackup(text: string): ParsedBackup {
   const settings = b.settings && typeof b.settings === 'object' && !Array.isArray(b.settings) ? (b.settings as Record<string, unknown>) : {};
   return {
     ok: true,
-    backup: { app: BACKUP_APP, schemaVersion: b.schemaVersion, catalogVersion: String(b.catalogVersion ?? ''), exportedAt: String(b.exportedAt ?? ''), data: r.value, settings },
+    backup: { app: BACKUP_APP, schemaVersion: b.schemaVersion, catalogVersion: String(b.catalogVersion ?? ''), exportedAt: String(b.exportedAt ?? ''), data: { ...r.value, meta: { ...r.value.meta, schemaVersion: SCHEMA_VERSION } }, settings },
     summary: { goals: r.value.goals.length, exportedAt: String(b.exportedAt ?? ''), schemaVersion: b.schemaVersion },
   };
 }

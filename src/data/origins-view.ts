@@ -168,3 +168,9 @@ export function encounterLines(rows: readonly EncounterRow[], versionId: number,
 
 export const levelText = (l: { minLevel: number; maxLevel: number }) => (l.minLevel === l.maxLevel ? `${l.minLevel}` : `${l.minLevel}–${l.maxLevel}`);
 export const chanceText = (c: number | null) => (c === null ? 'Desconhecida' : `${c}%`);
+
+/** Métodos da PokéAPI que NÃO são encontros selvagens: a "chance" de encontro não se aplica (presente, ovo, único). */
+const NON_WILD = new Set(['Gift', 'Gift Egg', 'Only One', 'Npc Trade']);
+export const isWildMethod = (method: string) => !NON_WILD.has(method);
+/** Chance de encontro selvagem em %; para presentes/únicos mostra a natureza da obtenção, nunca um percentual. */
+export const chanceCell = (l: { method: string; chance: number | null }) => (isWildMethod(l.method) ? chanceText(l.chance) : 'Não se aplica (obtenção fixa)');

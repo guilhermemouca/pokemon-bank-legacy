@@ -3,180 +3,169 @@ import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { Switch } from '@react-spectrum/s2/Switch';
 import { Meter } from '@react-spectrum/s2/Meter';
-import { Card, CardPreview, CardView, Content, Text } from '@react-spectrum/s2/CardView';
-import { ListView, ListViewItem, type Selection } from '@react-spectrum/s2/ListView';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { Button } from '@react-spectrum/s2/Button';
+import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { useApp } from '../../app/context';
+import Close from '@react-spectrum/s2/icons/Close';
+import { useApp, type DexFilters } from '../../app/context';
 import { useMediaQuery } from '../../app/routes';
-import { useBootstrap } from '../../app/useCatalog';
-import { useGoalState, useProgressVersion } from '../../app/hooks';
+import { useBootstrap, useLayout } from '../../app/useCatalog';
+import { useProgressVersion } from '../../app/hooks';
 import { Loading } from '../../app/App';
-import { GOAL_STATE_ORDER, STATE_LABEL, filterSpecies, isObtainedState, type Filters } from '../../data/origins-view';
+import { REGIONS } from '../../catalog/boxspec';
+import { searchEntries, type BoxEntry } from '../../domain/boxes';
+import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState, normalizeText } from '../../data/origins-view';
 import type { GoalState } from '../../progress/schema';
-import type { SpeciesEntry } from '../../data/catalog';
-import { Sprite } from './Sprite';
+import { BoxesView } from './BoxesView';
+import { GridView } from './GridView';
+import { ListTable } from './ListTable';
 
+const SECTION_FIXED = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' });
+const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' });
 const DetailPanel = lazy(() => import('./DetailPanel'));
-
-const pad = (n: number) => String(n).padStart(4, '0');
-
-/** Texto de estado de UMA espécie: só ela re-renderiza quando o progresso dela muda. */
-function StateText({ identifier, id }: { identifier: string; id: number }) {
-  const s = useGoalState(identifier);
-  return <Text slot="description">{`#${pad(id)} · ${STATE_LABEL[s]}`}</Text>;
-}
+const REGION_ITEMS = [{ id: 'all', name: 'Todas as regiões' }, ...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
 
 export default function OriginLivingDex() {
   const { store, prefs, setPref } = useApp();
   const { data, error, retry } = useBootstrap();
-  const wide = useMediaQuery('(min-width: 1024px)');
+  const { layout, error: layoutError } = useLayout(data);
+  const wide = useMediaQuery('(min-width: 1100px)');
+  const narrow = useMediaQuery('(max-width: 767px)');
   const version = useProgressVersion();
   const [query, setQuery] = useState('');
-  const [generation, setGeneration] = useState<number | null>(null);
-  const [region, setRegion] = useState<number | null>(null);
-  const [state, setState] = useState<GoalState | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const deferredQuery = useDeferredValue(query);
+  const [focusRequest, setFocusRequest] = useState<{ key: string; n: number } | null>(null);
+  const deferred = useDeferredValue(query);
+  const f = prefs.filters;
+  const setFilter = (patch: Partial<DexFilters>) => setPref('filters', { ...f, ...patch });
+  const view = prefs.view;
 
   const spriteIds = useMemo(() => new Set(data?.sprites.defaultFront ?? []), [data]);
-  const regionOfGen = useMemo(() => new Map((data?.core.generations ?? []).map((g) => [g.id, g.regionId])), [data]);
-  const stateKey = state ? version : 0;
-  const filtered = useMemo(() => {
-    if (!data) return [];
-    const f: Filters = { query: deferredQuery, generation, region, state };
-    return filterSpecies(data.species, f, regionOfGen, store.stateOf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, deferredQuery, generation, region, state, regionOfGen, store, stateKey]);
-  const doneInView = useMemo(() => filtered.reduce((n, s) => n + (isObtainedState(store.stateOf(s.identifier)) ? 1 : 0), 0),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filtered, store, version]);
+  const speciesById = useMemo(() => new Map((data?.species ?? []).map((s) => [s.id, s])), [data]);
+  const regionOfKey = useMemo(() => {
+    const m = new Map<string, string>();
+    if (layout) for (const [k, locs] of layout.locations) m.set(k, layout.boxes[(locs.find((l) => !l.alias) ?? locs[0]!).boxIndex]!.region);
+    return m;
+  }, [layout]);
+  /** Entradas únicas (sem aliases) na ordem das caixas. */
+  const ordered = useMemo(() => (layout ? [...layout.entries.values()].sort((a, b) => layout.locations.get(a.key)![0]!.boxIndex - layout.locations.get(b.key)![0]!.boxIndex || layout.locations.get(a.key)![0]!.slot - layout.locations.get(b.key)![0]!.slot) : []), [layout]);
 
-  const onSelection = useCallback((keys: Selection) => {
-    setSelected(keys === 'all' ? null : ((([...keys][0] as string | undefined)) ?? null));
-  }, []);
+  const stateKey = f.state || f.onlyMissing ? version : 0;
+  /** Filtros de geração/região/estado/faltantes. Em Boxes só esmaecem; em Grade/Lista removem. Nunca alteram posições. */
+  const matches = useCallback((e: BoxEntry) => {
+    const sp = speciesById.get(e.speciesId);
+    if (f.generation !== null && sp?.generationId !== f.generation) return false;
+    if (f.region !== null && regionOfKey.get(e.key) !== f.region) return false;
+    const st = store.stateOf(e.key);
+    if (f.state !== null && st !== f.state) return false;
+    if (f.onlyMissing && isObtainedState(st)) return false;
+    return true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f, speciesById, regionOfKey, store, stateKey]);
 
-  if (error) {
+  const q = normalizeText(deferred);
+  const flat = useMemo(() => ordered.filter((e) => matches(e) && (!q || (/^#?\d+$/.test(q) ? e.speciesId === Number(q.replace('#', '')) : normalizeText(e.label).includes(q) || e.key.includes(q)))),
+    [ordered, matches, q]);
+  const results = useMemo(() => (layout && view === 'boxes' ? searchEntries(layout, deferred, normalizeText) : []), [layout, view, deferred]);
+  const scope = view === 'boxes' ? ordered : flat;
+  const doneInView = useMemo(() => scope.reduce((n, e) => n + (isObtainedState(store.stateOf(e.key)) ? 1 : 0), 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scope, store, version]);
+
+  const select = useCallback((k: string | null) => setSelected(k), []);
+  const locate = useCallback((key: string) => { setPref('view', 'boxes'); setSelected(key); setFocusRequest((r) => ({ key, n: (r?.n ?? 0) + 1 })); }, [setPref]);
+
+  const fail = error ?? layoutError;
+  if (fail) {
     return (
       <div className={style({ padding: 16 })}>
         <InlineAlert variant="negative">
-          <AlertHeading>Falha ao carregar o índice de espécies</AlertHeading>
-          <AlertContent>{error} <Button variant="secondary" onPress={retry}>Tentar novamente</Button></AlertContent>
+          <AlertHeading>Falha ao carregar os dados</AlertHeading>
+          <AlertContent>{fail} <Button variant="secondary" onPress={() => { retry(); window.location.reload(); }}>Tentar novamente</Button></AlertContent>
         </InlineAlert>
       </div>
     );
   }
-  if (!data) return <Loading />;
+  if (!data || !layout) return <Loading />;
 
-  const entry = selected ? data.species.find((s) => s.identifier === selected) ?? null : null;
-  const regionItems = data.core.regions.filter((r) => data.core.generations.some((g) => g.regionId === r.id));
-  const selectedKeys = selected ? new Set([selected]) : new Set<string>();
-  const panelVisible = wide && prefs.panelOpen;
+  const entry = selected ? layout.entries.get(selected) ?? null : null;
+  const species = entry ? speciesById.get(entry.speciesId) ?? null : null;
+  const hasPanel = !!(entry && species);
+  const generations = data.core.generations;
+  const emptyText = 'Nenhuma entrada corresponde à busca e aos filtros.';
+  const filtering = f.generation !== null || f.region !== null || f.state !== null || f.onlyMissing;
 
-  const emptyState = () => <div className={style({ padding: 24, textAlign: 'center' })}>Nenhuma espécie corresponde à busca e aos filtros.</div>;
+  const searchBar = (
+  <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
+    <SearchField aria-label="Pesquisar por número ou nome" placeholder="Número ou nome" value={query} onChange={setQuery} styles={style({ width: 200, flexGrow: 1, maxWidth: 320 })} />
+    <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => setFilter({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
+      items={[{ id: 'all', name: 'Todas as gerações' }, ...generations.map((g) => ({ id: String(g.id), name: `Geração ${g.id}` }))]}>
+      {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+    </Picker>
+    <Picker aria-label="Filtrar por região" selectedKey={f.region ?? 'all'} onSelectionChange={(k) => setFilter({ region: k === 'all' ? null : String(k) })} styles={style({ width: 160 })} items={REGION_ITEMS}>
+      {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+    </Picker>
+    <Picker aria-label="Filtrar por estado" selectedKey={f.state ?? 'all'} onSelectionChange={(k) => setFilter({ state: k === 'all' ? null : (k as GoalState) })} styles={style({ width: 190 })}
+      items={[{ id: 'all', name: 'Todos os estados' }, ...GOAL_STATE_ORDER.map((s) => ({ id: s, name: STATE_LABEL[s] }))]}>
+      {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+    </Picker>
+    <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v })}>{view === 'boxes' ? 'Destacar faltantes' : 'Somente faltantes'}</Switch>
+    {filtering && <ActionButton isQuiet onPress={() => setPref('filters', { generation: null, region: null, state: null, onlyMissing: false })}>Limpar filtros</ActionButton>}
+  </div>
+  );
 
   return (
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
-      <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
-        <SearchField aria-label="Pesquisar por número ou nome" placeholder="Número ou nome" value={query} onChange={setQuery} styles={style({ width: 200, flexGrow: 1, maxWidth: 320 })} />
-        <Picker aria-label="Filtrar por geração" selectedKey={generation === null ? 'all' : String(generation)} onSelectionChange={(k) => setGeneration(k === 'all' ? null : Number(k))} styles={style({ width: 160 })}>
-          {[<PickerItem key="all" id="all">Todas as gerações</PickerItem>, ...data.core.generations.map((g) => <PickerItem key={g.id} id={String(g.id)}>{`Geração ${g.id}`}</PickerItem>)]}
-        </Picker>
-        <Picker aria-label="Filtrar por região de introdução" selectedKey={region === null ? 'all' : String(region)} onSelectionChange={(k) => setRegion(k === 'all' ? null : Number(k))} styles={style({ width: 160 })}>
-          {[<PickerItem key="all" id="all">Todas as regiões</PickerItem>, ...regionItems.map((r) => <PickerItem key={r.id} id={String(r.id)}>{r.name ?? r.identifier}</PickerItem>)]}
-        </Picker>
-        <Picker aria-label="Filtrar por estado" selectedKey={state ?? 'all'} onSelectionChange={(k) => setState(k === 'all' ? null : (k as GoalState))} styles={style({ width: 190 })}>
-          {[<PickerItem key="all" id="all">Todos os estados</PickerItem>, ...GOAL_STATE_ORDER.map((s) => <PickerItem key={s} id={s}>{STATE_LABEL[s]}</PickerItem>)]}
-        </Picker>
-        <SegmentedControl aria-label="Modo de visualização" selectedKey={prefs.view} onSelectionChange={(k) => setPref('view', k as 'grid' | 'list')}>
-          <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
-          <SegmentedControlItem id="list">Lista</SegmentedControlItem>
+      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
+        <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Origin Living Dex</h1>
+        <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'grid' | 'list')}>
+          <SegmentedControlItem id="boxes">Boxes</SegmentedControlItem>
+          <SegmentedControlItem id="grid">Grid</SegmentedControlItem>
+          <SegmentedControlItem id="list">List</SegmentedControlItem>
         </SegmentedControl>
-        {wide && (
-          <ActionButton isQuiet onPress={() => setPref('panelOpen', !prefs.panelOpen)} aria-pressed={prefs.panelOpen}>
-            {prefs.panelOpen ? 'Ocultar detalhes' : 'Mostrar detalhes'}
-          </ActionButton>
-        )}
-      </div>
-      <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', paddingX: 12, paddingBottom: 8 })}>
-        <span role="status" aria-live="polite" className={style({ font: 'body-sm' })}>
-          {filtered.length === data.species.length ? `${filtered.length} espécies` : `${filtered.length} de ${data.species.length} espécies`}
+        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+          {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : `${flat.length} de ${ordered.length} entradas`}
         </span>
-        <Meter size="S" label="Obtenção declarada (no filtro)" value={doneInView} minValue={0} maxValue={Math.max(filtered.length, 1)} valueLabel={`${doneInView} de ${filtered.length}`} styles={style({ width: 260, maxWidth: 'full' })} />
+        <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView} de ${scope.length}`} styles={style({ width: 200, maxWidth: 'full' })} />
       </div>
-      <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0 })}>
-        <section aria-label="Espécies" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex' })}>
-          {prefs.view === 'grid' ? (
-            <CardView
-              aria-label="Grade de espécies"
-              items={filtered}
-              selectionMode="single"
-              selectionStyle="highlight"
-              disallowEmptySelection={false}
-              selectedKeys={selectedKeys}
-              onSelectionChange={onSelection}
-              size="XS"
-              density="compact"
-              variant="quiet"
-              renderEmptyState={emptyState}
-              dependencies={[data.sprites]}
-              styles={style({ width: 'full', height: 'full' })}
-            >
-              {(s: SpeciesEntry) => (
-                <Card id={s.identifier} textValue={`${s.name}, número ${s.id}`}>
-                  <CardPreview>
-                    <div className={style({ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 4 })}>
-                      <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={s.id} size={96} />
-                    </div>
-                  </CardPreview>
-                  <Content>
-                    <Text slot="title">{s.name}</Text>
-                    <StateText identifier={s.identifier} id={s.id} />
-                  </Content>
-                </Card>
-              )}
-            </CardView>
+      {narrow ? (
+        <Disclosure styles={style({ marginX: 12 })}>
+          <DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle>
+          <DisclosurePanel>{searchBar}</DisclosurePanel>
+        </Disclosure>
+      ) : searchBar}
+      {view === 'boxes' && filtering && <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12, paddingBottom: 4 })}>Filtros apenas esmaecem entradas nas caixas; as posições nunca mudam.</p>}
+
+      <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
+        <section aria-label="Entradas" className={view === 'list' ? SECTION_FIXED : SECTION_SCROLL}>
+          {view === 'boxes' ? (
+            <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={matches} selectedKey={selected} onSelect={select} results={results} query={deferred} focusRequest={focusRequest} />
+          ) : view === 'grid' ? (
+            <GridView entries={flat} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
           ) : (
-            <ListView
-              aria-label="Lista de espécies"
-              items={filtered}
-              selectionMode="single"
-              selectionStyle="highlight"
-              selectedKeys={selectedKeys}
-              onSelectionChange={onSelection}
-              renderEmptyState={emptyState}
-              styles={style({ width: 'full', height: 'full' })}
-            >
-              {(s: SpeciesEntry) => (
-                <ListViewItem id={s.identifier} textValue={`${s.name}, número ${s.id}`}>
-                  <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={s.id} size={56} />
-                  <Text>{s.name}</Text>
-                  <StateText identifier={s.identifier} id={s.id} />
-                </ListViewItem>
-              )}
-            </ListView>
+            <ListTable entries={flat} layout={layout} core={data.core} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
           )}
         </section>
-        {panelVisible && (
-          <aside aria-label="Detalhes do Pokémon selecionado" className={style({ width: 420, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg', marginEnd: 8, marginBottom: 8 })}>
-            {entry ? (
-              <Suspense fallback={<Loading />}><DetailPanel key={entry.identifier} entry={entry} bootstrap={data} /></Suspense>
-            ) : (
-              <p className={style({ padding: 16, margin: 0, font: 'body' })}>Selecione um Pokémon para ver origens, obtenção, rotas e evidências. Selecionar não altera o seu progresso.</p>
-            )}
+        {wide && hasPanel && (
+          <aside aria-label="Detalhes da entrada selecionada" className={style({ width: 400, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
+            <div className={style({ display: 'flex', justifyContent: 'end', padding: 4 })}>
+              <ActionButton isQuiet aria-label="Fechar detalhes" onPress={() => setSelected(null)}><Close /></ActionButton>
+            </div>
+            <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} onSelect={select} onLocate={locate} /></Suspense>
           </aside>
         )}
       </div>
       {!wide && (
         <DialogContainer onDismiss={() => setSelected(null)}>
-          {entry && (
+          {hasPanel && (
             <Dialog isDismissible size="L">
-              <Heading>{entry.name}</Heading>
+              <Heading>{entry!.label}</Heading>
               <DialogContent>
-                <Suspense fallback={<Loading />}><DetailPanel key={entry.identifier} entry={entry} bootstrap={data} /></Suspense>
+                <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} onSelect={select} onLocate={(k) => { setSelected(null); locate(k); }} /></Suspense>
               </DialogContent>
             </Dialog>
           )}

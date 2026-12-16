@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Badge } from '@react-spectrum/s2/Badge';
+import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { Link } from '@react-spectrum/s2/Link';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -11,13 +12,15 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import { useApp } from '../../app/context';
-import { useGoal } from '../../app/hooks';
+import { useGoal, useProgressVersion } from '../../app/hooks';
 import { loadManifest, loadOrigins, loadSpeciesDetail, loadSeed, type Bootstrap, type Manifest, type SpeciesEntry } from '../../data/catalog';
 import {
   ACQUISITION_LABEL, AVAILABILITY_LABEL, BANK_LABEL, FACT_LABEL, GOAL_STATE_ORDER, NOTE_LABEL, ROUTE_LABEL, STATE_LABEL, VERDICT_LABEL,
   decodeCandidates, groupOrigins, isObtainedState, originKindLabel, originLabel, originVersionIdentifier, prettify, versionNameMap,
   type Cand, type OriginOption,
 } from '../../data/origins-view';
+import { locationText, type BoxEntry, type BoxLayout } from '../../domain/boxes';
+import { describeOrigin, groupByFamily, kindLabel, originMatch, type OriginGroup } from '../../domain/origin-groups';
 import type { SpeciesDetail } from '../../importer/types';
 import type { GoalState } from '../../progress/schema';
 import { EvidenceBadge } from '../../ui/Evidence';
@@ -33,10 +36,20 @@ const h3 = style({ font: 'heading-sm', margin: 0 });
 const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
 const small = style({ font: 'body-sm', margin: 0 });
+const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 
-export default function DetailPanel({ entry, bootstrap }: { entry: SpeciesEntry; bootstrap: Bootstrap }) {
+interface PanelProps { entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootstrap; layout: BoxLayout; onSelect: (key: string) => void; onLocate: (key: string) => void }
+
+/**
+ * Painel contextual. Ordem pela tarefa do usuário (descobrir como obter um faltante): identificação → origem desejada →
+ * meu progresso → como obter → alternativas → transferência/Bank → fontes. Origens e encontros são da ESPÉCIE; formas e
+ * sexo herdam esses dados sem verificação própria (dito no painel).
+ */
+export default function DetailPanel({ entry, species, bootstrap, layout, onSelect, onLocate }: PanelProps) {
   const { store } = useApp();
-  const goal = useGoal(entry.identifier);
+  const key = entry.key;
+  const goal = useGoal(key);
+  useProgressVersion();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [altIndex, setAltIndex] = useState(0);
@@ -45,32 +58,47 @@ export default function DetailPanel({ entry, bootstrap }: { entry: SpeciesEntry;
   useEffect(() => {
     let alive = true;
     setLoad({ status: 'loading' });
-    Promise.all([loadOrigins(entry.identifier, entry.id), loadSpeciesDetail(entry.id), loadSeed(), loadManifest().catch(() => null)]).then(
+    Promise.all([loadOrigins(species.identifier, species.id), loadSpeciesDetail(species.id), loadSeed(), loadManifest().catch(() => null)]).then(
       ([rows, detail, seed, manifest]) => alive && setLoad({ status: 'ready', options: groupOrigins(decodeCandidates(rows)), detail, seed, manifest }),
       (e: Error) => alive && setLoad({ status: 'error', message: e.message }),
     );
     return () => { alive = false; };
-  }, [entry.identifier, entry.id, attempt]);
+  }, [species.identifier, species.id, attempt]);
 
   const names = useMemo(() => versionNameMap(bootstrap.core), [bootstrap.core]);
-  const region = bootstrap.core.regions.find((r) => r.id === bootstrap.core.generations.find((g) => g.id === entry.generationId)?.regionId);
   const spriteIds = useMemo(() => new Set(bootstrap.sprites.defaultFront), [bootstrap.sprites]);
-  const evolvesFrom = entry.evolvesFromId ? bootstrap.species.find((s) => s.id === entry.evolvesFromId) : undefined;
+  const locs = layout.locations.get(key) ?? [];
+  const primary = locs.find((l) => !l.alias) ?? locs[0];
+  const evolvesFrom = species.evolvesFromId ? bootstrap.species.find((s) => s.id === species.evolvesFromId) : undefined;
+  const siblings = [...layout.entries.values()].filter((e) => e.speciesId === species.id && e.key !== key);
 
   const header = (
     <div className={style({ display: 'flex', gap: 12, alignItems: 'center' })}>
-      <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.id} size={96} />
+      <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} />
       <div className={col}>
-        <h2 className={style({ font: 'heading', margin: 0 })}>{entry.name} <span className={style({ font: 'body', color: 'neutral-subdued' })}>#{String(entry.id).padStart(4, '0')}</span></h2>
+        <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={style({ font: 'body', color: 'neutral-subdued' })}>#{String(species.id).padStart(4, '0')}</span></h2>
         <div className={row}>
-          <Badge variant="gray" fillStyle="subtle">{`Geração ${entry.generationId}${region?.name ? ` · ${region.name}` : ''}`}</Badge>
-          {entry.flags & 1 ? <Badge variant="gray" fillStyle="subtle">Bebê</Badge> : null}
-          {entry.flags & 2 ? <Badge variant="gray" fillStyle="subtle">Lendário</Badge> : null}
-          {entry.flags & 4 ? <Badge variant="gray" fillStyle="subtle">Mítico</Badge> : null}
+          <Badge variant="gray" fillStyle="subtle">{`Geração ${species.generationId}`}</Badge>
+          {species.flags & 1 ? <Badge variant="gray" fillStyle="subtle">Bebê</Badge> : null}
+          {species.flags & 2 ? <Badge variant="gray" fillStyle="subtle">Lendário</Badge> : null}
+          {species.flags & 4 ? <Badge variant="gray" fillStyle="subtle">Mítico</Badge> : null}
         </div>
-        {evolvesFrom && <p className={small}>Evolui de {evolvesFrom.name}</p>}
+        {primary && (
+          <div className={row}>
+            <span className={small}>{locationText(primary)}</span>
+            <ActionButton size="S" isQuiet onPress={() => onLocate(key)}>Ver na caixa</ActionButton>
+          </div>
+        )}
+        {locs.filter((l) => l !== primary).map((l) => <p key={l.boxId} className={muted}>Também aparece em {locationText(l)} (mesmo objetivo, sem duplicar progresso)</p>)}
+        {evolvesFrom && <p className={muted}>Evolui de {evolvesFrom.name}</p>}
       </div>
     </div>
+  );
+  const speciesNote = entry.kind !== 'species' && (
+    <InlineAlert variant="notice">
+      <Heading>{entry.kind === 'female' ? 'Objetivo de sexo' : 'Objetivo de forma'}</Heading>
+      <Content>Este objetivo tem estado e origem próprios. Origens, encontros e rotas abaixo são os da espécie {species.name}; a forma não foi verificada separadamente e o registro dela no HOME não está confirmado.</Content>
+    </InlineAlert>
   );
 
   if (load.status === 'loading') {
@@ -94,34 +122,36 @@ export default function DetailPanel({ entry, bootstrap }: { entry: SpeciesEntry;
   const preferred = options[0]?.origin;
   const storedOk = goal?.desiredOriginId && options.some((o) => o.origin === goal.desiredOriginId);
   const selected = storedOk ? goal!.desiredOriginId! : preferred;
-  const idx = Math.max(0, options.findIndex((o) => o.origin === selected));
-  const option = options[idx];
+  const groups = groupByFamily(options, bootstrap.core);
+  const gIdx = Math.max(0, groups.findIndex((g) => g.options.some((o) => o.origin === selected)));
+  const group = groups[gIdx];
+  const option = options.find((o) => o.origin === selected);
   const cand = option?.all[Math.min(altIndex, option.all.length - 1)];
   const state: GoalState = goal?.state ?? 'pending';
   const obtained = goal?.obtainedOriginId;
+  const match = isObtainedState(state) ? originMatch(selected, obtained) : null;
 
   const apply = (r: { ok: boolean; errors?: string[] }) => {
     if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${(r as { errors: string[] }).errors.join('; ')}`);
   };
-  const choose = (origin: string) => { setAltIndex(0); apply(store.selectOrigin(entry.identifier, origin)); };
+  const choose = (origin: string) => { setAltIndex(0); apply(store.selectOrigin(key, origin)); };
+  const chooseGroup = (g: OriginGroup<OriginOption> | undefined) => { if (g) choose(g.options[0]!.origin); };
   const changeState = (next: GoalState) => {
     if (next === 'transferred' && !(cand?.hops.length)) {
       ToastQueue.negative('Não é possível marcar como transferido: não há rota de transferência conhecida para a origem e o início selecionados (lacuna de dados). Escolha outra origem/alternativa.');
       return;
     }
-    apply(store.setState(entry.identifier, next, { defaultObtainedOrigin: selected, transferRouteRuleIds: next === 'transferred' ? cand?.hops : undefined }));
+    apply(store.setState(key, next, { defaultObtainedOrigin: selected, transferRouteRuleIds: next === 'transferred' ? cand?.hops : undefined }));
   };
-  const optionName = (o: OriginOption) => {
-    const marks = [o.origin === preferred ? 'preferencial' : '', o.origin === obtained && isObtainedState(state) ? 'obtida' : ''].filter(Boolean);
-    return marks.length ? `${label(o.origin)} (${marks.join(', ')})` : label(o.origin);
-  };
+  const info = selected ? describeOrigin(selected, bootstrap.core) : null;
 
   return (
-    <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16 })}>
+    <div className={style({ padding: 16, paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 16 })}>
       {header}
+      {speciesNote}
 
       <section aria-labelledby="dp-origin" className={col}>
-        <h3 id="dp-origin" className={h3}>Origem</h3>
+        <h3 id="dp-origin" className={h3}>Origem desejada</h3>
         {options.length === 0 ? (
           <InlineAlert variant="notice">
             <Heading>Sem dados de obtenção</Heading>
@@ -129,29 +159,27 @@ export default function DetailPanel({ entry, bootstrap }: { entry: SpeciesEntry;
           </InlineAlert>
         ) : (
           <>
-            <ul className={style({ margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 8 })} aria-label="Origens: preferencial, selecionada e obtida">
-              <li className={row}><Badge variant="informative" fillStyle="outline">Preferencial</Badge><span>{label(preferred!)}</span></li>
-              <li className={row}><Badge variant="blue" fillStyle="bold">Selecionada</Badge><span>{label(selected!)}{selected === preferred ? ' (igual à preferencial)' : ''}</span></li>
-              <li className={row}>
-                <Badge variant={isObtainedState(state) ? 'positive' : 'neutral'} fillStyle={isObtainedState(state) ? 'bold' : 'subtle'}>Obtida</Badge>
-                <span>{isObtainedState(state) ? (obtained ? label(obtained) : 'origem não declarada') : 'ainda não declarada (estado ' + STATE_LABEL[state].toLowerCase() + ')'}</span>
-              </li>
-            </ul>
-            <p className={small}>Preferencial = primeira origem na ordem do motor de regras (faixa de evidência, geração, região); não é conclusão de legalidade. Obtida = declarada por você.</p>
+            <p className={style({ font: 'body', margin: 0 })}>
+              <strong>{label(selected!)}</strong>
+              {selected === preferred ? ' · preferencial (primeira na ordem do motor)' : <> · preferencial: {label(preferred!)}</>}
+            </p>
+            {info && <p className={muted}>{kindLabel(info.kind)}{info.region ? ` · ${info.region}` : ''}{info.generation ? ` · Geração ${info.generation}` : ''} · grupo {gIdx + 1} de {groups.length}</p>}
             {goal?.desiredOriginId && !storedOk && (
               <InlineAlert variant="notice"><Heading>Origem salva fora dos candidatos</Heading><Content>A origem selecionada anteriormente ({label(goal.desiredOriginId)}) não consta nos candidatos atuais; exibindo a preferencial. Seu dado salvo não foi alterado.</Content></InlineAlert>
             )}
             <div className={style({ display: 'flex', gap: 4, alignItems: 'end' })}>
-              <ActionButton aria-label="Origem anterior" isDisabled={idx <= 0} onPress={() => choose(options[idx - 1]!.origin)}><ChevronLeft /></ActionButton>
-              <Picker label="Origem selecionada" selectedKey={selected} onSelectionChange={(k) => choose(String(k))} styles={style({ flexGrow: 1, minWidth: 0 })} items={options.map((o) => ({ id: o.origin, name: optionName(o) }))}>
+              <ActionButton aria-label="Grupo de origem anterior" isDisabled={gIdx <= 0} onPress={() => chooseGroup(groups[gIdx - 1])}><ChevronLeft /></ActionButton>
+              <Picker label="Grupo de jogos" selectedKey={group?.id} onSelectionChange={(k) => chooseGroup(groups.find((g) => g.id === k))} styles={style({ flexGrow: 1, minWidth: 0 })} items={groups.map((g) => ({ id: g.id, name: g.label }))}>
+                {(g) => <PickerItem id={g.id}>{g.name}</PickerItem>}
+              </Picker>
+              <ActionButton aria-label="Próximo grupo de origem" isDisabled={gIdx >= groups.length - 1} onPress={() => chooseGroup(groups[gIdx + 1])}><ChevronRight /></ActionButton>
+            </div>
+            {group && group.options.length > 1 && (
+              <Picker label="Jogo exato" selectedKey={selected} onSelectionChange={(k) => choose(String(k))} items={group.options.map((o) => ({ id: o.origin, name: label(o.origin) }))}>
                 {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
               </Picker>
-              <ActionButton aria-label="Próxima origem" isDisabled={idx >= options.length - 1} onPress={() => choose(options[idx + 1]!.origin)}><ChevronRight /></ActionButton>
-            </div>
-            <div className={row}>
-              <span className={small}>Origem {idx + 1} de {options.length}</span>
-              {selected !== preferred && <ActionButton size="S" onPress={() => choose(preferred!)}>Voltar à preferencial</ActionButton>}
-            </div>
+            )}
+            {selected !== preferred && <div><ActionButton size="S" onPress={() => choose(preferred!)}>Voltar à preferencial</ActionButton></div>}
           </>
         )}
       </section>
@@ -162,29 +190,76 @@ export default function DetailPanel({ entry, bootstrap }: { entry: SpeciesEntry;
           {(s) => <PickerItem id={s.id}>{s.name}</PickerItem>}
         </Picker>
         {isObtainedState(state) && options.length > 0 && (
-          <Picker label="Origem efetivamente obtida" selectedKey={obtained ?? null} placeholder="Não declarada" onSelectionChange={(k) => apply(store.setObtainedOrigin(entry.identifier, String(k)))} items={options.map((o) => ({ id: o.origin, name: label(o.origin) }))}>
+          <Picker label="Origem efetivamente obtida" selectedKey={obtained ?? null} placeholder="Não declarada" onSelectionChange={(k) => apply(store.setObtainedOrigin(key, String(k)))} items={options.map((o) => ({ id: o.origin, name: label(o.origin) }))}>
             {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
           </Picker>
         )}
-        <p className={small}>Selecionar o Pokémon ou a origem não altera o estado; só você muda o estado aqui. Salvo automaticamente neste navegador.</p>
+        {match === 'differs' && (
+          <InlineAlert variant="notice"><Heading>Origem obtida difere da desejada</Heading><Content>O exemplar fica registrado como obtido, mas o objetivo de origem ({label(selected!)}) <strong>não</strong> está cumprido.</Content></InlineAlert>
+        )}
+        {match === 'match' && <p className={small}>Origem obtida confere com a desejada.</p>}
+        <p className={muted}>Selecionar o Pokémon, a origem ou a caixa não altera o estado; só você muda o estado. Salvo automaticamente neste navegador.</p>
       </section>
 
       <Tabs aria-label="Detalhes de obtenção" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
         <TabList aria-label="Seções">
-          <Tab id="obtain">Obtenção</Tab>
-          <Tab id="route">Rotas</Tab>
-          <Tab id="forms">Formas</Tab>
+          <Tab id="obtain">Como obter</Tab>
+          <Tab id="alts">Alternativas</Tab>
+          <Tab id="route">Transferência</Tab>
           <Tab id="evidence">Fontes</Tab>
         </TabList>
         <TabPanel id="obtain">
-          {option && cand ? <ObtainTab option={option} cand={cand} altIndex={altIndex} setAlt={setAltIndex} entry={entry} bootstrap={bootstrap} seed={seed} detail={detail} label={label} /> : <p className={small}>Sem candidatos.</p>}
+          {option && cand ? <ObtainTab option={option} cand={cand} altIndex={altIndex} setAlt={setAltIndex} entry={species} bootstrap={bootstrap} seed={seed} detail={detail} label={label} /> : <p className={small}>Sem candidatos.</p>}
         </TabPanel>
+        <TabPanel id="alts"><AlternativesTab groups={groups} selected={selected} choose={choose} label={label} /></TabPanel>
         <TabPanel id="route">
           {option && cand ? <RouteTab option={option} cand={cand} altIndex={altIndex} setAlt={setAltIndex} seed={seed} label={label} /> : <p className={small}>Sem candidatos.</p>}
         </TabPanel>
-        <TabPanel id="forms"><FormsTab detail={detail} entry={entry} /></TabPanel>
-        <TabPanel id="evidence"><EvidenceTab cand={cand} seed={seed} manifest={manifest} sprites={bootstrap.sprites} /></TabPanel>
+        <TabPanel id="evidence">
+          <EvidenceTab cand={cand} seed={seed} manifest={manifest} sprites={bootstrap.sprites} />
+          <SiblingsList siblings={siblings} layout={layout} onSelect={onSelect} />
+          {detail && <p className={muted}>Variedades da espécie na PokéAPI: {detail.varieties.length}. Nenhuma é presumida armazenável no HOME; a seleção das caixas é uma especificação curada e não verificada.</p>}
+        </TabPanel>
       </Tabs>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ Alternativas e objetivos da espécie
+
+function AlternativesTab({ groups, selected, choose, label }: { groups: OriginGroup<OriginOption>[]; selected: string | undefined; choose: (o: string) => void; label: (o: string) => string }) {
+  if (groups.length <= 1 && (groups[0]?.options.length ?? 0) <= 1) return <p className={small}>Não há jogos alternativos conhecidos para esta espécie.</p>;
+  return (
+    <ul className={style({ margin: 0, padding: 0, paddingTop: 12, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 12 })}>
+      {groups.map((g) => (
+        <li key={g.id} className={col}>
+          <strong className={style({ font: 'title-sm' })}>{g.label}</strong>
+          <span className={muted}>{kindLabel(g.info.kind)}</span>
+          <div className={row}>
+            {g.options.map((o) => (
+              <ActionButton key={o.origin} size="S" isQuiet={o.origin !== selected} onPress={() => choose(o.origin)} aria-pressed={o.origin === selected}>
+                {`${label(o.origin)}${o.origin === selected ? ' (selecionada)' : ''}`}
+              </ActionButton>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SiblingsList({ siblings, layout, onSelect }: { siblings: BoxEntry[]; layout: BoxLayout; onSelect: (k: string) => void }) {
+  if (!siblings.length) return null;
+  return (
+    <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 12 })}>
+      <h4 className={style({ font: 'title-sm', margin: 0 })}>Outros objetivos desta espécie</h4>
+      <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm', display: 'flex', flexDirection: 'column', gap: 4 })}>
+        {siblings.slice(0, 40).map((s) => {
+          const l = layout.locations.get(s.key)?.[0];
+          return <li key={s.key}><Link onPress={() => onSelect(s.key)}>{s.label}</Link>{l ? ` — ${locationText(l)}` : ''}</li>;
+        })}
+      </ul>
+      {siblings.length > 40 && <p className={muted}>e mais {siblings.length - 40}.</p>}
     </div>
   );
 }
@@ -273,12 +348,15 @@ function RouteTab({ option, cand, altIndex, setAlt, seed, label }: { option: Ori
                   {r ? <EvidenceBadge grade={r.evidence.grade} /> : <Badge variant="neutral" fillStyle="subtle">Regra não encontrada no catálogo</Badge>}
                 </div>
                 {r && (
-                  <p className={small}>
+                  <Disclosure styles={style({ width: 'full' })}>
+                    <DisclosureTitle>Detalhes da regra</DisclosureTitle>
+                    <DisclosurePanel><p className={small}>
                     {r.via ? `Via ${nodeLabel(r.via, seed, label)}. ` : ''}{BANK_LABEL[r.bankDependency] ?? r.bankDependency}.
                     {r.closesAt ? ` Encerra em ${new Date(r.closesAt).toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' })}.` : ''}
                     {r.conditions.length ? ` Condições: ${r.conditions.map((c) => ('reason' in c ? c.reason : c.kind)).join('; ')}.` : ''}
                     {r.metadataChanges.some((m) => m.kind === 'note') ? ` ${r.metadataChanges.map((m) => (m.kind === 'note' ? m.text : '')).join(' ')}` : ''}
-                  </p>
+                  </p></DisclosurePanel>
+                  </Disclosure>
                 )}
               </li>
             );
@@ -286,40 +364,16 @@ function RouteTab({ option, cand, altIndex, setAlt, seed, label }: { option: Ori
         </ol>
       )}
       {cand.pendingFacts.length > 0 && (
-        <div>
-          <h4 className={style({ font: 'title-sm', margin: 0 })}>Fatos do exemplar necessários para avaliar a rota</h4>
-          <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{cand.pendingFacts.map((f) => <li key={f}>{FACT_LABEL[f] ?? f}</li>)}</ul>
-        </div>
+        <Disclosure styles={style({ width: 'full' })}>
+          <DisclosureTitle>Fatos do exemplar necessários para avaliar a rota ({cand.pendingFacts.length})</DisclosureTitle>
+          <DisclosurePanel>
+            <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{cand.pendingFacts.map((x) => <li key={x}>{FACT_LABEL[x] ?? x}</li>)}</ul>
+          </DisclosurePanel>
+        </Disclosure>
       )}
       {option.all.length > 1 && (
         <p className={small}>{option.all.length} alternativas de início para esta origem; use o seletor acima para compará-las.</p>
       )}
-    </div>
-  );
-}
-
-// ------------------------------------------------------------------ Formas
-
-function FormsTab({ detail, entry }: { detail: SpeciesDetail | null; entry: SpeciesEntry }) {
-  if (!detail) return <p className={small}>Sem detalhes de formas importados.</p>;
-  const items = detail.varieties.flatMap((v) => v.forms.map((f) => ({ ...f, variety: v })));
-  return (
-    <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 12 })}>
-      <p className={small}>A checklist é por espécie ({entry.name}). Nenhuma forma abaixo é tratada como exemplar obrigatório: a compatibilidade com o HOME não foi verificada.</p>
-      <ul className={style({ margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 8 })}>
-        {items.map((f) => {
-          const transient = f.kind === 'mega' || f.kind === 'battle-only';
-          const isDefault = f.variety.isDefault && f.kind === 'default';
-          return (
-            <li key={f.id} className={row}>
-              <span>{prettify(f.identifier)}</span>
-              {isDefault ? <Badge variant="gray" fillStyle="subtle">Forma padrão da espécie</Badge>
-                : transient ? <Badge variant="neutral" fillStyle="subtle">Transformação temporária — não é exemplar</Badge>
-                : <Badge variant="notice" fillStyle="subtle">Compatibilidade desconhecida — não confirmada como obrigatória</Badge>}
-            </li>
-          );
-        })}
-      </ul>
     </div>
   );
 }

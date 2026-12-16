@@ -4,9 +4,15 @@ import { setDesiredOrigin, transitionGoal } from './rules';
 import type { ProgressDb } from './db';
 
 export const MODULE_ID = 'origin-living-dex' as const;
-export const subjectOf = (identifier: string) => `species:${identifier}`;
-export const goalIdOf = (identifier: string) => `goal:old-${identifier}`;
-const identifierOf = (g: Goal) => g.subjectId.slice('species:'.length);
+/**
+ * Chave do objetivo: `especie` (espécie), `especie/forma` (forma) ou `especie/female` (sexo). Estável e única por objetivo.
+ * Objetivos de espécie mantêm os ids da v1 (`species:x`, `goal:old-x`): nenhuma migração de registros é necessária.
+ */
+export const subjectOf = (key: string) => (key.includes('/') ? `form:${key.replace('/', ':')}` : `species:${key}`);
+export const goalIdOf = (key: string) => `goal:old-${key.replace('/', ':')}`;
+export const keyOfSubject = (subjectId: string): string | null =>
+  subjectId.startsWith('species:') ? subjectId.slice(8) : subjectId.startsWith('form:') && subjectId.split(':').length === 3 ? subjectId.slice(5).replace(':', '/') : null;
+const identifierOf = (g: Goal) => keyOfSubject(g.subjectId)!;
 
 export type Result = { ok: true } | { ok: false; errors: string[] };
 type Listener = () => void;
@@ -34,7 +40,7 @@ export class ProgressStore {
     const rows = await this.db.getAll<Goal>('goals');
     this.goals.clear();
     for (const g of rows) {
-      if (g.module === MODULE_ID && g.subjectId.startsWith('species:') && validate(goalSchema, g).ok) this.goals.set(identifierOf(g), g);
+      if (g.module === MODULE_ID && keyOfSubject(g.subjectId) !== null && validate(goalSchema, g).ok) this.goals.set(identifierOf(g), g);
     }
     this.bump();
   }

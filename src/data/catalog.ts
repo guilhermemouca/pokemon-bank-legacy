@@ -145,6 +145,9 @@ export interface Locations {
 export const loadLocations = () => once<Locations>('locations.json');
 
 export interface Manifest { source: { revision: string }; counts: Record<string, number>; notice: string }
+/** Índice de formas e diferenças de sexo (≈4 KB gzip); só carregado pela visualização Boxes/Grid/List. */
+export const loadForms = () => once<import('../domain/boxes').FormsIndex>('forms.json');
+
 export const loadManifest = () => once<Manifest>('manifest.json');
 export const loadCoverage = () => once<{ completeness: string }>('coverage.json');
 

@@ -1,0 +1,169 @@
+import { ALTERNATES, BOX_COLUMNS, BOX_SIZE, COLLECTIONS, EXCLUDED_KEY, LAYOUT_VERSION, REGIONS, UNKNOWN_ORIGIN_SPECIES, regionalOf, type AlternateSpec, type KeySel, type RegionId } from '../catalog/boxspec';
+
+/** Índice compacto de formas (public/data/v1/forms.json). */
+export interface FormsIndex { genderDifferences: number[]; species: Record<string, { d: string; f: [key: string, pokemonId: number, kind: string][] }> }
+export interface SpeciesRef { id: number; identifier: string; name: string }
+
+export type EntryKind = 'species' | 'form' | 'female';
+export interface BoxEntry {
+  /** Chave do objetivo (progresso): identificador da espécie, `especie/forma` ou `especie/female`. Estável. */
+  key: string;
+  kind: EntryKind;
+  speciesId: number;
+  speciesIdentifier: string;
+  formKey: string;
+  /** `pokemon.id` usado só para o sprite (pode ser o da espécie quando a PokéAPI não separa a forma). */
+  pokemonId: number;
+  label: string;
+  /** Mesma entrada (mesmo objetivo) de outra caixa: não cria objetivo nem progresso próprio. */
+  alias: boolean;
+}
+export interface Box {
+  id: string; name: string; groupId: string; groupName: string; region: RegionId | 'unknown'; category: Category;
+  /** Índice global, estável (0-based). */
+  index: number;
+  /** Exatamente BOX_SIZE posições; `null` = posição reservada. */
+  slots: (BoxEntry | null)[];
+}
+export type Category = 'dex' | 'females' | 'collection' | 'alternates' | 'regional' | 'unknown-origin';
+export interface Location { boxIndex: number; boxId: string; boxName: string; slot: number; row: number; column: number; alias: boolean }
+export interface Unclassified { speciesIdentifier: string; formKey: string; reason: string }
+export interface BoxLayout {
+  version: number;
+  boxes: Box[];
+  /** entrada → posições (a primeira é a primária; as demais são aliases). */
+  locations: Map<string, Location[]>;
+  entries: Map<string, BoxEntry>;
+  unclassified: Unclassified[];
+}
+
+export const slotRowCol = (slot: number) => ({ row: Math.floor(slot / BOX_COLUMNS) + 1, column: (slot % BOX_COLUMNS) + 1 });
+export const locationText = (l: Location) => `${l.boxName} · linha ${l.row} · coluna ${l.column}`;
+const pretty = (s: string) => s.split('-').map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(' ');
+
+/** Região de introdução da espécie ou 'unknown' (sem região convencional). */
+export function regionOfSpecies(id: number): RegionId | 'unknown' {
+  if (UNKNOWN_ORIGIN_SPECIES.includes(id)) return 'unknown';
+  return REGIONS.find((r) => id >= r.from && id <= r.to)?.id ?? 'unknown';
+}
+
+export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): BoxLayout {
+  const byIdent = new Map(species.map((s) => [s.identifier, s]));
+  const female = new Set(forms.genderDifferences);
+  const entries = new Map<string, BoxEntry>();
+  const placed = new Set<string>(); // `especie/forma` já posicionadas
+  const groups: { id: string; name: string; region: RegionId | 'unknown'; category: Category; list: BoxEntry[] }[] = [];
+
+  const speciesEntry = (s: SpeciesRef): BoxEntry => ({ key: s.identifier, kind: 'species', speciesId: s.id, speciesIdentifier: s.identifier, formKey: '', pokemonId: s.id, label: s.name, alias: false });
+  const formEntry = (s: SpeciesRef, key: string, pokemonId: number): BoxEntry => ({ key: `${s.identifier}/${key}`, kind: 'form', speciesId: s.id, speciesIdentifier: s.identifier, formKey: key, pokemonId, label: `${s.name} (${pretty(key)})`, alias: false });
+  const own = (e: BoxEntry) => { if (!entries.has(e.key)) entries.set(e.key, e); return e; };
+  const aliasOf = (e: BoxEntry): BoxEntry => ({ ...e, alias: true });
+  const push = (id: string, name: string, region: RegionId | 'unknown', category: Category, list: BoxEntry[]) => { if (list.length) groups.push({ id, name, region, category, list }); };
+
+  const select = (info: FormsIndex['species'][string] | undefined, keys: KeySel): [string, number][] => {
+    if (!info) return [];
+    const usable = info.f.filter(([k, , kind]) => kind === 'o' && !EXCLUDED_KEY.test(k));
+    if (Array.isArray(keys)) return (keys as readonly string[]).flatMap((k) => { const r = usable.find((u) => u[0] === k); return r ? [[k, r[1]] as [string, number]] : []; });
+    const except = new Set((keys as { except?: readonly string[] }).except ?? []);
+    return usable.filter(([k]) => !except.has(k) && !regionalOf(k)).map(([k, p]) => [k, p]);
+  };
+  const formsOf = (identifier: string, keys: KeySel): BoxEntry[] => {
+    const s = byIdent.get(identifier);
+    if (!s) return [];
+    const info = forms.species[s.id];
+    return select(info, keys).map(([k, p]) => { placed.add(`${identifier}/${k}`); return own(formEntry(s, k, p)); });
+  };
+  const alternatesOf = (list: readonly AlternateSpec[]) => list.flatMap((a) => formsOf(a.species, a.keys));
+
+  for (const r of REGIONS) {
+    const inRegion = species.filter((s) => s.id >= r.from && s.id <= r.to && !UNKNOWN_ORIGIN_SPECIES.includes(s.id)).sort((a, b) => a.id - b.id);
+    push(`${r.id}-dex`, r.name, r.id, 'dex', inRegion.map((s) => own(speciesEntry(s))));
+
+    const fem: BoxEntry[] = [];
+    for (const s of inRegion) {
+      if (!female.has(s.id)) continue;
+      const f = forms.species[s.id]?.f.find(([k]) => k === 'female');
+      placed.add(`${s.identifier}/female`);
+      fem.push(own({ key: `${s.identifier}/female`, kind: 'female', speciesId: s.id, speciesIdentifier: s.identifier, formKey: 'female', pokemonId: f?.[1] ?? s.id, label: `${s.name} (fêmea)`, alias: false }));
+    }
+    push(`${r.id}-females`, `${r.name} Females`, r.id, 'females', fem);
+
+    for (const c of COLLECTIONS.filter((x) => x.region === r.id)) {
+      const s = byIdent.get(c.species);
+      if (!s) continue;
+      const info = forms.species[s.id];
+      const list = formsOf(c.species, c.keys);
+      const def = info && info.d && (!Array.isArray(c.keys) || c.keys.includes(info.d)) ? [aliasOf(speciesEntry(s))] : [];
+      push(`${r.id}-${c.id}`, c.name, r.id, 'collection', [...def, ...list]);
+    }
+    push(`${r.id}-alternates`, `${r.name} Alternates`, r.id, 'alternates', alternatesOf(ALTERNATES[r.id]));
+
+    const regional: BoxEntry[] = [];
+    for (const [idStr, info] of Object.entries(forms.species).sort((a, b) => Number(a[0]) - Number(b[0]))) {
+      const s = species.find((x) => x.id === Number(idStr));
+      if (!s) continue;
+      for (const [k, p, kind] of info.f) {
+        if (kind !== 'o' || EXCLUDED_KEY.test(k) || regionalOf(k) !== r.id) continue;
+        placed.add(`${s.identifier}/${k}`);
+        regional.push(own(formEntry(s, k, p)));
+      }
+    }
+    push(`${r.id}-forms`, `${r.name} Forms`, r.id, 'regional', regional);
+  }
+  push('unknown-origin', 'Unknown Origin', 'unknown', 'unknown-origin',
+    species.filter((s) => UNKNOWN_ORIGIN_SPECIES.includes(s.id)).sort((a, b) => a.id - b.id).map((s) => own(speciesEntry(s))));
+
+  // lacunas: formas permanentes da PokéAPI que a especificação não classificou (nunca presumidas armazenáveis nem inexistentes)
+  const unclassified: Unclassified[] = [];
+  for (const [idStr, info] of Object.entries(forms.species).sort((a, b) => Number(a[0]) - Number(b[0]))) {
+    const s = species.find((x) => x.id === Number(idStr));
+    if (!s) continue;
+    for (const [k, , kind] of info.f) {
+      if (kind !== 'o' || EXCLUDED_KEY.test(k) || placed.has(`${s.identifier}/${k}`)) continue;
+      unclassified.push({ speciesIdentifier: s.identifier, formKey: k, reason: 'forma da PokéAPI sem classificação na especificação (armazenabilidade no HOME não confirmada)' });
+    }
+  }
+
+  const boxes: Box[] = [];
+  const locations = new Map<string, Location[]>();
+  for (const g of groups) {
+    const count = Math.ceil(g.list.length / BOX_SIZE);
+    for (let n = 0; n < count; n++) {
+      const slots: (BoxEntry | null)[] = Array.from({ length: BOX_SIZE }, (_, i) => g.list[n * BOX_SIZE + i] ?? null);
+      const index = boxes.length;
+      const numbered = g.category === 'dex' || count > 1;
+      const box: Box = { id: `box:${g.id}:${n + 1}`, name: numbered ? `${g.name} ${n + 1}` : g.name, groupId: g.id, groupName: g.name, region: g.region, category: g.category, index, slots };
+      boxes.push(box);
+      slots.forEach((e, slot) => {
+        if (!e) return;
+        const l: Location = { boxIndex: index, boxId: box.id, boxName: box.name, slot, ...slotRowCol(slot), alias: e.alias };
+        locations.set(e.key, [...(locations.get(e.key) ?? []), l]);
+      });
+    }
+  }
+  return { version: LAYOUT_VERSION, boxes, locations, entries, unclassified };
+}
+
+/** Posição primária (a da entrada original, não alias). */
+export const primaryLocation = (layout: BoxLayout, key: string): Location | undefined =>
+  layout.locations.get(key)?.find((l) => !l.alias) ?? layout.locations.get(key)?.[0];
+
+/** Progresso de uma caixa por objetivos ÚNICOS (aliases contam uma vez por caixa; entradas distintas nunca duplicam). */
+export function boxProgress(box: Box, done: (key: string) => boolean) {
+  const keys = new Set(box.slots.flatMap((e) => (e ? [e.key] : [])));
+  let n = 0;
+  for (const k of keys) if (done(k)) n++;
+  return { done: n, total: keys.size };
+}
+
+/** Pesquisa: entradas cujo nome/identificador/número corresponde (para localizar e abrir a caixa). */
+export function searchEntries(layout: BoxLayout, query: string, normalize: (s: string) => string): BoxEntry[] {
+  const q = normalize(query).replace(/^#/, '');
+  if (!q) return [];
+  const numeric = /^\d+$/.test(q) ? Number(q) : null;
+  const out: BoxEntry[] = [];
+  for (const e of layout.entries.values()) {
+    if (numeric !== null ? e.speciesId === numeric : normalize(e.label).includes(q) || e.key.includes(q)) out.push(e);
+  }
+  return out.sort((a, b) => a.speciesId - b.speciesId || a.key.localeCompare(b.key));
+}
