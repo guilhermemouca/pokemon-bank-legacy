@@ -1,0 +1,206 @@
+[
+  {
+    "id": "ruletpl:time-capsule-gen1-to-gen2",
+    "from": [
+      "game:red-vc",
+      "game:blue-vc",
+      "game:yellow-vc"
+    ],
+    "to": [
+      "game:gold-vc",
+      "game:silver-vc",
+      "game:crystal-vc"
+    ],
+    "via": "service:time-capsule",
+    "conditions": [
+      {
+        "kind": "intro-generation",
+        "max": 1,
+        "reason": "Gen I só contém espécies de Gen I"
+      }
+    ],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "scope": "generic",
+    "evidence": {
+      "grade": "corroborated",
+      "sources": [
+        "src:bulbapedia-time-capsule",
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Time Capsule (VC) entre Gen I e Gen II; restrições corroboradas. Regra genérica: vale para espécies de Gen I (única geração presente nos jogos de Gen I)."
+    }
+  },
+  {
+    "id": "ruletpl:time-capsule-gen2-to-gen1",
+    "from": [
+      "game:gold-vc",
+      "game:silver-vc",
+      "game:crystal-vc"
+    ],
+    "to": [
+      "game:red-vc",
+      "game:blue-vc",
+      "game:yellow-vc"
+    ],
+    "via": "service:time-capsule",
+    "conditions": [
+      {
+        "kind": "intro-generation",
+        "max": 1,
+        "reason": "Só espécies de Gen I podem ir para Gen I"
+      },
+      {
+        "kind": "fact",
+        "key": "knowsGenIIMove",
+        "equals": false,
+        "reason": "Nenhum Pokémon da party pode conhecer movimento de Gen II"
+      },
+      {
+        "kind": "fact",
+        "key": "holdsMail",
+        "equals": false,
+        "reason": "Pokémon com Mail não pode ser trocado"
+      },
+      {
+        "kind": "fact",
+        "key": "partyHasGenIIOnly",
+        "equals": false,
+        "reason": "Sem Pokémon/Ovos exclusivos de Gen II na party"
+      }
+    ],
+    "metadataChanges": [
+      {
+        "kind": "held-item-removed"
+      },
+      {
+        "kind": "note",
+        "text": "A captura no jogo de Gen II deixa de valer como origem; só o jogo VC de saída pelo Transporter é registrado."
+      }
+    ],
+    "bankDependency": "none",
+    "scope": "generic",
+    "evidence": {
+      "grade": "corroborated",
+      "sources": [
+        "src:bulbapedia-time-capsule",
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Time Capsule (VC) entre Gen I e Gen II; restrições corroboradas. Regra genérica: vale para espécies de Gen I (única geração presente nos jogos de Gen I)."
+    }
+  },
+  {
+    "id": "ruletpl:transporter-gen1-vc-to-bank",
+    "from": [
+      "game:blue-vc",
+      "game:yellow-vc"
+    ],
+    "to": [
+      "service:bank"
+    ],
+    "via": "service:poke-transporter",
+    "conditions": [
+      {
+        "kind": "fact",
+        "key": "isEgg",
+        "equals": false,
+        "reason": "Ovos nunca são transportados"
+      },
+      {
+        "kind": "fact",
+        "key": "mewLegitDistribution",
+        "equals": true,
+        "reason": "Mew só é transportado se for a distribuição legítima (OT/ID verificados)",
+        "appliesTo": [
+          "species:mew"
+        ]
+      }
+    ],
+    "metadataChanges": [
+      {
+        "kind": "recorded-origin",
+        "gameId": "from"
+      },
+      {
+        "kind": "origin-mark",
+        "markId": "game-boy"
+      }
+    ],
+    "bankDependency": "required",
+    "scope": "generic",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-poke-transporter",
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Atribuição do jogo de origem = jogo VC de saída: só fontes Bulbapedia (sem 2ª fonte independente)."
+    }
+  },
+  {
+    "id": "ruletpl:transporter-gen2-vc-to-bank",
+    "from": [
+      "game:gold-vc",
+      "game:silver-vc"
+    ],
+    "to": [
+      "service:bank"
+    ],
+    "via": "service:poke-transporter",
+    "conditions": [
+      {
+        "kind": "fact",
+        "key": "isEgg",
+        "equals": false,
+        "reason": "Ovos nunca são transportados"
+      },
+      {
+        "kind": "fact",
+        "key": "holdsItem",
+        "equals": false,
+        "reason": "Pokémon com item segurado não é transportado (Gen II)"
+      },
+      {
+        "kind": "fact",
+        "key": "mewLegitDistribution",
+        "equals": true,
+        "reason": "Mew só é transportado se for a distribuição legítima (OT/ID verificados)",
+        "appliesTo": [
+          "species:mew"
+        ]
+      },
+      {
+        "kind": "min-level",
+        "level": 30,
+        "reason": "Celebi de VC exige nível mínimo 30 no Transporter",
+        "appliesTo": [
+          "species:celebi"
+        ]
+      }
+    ],
+    "metadataChanges": [
+      {
+        "kind": "recorded-origin",
+        "gameId": "from"
+      },
+      {
+        "kind": "origin-mark",
+        "markId": "game-boy"
+      }
+    ],
+    "bankDependency": "required",
+    "scope": "generic",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-poke-transporter",
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16",
+      "note": "Atribuição do jogo de origem = jogo VC de saída: só fontes Bulbapedia (sem 2ª fonte independente)."
+    }
+  }
+]

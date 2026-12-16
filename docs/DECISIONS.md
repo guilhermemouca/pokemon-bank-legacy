@@ -70,3 +70,12 @@ Schemas por DSL própria (`src/schema/core.ts`, ~190 linhas, tipos inferidos) em
 
 ## Limitações conhecidas desta etapa
 Tarefa 003: catálogo semente pequeno (13 espécies, 15 caminhos), sem importação completa; várias fontes do seed não foram relidas (DATA_SOURCES §2.1); sem IndexedDB, interface, build Vite/PWA nem testes de migração/E2E. Pendências 1–2 desta lista: Caterpie e Mew parcialmente resolvidos (ORIGIN_RULES §8, §9.1).
+
+### D-017 — Importação PokéAPI CSV: fonte pinada, shards e scripts sem dependência nova (2026-12-16)
+Fonte: CSV de `PokeAPI/pokeapi` na revisão `8ad646541e6b13fd4a51734ea7444bfd4da224be` (BSD-3-Clause), 33 tabelas, hash SHA-256 de cada uma em `scripts/import/source.lock.json`; CSV brutos em `data-raw/` (gitignored, só local). Sprites: apenas ids/URL (repo `PokeAPI/sprites`, arte © The Pokémon Company; nada baixado). `npm run data:fetch` baixa e confere o lock; `npm run data:build` gera `public/data/v1/` (JSON estável, chaves ordenadas; `--check` prova reprodutibilidade). Scripts TS rodam via Vite SSR (`scripts/run.mjs`), sem dependência nova. Shards: índice+núcleo no carregamento inicial (~20 KB gzip); espécies/origens em buckets de 100 ids; encontros e aprendizagem por geração; movimentos/habilidades/locais/sprites sob demanda. Dados importados nunca são evidência de legalidade/registro.
+
+### D-018 — Geração de candidatos de origem pelo motor (2026-12-16)
+`src/domain/origin-candidates.ts`: para cada espécie e cada versão com encontro importado, menor caminho no grafo de regras até `service:home` (BFS; regras `scope:'case'` ignoradas se há genérica na aresta), avaliado pelo motor; elo mais fraco define o grau (`inferred`). Evolução herda origens da pré-evolução como `inferred`. Caminhos complementares verificados prevalecem sobre o equivalente do motor. Ordem: faixa (regra verificada → não verificada → sem regra → bloqueada/impossível), geração, região de introdução, versão, saltos. Sem regra = `gap`, nunca impossibilidade. Regras comuns viram `ruleTemplates` (4 modelos → 22 regras), exceções ficam no seed. Nova condição `intro-generation`. Efeitos de metadados valem para saltos `unverified` só por fatos ausentes.
+
+### D-019 — Probabilidade de encontro agregada (2026-12-16)
+Raridade somada por slots distintos do mesmo grupo (versão/área/método/níveis/condições); linhas duplicadas do mesmo slot não somam; soma >100 vale 100 só com slot garantido, senão `null` (desconhecida).

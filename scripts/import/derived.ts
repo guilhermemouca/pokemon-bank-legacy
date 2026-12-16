@@ -1,0 +1,63 @@
+import { generateCandidates, type ImportedView } from '../../src/domain/origin-candidates';
+import { seedCatalogRaw } from '../../src/catalog/seed';
+import { validateCatalog } from '../../src/catalog/validate';
+import { buildCoverage, renderCoverageMarkdown } from '../../src/importer/coverage';
+import { stableStringify } from '../../src/importer/shards';
+import type { Normalized } from '../../src/importer/types';
+
+export function importedView(n: Normalized): ImportedView {
+  const vgGen = new Map(n.core.versionGroups.map((g) => [g.id, g]));
+  const methodById = new Map(n.core.encounterMethods.map((m) => [m.id, m.identifier]));
+  const versionById = new Map(n.core.versions.map((v) => [v.id, v]));
+  const bySpecies = new Map<number, Map<string, string[]>>();
+  for (const bySid of n.encounters.values()) {
+    for (const [sid, rows] of bySid) {
+      const m = bySpecies.get(sid) ?? new Map<string, string[]>();
+      for (const r of rows) {
+        const ident = versionById.get(r[1])!.identifier;
+        m.set(ident, [...new Set([...(m.get(ident) ?? []), methodById.get(r[3])!])].sort());
+      }
+      bySpecies.set(sid, m);
+    }
+  }
+  return {
+    versions: n.core.versions.map((v) => ({ id: v.id, identifier: v.identifier, generationId: vgGen.get(v.versionGroupId)!.generationId, regionIds: vgGen.get(v.versionGroupId)!.regionIds })),
+    generationRegion: new Map(n.core.generations.filter((g) => g.regionId !== null).map((g) => [g.id, g.regionId!])),
+    species: n.index.map((r) => ({ id: r[0], identifier: r[1], generationId: r[3], evolvesFromId: r[4] || null })),
+    encounterMethods: (id) => bySpecies.get(id) ?? new Map(),
+  };
+}
+
+export const ORIGIN_COLUMNS = ['rank', 'origin', 'start', 'acquisition', 'viaSpecies', 'routeStatus', 'hops', 'verdict', 'pendingFacts', 'grade', 'availability', 'bank', 'provenance', 'methods', 'notes', 'pathId'] as const;
+
+export async function buildDerived(n: Normalized, files: Map<string, string>, source: { revision: string; revisionDate: string }) {
+  const validated = validateCatalog(seedCatalogRaw);
+  if (!validated.catalog) throw new Error(`catálogo complementar inválido: ${JSON.stringify(validated.issues.slice(0, 3))}`);
+  const catalog = validated.catalog;
+  const view = importedView(n);
+  const candidates = generateCandidates({ catalog }, view);
+
+  // Candidatos em shards por espécie (carregamento sob demanda).
+  const buckets = new Map<string, Record<string, unknown>>();
+  for (const sp of view.species) {
+    const rows = (candidates.get(sp.identifier) ?? []).map((c) => [
+      c.rank, c.origin, c.start, c.acquisition, c.viaSpeciesId?.slice(8) ?? null, c.routeStatus, c.hops, c.verdict, c.pendingFacts, c.grade, c.availability, c.bankDependency, c.provenance, c.methods, c.notes, c.pathId ?? null,
+    ]);
+    const f = `origins/s${String(Math.floor((sp.id - 1) / 100)).padStart(2, '0')}.json`;
+    const b = buckets.get(f) ?? { columns: ORIGIN_COLUMNS, species: {} };
+    (b.species as Record<string, unknown>)[sp.identifier] = rows;
+    buckets.set(f, b);
+  }
+  const out = new Map<string, string>();
+  for (const [f, b] of [...buckets].sort()) out.set(f, stableStringify(b));
+
+  const spriteIds = new Set<number>((JSON.parse(files.get('sprites.json')!) as { defaultFront: number[] }).defaultFront);
+  const coverage = buildCoverage(n, catalog, view, candidates, spriteIds);
+  out.set('coverage.json', stableStringify(coverage));
+
+  return {
+    files: out,
+    docs: new Map<string, string>([['docs/COVERAGE.md', renderCoverageMarkdown(coverage, source)]]),
+    counts: { species: n.species.size, varieties: coverage.varieties.total, forms: coverage.forms.total, versions: n.core.versions.length, moves: n.moves.length, abilities: n.abilities.length, originCandidates: coverage.originCandidates.total },
+  };
+}

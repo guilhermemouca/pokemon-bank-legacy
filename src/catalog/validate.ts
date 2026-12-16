@@ -29,7 +29,7 @@ export function validateCatalog(raw: unknown): { issues: Issue[]; catalog?: Cata
   // IDs únicos e prefixo coerente com o tipo da coleção.
   const prefixes: Record<string, string> = {
     sources: 'src', games: 'game', services: 'service', species: 'species', forms: 'form', abilities: 'ability',
-    moves: 'move', methods: 'method', transferRules: 'rule', paths: 'path', registrationRules: 'regrule',
+    moves: 'move', methods: 'method', transferRules: 'rule', ruleTemplates: 'ruletpl', paths: 'path', registrationRules: 'regrule',
     challenges: 'challenge', actions: 'action', specials: 'special',
   };
   const seen = new Set<string>();
@@ -69,6 +69,9 @@ export function validateCatalog(raw: unknown): { issues: Issue[]; catalog?: Cata
   const nodes = new Set([...c.games.map((g) => g.id), ...c.services.map((s) => s.id)]);
   c.transferRules.forEach((r2, i) => {
     for (const k of ['from', 'to'] as const) if (!nodes.has(r2[k])) push(`transferRules[${i}].${k}`, 'not-a-node', 'deve ser jogo ou serviço');
+  });
+  c.ruleTemplates.forEach((t, i) => {
+    for (const k of ['from', 'to'] as const) t[k].forEach((n, j) => { if (!nodes.has(n)) push(`ruleTemplates[${i}].${k}[${j}]`, 'not-a-node', 'deve ser jogo ou serviço'); });
   });
   const rules = new Map(c.transferRules.map((x) => [x.id, x]));
   const methods = new Map(c.methods.map((m) => [m.id, m]));

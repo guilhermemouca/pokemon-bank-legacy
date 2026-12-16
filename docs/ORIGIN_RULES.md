@@ -177,3 +177,6 @@ Para Gen V: local específico preservado (visível no HOME); Gen III/IV: local p
 
 ## 11. Plataformas e dependência do Bank (conceitos mantidos)
 `original` · `remake` · `virtual-console` · `relancamento` são valores distintos e não intercambiáveis; um mesmo título pode ter vários `game` (original e VC) com regras diferentes (ex.: VC do Crystal JP sem Mobile Adapter; ver B-VC). `bankDependency ∈ none | required | optional | unknown`, calculado ao longo da rota; a UI destaca `required` e `unknown`. Datas e efeitos do encerramento: §7.
+
+## 9. Geração de candidatos (Tarefa 004)
+Ver D-018. Rotas indiretas (ex.: captura em Gen II → Time Capsule → Gen I → Transporter → Bank → HOME) saem do grafo de regras; o exemplar continua com fatos pendentes (`pendingFacts`) e veredito `unverified`. Cartucho original, Virtual Console e relançamentos são nós distintos.

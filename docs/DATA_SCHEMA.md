@@ -88,3 +88,6 @@ Regras:
 - **Indisponível offline**: cada consulta a B/C retorna `{ status: 'available' | 'not-downloaded' | 'offline-unavailable' }`; a UI usa isso para avisar (DESIGN.md D-16).
 - Configurações de sprites (`settings`): `spriteStyle`, `spriteQuality` (valores dependem da disponibilidade verificada em DATA_SOURCES.md — fonte de sprites **ainda não verificada**).
 - Catálogo de cache é descartável por definição: seu esquema é versionado por `catalogVersion`; troca de versão invalida B/C, nunca A.
+
+## 8. Dados importados (Tarefa 004)
+Camada separada do catálogo complementar, em `public/data/v1/` (gerada, reproduzível): `manifest.json` (fonte, hashes, contagens, bytes/gzip/sha256), `core.json`, `index.json` (colunas+linhas), `species/sNN.json`, `encounters/gN.json`, `learnsets/gN.json`, `moves|abilities|locations|sprites.json`, `origins/sNN.json` (candidatos, colunas declaradas), `coverage.json`. IDs de espécie: `species:<identificador PokéAPI>`. Catálogo complementar ganhou `ruleTemplates` (`ruletpl:`), `TransferRule.scope` (`generic|case`) e a condição `intro-generation`. Progresso pessoal não é lido nem escrito pela importação.

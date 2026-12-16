@@ -1,5 +1,50 @@
 [
   {
+    "id": "game:blue",
+    "titleFamily": "blue",
+    "title": "Pokémon Blue Version",
+    "generation": 1,
+    "edition": "original",
+    "platform": "Game Boy",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:blue-vc",
+    "titleFamily": "blue",
+    "title": "Pokémon Blue Version (Virtual Console)",
+    "generation": 1,
+    "edition": "virtual-console",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "value": "game-boy",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-virtual-console"
+      ],
+      "verifiedAt": "2026-12-16"
+    },
+    "variantOf": "game:blue"
+  },
+  {
     "id": "game:brilliant-diamond",
     "titleFamily": "bdsp",
     "title": "Pokémon Brilliant Diamond",
@@ -115,6 +160,51 @@
       "verifiedAt": "2026-12-16",
       "note": "Suporte no HOME 4.1.0 (out/2026) oficial; marca pela Bulbapedia. Não confundir com a versão de GBA."
     }
+  },
+  {
+    "id": "game:gold",
+    "titleFamily": "gold",
+    "title": "Pokémon Gold Version",
+    "generation": 2,
+    "edition": "original",
+    "platform": "Game Boy Color",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:gold-vc",
+    "titleFamily": "gold",
+    "title": "Pokémon Gold Version (Virtual Console)",
+    "generation": 2,
+    "edition": "virtual-console",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "value": "game-boy",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-virtual-console"
+      ],
+      "verifiedAt": "2026-12-16"
+    },
+    "variantOf": "game:gold"
   },
   {
     "id": "game:legends-arceus",
@@ -286,6 +376,51 @@
     }
   },
   {
+    "id": "game:silver",
+    "titleFamily": "silver",
+    "title": "Pokémon Silver Version",
+    "generation": 2,
+    "edition": "original",
+    "platform": "Game Boy Color",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:silver-vc",
+    "titleFamily": "silver",
+    "title": "Pokémon Silver Version (Virtual Console)",
+    "generation": 2,
+    "edition": "virtual-console",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "value": "game-boy",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-virtual-console"
+      ],
+      "verifiedAt": "2026-12-16"
+    },
+    "variantOf": "game:silver"
+  },
+  {
     "id": "game:sun",
     "titleFamily": "sun-moon",
     "title": "Pokémon Sun",
@@ -378,5 +513,50 @@
       ],
       "verifiedAt": "2026-12-16"
     }
+  },
+  {
+    "id": "game:yellow",
+    "titleFamily": "yellow",
+    "title": "Pokémon Yellow Version",
+    "generation": 1,
+    "edition": "original",
+    "platform": "Game Boy",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-game-of-origin"
+      ],
+      "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:yellow-vc",
+    "titleFamily": "yellow",
+    "title": "Pokémon Yellow Version (Virtual Console)",
+    "generation": 1,
+    "edition": "virtual-console",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "value": "game-boy",
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:bulbapedia-origin-mark"
+        ],
+        "verifiedAt": "2026-12-16"
+      }
+    },
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:bulbapedia-virtual-console"
+      ],
+      "verifiedAt": "2026-12-16"
+    },
+    "variantOf": "game:yellow"
   }
 ]

@@ -8,6 +8,7 @@ import abilities from './abilities.json';
 import moves from './moves.json';
 import methods from './methods.json';
 import transferRules from './transfer-rules.json';
+import ruleTemplates from './rule-templates.json';
 import paths from './paths.json';
 import registrationRules from './registration-rules.json';
 import challenges from './challenges.json';
@@ -24,6 +25,6 @@ export const seedCatalogRaw: unknown = {
     catalogVersion: 'seed-0.1.0',
     note: 'Conjunto inicial de casos de referência; não representa o catálogo completo.',
   },
-  sources, games, services, species, forms, abilities, moves, methods, transferRules, paths,
+  sources, games, services, species, forms, abilities, moves, methods, transferRules, ruleTemplates, paths,
   registrationRules, challenges, actions, specials,
 };

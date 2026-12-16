@@ -5,6 +5,8 @@ import { isUsableGrade, weakestGrade } from './evidence';
 export interface SpecimenInput {
   speciesId: string;
   level?: number;
+  /** Geração de introdução da espécie (dado importado), p.ex. para elegibilidade em Time Capsule. */
+  introGeneration?: number;
   facts?: Record<string, boolean>;
 }
 
@@ -24,7 +26,7 @@ export interface HopResult {
 export interface RouteResult {
   verdict: Verdict;
   hops: HopResult[];
-  /** Metadados resultantes (somente de saltos permitidos, em ordem). */
+  /** Metadados resultantes, em ordem. Com veredito `unverified` por fatos ausentes, valem "se o exemplar for elegível". */
   resulting: { recordedOriginGameId?: string; originMarkId?: string; heldItemRemoved: boolean };
   /** Qualidade da evidência = elo mais fraco da cadeia. Independente do veredito. */
   chainGrade: EvidenceGrade;
@@ -52,6 +54,11 @@ function evalCondition(c: Condition, s: SpecimenInput): CondOutcome {
       return c.speciesIds.includes(s.speciesId)
         ? { status: 'fail', reason: { code: 'species-blocked', message: c.reason } }
         : { status: 'pass' };
+    case 'intro-generation': {
+      if (s.introGeneration === undefined) return { status: 'unknown', reason: { code: 'missing-intro-generation', message: 'geração de introdução não informada' } };
+      const ok = (c.min === undefined || s.introGeneration >= c.min) && (c.max === undefined || s.introGeneration <= c.max);
+      return ok ? { status: 'pass' } : { status: 'fail', reason: { code: 'generation-not-eligible', message: c.reason } };
+    }
     case 'min-level':
       if (!applies(c.appliesTo)) return { status: 'pass' };
       if (s.level === undefined) return { status: 'unknown', reason: { code: 'missing-level', message: 'nível do exemplar não informado' } };
@@ -110,7 +117,8 @@ export function evaluateRoute(rules: readonly TransferRule[], s: SpecimenInput, 
     hops.push(hop);
     if (hop.verdict === 'denied') { verdict = 'denied'; break; }
     if (hop.verdict === 'unverified') verdict = 'unverified';
-    if (hop.verdict === 'allowed') {
+    // Efeitos valem se o salto for permitido ou se só faltarem fatos do exemplar (resultado "se elegível"); nunca para regra não verificada.
+    if (hop.verdict === 'allowed' || (hop.verdict === 'unverified' && hop.reasons.every((r) => r.code.startsWith('missing-')))) {
       for (const m of rule.metadataChanges) {
         if (m.kind === 'recorded-origin') {
           resulting.recordedOriginGameId = m.gameId === 'from' ? rule.from : m.gameId === 'to' ? rule.to : m.gameId;

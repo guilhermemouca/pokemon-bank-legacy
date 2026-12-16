@@ -23,3 +23,5 @@ Observações:
 - Fases 7–10 podem ser reordenadas conforme o resultado da fase 2 (prioridade pelo encerramento do Bank).
 - Funcionalidades transversais entram incrementalmente desde a fase 6; a fase 11 as consolida.
 - Extensões futuras (Ribbons, combinações de Poké Balls) ficam fora deste roadmap.
+
+- Tarefa 004 (importação PokéAPI CSV, candidatos de origem, cobertura): implementada; sem interface. Comandos: `npm run data:fetch`, `npm run data:build [-- --check]`.

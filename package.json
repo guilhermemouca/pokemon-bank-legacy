@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "data:fetch": "node scripts/run.mjs scripts/import/fetch.ts",
+    "data:build": "node scripts/run.mjs scripts/import/build.ts"
   },
   "devDependencies": {
     "typescript": "7.0.2",

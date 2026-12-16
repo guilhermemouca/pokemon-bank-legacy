@@ -190,7 +190,8 @@
       ],
       "verifiedAt": "2026-12-16",
       "note": "Escopo restrito a Caterpie (princípio: regra vale só para as condições declaradas). Restrições Gen I/II corroboradas; comportamento do item segurado de Gen II → Gen I não verificado."
-    }
+    },
+    "scope": "case"
   },
   {
     "id": "rule:transporter-crystal-vc-to-bank",

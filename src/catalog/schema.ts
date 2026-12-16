@@ -178,6 +178,8 @@ const conditionSchema = tagged('kind', [
   obj({ kind: lit('species-only'), speciesIds: arr(id('species'), { min: 1 }) }),
   obj({ kind: lit('species-blocked'), speciesIds: arr(id('species'), { min: 1 }), reason: str({ min: 1 }) }),
   obj({ kind: lit('fact'), key: str({ min: 1 }), equals: bool(), reason: str({ min: 1 }), appliesTo: opt(arr(id('species'), { min: 1 })) }),
+  /** Geração de introdução da espécie (dado importado). Ausente no exemplar ⇒ resultado desconhecido. */
+  obj({ kind: lit('intro-generation'), min: opt(num({ int: true, min: 1 })), max: opt(num({ int: true, min: 1 })), reason: str({ min: 1 }) }),
   obj({ kind: lit('min-level'), level: num({ int: true, min: 1, max: 100 }), reason: str({ min: 1 }), appliesTo: opt(arr(id('species'), { min: 1 })) }),
 ]);
 export type Condition = Infer<typeof conditionSchema>;
@@ -199,12 +201,36 @@ export const transferRuleSchema = obj({
   conditions: arr(conditionSchema),
   metadataChanges: arr(metadataChangeSchema),
   bankDependency: BANK_DEPENDENCY,
+  /**
+   * `generic` (padrão): entra no grafo de busca de rotas. `case`: regra de caso de referência, mais restrita
+   * que a genérica da mesma aresta; é ignorada na busca quando houver regra genérica.
+   */
+  scope: opt(lit('generic', 'case')),
   /** Encerramento declarado do salto; ausente = sem data conhecida (nunca inferir). */
   closesAt: opt(isoInstant),
   evidence: evidenceSchema,
   note: opt(str()),
 });
 export type TransferRule = Infer<typeof transferRuleSchema>;
+
+/**
+ * Modelo de regra para várias arestas (produto `from × to`), evitando duplicação manual por jogo.
+ * `expandRuleTemplates` gera TransferRules com IDs determinísticos.
+ */
+export const ruleTemplateSchema = obj({
+  id: id('ruletpl'),
+  from: arr(id(), { min: 1 }),
+  to: arr(id(), { min: 1 }),
+  via: opt(id('service')),
+  conditions: arr(conditionSchema),
+  metadataChanges: arr(metadataChangeSchema),
+  bankDependency: BANK_DEPENDENCY,
+  scope: opt(lit('generic', 'case')),
+  closesAt: opt(isoInstant),
+  evidence: evidenceSchema,
+  note: opt(str()),
+});
+export type RuleTemplate = Infer<typeof ruleTemplateSchema>;
 
 /**
  * Uma alternativa ordenada de obtenção de um sujeito: separa
@@ -318,6 +344,7 @@ export const catalogSchema = obj({
   moves: arr(moveSchema),
   methods: arr(methodSchema),
   transferRules: arr(transferRuleSchema),
+  ruleTemplates: arr(ruleTemplateSchema),
   paths: arr(pathSchema),
   registrationRules: arr(registrationRuleSchema),
   challenges: arr(challengeSchema),
