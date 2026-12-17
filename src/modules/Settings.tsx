@@ -18,7 +18,7 @@ interface Storage { persisted: boolean | null; usage: number | null; quota: numb
 const mb = (n: number | null) => (n === null ? 'indisponível' : `${(n / 1048576).toFixed(1)} MB`);
 
 export default function Settings() {
-  const { db, store, challenges, moveDex, dbProblem } = useApp();
+  const { db, store, challenges, moveDex, abilityDex, dbProblem } = useApp();
   const [storage, setStorage] = useState<Storage>({ persisted: null, usage: null, quota: null });
   const [pending, setPending] = useState<{ backup: Backup; goals: number; exportedAt: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +41,7 @@ export default function Settings() {
       await store.flush();
       await challenges.flush();
       await moveDex.flush();
+      await abilityDex.flush();
       const m = await loadManifest().catch(() => null);
       const snap = await db.snapshot(m ? `import-${m.source.revision.slice(0, 10)}` : 'import-desconhecido');
       const file = makeBackup(snap.progress, snap.settings);
@@ -77,6 +78,7 @@ export default function Settings() {
       await store.reload();
       await challenges.reload();
       await moveDex.reload();
+      await abilityDex.reload();
       ToastQueue.positive('Backup restaurado. Recarregue a página para aplicar as preferências restauradas.');
       setError(null);
     } catch (e) {

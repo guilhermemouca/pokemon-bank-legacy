@@ -25,6 +25,8 @@ export interface AppCtx {
   challenges: ChallengeStore;
   /** Registros confirmados da Move Dex (Tarefa 009). */
   moveDex: RegistryStore;
+  /** Registros confirmados da Ability Dex (Tarefa 010). */
+  abilityDex: RegistryStore;
   /** Preferências de preenchimento por módulo (só apresentação; entram nos backups). */
   fillPrefs: FillPrefs;
   setFillPrefs: (update: (p: FillPrefs) => FillPrefs) => void;

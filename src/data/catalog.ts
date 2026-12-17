@@ -207,3 +207,12 @@ export async function loadSpeciesMoveIds(speciesId: number): Promise<Set<number>
   speciesMovesCache.set(String(speciesId), out);
   return out;
 }
+
+// ------------------------------------------------------------------ Ability Dex (Tarefa 010)
+export type AbilityTuple = [id: number, identifier: string, name: string | null, generationId: number, mainSeries: number];
+/** Habilidades (≈5 KB gzip): só quando o módulo é aberto. Existência ≠ associação ≠ registro. */
+export const loadAbilities = () => once<{ columns: string[]; rows: AbilityTuple[] }>('abilities.json');
+/** Habilidade → variedades (≈14 KB gzip) e presença em jogos de Switch; um único arquivo, só com a Ability Dex. */
+export const loadAbilityMap = () => once<import('../domain/abilitydex').AbilityMapData>('abilitymap.json');
+/** Resumo da dependência do Bank por espécie, derivado do motor de transferência (≈5 KB gzip). */
+export const loadSpeciesBank = () => once<Record<string, string>>('speciesbank.json');

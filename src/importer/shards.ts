@@ -47,10 +47,42 @@ export function buildFiles(n: Normalized, sprites: ReturnType<typeof spriteRefs>
   put('moves.json', { columns: ['id', 'identifier', 'name', 'generationId', 'typeId', 'classId', 'vgMask', 'methodMask'], rows: n.moves });
   buildMoveLearn(n, put);
   put('abilities.json', { columns: ['id', 'identifier', 'name', 'generationId', 'mainSeries'], rows: n.abilities });
+  put('abilitymap.json', buildAbilityMap(n));
   put('locations.json', { locationColumns: ['id', 'identifier', 'name', 'regionId'], areaColumns: ['id', 'locationId', 'identifier'], locations: n.locations.locations, areas: n.locations.areas });
   put('sprites.json', sprites);
   put('forms.json', buildForms(n));
   return files;
+}
+
+/** Primeiro grupo de versões de jogos de Switch com HOME (Let's Go = 19); a presença é guardada só a partir daqui. */
+export const SWITCH_FIRST_VG = 19;
+/**
+ * Índice INVERTIDO de habilidades (habilidade → variedades que a possuem), para a Ability Dex abrir UM arquivo pequeno.
+ * `holders[abilityId]` = `[pokemonId, oculta(0|1), até a geração (0 = atual; N = valia até a geração N inclusive)]`.
+ * `presence[pokemonId]` = máscara (bit = grupo de versões − 1) dos jogos de Switch em que a variedade tem aprendizado nos dados da PokéAPI
+ * (proxy de presença no jogo; NÃO prova obtenibilidade nem transferência).
+ */
+export function buildAbilityMap(n: Normalized) {
+  const holders: Record<number, [number, 0 | 1, number][]> = {};
+  const add = (a: number, row: [number, 0 | 1, number]) => { (holders[a] ??= []).push(row); };
+  for (const s of [...n.species.values()].sort((a, b) => a.id - b.id)) {
+    for (const v of s.varieties) {
+      for (const [a, h] of v.abilities) add(a, [v.id, h, 0]);
+      for (const [until, a, h] of v.pastAbilities) add(a, [v.id, h, until]);
+    }
+  }
+  for (const rows of Object.values(holders)) rows.sort((x, y) => x[0] - y[0] || x[2] - y[2] || x[1] - y[1]);
+  const presence: Record<number, number> = {};
+  for (const byPokemon of n.learnsets.values()) {
+    for (const [pokemon, vgs] of byPokemon) {
+      for (const [vg, methods] of Object.entries(vgs)) {
+        if (Number(vg) < SWITCH_FIRST_VG || !Object.values(methods).some((l) => l.length)) continue;
+        const bit = 2 ** (Number(vg) - 1);
+        if (Math.floor((presence[pokemon] ?? 0) / bit) % 2 === 0) presence[pokemon] = (presence[pokemon] ?? 0) + bit;
+      }
+    }
+  }
+  return { columns: ['pokemonId', 'hidden', 'untilGeneration'], holders, presence };
 }
 
 /** Chave estável da forma: sufixo da forma (PokéAPI) ou da variedade; vazio = forma padrão da espécie. */

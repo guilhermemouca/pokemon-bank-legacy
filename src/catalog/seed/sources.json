@@ -262,5 +262,68 @@
     "kind": "specialized",
     "consultedAt": "2026-12-17",
     "note": "Efeito de Sketch."
+  },
+  {
+    "id": "src:altissimo-bank-impacts",
+    "title": "Altissimo — Bank Impacts (Hidden Abilities)",
+    "url": "https://altissimo1.github.io/General/bank-impacts.html",
+    "publisher": "Altissimo",
+    "kind": "community",
+    "consultedAt": "2026-12-17",
+    "note": "Levantamento comunitário; a tabela de Hidden Abilities é relativa aos jogos de 3DS de destino, não ao HOME."
+  },
+  {
+    "id": "src:serebii-ability-patch",
+    "title": "Serebii — Ability Patch",
+    "url": "https://www.serebii.net/itemdex/abilitypatch.shtml",
+    "publisher": "Serebii",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Efeito e jogos em que o item existe (grade da página)."
+  },
+  {
+    "id": "src:serebii-ability-capsule",
+    "title": "Serebii — Ability Capsule",
+    "url": "https://www.serebii.net/itemdex/abilitycapsule.shtml",
+    "publisher": "Serebii",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Efeito e jogos em que o item existe (grade da página)."
+  },
+  {
+    "id": "src:serebii-sv-abilities",
+    "title": "Serebii — Scarlet/Violet: Pokémon com habilidades novas ou alteradas",
+    "url": "https://www.serebii.net/scarletviolet/pokemonabilities.shtml",
+    "publisher": "Serebii",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Habilidades novas/alteradas em Scarlet/Violet; a lista por espécie não foi transcrita."
+  },
+  {
+    "id": "src:serebii-swsh-hidden-ability",
+    "title": "Serebii — Sword/Shield: Hidden Abilities disponíveis",
+    "url": "https://www.serebii.net/swordshield/hiddenability.shtml",
+    "publisher": "Serebii",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Max Raid Battles e Ability Patch (Crown Tundra) em Sword/Shield; a lista por espécie não foi transcrita."
+  },
+  {
+    "id": "src:showdown-formes",
+    "title": "Pokémon Showdown — FORMES.md",
+    "url": "https://github.com/smogon/pokemon-showdown/blob/master/data/FORMES.md",
+    "publisher": "Smogon",
+    "kind": "community",
+    "consultedAt": "2026-12-17",
+    "note": "Taxonomia de formas (regular, cosmética, só de batalha)."
+  },
+  {
+    "id": "src:pokeapi-repo",
+    "title": "PokeAPI — repositório de dados",
+    "url": "https://github.com/PokeAPI/pokeapi",
+    "publisher": "PokéAPI",
+    "kind": "open-data",
+    "consultedAt": "2026-12-17",
+    "note": "Tabelas pokemon_abilities e pokemon_abilities_past (revisão fixada em source.json)."
   }
 ]

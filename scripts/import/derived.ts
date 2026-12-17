@@ -53,6 +53,12 @@ export async function buildDerived(n: Normalized, files: Map<string, string>, so
   // Origem preferencial (rank 1 do motor) por espécie: índice leve para a Origin Mark desejada das células (sem carregar os shards de origens).
   out.set('preferred.json', stableStringify(Object.fromEntries(view.species.map((sp) => [sp.identifier, candidates.get(sp.identifier)?.[0]?.origin ?? null]))));
 
+  // Dependência do Bank por espécie (resumo do motor de transferência): n = alguma rota sem Bank; r = só rotas com Bank; u = indeterminada.
+  out.set('speciesbank.json', stableStringify(Object.fromEntries(view.species.map((sp) => {
+    const banks = (candidates.get(sp.identifier) ?? []).map((c) => c.bankDependency);
+    return [sp.identifier, banks.includes('none') ? 'n' : banks.includes('required') ? 'r' : 'u'];
+  }))));
+
   const spriteIds = new Set<number>((JSON.parse(files.get('sprites.json')!) as { defaultFront: number[] }).defaultFront);
   const coverage = buildCoverage(n, catalog, view, candidates, spriteIds);
   out.set('coverage.json', stableStringify(coverage));

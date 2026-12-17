@@ -67,3 +67,6 @@ Consultadas em 2026-12-17: Nintendo a_id 17576, 27912, 46070 (oficiais; compatib
 
 ## Adendo (Tarefa 009)
 Consultadas em 2026-12-17 (uma requisição cada, sem Bulbapedia): Altissimo — seção Moves de *Bank-Exclusive Entities* (comunitária; listas de R_N/Smogon; **fonte única, não oficial**), Serebii (Changing Moves; National Pokédex — não descrevem a Move Dex), Pokémon HOME Features (oficial; nota de Change Moves), PokémonDB (efeito de Sketch). Novas fontes no catálogo: `src:serebii-home-changemoves`, `src:pokemon-home-features`, `src:pokemondb-sketch`. PokéAPI: movimentos e aprendizagem já importados (r. `8ad646541e`).
+
+## Tarefa 010 — fontes da Ability Dex (consultadas em 2026-12-17; Bulbapedia não consultada)
+Altissimo (bank-exclusives: Battle Bond; bank-impacts: tabela de Hidden Abilities, comunitária), Serebii (Ability Patch, Ability Capsule, SV habilidades novas, SwSh Hidden Ability: efeito, grade de jogos, Max Raid; listas por espécie não transcritas), HOME Features (habilidades visíveis por Pokémon), Pokémon Showdown FORMES.md (taxonomia de formas), PokéAPI (`pokemon_abilities`, `pokemon_abilities_past`). Pendência 6 (registrabilidade de habilidades no HOME) segue em aberto: o denominador é hipótese.

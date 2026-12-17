@@ -30,3 +30,4 @@ Observações:
 - Futuro (não implementado): presets regionais, National Dex Order, layouts personalizados, importar/exportar layouts, favoritas, nomes/cores de caixas, Shiny/Alpha/Poké Ball, Capture Planner, agrupamento por jogo/local.
 - Tarefa 008 (HOME Challenges, primeira versão funcional: 68 desafios, painel, confirmação manual, backups): implementada; ver D-029.
 - Tarefa 009 (Move Dex primeira versão + preenchimento reutilizável para Move Dex/HOME Challenges/Ability Dex futura): implementada; ver D-030.
+- Tarefa 010 (Ability Dex primeira versão): implementada; ver D-031.
