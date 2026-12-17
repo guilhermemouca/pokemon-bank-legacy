@@ -11,10 +11,10 @@ Spec: docs/TASK_017_SPEC.md. Baseline (v0.3.1): tsc OK · 391 testes OK · data:
 | 5 Módulos | pendente | — | — |
 | 6 Origin Marks/sprites | pendente | — | — |
 | 7 UX/UI | pendente | — | — |
-| 8 Visão geral | pendente | — | — |
-| 9 PWA/offline | pendente | — | — |
+| 8 Visão geral | parcial | ver git log | Contagem regressiva/encerrado, contagens por módulo (sem percentual; catálogo parcial), próximas tarefas do Planner. Pendente: correspondência de origem/OT, links filtrados por estatística, dependência direta vs. transferida |
+| 9 PWA/offline | concluída (verificada em build de produção local: SW ativo, caches `pbl-*`, download seletivo) | ver git log | Manifest, SW por versão, ícones próprios, atualização controlada, downloads seletivos, limite/limpeza, indicador offline. Não testado: atualização real entre versões (será no deploy), instalação em iOS/Firefox |
 | 10 Integridade | pendente | — | — |
 | 11 Desempenho/a11y | pendente | — | — |
 | 12 Publicação | pendente | — | — |
 
-Ponto de retomada: Fase 5 (módulos). Após F4: tsc OK, testes OK.
+Ponto de retomada: Fase 10 (backup/migração). Depois 11, 12; fases 5, 6, 7 parciais ficam para o fim se houver orçamento.

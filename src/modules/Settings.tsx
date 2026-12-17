@@ -10,6 +10,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
 import { loadManifest } from '../data/catalog';
 import MethodSettings from './MethodSettings';
+import OfflineSettings from './OfflineSettings';
 import TrainerSettings from './TrainerSettings';
 import ShortcutsReference from './ShortcutsReference';
 import { makeBackup, parseBackup, type Backup } from '../progress/backup';
@@ -113,6 +114,7 @@ export default function Settings() {
           O progresso fica apenas neste navegador e dispositivo. Atualizar o catálogo ou limpar cache não o apaga; limpar os dados do site no navegador apaga.
         </p>
       </section>
+      <OfflineSettings />
       <MethodSettings />
       <TrainerSettings />
       <ShortcutsReference />

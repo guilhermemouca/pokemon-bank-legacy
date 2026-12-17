@@ -218,3 +218,9 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Layout = só posição dos objetivos (chaves estáveis); salvo em `settings['box-layout']` (classe A, entra nos backups; também exportável/importável em arquivo próprio `pokemon-bank-legacy-layout`). Presets Classic (catálogo atual), Optimized (por região, sem preenchimento entre dex/sexo/formas), National Dex Order e Custom (cópia editável de um preset).
 - Excluir caixa ou retirar objetivo nunca apaga progresso: vão para "Objetivos sem posição"; objetivos novos do catálogo caem em caixas de recuperação ao final; chaves desconhecidas são preservadas.
 - Cores de caixa são escolha do usuário (decorativas, sempre acompanhadas do nome da cor): `style` inline com hex é a justificativa registrada para a regra de cores literais.
+
+## D-038 — PWA e uso offline (Tarefa 017, fase 9)
+- Service Worker em `public/sw.js`, escopo = diretório do app; versão pela query (`sw.js?v=X`): caches `pbl-shell-X`, `pbl-data-X` (catálogo, cache-first) e `pbl-sprites` (limite de 600 itens). Só caches com prefixo `pbl-`; nunca IndexedDB nem caches de outros projetos.
+- Nova versão fica em espera; o usuário aceita ("Nova versão: atualizar"), após `flush` das gravações pendentes. Navegação é network-first (sem ficar preso em versão antiga).
+- Download seletivo por grupo (catálogos, encontros, movimentos/habilidades, Planner) a partir de `manifest.json`; sprites só os já exibidos (CORS, mensuráveis). Limite configurável em `localStorage['pbl-offline-limit-mb']`. Sem Service Worker em desenvolvimento.
+- Ícones gerados por `scripts/make-icons.mjs` (identidade própria: grade de caixa 6×5).

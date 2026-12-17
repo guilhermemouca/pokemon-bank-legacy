@@ -10,6 +10,8 @@ import Star from '@react-spectrum/s2/icons/Star';
 import Target from '@react-spectrum/s2/icons/Target';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import { useApp } from './context';
+import { applyUpdate, usePwa } from './pwa';
+import { Button } from '@react-spectrum/s2/Button';
 import { ROUTES, hrefFor, type RouteDef, type RouteId } from './routes';
 
 const ICON: Record<RouteId, typeof Home> = {
@@ -20,7 +22,9 @@ const ThemePicker = lazy(() => import('./ThemePicker'));
 
 /** Estrutura de aplicação: barra superior compacta, navegação lateral retrátil e área de trabalho (o painel contextual pertence ao módulo). */
 export function Shell({ route, children }: { route: RouteDef; children: ReactNode }) {
-  const { prefs, setPref } = useApp();
+  const { prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
+  const pwa = usePwa();
+  const update = async () => { await Promise.all([store.flush(), challenges.flush(), moveDex.flush(), abilityDex.flush(), special.flush()]).catch(() => undefined); applyUpdate(); };
   // Telas estreitas sempre iniciam recolhidas (trilho de ícones); a preferência salva vale só em telas largas.
   const narrow = window.innerWidth < 768;
   const [collapsed, setCollapsed] = useState(narrow ? true : (prefs.navCollapsed ?? false));
@@ -48,7 +52,9 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     })}>
       <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', gap: 12, paddingX: 16, height: 48, backgroundColor: 'layer-1' })}>
         <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>Pokémon Bank Legacy</span>
-        <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', flexGrow: 1, flexShrink: 0 })}>
+        <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
+          {!pwa.online && <span role="status" className={style({ font: 'detail', color: 'neutral-subdued' })}>Offline</span>}
+          {pwa.updateReady && <Button variant="accent" size="S" onPress={() => void update()}>Nova versão: atualizar</Button>}
         </div>
         <Suspense fallback={<span className={style({ width: { default: 128, md: 168 }, flexShrink: 0 })} />}><ThemePicker value={prefs.theme} onChange={(t) => setPref('theme', t)} /></Suspense>
       </header>
