@@ -15,6 +15,6 @@ Spec: docs/TASK_017_SPEC.md. Baseline (v0.3.1): tsc OK · 391 testes OK · data:
 | 9 PWA/offline | concluída (verificada em build de produção local: SW ativo, caches `pbl-*`, download seletivo) | ver git log | Manifest, SW por versão, ícones próprios, atualização controlada, downloads seletivos, limite/limpeza, indicador offline. Não testado: atualização real entre versões (será no deploy), instalação em iOS/Firefox |
 | 10 Integridade | parcial (concluída o essencial) | ver git log | Prévia detalhada, data do último backup, lembrete configurável; validação/atomicidade/migração já existiam e têm testes |
 | 11 Desempenho/a11y | parcial | ver git log | Medições registradas em PERFORMANCE.md (bundle, planner, DCL, heap). Não medidos: Lighthouse, RAM incremental, CPU ociosa, auditoria completa de a11y |
-| 12 Publicação | em andamento | — | v0.9.0 |
+| 12 Publicação | concluída com ressalva | 086389a | v0.9.0 publicada; Actions OK (58 s); site carrega v0.9.0, manifest/ícones/sw.js 200. **Registro do Service Worker falhou no painel de navegador do Claude** ("unknown error fetching the script", script servido 200 e MIME correto; funciona em localhost). Não verificado no Chrome/Edge reais nem a atualização 0.3.1→0.9.0 |
 
-Ponto de retomada: publicação (push, Actions, verificação do site e da atualização da PWA 0.3.1→0.9.0).
+Ponto de retomada: confirmar SW no Chrome real do usuário; depois fases 5, 6, 7 (pendentes) e fase 2 (eventos/métodos).
