@@ -53,7 +53,7 @@ describe('Geração de candidatos de obtenção (Origin Living Dex)', () => {
   });
   it('generaliza por modelo: jogos sem regra explícita herdam as regras comuns', () => {
     const rules = expandRuleTemplates(catalog.ruleTemplates);
-    expect(rules).toHaveLength(9 + 9 + 2 + 2);
+    expect(rules).toHaveLength(9 + 9 + 2 + 2 + 84) // 84 = modelos da Tarefa 007 (Pal Park, Poké Transfer, Transporter Gen V, Bank Gen VI/VII, Switch→HOME, cabo GCN–GBA);
     expect(rules.every((r) => validate(transferRuleSchema, r).ok)).toBe(true);
     expect(new Set(rules.map((r) => r.id)).size).toBe(rules.length);
     expect(origins('only-in-crystal')).toContain('game:blue-vc<-game:crystal-vc');
@@ -81,7 +81,7 @@ describe('Geração de candidatos de obtenção (Origin Living Dex)', () => {
     expect(cart.routeStatus).toBe('gap'); // cartucho de Gen I não tem rota documentada ao HOME
     expect(vc.routeStatus).toBe('rule-backed');
     expect(vc.notes).toContain('encounter-assumed-same-as-cartridge');
-    expect(gen().get('spinda')!.find((x) => x.origin === 'version:ruby')).toMatchObject({ originInCatalog: false, routeStatus: 'gap' });
+    expect(gen().get('spinda')!.find((x) => x.origin === 'game:ruby')).toMatchObject({ originInCatalog: true, routeStatus: 'rule-backed' });
   });
   it('rotas sem regra ficam como lacuna (gap), nunca como impossibilidade', () => {
     for (const c of gen().get('spinda')!.filter((x) => x.routeStatus === 'gap' && x.provenance === 'engine-inferred')) {

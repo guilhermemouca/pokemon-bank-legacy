@@ -101,7 +101,7 @@ export type Game = Infer<typeof gameSchema>;
 
 export const serviceSchema = obj({
   id: id('service'),
-  kind: lit('bank', 'transporter', 'home', 'time-capsule', 'go-link'),
+  kind: lit('bank', 'transporter', 'home', 'time-capsule', 'go-link', 'pal-park', 'poke-transfer', 'link-cable'),
   name: str({ min: 1 }),
   evidence: evidenceSchema,
 });

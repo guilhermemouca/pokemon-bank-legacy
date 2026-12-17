@@ -1,5 +1,56 @@
 [
   {
+    "id": "game:alpha-sapphire",
+    "titleFamily": "alpha-sapphire",
+    "title": "Pokémon Alpha Sapphire",
+    "generation": 6,
+    "edition": "remake",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:black",
+    "titleFamily": "black",
+    "title": "Pokémon Black",
+    "generation": 5,
+    "edition": "original",
+    "platform": "Nintendo DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:black-2",
+    "titleFamily": "black",
+    "title": "Pokémon Black 2",
+    "generation": 5,
+    "edition": "original",
+    "platform": "Nintendo DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
     "id": "game:blue",
     "titleFamily": "blue",
     "title": "Pokémon Blue Version",
@@ -70,6 +121,23 @@
     }
   },
   {
+    "id": "game:colosseum",
+    "titleFamily": "colosseum",
+    "title": "Pokémon Colosseum",
+    "generation": 3,
+    "edition": "original",
+    "platform": "GameCube",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
     "id": "game:crystal",
     "titleFamily": "crystal",
     "title": "Pokémon Crystal Version",
@@ -112,6 +180,40 @@
         "src:bulbapedia-virtual-console"
       ],
       "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:diamond",
+    "titleFamily": "diamond",
+    "title": "Pokémon Diamond",
+    "generation": 4,
+    "edition": "original",
+    "platform": "Nintendo DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:emerald",
+    "titleFamily": "emerald",
+    "title": "Pokémon Emerald",
+    "generation": 3,
+    "edition": "original",
+    "platform": "Game Boy Advance",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
     }
   },
   {
@@ -207,6 +309,40 @@
     "variantOf": "game:gold"
   },
   {
+    "id": "game:heartgold",
+    "titleFamily": "heartgold",
+    "title": "Pokémon HeartGold",
+    "generation": 4,
+    "edition": "remake",
+    "platform": "Nintendo DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:leafgreen",
+    "titleFamily": "leafgreen",
+    "title": "Pokémon LeafGreen",
+    "generation": 3,
+    "edition": "remake",
+    "platform": "Game Boy Advance",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
     "id": "game:legends-arceus",
     "titleFamily": "legends-arceus",
     "title": "Pokémon Legends: Arceus",
@@ -257,6 +393,57 @@
     }
   },
   {
+    "id": "game:lets-go-eevee",
+    "titleFamily": "lets-go",
+    "title": "Let's Go, Eevee!",
+    "generation": 7,
+    "edition": "remake",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:lets-go-pikachu",
+    "titleFamily": "lets-go",
+    "title": "Let's Go, Pikachu!",
+    "generation": 7,
+    "edition": "remake",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:moon",
+    "titleFamily": "moon",
+    "title": "Pokémon Moon",
+    "generation": 7,
+    "edition": "original",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
     "id": "game:omega-ruby",
     "titleFamily": "oras",
     "title": "Pokémon Omega Ruby",
@@ -279,6 +466,40 @@
         "src:bulbapedia-game-of-origin"
       ],
       "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:pearl",
+    "titleFamily": "pearl",
+    "title": "Pokémon Pearl",
+    "generation": 4,
+    "edition": "original",
+    "platform": "Nintendo DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:platinum",
+    "titleFamily": "platinum",
+    "title": "Pokémon Platinum",
+    "generation": 4,
+    "edition": "original",
+    "platform": "Nintendo DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
     }
   },
   {
@@ -348,6 +569,74 @@
         "src:bulbapedia-virtual-console"
       ],
       "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:ruby",
+    "titleFamily": "ruby",
+    "title": "Pokémon Ruby",
+    "generation": 3,
+    "edition": "original",
+    "platform": "Game Boy Advance",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:sapphire",
+    "titleFamily": "sapphire",
+    "title": "Pokémon Sapphire",
+    "generation": 3,
+    "edition": "original",
+    "platform": "Game Boy Advance",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:scarlet",
+    "titleFamily": "scarlet",
+    "title": "Pokémon Scarlet",
+    "generation": 9,
+    "edition": "original",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:shield",
+    "titleFamily": "shield",
+    "title": "Pokémon Shield",
+    "generation": 8,
+    "edition": "original",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
     }
   },
   {
@@ -421,6 +710,23 @@
     "variantOf": "game:silver"
   },
   {
+    "id": "game:soulsilver",
+    "titleFamily": "soulsilver",
+    "title": "Pokémon SoulSilver",
+    "generation": 4,
+    "edition": "remake",
+    "platform": "Nintendo DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
     "id": "game:sun",
     "titleFamily": "sun-moon",
     "title": "Pokémon Sun",
@@ -465,6 +771,108 @@
     }
   },
   {
+    "id": "game:sword",
+    "titleFamily": "sword",
+    "title": "Pokémon Sword",
+    "generation": 8,
+    "edition": "original",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:ultra-moon",
+    "titleFamily": "ultra-moon",
+    "title": "Pokémon Ultra Moon",
+    "generation": 7,
+    "edition": "original",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:ultra-sun",
+    "titleFamily": "ultra-sun",
+    "title": "Pokémon Ultra Sun",
+    "generation": 7,
+    "edition": "original",
+    "platform": "Nintendo 3DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:violet",
+    "titleFamily": "violet",
+    "title": "Pokémon Violet",
+    "generation": 9,
+    "edition": "original",
+    "platform": "Nintendo Switch",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:white",
+    "titleFamily": "white",
+    "title": "Pokémon White",
+    "generation": 5,
+    "edition": "original",
+    "platform": "Nintendo DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "game:white-2",
+    "titleFamily": "white",
+    "title": "Pokémon White 2",
+    "generation": 5,
+    "edition": "original",
+    "platform": "Nintendo DS",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
+    }
+  },
+  {
     "id": "game:x",
     "titleFamily": "xy",
     "title": "Pokémon X",
@@ -487,6 +895,23 @@
         "src:bulbapedia-game-of-origin"
       ],
       "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "game:xd",
+    "titleFamily": "xd",
+    "title": "Pokémon XD: Gale of Darkness",
+    "generation": 3,
+    "edition": "original",
+    "platform": "GameCube",
+    "originMark": {
+      "missing": true,
+      "note": "marca não aplicável ou não verificada para este jogo"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Jogo adicionado na Tarefa 007 para rotas de transferência; metadados do jogo não verificados por fonte nesta sessão."
     }
   },
   {

@@ -1,5 +1,251 @@
 [
   {
+    "id": "ruletpl:direct-gen6-to-bank",
+    "from": [
+      "game:x",
+      "game:y",
+      "game:omega-ruby",
+      "game:alpha-sapphire"
+    ],
+    "to": [
+      "service:bank"
+    ],
+    "conditions": [],
+    "metadataChanges": [],
+    "bankDependency": "required",
+    "scope": "generic",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Depósito direto no Bank (assinatura necessária)."
+    }
+  },
+  {
+    "id": "ruletpl:direct-gen7-to-bank",
+    "from": [
+      "game:moon",
+      "game:ultra-sun",
+      "game:ultra-moon"
+    ],
+    "to": [
+      "service:bank"
+    ],
+    "conditions": [],
+    "metadataChanges": [],
+    "bankDependency": "required",
+    "scope": "generic",
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Depósito Gen VII → Bank não consta no guia consultado (Smogon, 2026-12-17); não verificado."
+    }
+  },
+  {
+    "id": "ruletpl:gcn-link-gen3-to-orre",
+    "from": [
+      "game:ruby",
+      "game:sapphire",
+      "game:emerald",
+      "game:firered",
+      "game:leafgreen"
+    ],
+    "to": [
+      "game:colosseum",
+      "game:xd"
+    ],
+    "via": "service:gcn-gba-link",
+    "conditions": [
+      {
+        "kind": "fact",
+        "key": "meetsOrreLinkRequirements",
+        "equals": true,
+        "reason": "Exige pós-jogo de Colosseum/XD e requisitos do jogo GBA (Smogon)"
+      }
+    ],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "scope": "generic",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Troca bidirecional (Smogon)."
+    }
+  },
+  {
+    "id": "ruletpl:gcn-link-orre-to-gen3",
+    "from": [
+      "game:colosseum",
+      "game:xd"
+    ],
+    "to": [
+      "game:ruby",
+      "game:sapphire",
+      "game:emerald",
+      "game:firered",
+      "game:leafgreen"
+    ],
+    "via": "service:gcn-gba-link",
+    "conditions": [
+      {
+        "kind": "fact",
+        "key": "meetsOrreLinkRequirements",
+        "equals": true,
+        "reason": "Exige pós-jogo de Colosseum/XD e requisitos do jogo GBA (Hall of Fame; Sevii Islands em FRLG) (Smogon)"
+      }
+    ],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "scope": "generic",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Troca via cabo GameCube–GBA; o jogo de origem Colosseum/XD permanece (não verificado por fonte)."
+    }
+  },
+  {
+    "id": "ruletpl:pal-park-gen3-to-gen4",
+    "from": [
+      "game:ruby",
+      "game:sapphire",
+      "game:emerald",
+      "game:firered",
+      "game:leafgreen"
+    ],
+    "to": [
+      "game:diamond",
+      "game:pearl",
+      "game:platinum",
+      "game:heartgold",
+      "game:soulsilver"
+    ],
+    "via": "service:pal-park",
+    "conditions": [
+      {
+        "kind": "intro-generation",
+        "max": 3,
+        "reason": "Pal Park recebe Pokémon dos jogos de Gen III"
+      },
+      {
+        "kind": "fact",
+        "key": "hasGenIVNationalDex",
+        "equals": true,
+        "reason": "Exige o Pokédex Nacional do jogo de Gen IV de destino (Smogon)"
+      },
+      {
+        "kind": "fact",
+        "key": "knowsHMMove",
+        "equals": false,
+        "reason": "Destino DPP/Platinum não aceita movimentos HM (Smogon)"
+      }
+    ],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "scope": "generic",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Via Pal Park (cartucho GBA no slot do DS); sentido único. A preservação do jogo de origem não foi verificada por fonte nesta sessão."
+    }
+  },
+  {
+    "id": "ruletpl:poke-transfer-gen4-to-gen5",
+    "from": [
+      "game:diamond",
+      "game:pearl",
+      "game:platinum",
+      "game:heartgold",
+      "game:soulsilver"
+    ],
+    "to": [
+      "game:black",
+      "game:white",
+      "game:black-2",
+      "game:white-2"
+    ],
+    "via": "service:poke-transfer",
+    "conditions": [
+      {
+        "kind": "intro-generation",
+        "max": 4,
+        "reason": "Espécies de Gen I–IV"
+      },
+      {
+        "kind": "fact",
+        "key": "knowsHMMove",
+        "equals": false,
+        "reason": "Não há migração com movimentos HM (exceto via HGSS) (Smogon)"
+      }
+    ],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "scope": "generic",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Transfer Lab da Route 15 no pós-jogo de B/W ou B2/W2; sentido único."
+    }
+  },
+  {
+    "id": "ruletpl:switch-lets-go-sword-shield-to-home",
+    "from": [
+      "game:lets-go-pikachu",
+      "game:lets-go-eevee",
+      "game:sword",
+      "game:shield"
+    ],
+    "to": [
+      "service:home"
+    ],
+    "conditions": [],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "scope": "generic",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Jogos de Switch compatíveis com HOME (citados pela Smogon); restrições de espécie/forma não verificadas."
+    }
+  },
+  {
+    "id": "ruletpl:switch-other-to-home",
+    "from": [
+      "game:scarlet",
+      "game:violet",
+      "game:legends-arceus",
+      "game:legends-za"
+    ],
+    "to": [
+      "service:home"
+    ],
+    "conditions": [],
+    "metadataChanges": [],
+    "bankDependency": "none",
+    "scope": "generic",
+    "evidence": {
+      "grade": "unverified",
+      "sources": [],
+      "note": "Compatibilidade com HOME não verificada por fonte nesta sessão (não consta no guia consultado)."
+    }
+  },
+  {
     "id": "ruletpl:time-capsule-gen1-to-gen2",
     "from": [
       "game:red-vc",
@@ -201,6 +447,38 @@
       ],
       "verifiedAt": "2026-12-16",
       "note": "Atribuição do jogo de origem = jogo VC de saída: só fontes Bulbapedia (sem 2ª fonte independente)."
+    }
+  },
+  {
+    "id": "ruletpl:transporter-gen5-to-bank",
+    "from": [
+      "game:black",
+      "game:white",
+      "game:black-2",
+      "game:white-2"
+    ],
+    "to": [
+      "service:bank"
+    ],
+    "via": "service:poke-transporter",
+    "conditions": [
+      {
+        "kind": "fact",
+        "key": "inFirstPcBox",
+        "equals": true,
+        "reason": "Os Pokémon precisam estar na primeira caixa do PC (Smogon)"
+      }
+    ],
+    "metadataChanges": [],
+    "bankDependency": "required",
+    "scope": "generic",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Poké Transporter Gen V → Bank; sentido único."
     }
   }
 ]

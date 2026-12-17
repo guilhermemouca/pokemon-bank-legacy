@@ -12,6 +12,19 @@
     }
   },
   {
+    "id": "service:gcn-gba-link",
+    "kind": "link-cable",
+    "name": "Cabo de link GameCube–GBA",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Caminho citado no guia de transferência da Smogon (consulta única em 2026-12-17); detalhes e preservação de metadados não verificados."
+    }
+  },
+  {
     "id": "service:home",
     "kind": "home",
     "name": "Pokémon HOME",
@@ -21,6 +34,32 @@
         "src:nintendo-home-history"
       ],
       "verifiedAt": "2026-12-16"
+    }
+  },
+  {
+    "id": "service:pal-park",
+    "kind": "pal-park",
+    "name": "Pal Park",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Caminho citado no guia de transferência da Smogon (consulta única em 2026-12-17); detalhes e preservação de metadados não verificados."
+    }
+  },
+  {
+    "id": "service:poke-transfer",
+    "kind": "poke-transfer",
+    "name": "Poké Transfer (Transfer Lab)",
+    "evidence": {
+      "grade": "documented",
+      "sources": [
+        "src:smogon-transfer-guide"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Caminho citado no guia de transferência da Smogon (consulta única em 2026-12-17); detalhes e preservação de metadados não verificados."
     }
   },
   {
