@@ -2,11 +2,33 @@
 
 Aplicação web pessoal para planejar, obter e gerenciar coleções Pokémon HOME, priorizando oportunidades afetadas pelo encerramento do Pokémon Bank.
 
-**Status:** dados importados (Tarefa 004) e primeira interface (Tarefa 005): Origin Living Dex funcional sobre 1.025 espécies, com progresso local e backup. Demais módulos "em breve". Sem PWA. Comandos: `npm run dev` (http://localhost:5173), `npm run build`, `npm run preview`, `npm test`, `npm run typecheck`.
+**Versão:** v0.1.0 (beta) · **Endereço público:** https://guilhermemouca.github.io/pokemon-bank-legacy/ · **Repositório:** https://github.com/guilhermemouca/pokemon-bank-legacy
 
-**Estrutura:** `src/schema` (DSL de validação) · `src/catalog` (schema, validação, forma canônica, `seed/`) · `src/domain` (evidência, transferência, rotas, registro) · `src/progress` (schema e regras do progresso pessoal) · `tests/`. Comandos: `npm test`, `npm run typecheck`.
+Ferramenta **não oficial**, sem afiliação com Nintendo, Game Freak ou The Pokémon Company.
 
-**Distribuição prevista:** site estático e PWA instalável no GitHub Pages (gratuito, HTTPS, subdiretório), com uso offline e dados pessoais apenas no navegador. Nada foi publicado.
+## Funcionalidades (v0.1.0)
+Origin OT Living Dex · HOME Challenges · Move Dex · Ability Dex · Special Pokémon (categorias, QR de registro, associação de exemplares) · Configurações (método, treinador, atalhos, backup). Sem PWA/offline nesta versão.
+
+## Execução local
+Requer Node 22 ou superior (CI usa 24).
+```
+npm ci
+npm run dev        # http://localhost:5173
+npm run typecheck && npm test && npm run build
+```
+Build para subdiretório: `PBL_BASE=/pokemon-bank-legacy/ npm run build`. Navegação por hash (`#/...`), sem fallback 404.
+
+## Privacidade e armazenamento
+Sem backend, contas, analytics ou telemetria. O progresso fica só no IndexedDB do navegador (`pbl-progress`, schemaVersion 3), separado por endereço: **localhost e a versão publicada não compartilham dados**. Limpar os dados do site apaga o progresso; atualizações do aplicativo não. Os sprites são pedidos diretamente ao GitHub (raw.githubusercontent.com), que recebe o IP do navegador.
+
+## Backups
+Configurações → **Exportar backup** gera um JSON só com progresso e preferências. Para migrar do ambiente local para o publicado: exporte em localhost e use **Restaurar de arquivo…** no endereço público. Faça backups periódicos e guarde o arquivo fora do navegador.
+
+## Fontes e licenças
+Dados derivados da PokéAPI (BSD-3-Clause; revisão em `public/data/v1/manifest.json`). Sprites: PokeAPI/sprites (repositório CC0, porém as imagens são © The Pokémon Company); **não são redistribuídos** por este site, apenas referenciados, com fallback textual. Demais fontes e lacunas: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). O código do projeto ainda não tem licença própria declarada. Pokémon e nomes relacionados são marcas dos respectivos titulares.
+
+## Limitações conhecidas
+Sem encontros de Gen IX (SV, Z-A); sprites dependem de rede; sem sincronização entre dispositivos; sem PWA; dados do HOME e de transferência seguem as hipóteses/lacunas documentadas em docs/.
 
 ## Documentação
 | Arquivo | Conteúdo |

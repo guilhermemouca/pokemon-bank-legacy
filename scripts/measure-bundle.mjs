@@ -15,7 +15,7 @@ const walk = (f) => {
   const src = readFileSync(join(dist, f), 'utf8');
   for (const m of src.matchAll(/(?:^|[;}\s])(?:import|export)\s*(?:[^'"()]*?from\s*)?["']\.\/([^"']+\.js)["']/g)) walk('assets/' + m[1].replace(/^assets\//, ''));
 };
-const entries = [...html.matchAll(/(?:src|href)="\.?\/?(assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]);
+const entries = [...html.matchAll(/(?:src|href)="[^"]*?(assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]);
 entries.filter((f) => f.endsWith('.js')).forEach(walk);
 const css = entries.filter((f) => f.endsWith('.css'));
 const sum = (files) => files.reduce((a, f) => { const s = size(f); return { raw: a.raw + s.raw, gz: a.gz + s.gz }; }, { raw: 0, gz: 0 });

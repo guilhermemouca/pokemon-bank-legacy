@@ -126,6 +126,20 @@ export default function Settings() {
           </FileTrigger>
         </div>
       </section>
+      <section aria-labelledby="st-backup-help" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+        <h2 id="st-backup-help" className={style({ font: 'heading', margin: 0 })}>Backups e outros endereços</h2>
+        <p className={style({ font: 'body-sm', margin: 0 })}>
+          Exporte um backup periodicamente (por exemplo, após cada sessão longa) e guarde o arquivo fora do navegador. Cada endereço (por exemplo, localhost e a versão publicada) tem armazenamento próprio e separado:
+          para levar o progresso de um para o outro, exporte aqui e use “Restaurar de arquivo…” no outro endereço.
+        </p>
+      </section>
+      <section aria-labelledby="st-about" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+        <h2 id="st-about" className={style({ font: 'heading', margin: 0 })}>Sobre</h2>
+        <p className={style({ font: 'body-sm', margin: 0 })}>
+          Pokémon Bank Legacy v{__APP_VERSION__} (beta). Ferramenta não oficial e sem fins comerciais, sem afiliação com Nintendo, Game Freak ou The Pokémon Company; Pokémon e nomes relacionados são marcas dos respectivos titulares.
+          Dados derivados da PokéAPI (BSD-3-Clause). Sprites do repositório PokeAPI/sprites são carregados diretamente do GitHub, sem redistribuição neste site.
+        </p>
+      </section>
       <DialogContainer onDismiss={() => setPending(null)}>
         {pending && (
           <AlertDialog

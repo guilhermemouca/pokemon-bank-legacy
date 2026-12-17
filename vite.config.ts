@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import macros from 'unplugin-parcel-macros';
 import optimizeLocales from '@react-aria/optimize-locales-plugin';
 
+import pkg from './package.json' with { type: 'json' };
+
 declare const process: { env: Record<string, string | undefined> };
 
 /**
@@ -11,6 +13,7 @@ declare const process: { env: Record<string, string | undefined> };
  */
 export default defineConfig({
   base: process.env.PBL_BASE ?? './',
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     macros.vite(), // deve ser o primeiro
     { ...optimizeLocales.vite({ locales: ['pt-BR', 'en-US'] }), enforce: 'pre' },
