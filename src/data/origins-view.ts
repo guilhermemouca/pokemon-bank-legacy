@@ -91,7 +91,7 @@ export const FACT_LABEL: Record<string, string> = {
 };
 export const NOTE_LABEL: Record<string, string> = {
   'encounter-assumed-same-as-cartridge': 'Encontros do Virtual Console assumidos iguais aos do cartucho (inferência).',
-  'evolution-inherits-origin-inferred': 'Origem herdada da pré-evolução (inferência do motor).',
+  'evolution-inherits-origin-inferred': 'Origem herdada da pré-evolução (deduzida pelas regras do projeto).',
   'breeding-via-ditto': 'Reprodução com Ditto: o ovo gera a espécie-raiz da linhagem do genitor não-Ditto; exige um membro da linhagem e Ditto obteníveis neste jogo.',
   'breeding-via-partner': 'Reprodução com par: fêmea da linhagem + macho do mesmo grupo de ovos, ambos obteníveis neste jogo.',
   'breeding-scenario-same-game-same-trainer': 'Cenário modelado: genitores obtidos, ovo produzido, recebido e chocado por você neste mesmo jogo, sem troca. Só então origem registrada (este jogo) e OT (o seu) coincidem em todos os eventos.',

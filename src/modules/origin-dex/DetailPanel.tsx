@@ -381,7 +381,7 @@ function EvidenceTab({ cand, seed, manifest, sprites }: { cand: Cand | undefined
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12 })}>
       {cand && (
         <p className={small}>
-          Origem deste candidato: {cand.provenance === 'engine-inferred' ? 'inferida pelo motor de regras do projeto a partir dos dados importados (não é fonte externa)' : 'caminho do catálogo complementar'}. Grau de evidência: <EvidenceBadge grade={cand.grade} />
+          Origem deste candidato: {cand.provenance === 'engine-inferred' ? 'deduzida pelas regras do projeto a partir dos dados importados (não é uma fonte externa)' : 'caminho do catálogo complementar'}. Grau de evidência: <EvidenceBadge grade={cand.grade} />
         </p>
       )}
       <h4 className={style({ font: 'title-sm', margin: 0 })}>Referências das regras desta rota</h4>

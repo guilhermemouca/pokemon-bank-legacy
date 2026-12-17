@@ -8,13 +8,13 @@ Spec: docs/TASK_017_SPEC.md. Baseline (v0.3.1): tsc OK · 391 testes OK · data:
 | 2 Dados de obtenção | parcial | ver git log | Pokédex regionais da PokéAPI (pokedexes, dex_numbers, version_groups) → presença em jogos de Switch substitui learnsets p/ variedade padrão; 123 espécies sem encontro agora com presença confirmada. Pendente: locais SV/Z-A, eventos, Pokéwalker, Dream Radar etc. (sem fonte estruturada acessível verificada) |
 | 3 Capture Planner | parcial | ver git log | Lotes/cancelamento/andamento já vinham da v0.3.1 (sem limite silencioso). Novo: tarefa manual, ocultar concluídas (persistido). Pendente: Web Worker (sem medição que o justifique), sessão por jogo/localização dedicada |
 | 4 Editor de caixas | concluída (verificada no navegador isolado: troca por teclado e persistência) | ver git log | Presets Classic/Optimized/National/Custom, criar/excluir/renomear/reordenar, favoritas, cores, mover/trocar/múltiplos, DnD + teclado, desfazer/refazer, exportar/importar layout, restaurar preset, recuperação de objetivos. Pendente: cor/favoritas na navegação de caixas do modo normal |
-| 5 Módulos | pendente | — | — |
-| 6 Origin Marks/sprites | pendente | — | — |
-| 7 UX/UI | pendente | — | — |
+| 5 Módulos | pendente (só itens colaterais) | — | Não feito: Sketch, Ability Patch/Capsule, eventos de Special Pokémon, ampliação de HOME Challenges, registro Shiny/Alpha/Ball |
+| 6 Origin Marks/sprites | pendente (v0.3.1 já trouxe símbolos e sprites de formas) | — | Sem novo trabalho nesta tarefa |
+| 7 UX/UI | parcial mínimo | ver git log | Termos internos (motor/shard) traduzidos; editor oculta filtros. Revisão transversal não feita |
 | 8 Visão geral | parcial | ver git log | Contagem regressiva/encerrado, contagens por módulo (sem percentual; catálogo parcial), próximas tarefas do Planner. Pendente: correspondência de origem/OT, links filtrados por estatística, dependência direta vs. transferida |
 | 9 PWA/offline | concluída (verificada em build de produção local: SW ativo, caches `pbl-*`, download seletivo) | ver git log | Manifest, SW por versão, ícones próprios, atualização controlada, downloads seletivos, limite/limpeza, indicador offline. Não testado: atualização real entre versões (será no deploy), instalação em iOS/Firefox |
-| 10 Integridade | pendente | — | — |
-| 11 Desempenho/a11y | pendente | — | — |
-| 12 Publicação | pendente | — | — |
+| 10 Integridade | parcial (concluída o essencial) | ver git log | Prévia detalhada, data do último backup, lembrete configurável; validação/atomicidade/migração já existiam e têm testes |
+| 11 Desempenho/a11y | parcial | ver git log | Medições registradas em PERFORMANCE.md (bundle, planner, DCL, heap). Não medidos: Lighthouse, RAM incremental, CPU ociosa, auditoria completa de a11y |
+| 12 Publicação | em andamento | — | v0.9.0 |
 
-Ponto de retomada: Fase 10 (backup/migração). Depois 11, 12; fases 5, 6, 7 parciais ficam para o fim se houver orçamento.
+Ponto de retomada: publicação (push, Actions, verificação do site e da atualização da PWA 0.3.1→0.9.0).

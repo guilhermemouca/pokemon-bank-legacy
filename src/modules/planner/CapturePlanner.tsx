@@ -312,7 +312,7 @@ export default function CapturePlanner() {
                     <div className={col}>
                       <p className={muted} role="status">
                         Cobertura da busca de candidatos: {result.suggestions.analyzed} de {result.suggestions.total} movimento(s) aberto(s) analisado(s) (lotes de {result.suggestions.batchSize}, mais urgentes primeiro; habilidades sempre incluídas) em {(result.suggestions.elapsedMs / 1000).toFixed(1)} s.
-                        {result.suggestions.failed.length > 0 ? ` ${result.suggestions.failed.length} sem dados de aprendizado (shard indisponível).` : ''}
+                        {result.suggestions.failed.length > 0 ? ` ${result.suggestions.failed.length} sem dados de aprendizado (arquivo indisponível).` : ''}
                         {result.suggestions.pending.length > 0 ? ` Pendentes de análise: ${result.suggestions.pending.slice(0, 5).map((o) => openTitles.get(o.id) ?? o.title).join(', ')}${result.suggestions.pending.length > 5 ? '…' : ''}.` : ''}
                       </p>
                       {result.suggestions.pending.length > 0 && result.analyzer && <div><Button variant="secondary" size="S" isDisabled={!!busy} onPress={() => void analyzeMore()}>{`Analisar mais ${Math.min(result.suggestions.batchSize, result.suggestions.pending.length)} (restam ${result.suggestions.pending.length})`}</Button></div>}

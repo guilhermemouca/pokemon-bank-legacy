@@ -224,3 +224,10 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Nova versão fica em espera; o usuário aceita ("Nova versão: atualizar"), após `flush` das gravações pendentes. Navegação é network-first (sem ficar preso em versão antiga).
 - Download seletivo por grupo (catálogos, encontros, movimentos/habilidades, Planner) a partir de `manifest.json`; sprites só os já exibidos (CORS, mensuráveis). Limite configurável em `localStorage['pbl-offline-limit-mb']`. Sem Service Worker em desenvolvimento.
 - Ícones gerados por `scripts/make-icons.mjs` (identidade própria: grade de caixa 6×5).
+
+## D-039 — Consolidação v0.9.0 (Tarefa 017, fases 1, 2, 3, 8, 10)
+- Evolução: o guia mostra a cadeia completa (raiz → estágios finais) com os requisitos importados; obter por evolução ≠ pré-evolução transferida (mantém a origem dela). Herança (Everstone, habilidade oculta, golpes de ovo) não altera espécie/origem/OT e golpes de ovo isolados não provam reprodução (lista de jogos explícita).
+- Fonte nova estruturada: Pokédex regionais da PokéAPI (`pokedexes`, `pokedex_version_groups`, `pokemon_dex_numbers`, mesma revisão fixada). Presença na Pokédex do jogo alimenta `abilitymap.presence` da variedade padrão (substitui o aprendizado como indicador, mantido para as demais variedades) e o relatório de cobertura. Não prova obtenibilidade nem registro no HOME. Os 123 sem encontro continuam sem local: lacuna registrada.
+- Capture Planner: tarefa manual e `hideDone` (prefs). Lotes/cancelamento da v0.3.1 já eliminam o limite silencioso; Web Worker não adotado (cálculo medido: 235 ms para 150 objetivos).
+- Visão geral: contagens por módulo sem percentual (catálogo parcial) e sem somar módulos sobrepostos. Backup: prévia detalhada, data do último backup e lembrete em localStorage (preferência do dispositivo, fora do backup).
+- Não consultado nesta tarefa (sem fonte estruturada acessível verificada, sem invenção): eventos de distribuição, Pokéwalker, Dream Radar, Ranger, Friend Safari, DexNav, SOS, Island Scan, Max/Tera Raid, Own Tempo Rockruff, Power Construct, As One, Battle Bond, Mew, Spinda. Permanecem como lacunas em COVERAGE.md.

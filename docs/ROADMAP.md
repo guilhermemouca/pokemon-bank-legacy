@@ -36,3 +36,4 @@ Observações:
 - Tarefa 014-B (Pokémon Radio: cobertura, simplificação e aba externa, v0.2.2): implementada; ver D-034.
 - Tarefa 015 (v0.3.0): Radio desativado (`docs/RADIO.md`); reprodução/evoluções no guia; candidatos para objetivos abertos no Capture Planner; ver D-035.
 - Tarefa 016 (v0.3.1): reprodução/OT separados por cenário, compatibilidade preliminar de movimentos, Planner em lotes, sprites de formas e símbolos das Origin Marks, seleção múltipla na List e nos HOME Challenges; ver D-036.
+- Tarefa 017 (v0.9.0 beta): consolidação — cadeia de evolução e herança no guia, presença por Pokédex regional (PokéAPI), planner com tarefa manual, editor de caixas e presets, visão geral, PWA/offline, backup com prévia e lembrete; ver D-037–D-039 e docs/TASK_017_STATUS.md. Pendências: cobertura de locais SV/Z-A, métodos extras (Pokéwalker, Dream Radar etc.), Web Worker do Planner, revisão ampla de UX, QR codes.

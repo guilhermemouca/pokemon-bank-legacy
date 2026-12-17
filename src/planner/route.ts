@@ -67,7 +67,7 @@ export function pickRoute(opp: Opportunity, entries: readonly GuideEntry[], env:
       status: 'resolved', start: e.start, startLabel: env.label(e.start), origin: e.origin, originLabel: env.label(e.origin), hops: e.hops, hopLabels, category: e.category,
       steps: e.steps, bank: bankDep(e.bank), methodStatus: best.s, methods: defs.map((d) => d.name), ownedGame: e.owned, otNote: OT_OUTCOME_LABEL[e.ot], viaSpecies: e.viaSpecies,
       alternatives: withStatus.length - 1, bankFree: withStatus.some((w) => (w.s === 'available' || w.s === 'conditional') && bankDep(w.e.bank) === 'none'), caveats, startVersionId: version?.id ?? null, generation: gen, encounterMethods: e.encounterMethods,
-      evidenceNote: e.best.provenance === 'complementary' ? 'Catálogo complementar' : 'Regras de obtenção/transferência do motor (PokéAPI + regras)',
+      evidenceNote: e.best.provenance === 'complementary' ? 'Catálogo complementar' : 'Regras de obtenção/transferência do projeto (PokéAPI + regras)',
     },
   };
 }
