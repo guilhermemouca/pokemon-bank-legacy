@@ -77,4 +77,6 @@ export interface Normalized {
   genderDifferences: number[];
   /** pokemon.id → species id (para localizar variedades). */
   pokemonSpecies: Map<number, number>;
+  /** species id → máscara (bit = grupo de versões − 1) dos jogos cuja Pokédex regional (não Nacional) inclui a espécie. */
+  dexPresence: Map<number, number>;
 }

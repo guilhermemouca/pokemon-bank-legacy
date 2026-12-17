@@ -202,7 +202,7 @@ export function generateCandidates({ catalog }: GenerateOptions, view: ImportedV
           for (const r of routesFor(start, sp, v.identifier)) {
             list.push({
               ...r, speciesId: spId, acquisition: 'breeding', methods: ['breeding'], grade: 'inferred', provenance: 'engine-inferred', availability: 'unknown', rank: 0,
-              notes: [`breeding-via-${verdict.via}`, 'breeding-scenario-same-game-same-trainer', 'breeding-other-scenarios-conditional', 'breeding-exceptions-partly-modeled', ...verdict.requires.map((q) => `breeding-requires-${q}`), ...verdict.conditions.map((c) => `breeding-${c}`),
+              notes: [`breeding-via-${verdict.via}`, 'breeding-scenario-same-game-same-trainer', 'breeding-other-scenarios-conditional', 'breeding-exceptions-partly-modeled', 'breeding-inheritance-not-origin', ...verdict.requires.map((q) => `breeding-requires-${q}`), ...verdict.conditions.map((c) => `breeding-${c}`),
                 ...(b.hasRegionalForm?.(sp.identifier) ? ['breeding-regional-form-follows-mother'] : []), ...(start.endsWith('-vc') ? ['encounter-assumed-same-as-cartridge'] : [])].sort(),
             });
           }

@@ -1,0 +1,20 @@
+# TASK_017 — Status (v0.9.0 beta)
+
+Spec: docs/TASK_017_SPEC.md. Baseline (v0.3.1): tsc OK · 391 testes OK · data:build --check OK.
+
+| Fase | Estado | Commit | Pendências |
+|---|---|---|---|
+| 1 Domínio | parcial (concluída o essencial) | ver git log | Cadeia completa de evolução no guia; nota de herança (Everstone/HA/golpes de ovo ≠ origem). Reprodução/OT por cenário e regionais já vinham da v0.3.1 |
+| 2 Dados de obtenção | parcial | ver git log | Pokédex regionais da PokéAPI (pokedexes, dex_numbers, version_groups) → presença em jogos de Switch substitui learnsets p/ variedade padrão; 123 espécies sem encontro agora com presença confirmada. Pendente: locais SV/Z-A, eventos, Pokéwalker, Dream Radar etc. (sem fonte estruturada acessível verificada) |
+| 3 Capture Planner | pendente | — | — |
+| 4 Editor de caixas | pendente | — | — |
+| 5 Módulos | pendente | — | — |
+| 6 Origin Marks/sprites | pendente | — | — |
+| 7 UX/UI | pendente | — | — |
+| 8 Visão geral | pendente | — | — |
+| 9 PWA/offline | pendente | — | — |
+| 10 Integridade | pendente | — | — |
+| 11 Desempenho/a11y | pendente | — | — |
+| 12 Publicação | pendente | — | — |
+
+Ponto de retomada: Fase 3 (Capture Planner: desempenho/limite de 150 objetivos). Baseline após F1-2: tsc OK, 391 testes OK.

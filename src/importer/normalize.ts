@@ -196,12 +196,27 @@ export function normalize(t: Tables): Normalized {
     learnsets.set(gen, byPokemon);
   }
 
+  // ---- presença em Pokédex regional por grupo de versões (fonte estruturada; substitui progressivamente o aprendizado como indicador de presença)
+  const dexPresence = new Map<number, number>();
+  {
+    const vgsOfDex = new Map<string, number[]>();
+    for (const r of t.pokedex_version_groups ?? []) (vgsOfDex.get(r.pokedex_id!) ?? vgsOfDex.set(r.pokedex_id!, []).get(r.pokedex_id!)!).push(Number(r.version_group_id));
+    const national = (t.pokedexes ?? []).find((r) => r.identifier === 'national')?.id;
+    for (const r of t.pokemon_dex_numbers ?? []) {
+      if (r.pokedex_id === national) continue;
+      for (const vg of vgsOfDex.get(r.pokedex_id!) ?? []) {
+        const sid = Number(r.species_id), bit = 2 ** (vg - 1), cur = dexPresence.get(sid) ?? 0;
+        if (Math.floor(cur / bit) % 2 === 0) dexPresence.set(sid, cur + bit);
+      }
+    }
+  }
+
   // ---- movimentos, habilidades, locais (somente atributos relevantes)
   const moveNames = names(need(t, 'move_names'), 'move_id', 'name');
   const abilityNames = names(need(t, 'ability_names'), 'ability_id', 'name');
   const locNames = names(need(t, 'location_names'), 'location_id', 'name');
   return {
-    core, index, species, encounters, learnsets, pokemonSpecies,
+    core, index, species, encounters, learnsets, pokemonSpecies, dexPresence,
     genderDifferences: speciesRows.filter((r) => r.has_gender_differences === '1').map((r) => Number(r.id)),
     moves: byNum(need(t, 'moves').map((r) => [Number(r.id), r.identifier!, moveNames.get(Number(r.id)) ?? null, Number(r.generation_id), Number(r.type_id), Number(r.damage_class_id), vgMask.get(Number(r.id)) ?? 0, methodMask.get(Number(r.id)) ?? 0] as Normalized['moves'][number]), (x) => x[0]),
     abilities: byNum(need(t, 'abilities').map((r) => [Number(r.id), r.identifier!, abilityNames.get(Number(r.id)) ?? null, Number(r.generation_id), flag(r.is_main_series)] as Normalized['abilities'][number]), (x) => x[0]),

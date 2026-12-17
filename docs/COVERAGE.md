@@ -42,12 +42,13 @@ Total 18895. Proveniência: complementary: 15 · engine-inferred: 18880. Rota: b
 
 ## Métodos de obtenção derivados (Tarefa 015)
 - Candidatos por tipo de obtenção: breeding: 783 · complementary: 15 · encounter: 12710 · evolution: 5387.
-- Reprodução (grupos de ovos importados): 1025 espécies com dados; 21 grupos de versões com reprodução (derivados dos golpes de ovo importados); 418 linhagens que se reproduzem; 208 espécies com candidato por ovo (hipótese de origem = jogo onde o ovo foi recebido).
+- Reprodução (grupos de ovos importados): 1025 espécies com dados; 21 grupos de versões com reprodução (lista explícita de jogos; golpes de ovo só verificam); 418 linhagens que se reproduzem; 208 espécies com candidato por ovo (cenário único: ovo produzido, recebido e chocado no mesmo jogo pelo mesmo treinador; demais cenários condicionais).
 - Variantes armazenáveis não padrão: 171; com encontro próprio importado 56; **sem encontro próprio 115** (não herdam a rota da espécie-base). Específicas: rockruff-own-tempo: encontro próprio; zygarde-10-power-construct: sem encontro próprio importado; zygarde-50-power-construct: encontro próprio; zygarde-complete: ausente; calyrex-ice: sem encontro próprio importado; calyrex-shadow: sem encontro próprio importado.
 - Variedades com habilidade oculta: 988. Habilidade oculta vem da PokéAPI por variedade; o MÉTODO que a concede (Dream World, Patch etc.) não está nos dados importados. Espécies com diferença visual de gênero: 102.
 
 ## Lacunas que exigem complementação
 - **123 espécies sem dados de obtenção** (nenhum encontro importado, evolução herdável nem caminho complementar): meloetta, genesect, diancie, hoopa, volcanion, marshadow, zeraora, meltan, melmetal, zarude, enamorus, sprigatito, …. Predominam espécies da Gen IX: a tabela de encontros da PokéAPI não cobre Scarlet/Violet nem Legends: Z-A.
+- Pokédex regionais (PokéAPI): 1025 espécies constam em ao menos uma; 123 das espécies sem dados de obtenção têm presença confirmada em jogo (sem local de obtenção). Presença na Pokédex não prova obtenibilidade nem registro.
 - 13 versões importadas sem jogo no catálogo complementar (sem Origin Mark nem regras de rota).
 - Rotas ao HOME só existem para Gen I/II VC (Time Capsule/Transporter/Bank), BDSP e GO; demais jogos ficam como *sem regra conhecida* (`gap`).
 - Registrabilidade no HOME de movimentos, habilidades, espécies e formas: ver seções acima (quase tudo desconhecido).

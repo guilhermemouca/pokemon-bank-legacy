@@ -100,6 +100,9 @@ export function buildCoverage(
       speciesWithoutAcquisitionData: noCandidates,
       speciesWithoutEncounterButWithCandidates: noEncounter.filter((r) => !noCandidates.includes(r[1])).length,
       versionsWithoutCatalogGame: n.core.versions.length - mapped.length,
+      /** Espécies sem dados de obtenção que constam numa Pokédex regional de jogo (presença confirmada; local de obtenção ausente). */
+      gapSpeciesInRegionalDex: n.index.filter((r) => noCandidates.includes(r[1]) && n.dexPresence.has(r[0])).length,
+      speciesWithRegionalDex: n.dexPresence.size,
     },
   };
 }
@@ -154,6 +157,7 @@ Total ${c.originCandidates.total}. Proveniência: ${kv(c.originCandidates.byProv
 
 ## Lacunas que exigem complementação
 - **${gaps.length} espécies sem dados de obtenção** (nenhum encontro importado, evolução herdável nem caminho complementar): ${gaps.slice(0, 12).join(', ')}${gaps.length > 12 ? ', …' : ''}. Predominam espécies da Gen IX: a tabela de encontros da PokéAPI não cobre Scarlet/Violet nem Legends: Z-A.
+- Pokédex regionais (PokéAPI): ${c.gaps.speciesWithRegionalDex} espécies constam em ao menos uma; ${c.gaps.gapSpeciesInRegionalDex} das espécies sem dados de obtenção têm presença confirmada em jogo (sem local de obtenção). Presença na Pokédex não prova obtenibilidade nem registro.
 - ${c.gaps.versionsWithoutCatalogGame} versões importadas sem jogo no catálogo complementar (sem Origin Mark nem regras de rota).
 - Rotas ao HOME só existem para Gen I/II VC (Time Capsule/Transporter/Bank), BDSP e GO; demais jogos ficam como *sem regra conhecida* (\`gap\`).
 - Registrabilidade no HOME de movimentos, habilidades, espécies e formas: ver seções acima (quase tudo desconhecido).

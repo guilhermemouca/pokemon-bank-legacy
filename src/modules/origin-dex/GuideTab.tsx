@@ -19,20 +19,38 @@ import { MarkChip } from './knowledge';
 
 const EncounterTable = lazy(() => import('./EncounterTable'));
 
-/** Requisitos de evolução importados (PokéAPI) da pré-evolução imediata até esta espécie; carregados só com o painel aberto. */
-function EvolutionRequirements({ species }: { species: SpeciesEntry }) {
+/** Cadeia completa de evolução (da raiz aos estágios finais) com os requisitos importados (PokéAPI); carregada só com o painel aberto. */
+function EvolutionRequirements({ species, bootstrap }: { species: SpeciesEntry; bootstrap: Bootstrap }) {
   const [lines, setLines] = useState<string[] | null>(null);
   useEffect(() => {
     let alive = true;
+    const byId = new Map(bootstrap.species.map((x) => [x.id, x]));
     void (async () => {
-      const pre = species.evolvesFromId ? await loadSpeciesDetail(species.evolvesFromId) : null;
-      const edges = pre?.evolvesTo.filter((x) => x.to === species.id) ?? [];
-      if (alive) setLines(edges.map((x) => describeEvolution(x.trigger, x.condition).join(' · ')));
+      let root = species;
+      for (let g = 0; g < 6 && root.evolvesFromId; g++) { const up = byId.get(root.evolvesFromId); if (!up) break; root = up; }
+      const out: string[] = [];
+      const walk = async (id: number, depth: number): Promise<void> => {
+        if (depth > 4) return;
+        const d = await loadSpeciesDetail(id);
+        for (const e of d?.evolvesTo ?? []) {
+          const to = byId.get(e.to);
+          const req = describeEvolution(e.trigger, e.condition).join(' · ') || 'requisito não informado nos dados';
+          out.push(`${byId.get(id)?.name ?? id} → ${to?.name ?? e.to}${e.to === species.id ? ' (esta espécie)' : ''}: ${req}`);
+          await walk(e.to, depth + 1);
+        }
+      };
+      await walk(root.id, 0);
+      if (alive) setLines(out);
     })().catch(() => alive && setLines([]));
     return () => { alive = false; };
-  }, [species.id, species.evolvesFromId]);
+  }, [species, bootstrap.species]);
   if (!lines?.length) return null;
-  return <p className={style({ font: 'body-sm', margin: 0 })}>Requisito de evolução (dados importados): {lines.join(' ou ')}. Condições não listadas nos dados não são presumidas.</p>;
+  return (
+    <div className={style({ font: 'body-sm' })}>
+      <p className={style({ margin: 0 })}>Cadeia de evolução (dados importados). Obter por evolução exige a pré-evolução e o requisito; uma pré-evolução transferida mantém a origem dela.</p>
+      <ul className={style({ margin: 0, paddingStart: 16 })}>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+    </div>
+  );
 }
 const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
@@ -164,7 +182,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
                     {e.best.notes.map((n) => <p key={n} className={small}>{breedingNoteLabel(n) ?? n}</p>)}
                     {e.best.pendingFacts.length > 0 && <p className={small}>Requisitos do exemplar a conferir: {e.best.pendingFacts.map((f) => FACT_LABEL[f] ?? f).join('; ')}.</p>}
                     {defs.flatMap((d) => d.requirements.map((r) => `${d.name}: ${r}`)).map((r) => <p key={r} className={small}>{r}</p>)}
-                    {expanded && e.acquisition === 'evolution' && <EvolutionRequirements species={species} />}
+                    {expanded && e.acquisition === 'evolution' && <EvolutionRequirements species={species} bootstrap={bootstrap} />}
                     <ActionRow index={idx(e)} selected={selectedIndex === idx(e)} onSelect={onSelect} />
                     {expanded && (e.acquisition === 'encounter' || e.acquisition === 'evolution' || e.acquisition === 'complementary') && version && generationId && e.acquisition !== 'evolution' ? (
                       <Suspense fallback={<ProgressCircle isIndeterminate aria-label="Carregando encontros" />}>

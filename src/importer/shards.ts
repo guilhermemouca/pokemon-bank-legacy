@@ -82,6 +82,15 @@ export function buildAbilityMap(n: Normalized) {
       }
     }
   }
+  // Pokédex regional do jogo (estruturada) vale para a variedade padrão da espécie; demais variedades seguem o proxy por aprendizado.
+  for (const [sid, mask] of n.dexPresence) {
+    const def = n.species.get(sid)?.varieties.find((v) => v.isDefault);
+    if (!def) continue;
+    for (let vg = SWITCH_FIRST_VG; vg <= 40; vg++) {
+      const bit = 2 ** (vg - 1);
+      if (Math.floor(mask / bit) % 2 === 1 && Math.floor((presence[def.id] ?? 0) / bit) % 2 === 0) presence[def.id] = (presence[def.id] ?? 0) + bit;
+    }
+  }
   return { columns: ['pokemonId', 'hidden', 'untilGeneration'], holders, presence };
 }
 

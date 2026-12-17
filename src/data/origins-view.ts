@@ -97,6 +97,7 @@ export const NOTE_LABEL: Record<string, string> = {
   'breeding-scenario-same-game-same-trainer': 'Cenário modelado: genitores obtidos, ovo produzido, recebido e chocado por você neste mesmo jogo, sem troca. Só então origem registrada (este jogo) e OT (o seu) coincidem em todos os eventos.',
   'breeding-other-scenarios-conditional': 'Condicional: ovo recebido de outro treinador, trocado, chocado por outra pessoa ou em outro jogo, e genitores vindos de outros jogos/HOME, não são modelados. Jogo de origem e OT resultantes dependem de cada geração e NÃO são presumidos (o OT não é, por padrão, o de quem recebeu o ovo).',
   'breeding-exceptions-partly-modeled': 'Exceções modeladas como condicionais (sem fonte estruturada verificada): Manaphy/Phione, Nidoran♂, Volbeat, bebês de incenso. Itens de herança e demais exceções por geração não são modelados.',
+  'breeding-inheritance-not-origin': 'Herança (natureza com Everstone, habilidade oculta, golpes de ovo, IVs) não altera espécie, origem nem OT. Golpes de ovo isolados não provam que a reprodução existe neste jogo; a lista de jogos com creche é explícita.',
   'breeding-exception:phione': 'Phione: o ovo vem de um genitor Manaphy (com Ditto); regra por geração não verificada.',
   'breeding-exception:nidoran-m': 'Nidoran♂: pode nascer de ovo de mãe da linhagem de Nidoran♀; regra por geração não verificada.',
   'breeding-exception:volbeat': 'Volbeat: pode nascer de ovo de mãe Illumise; regra por geração não verificada.',
