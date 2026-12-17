@@ -1,17 +1,18 @@
 import { createContext, useContext } from 'react';
 import type { ProgressDb } from '../progress/db';
 import type { ProgressStore } from '../progress/store';
+import type { MethodPrefs } from '../progress/method-prefs';
 
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type ViewPref = 'boxes' | 'grid' | 'list';
 /** Filtros persistidos da Origin Living Dex (a busca textual não persiste). */
-export interface DexFilters { generation: number | null; region: string | null; state: string | null; onlyMissing: boolean }
+export interface DexFilters { generation: number | null; region: string | null; state: string | null; onlyMissing: boolean; desiredMark: string | null; obtainedMark: string | null }
 export interface Prefs {
   theme: ThemePref; view: ViewPref; navCollapsed: boolean | null;
   /** Último índice de caixa visto (global e estável) e quantas caixas mostrar lado a lado. */
   box: number; boxCount: 1 | 2 | 3; filters: DexFilters;
 }
-export const DEFAULT_FILTERS: DexFilters = { generation: null, region: null, state: null, onlyMissing: false };
+export const DEFAULT_FILTERS: DexFilters = { generation: null, region: null, state: null, onlyMissing: false, desiredMark: null, obtainedMark: null };
 export const DEFAULT_PREFS: Prefs = { theme: 'auto', view: 'boxes', navCollapsed: null, box: 0, boxCount: 2, filters: DEFAULT_FILTERS };
 
 export interface AppCtx {
@@ -21,6 +22,9 @@ export interface AppCtx {
   dbProblem: string | null;
   prefs: Prefs;
   setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void;
+  /** Preferências globais de obtenção (D-023); persistidas em `settings` e incluídas nos backups. */
+  methodPrefs: MethodPrefs;
+  setMethodPrefs: (update: (p: MethodPrefs) => MethodPrefs) => void;
 }
 export const AppContext = createContext<AppCtx | null>(null);
 export const useApp = () => {

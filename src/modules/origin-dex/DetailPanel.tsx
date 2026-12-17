@@ -16,20 +16,25 @@ import { useGoal, useProgressVersion } from '../../app/hooks';
 import { loadManifest, loadOrigins, loadSpeciesDetail, loadSeed, type Bootstrap, type Manifest, type SpeciesEntry } from '../../data/catalog';
 import {
   ACQUISITION_LABEL, AVAILABILITY_LABEL, BANK_LABEL, FACT_LABEL, GOAL_STATE_ORDER, NOTE_LABEL, ROUTE_LABEL, STATE_LABEL, VERDICT_LABEL,
-  decodeCandidates, groupOrigins, isObtainedState, originKindLabel, originLabel, originVersionIdentifier, prettify, versionNameMap,
+  decodeCandidates, isObtainedState, originKindLabel, originLabel, originVersionIdentifier, prettify, versionNameMap,
   type Cand, type OriginOption,
 } from '../../data/origins-view';
 import { locationText, type BoxEntry, type BoxLayout } from '../../domain/boxes';
-import { describeOrigin, groupByFamily, kindLabel, originMatch, type OriginGroup } from '../../domain/origin-groups';
+import { groupOptions } from '../../domain/origin-groups';
+import { CUSTOM_EQUIVALENCES, evaluateOrigin, groupById, groupOf } from '../../domain/origin-equivalence';
+import { entryOrigin } from '../../domain/entry-origin';
+import { buildGuide, sortGuide, type GuideEntry } from '../../domain/guide';
+import { MARKS } from '../../domain/origin-marks';
+import { GuideTab, type GuideScope } from './GuideTab';
+import { MarkChip } from './knowledge';
 import type { SpeciesDetail } from '../../importer/types';
 import type { GoalState } from '../../progress/schema';
 import { EvidenceBadge } from '../../ui/Evidence';
-import { Sprite } from './Sprite';
+import { FALLBACK_TEXT, Sprite, spriteSource } from './Sprite';
 
-const EncounterTable = lazy(() => import('./EncounterTable'));
 type Seed = typeof import('../../data/seed');
 
-interface Loaded { options: OriginOption[]; detail: SpeciesDetail | null; seed: Seed; manifest: Manifest | null }
+interface Loaded { options: OriginOption[]; cands: Cand[]; detail: SpeciesDetail | null; seed: Seed; manifest: Manifest | null }
 type Load = { status: 'loading' } | { status: 'error'; message: string } | ({ status: 'ready' } & Loaded);
 
 const h3 = style({ font: 'heading-sm', margin: 0 });
@@ -37,6 +42,7 @@ const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
 const small = style({ font: 'body-sm', margin: 0 });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
+const pickedLine = style({ font: 'body', margin: 0, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' });
 
 interface PanelProps { entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootstrap; layout: BoxLayout; onSelect: (key: string) => void; onLocate: (key: string) => void }
 
@@ -46,7 +52,7 @@ interface PanelProps { entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootst
  * sexo herdam esses dados sem verificação própria (dito no painel).
  */
 export default function DetailPanel({ entry, species, bootstrap, layout, onSelect, onLocate }: PanelProps) {
-  const { store } = useApp();
+  const { store, methodPrefs } = useApp();
   const key = entry.key;
   const goal = useGoal(key);
   useProgressVersion();
@@ -59,13 +65,25 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
     let alive = true;
     setLoad({ status: 'loading' });
     Promise.all([loadOrigins(species.identifier, species.id), loadSpeciesDetail(species.id), loadSeed(), loadManifest().catch(() => null)]).then(
-      ([rows, detail, seed, manifest]) => alive && setLoad({ status: 'ready', options: groupOrigins(decodeCandidates(rows)), detail, seed, manifest }),
+      ([rows, detail, seed, manifest]) => alive && setLoad({ status: 'ready', options: groupOptions(decodeCandidates(rows), (o) => groupOf(o).id), cands: decodeCandidates(rows), detail, seed, manifest }),
       (e: Error) => alive && setLoad({ status: 'error', message: e.message }),
     );
     return () => { alive = false; };
   }, [species.identifier, species.id, attempt]);
 
   const names = useMemo(() => versionNameMap(bootstrap.core), [bootstrap.core]);
+  // Escopo de herança: formas NÃO herdam encontros/origens da espécie-base sem regra aplicável (D-024).
+  const scope: GuideScope = entry.kind === 'species' ? 'full' : entry.kind === 'female' ? 'female' : entry.pokemonId !== entry.speciesId ? 'variety' : 'gap';
+  const inherits = scope === 'full' || scope === 'female';
+  const chosenGroup = goal?.desiredOriginId ? groupOf(goal.desiredOriginId).id : undefined;
+  const guide = useMemo(() => {
+    if (load.status !== 'ready' || scope === 'gap') return { entries: [] as GuideEntry[], hidden: { byPrefs: 0, byGift: 0 }, desired: undefined as string | undefined };
+    const ok = chosenGroup && load.options.some((o) => o.origin === chosenGroup);
+    const desired = ok ? chosenGroup : inherits ? load.options[0]?.origin : undefined;
+    if (!desired) return { entries: [] as GuideEntry[], hidden: { byPrefs: 0, byGift: 0 }, desired };
+    const g = buildGuide(load.cands, { desired, prefs: methodPrefs });
+    return { entries: sortGuide(g.entries, methodPrefs.sort, { prioritizeOwned: methodPrefs.prioritizeOwned }), hidden: g.hidden, desired };
+  }, [load, scope, inherits, chosenGroup, methodPrefs]);
   const spriteIds = useMemo(() => new Set(bootstrap.sprites.defaultFront), [bootstrap.sprites]);
   const locs = layout.locations.get(key) ?? [];
   const primary = locs.find((l) => !l.alias) ?? locs[0];
@@ -74,7 +92,10 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
 
   const header = (
     <div className={style({ display: 'flex', gap: 12, alignItems: 'center' })}>
-      <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} />
+      <div className={col}>
+        <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} />
+        {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
+      </div>
       <div className={col}>
         <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={style({ font: 'body', color: 'neutral-subdued' })}>#{String(species.id).padStart(4, '0')}</span></h2>
         <div className={row}>
@@ -97,7 +118,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
   const speciesNote = entry.kind !== 'species' && (
     <InlineAlert variant="notice">
       <Heading>{entry.kind === 'female' ? 'Objetivo de sexo' : 'Objetivo de forma'}</Heading>
-      <Content>Este objetivo tem estado e origem próprios. Origens, encontros e rotas abaixo são os da espécie {species.name}; a forma não foi verificada separadamente e o registro dela no HOME não está confirmado.</Content>
+      <Content>Este objetivo tem estado e origem próprios e <strong>não herda</strong> automaticamente os encontros nem a origem preferencial de {species.name}. {entry.kind === 'female' ? 'Sexo: usa a espécie com ressalva (proporção de sexo não verificada).' : entry.pokemonId !== entry.speciesId ? 'Exibe só encontros desta variedade (PokéAPI).' : 'Não há dados específicos desta forma (lacuna).'} Compatibilidade com o HOME: não confirmada individualmente.</Content>
     </InlineAlert>
   );
 
@@ -117,33 +138,33 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
     );
   }
 
-  const { options, detail, seed, manifest } = load;
-  const label = (o: string) => originLabel(o, names);
-  const preferred = options[0]?.origin;
-  const storedOk = goal?.desiredOriginId && options.some((o) => o.origin === goal.desiredOriginId);
-  const selected = storedOk ? goal!.desiredOriginId! : preferred;
-  const groups = groupByFamily(options, bootstrap.core);
-  const gIdx = Math.max(0, groups.findIndex((g) => g.options.some((o) => o.origin === selected)));
-  const group = groups[gIdx];
-  const option = options.find((o) => o.origin === selected);
-  const cand = option?.all[Math.min(altIndex, option.all.length - 1)];
+  const { options, cands, detail, seed, manifest } = load;
+  const label = (o: string) => (o.startsWith('group:') ? groupById(o)?.label ?? o : originLabel(o, names));
+  const preferred = inherits ? options[0]?.origin : undefined;
+  const storedOk = !!chosenGroup && options.some((o) => o.origin === chosenGroup);
+  const selected = guide.desired;
+  const gIdx = options.findIndex((o) => o.origin === selected);
+  const option = options[gIdx];
+  const selInfo = selected ? groupOf(selected) : null;
   const state: GoalState = goal?.state ?? 'pending';
   const obtained = goal?.obtainedOriginId;
-  const match = isObtainedState(state) ? originMatch(selected, obtained) : null;
+  const ev = isObtainedState(state) ? evaluateOrigin(selected, obtained, methodPrefs.equivalences) : null;
+  const eo = entryOrigin(goal, preferred ?? null, methodPrefs.equivalences);
+  const cand = guide.entries[Math.min(altIndex, Math.max(guide.entries.length - 1, 0))]?.best ?? option?.best;
+  const obtainedItems = [...new Set([...cands.map((c) => c.origin), ...(selInfo ? selInfo.members.filter((m) => !m.includes(' ')).map((m) => `game:${m.endsWith(':vc') ? `${m.slice(0, -3)}-vc` : m}`) : [])])].map((o) => ({ id: o, name: label(o) }));
 
   const apply = (r: { ok: boolean; errors?: string[] }) => {
     if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${(r as { errors: string[] }).errors.join('; ')}`);
   };
   const choose = (origin: string) => { setAltIndex(0); apply(store.selectOrigin(key, origin)); };
-  const chooseGroup = (g: OriginGroup<OriginOption> | undefined) => { if (g) choose(g.options[0]!.origin); };
+  const chooseGroup = (g: OriginOption | undefined) => { if (g) choose(g.origin); };
   const changeState = (next: GoalState) => {
     if (next === 'transferred' && !(cand?.hops.length)) {
       ToastQueue.negative('Não é possível marcar como transferido: não há rota de transferência conhecida para a origem e o início selecionados (lacuna de dados). Escolha outra origem/alternativa.');
       return;
     }
-    apply(store.setState(key, next, { defaultObtainedOrigin: selected, transferRouteRuleIds: next === 'transferred' ? cand?.hops : undefined }));
+    apply(store.setState(key, next, { defaultObtainedOrigin: cand?.origin, transferRouteRuleIds: next === 'transferred' ? cand?.hops : undefined }));
   };
-  const info = selected ? describeOrigin(selected, bootstrap.core) : null;
 
   return (
     <div className={style({ padding: 16, paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 16 })}>
@@ -159,27 +180,39 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
           </InlineAlert>
         ) : (
           <>
-            <p className={style({ font: 'body', margin: 0 })}>
-              <strong>{label(selected!)}</strong>
-              {selected === preferred ? ' · preferencial (primeira na ordem do motor)' : <> · preferencial: {label(preferred!)}</>}
-            </p>
-            {info && <p className={muted}>{kindLabel(info.kind)}{info.region ? ` · ${info.region}` : ''}{info.generation ? ` · Geração ${info.generation}` : ''} · grupo {gIdx + 1} de {groups.length}</p>}
+            {selInfo ? (
+              <p className={pickedLine}>
+                <MarkChip mark={eo.desiredMark} kind="desired" /><strong>{selInfo.label}</strong>
+                {selected === preferred ? <span className={muted}>· preferencial (1ª do motor)</span> : preferred ? <span className={muted}>· preferencial: {label(preferred)}</span> : null}
+              </p>
+            ) : (
+              <InlineAlert variant="notice"><Heading>Origem desejada não definida</Heading><Content>{inherits ? 'Escolha um grupo de origem.' : 'Esta forma não herda a origem preferencial da espécie-base (dados específicos ausentes). Escolha um grupo de origem para consultar o guia.'}</Content></InlineAlert>
+            )}
+            {selInfo && <p className={muted}>{selInfo.platform}{selInfo.region ? ` · ${selInfo.region}` : ''}{selInfo.generation ? ` · Geração ${selInfo.generation}` : ''} · {MARKS[selInfo.mark].name}{gIdx >= 0 ? ` · grupo ${gIdx + 1} de ${options.length}` : ''}</p>}
             {goal?.desiredOriginId && !storedOk && (
-              <InlineAlert variant="notice"><Heading>Origem salva fora dos candidatos</Heading><Content>A origem selecionada anteriormente ({label(goal.desiredOriginId)}) não consta nos candidatos atuais; exibindo a preferencial. Seu dado salvo não foi alterado.</Content></InlineAlert>
+              <InlineAlert variant="notice"><Heading>Origem salva fora dos candidatos</Heading><Content>A origem selecionada anteriormente ({label(groupOf(goal.desiredOriginId).id)}) não consta nos candidatos atuais{preferred ? '; exibindo a preferencial' : ''}. Seu dado salvo não foi alterado.</Content></InlineAlert>
             )}
             <div className={style({ display: 'flex', gap: 4, alignItems: 'end' })}>
-              <ActionButton aria-label="Grupo de origem anterior" isDisabled={gIdx <= 0} onPress={() => chooseGroup(groups[gIdx - 1])}><ChevronLeft /></ActionButton>
-              <Picker label="Grupo de jogos" selectedKey={group?.id} onSelectionChange={(k) => chooseGroup(groups.find((g) => g.id === k))} styles={style({ flexGrow: 1, minWidth: 0 })} items={groups.map((g) => ({ id: g.id, name: g.label }))}>
+              <ActionButton aria-label="Grupo de origem anterior" isDisabled={gIdx <= 0} onPress={() => chooseGroup(options[gIdx - 1])}><ChevronLeft /></ActionButton>
+              <Picker label="Grupo de origem" selectedKey={selected ?? null} placeholder="Escolher grupo" onSelectionChange={(k) => choose(String(k))} styles={style({ flexGrow: 1, minWidth: 0, maxWidth: 'full' })}
+                items={options.map((o) => ({ id: o.origin, name: `${MARKS[groupOf(o.origin).mark].short} · ${label(o.origin)}` }))}>
                 {(g) => <PickerItem id={g.id}>{g.name}</PickerItem>}
               </Picker>
-              <ActionButton aria-label="Próximo grupo de origem" isDisabled={gIdx >= groups.length - 1} onPress={() => chooseGroup(groups[gIdx + 1])}><ChevronRight /></ActionButton>
+              <ActionButton aria-label="Próximo grupo de origem" isDisabled={gIdx >= options.length - 1} onPress={() => chooseGroup(options[gIdx + 1])}><ChevronRight /></ActionButton>
             </div>
-            {group && group.options.length > 1 && (
-              <Picker label="Jogo exato" selectedKey={selected} onSelectionChange={(k) => choose(String(k))} items={group.options.map((o) => ({ id: o.origin, name: label(o.origin) }))}>
-                {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
-              </Picker>
+            {selInfo && selInfo.members.length > 0 && (
+              <Disclosure styles={style({ width: 'full' })}>
+                <DisclosureTitle>Jogos do grupo ({selInfo.members.filter((m) => !m.includes(' ')).length})</DisclosureTitle>
+                <DisclosurePanel>
+                  <p className={small}>Exemplares de qualquer um destes jogos satisfazem a origem desejada; o jogo exato obtido continua registrado.</p>
+                  <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
+                    {selInfo.members.map((m) => <li key={m}>{m.includes(' ') ? `${m} — não verificado: não conta como membro` : label(`game:${m.endsWith(':vc') ? `${m.slice(0, -3)}-vc` : m}`)}</li>)}
+                  </ul>
+                  {selInfo.pending?.length ? <p className={muted}>Pendente de verificação: {selInfo.pending.join('; ')}.</p> : null}
+                </DisclosurePanel>
+              </Disclosure>
             )}
-            {selected !== preferred && <div><ActionButton size="S" onPress={() => choose(preferred!)}>Voltar à preferencial</ActionButton></div>}
+            {chosenGroup && preferred && selected !== preferred && <div><ActionButton size="S" onPress={() => apply(store.selectOrigin(key, undefined))}>Voltar à preferencial</ActionButton></div>}
           </>
         )}
       </section>
@@ -190,14 +223,16 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
           {(s) => <PickerItem id={s.id}>{s.name}</PickerItem>}
         </Picker>
         {isObtainedState(state) && options.length > 0 && (
-          <Picker label="Origem efetivamente obtida" selectedKey={obtained ?? null} placeholder="Não declarada" onSelectionChange={(k) => apply(store.setObtainedOrigin(key, String(k)))} items={options.map((o) => ({ id: o.origin, name: label(o.origin) }))}>
+          <Picker label="Jogo de origem efetivamente obtido" selectedKey={obtained ?? null} placeholder="Não declarado" onSelectionChange={(k) => apply(store.setObtainedOrigin(key, String(k)))} items={obtainedItems}>
             {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
           </Picker>
         )}
-        {match === 'differs' && (
-          <InlineAlert variant="notice"><Heading>Origem obtida difere da desejada</Heading><Content>O exemplar fica registrado como obtido, mas o objetivo de origem ({label(selected!)}) <strong>não</strong> está cumprido.</Content></InlineAlert>
+        {ev?.verdict === 'different' && (
+          <InlineAlert variant="notice"><Heading>Origem obtida difere da desejada</Heading><Content>O exemplar fica registrado como obtido ({obtained ? label(obtained) : ''}), mas o objetivo de origem ({selInfo?.label}) <strong>não</strong> está cumprido. Marca desejada: {MARKS[eo.desiredMark].name}; obtida: {eo.obtainedMark ? MARKS[eo.obtainedMark].name : '—'}.</Content></InlineAlert>
         )}
-        {match === 'match' && <p className={small}>Origem obtida confere com a desejada.</p>}
+        {ev?.verdict === 'satisfied' && (
+          <p className={small}>{ev.via === 'custom-equivalence' ? `Aceita pela equivalência personalizada «${CUSTOM_EQUIVALENCES.find((e) => e.id === ev.equivalenceId)?.label ?? ''}»; o jogo de origem registrado (${obtained ? label(obtained) : ''}) não foi alterado.` : `Origem obtida (${obtained ? label(obtained) : ''}) pertence ao grupo desejado.`} {eo.obtainedMark && <MarkChip mark={eo.obtainedMark} kind="obtained" />}</p>
+        )}
         <p className={muted}>Selecionar o Pokémon, a origem ou a caixa não altera o estado; só você muda o estado. Salvo automaticamente neste navegador.</p>
       </section>
 
@@ -209,11 +244,14 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
           <Tab id="evidence">Fontes</Tab>
         </TabList>
         <TabPanel id="obtain">
-          {option && cand ? <ObtainTab option={option} cand={cand} altIndex={altIndex} setAlt={setAltIndex} entry={species} bootstrap={bootstrap} seed={seed} detail={detail} label={label} /> : <p className={small}>Sem candidatos.</p>}
+          {options.length === 0 ? <p className={small}>Sem candidatos.</p> : (
+            <GuideTab entries={guide.entries} hidden={guide.hidden} scope={scope} species={species} pokemonId={entry.pokemonId} bootstrap={bootstrap} prefs={methodPrefs} label={label}
+              selectedIndex={altIndex} onSelect={(i) => { setAltIndex(i); setTab('route'); }} desiredLabel={selInfo?.label ?? 'origem não definida'} />
+          )}
         </TabPanel>
-        <TabPanel id="alts"><AlternativesTab groups={groups} selected={selected} choose={choose} label={label} /></TabPanel>
+        <TabPanel id="alts"><AlternativesTab options={options} selected={selected} choose={choose} label={label} /></TabPanel>
         <TabPanel id="route">
-          {option && cand ? <RouteTab option={option} cand={cand} altIndex={altIndex} setAlt={setAltIndex} seed={seed} label={label} /> : <p className={small}>Sem candidatos.</p>}
+          {cand ? <RouteTab entries={guide.entries} cand={cand} altIndex={altIndex} setAlt={setAltIndex} seed={seed} label={label} /> : <p className={small}>Sem rota para exibir.</p>}
         </TabPanel>
         <TabPanel id="evidence">
           <EvidenceTab cand={cand} seed={seed} manifest={manifest} sprites={bootstrap.sprites} />
@@ -227,23 +265,23 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
 
 // ------------------------------------------------------------------ Alternativas e objetivos da espécie
 
-function AlternativesTab({ groups, selected, choose, label }: { groups: OriginGroup<OriginOption>[]; selected: string | undefined; choose: (o: string) => void; label: (o: string) => string }) {
-  if (groups.length <= 1 && (groups[0]?.options.length ?? 0) <= 1) return <p className={small}>Não há jogos alternativos conhecidos para esta espécie.</p>;
+function AlternativesTab({ options, selected, choose, label }: { options: OriginOption[]; selected: string | undefined; choose: (o: string) => void; label: (o: string) => string }) {
+  if (options.length <= 1) return <p className={small}>Não há outros grupos de origem conhecidos para esta espécie.</p>;
   return (
     <ul className={style({ margin: 0, padding: 0, paddingTop: 12, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 12 })}>
-      {groups.map((g) => (
-        <li key={g.id} className={col}>
-          <strong className={style({ font: 'title-sm' })}>{g.label}</strong>
-          <span className={muted}>{kindLabel(g.info.kind)}</span>
-          <div className={row}>
-            {g.options.map((o) => (
-              <ActionButton key={o.origin} size="S" isQuiet={o.origin !== selected} onPress={() => choose(o.origin)} aria-pressed={o.origin === selected}>
-                {`${label(o.origin)}${o.origin === selected ? ' (selecionada)' : ''}`}
-              </ActionButton>
-            ))}
-          </div>
-        </li>
-      ))}
+      {options.map((o) => {
+        const g = groupOf(o.origin);
+        return (
+          <li key={o.origin} className={col}>
+            <div className={row}>
+              <MarkChip mark={g.mark} kind="desired" />
+              <strong className={style({ font: 'title-sm' })}>{label(o.origin)}</strong>
+              <ActionButton size="S" isQuiet={o.origin !== selected} onPress={() => choose(o.origin)} aria-pressed={o.origin === selected}>{o.origin === selected ? 'Selecionada' : 'Selecionar'}</ActionButton>
+            </div>
+            <span className={muted}>{g.platform}{g.region ? ` · ${g.region}` : ''}{g.generation ? ` · Geração ${g.generation}` : ''} · {o.all.length} caminho(s) de obtenção</span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -266,56 +304,13 @@ function SiblingsList({ siblings, layout, onSelect }: { siblings: BoxEntry[]; la
 
 // ------------------------------------------------------------------ Obtenção
 
-function AltPicker({ option, altIndex, setAlt, label }: { option: OriginOption; altIndex: number; setAlt: (n: number) => void; label: (o: string) => string }) {
-  if (option.all.length < 2) return null;
+function AltPicker({ entries, altIndex, setAlt, label }: { entries: GuideEntry[]; altIndex: number; setAlt: (n: number) => void; label: (o: string) => string }) {
+  if (entries.length < 2) return null;
   return (
-    <Picker label="Início / rota alternativa" selectedKey={String(altIndex)} onSelectionChange={(k) => setAlt(Number(k))}
-      items={option.all.map((c, i) => ({ id: String(i), name: `${label(c.start)} · ${c.hops.length} salto(s)${c.bank === 'required' ? ' · depende do Bank' : ''}` }))}>
+    <Picker label="Início da rota" selectedKey={String(Math.min(altIndex, entries.length - 1))} onSelectionChange={(k) => setAlt(Number(k))}
+      items={entries.map((e, i) => ({ id: String(i), name: `${label(e.start)} · ${e.directness === 'direct' ? 'direta' : 'indireta'} · ${e.steps} etapa(s)${e.bank === 'required' ? ' · Bank' : ''}` }))}>
       {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
     </Picker>
-  );
-}
-
-function ObtainTab({ option, cand, altIndex, setAlt, entry, bootstrap, seed, detail, label }: {
-  option: OriginOption; cand: Cand; altIndex: number; setAlt: (n: number) => void; entry: SpeciesEntry; bootstrap: Bootstrap; seed: Seed; detail: SpeciesDetail | null; label: (o: string) => string;
-}) {
-  const core = bootstrap.core;
-  const startIdent = originVersionIdentifier(cand.start);
-  const version = startIdent ? core.versions.find((v) => v.identifier === startIdent) : undefined;
-  const generationId = version ? core.versionGroups.find((g) => g.id === version.versionGroupId)?.generationId : undefined;
-  const encounterSpecies = cand.acquisition === 'evolution' && cand.viaSpecies ? bootstrap.species.find((s) => s.identifier === cand.viaSpecies) : cand.acquisition === 'encounter' ? entry : undefined;
-  const varieties = useMemo(() => new Map((detail?.varieties ?? []).map((v) => [v.id, v.identifier])), [detail]);
-  const game = seed.games.get(cand.start);
-  return (
-    <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12 })}>
-      <AltPicker option={option} altIndex={altIndex} setAlt={setAlt} label={label} />
-      <dl className={style({ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 12, rowGap: 8, font: 'body-sm' })}>
-        <dt className={style({ fontWeight: 'bold' })}>Jogo de captura</dt>
-        <dd className={style({ margin: 0 })}>{label(cand.start)} — {originKindLabel(cand.start, game?.edition)}</dd>
-        <dt className={style({ fontWeight: 'bold' })}>Obtenção</dt>
-        <dd className={style({ margin: 0 })}>{ACQUISITION_LABEL[cand.acquisition] ?? cand.acquisition}{cand.viaSpecies ? ` — a partir de ${prettify(cand.viaSpecies)}` : ''}</dd>
-        <dt className={style({ fontWeight: 'bold' })}>Métodos</dt>
-        <dd className={style({ margin: 0 })}>{cand.methods.length ? cand.methods.map(prettify).join(', ') : 'não informados'}</dd>
-        <dt className={style({ fontWeight: 'bold' })}>Disponibilidade</dt>
-        <dd className={style({ margin: 0 })}>{AVAILABILITY_LABEL[cand.availability] ?? cand.availability}</dd>
-        <dt className={style({ fontWeight: 'bold' })}>Bank</dt>
-        <dd className={style({ margin: 0 })}>{BANK_LABEL[cand.bank] ?? cand.bank}</dd>
-      </dl>
-      {cand.notes.map((n) => <p key={n} className={small}>{NOTE_LABEL[n] ?? n}</p>)}
-      {encounterSpecies && version && generationId ? (
-        <section aria-label="Locais e encontros" className={col}>
-          <h4 className={style({ font: 'title-sm', margin: 0 })}>Locais e encontros — {label(cand.start)}{encounterSpecies !== entry ? ` (de ${encounterSpecies.name})` : ''}</h4>
-          <Suspense fallback={<ProgressCircle isIndeterminate aria-label="Carregando encontros" />}>
-            <EncounterTable speciesId={encounterSpecies.id} versionId={version.id} generationId={generationId} core={core} label={label(cand.start)} varieties={varieties} />
-          </Suspense>
-        </section>
-      ) : (
-        <InlineAlert variant="notice">
-          <Heading>Sem tabela de encontros</Heading>
-          <Content>{cand.acquisition === 'complementary' ? 'Este caminho vem do catálogo complementar (evento, presente, demo etc.) e não há tabela de encontros importada.' : 'Não há dados de encontro importados para este jogo.'} Isso não significa impossibilidade.</Content>
-        </InlineAlert>
-      )}
-    </div>
   );
 }
 
@@ -324,10 +319,10 @@ function ObtainTab({ option, cand, altIndex, setAlt, entry, bootstrap, seed, det
 const nodeLabel = (id: string, seed: Seed, label: (o: string) => string) =>
   seed.services.get(id)?.name ?? (id.startsWith('game:') || id.startsWith('version:') ? label(id) : prettify(id.slice(id.indexOf(':') + 1)));
 
-function RouteTab({ option, cand, altIndex, setAlt, seed, label }: { option: OriginOption; cand: Cand; altIndex: number; setAlt: (n: number) => void; seed: Seed; label: (o: string) => string }) {
+function RouteTab({ entries, cand, altIndex, setAlt, seed, label }: { entries: GuideEntry[]; cand: Cand; altIndex: number; setAlt: (n: number) => void; seed: Seed; label: (o: string) => string }) {
   return (
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12 })}>
-      <AltPicker option={option} altIndex={altIndex} setAlt={setAlt} label={label} />
+      <AltPicker entries={entries} altIndex={altIndex} setAlt={setAlt} label={label} />
       <div className={row}>
         <Badge variant={cand.routeStatus === 'rule-backed' ? 'informative' : cand.routeStatus === 'blocked' ? 'negative' : 'notice'} fillStyle="subtle">{ROUTE_LABEL[cand.routeStatus] ?? cand.routeStatus}</Badge>
         <Badge variant="neutral" fillStyle="subtle">Veredito: {VERDICT_LABEL[cand.verdict] ?? cand.verdict}</Badge>
@@ -371,9 +366,7 @@ function RouteTab({ option, cand, altIndex, setAlt, seed, label }: { option: Ori
           </DisclosurePanel>
         </Disclosure>
       )}
-      {option.all.length > 1 && (
-        <p className={small}>{option.all.length} alternativas de início para esta origem; use o seletor acima para compará-las.</p>
-      )}
+      {entries.length > 1 && <p className={small}>{entries.length} inícios compatíveis com a origem desejada; use o seletor acima para comparar as rotas.</p>}
     </div>
   );
 }

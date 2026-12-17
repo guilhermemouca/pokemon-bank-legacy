@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BOX_SIZE, REGIONS, UNKNOWN_ORIGIN_SPECIES } from '../src/catalog/boxspec';
-import { boxProgress, buildLayout, primaryLocation, regionOfSpecies, searchEntries, type FormsIndex, type SpeciesRef } from '../src/domain/boxes';
+import { boxProgress, buildLayout, orphanedKeys, primaryLocation, regionOfSpecies, searchEntries, type FormsIndex, type SpeciesRef } from '../src/domain/boxes';
 import { normalizeText } from '../src/data/origins-view';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../public/data/v1/${p}`, import.meta.url), 'utf8'));
@@ -44,7 +44,12 @@ describe('Caixas: estrutura', () => {
     expect(names.indexOf('Cap Pikachu')).toBeGreaterThan(names.indexOf('Kanto Females'));
     expect(names.indexOf('Unown Dex')).toBeGreaterThan(names.indexOf('Johto Females'));
     expect(names.indexOf('Hoenn Alternates')).toBeGreaterThan(names.indexOf('Hoenn Females'));
-    expect(names.at(-1)).toBe('Unknown Origin');
+    const order = layout.boxes.map((b) => b.region).filter((r, i, a) => i === 0 || r !== a[i - 1]);
+    expect(order).toEqual(['kanto', 'johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola', 'unknown', 'galar', 'hisui', 'paldea']);
+    // Unknown Origin vem imediatamente após a última caixa de Alola e antes da primeira de Galar
+    const u = names.indexOf('Unknown Origin');
+    expect(layout.boxes[u - 1]!.region).toBe('alola');
+    expect(layout.boxes[u + 1]!.region).toBe('galar');
   });
 
   it('as faixas regionais coincidem com a geração do catálogo; exceções são só as documentadas', () => {
@@ -142,5 +147,49 @@ describe('Caixas: estabilidade e lacunas', () => {
     expect(boxProgress(b, (k) => k === 'bulbasaur' || k === 'ivysaur')).toEqual({ done: 2, total: 30 });
     const unown = boxesOf('johto-unown')[0]!;
     expect(boxProgress(unown, () => true)).toEqual({ done: 28, total: 28 });
+  });
+});
+
+describe('Elegibilidade no HOME e formas por região de introdução (006-B)', () => {
+  const placedKeys = new Set(layout.entries.keys());
+  const excluded = (k: string) => layout.review.excluded.some((r) => `${r.speciesIdentifier}/${r.formKey}` === k);
+  it('formas não armazenáveis ficam fora das caixas e do denominador, mas são preservadas na revisão com motivo', () => {
+    for (const k of ['pichu/spiky-eared', 'pikachu/starter', 'eevee/starter', 'pikachu/cosplay', 'arceus/fire', 'genesect/douse', 'silvally/fire', 'kyurem/black', 'necrozma/dusk', 'calyrex/ice', 'dialga/origin', 'ogerpon/wellspring-mask']) {
+      expect(placedKeys.has(k), k).toBe(false);
+      expect(excluded(k), k).toBe(true);
+    }
+    const why = Object.fromEntries(layout.review.excluded.map((r) => [`${r.speciesIdentifier}/${r.formKey}`, r.home.status]));
+    expect(why['arceus/fire']).toBe('reverts');
+    expect(why['kyurem/black']).toBe('combined');
+    expect(why['pichu/spiky-eared']).toBe('not-transferable');
+    expect(why['castform/sunny']).toBe('temporary');
+    expect(why['venusaur/mega']).toBe('temporary');
+  });
+  it('não exclui todas as formas alternativas de uma espécie: espécies base e formas não bloqueadas permanecem', () => {
+    for (const k of ['pikachu', 'eevee', 'pichu', 'arceus', 'silvally', 'kyurem', 'necrozma', 'deoxys/attack', 'rotom/heat', 'oricorio/pom-pom', 'lycanroc/midnight']) expect(placedKeys.has(k), k).toBe(true);
+  });
+  it('formas de compatibilidade desconhecida ficam só na revisão (incluindo as não classificadas), com status unknown', () => {
+    const un = layout.review.unknown.map((r) => `${r.speciesIdentifier}/${r.formKey}`);
+    expect(un).toEqual(expect.arrayContaining(['greninja/battle-bond', 'floette/eternal']));
+    expect(layout.review.unknown.every((r) => r.home.status === 'unknown' && !placedKeys.has(`${r.speciesIdentifier}/${r.formKey}`))).toBe(true);
+    expect(layout.unclassified.length).toBe(layout.review.unknown.length);
+  });
+  it('White-Striped Basculin integra Hisui Regional (Hisui Forms), não Unova Alternates', () => {
+    const loc = primaryLocation(layout, 'basculin/white-striped')!;
+    expect(loc.boxName).toMatch(/^Hisui Forms/);
+    expect(layout.boxes[loc.boxIndex]!.groupId).toBe('hisui-forms');
+    expect(boxesOf('unova-alternates').flatMap((b) => b.slots).some((e) => e?.key === 'basculin/white-striped')).toBe(false);
+    expect(primaryLocation(layout, 'ursaluna/bloodmoon')!.boxName).toMatch(/^Paldea Forms/);
+  });
+  it('nenhuma chave física aparece como objetivo duplicado; alias não conta duas vezes', () => {
+    const seen = new Set<string>();
+    for (const b of layout.boxes) for (const e of b.slots) if (e && !e.alias) { expect(seen.has(e.key), e.key).toBe(false); seen.add(e.key); }
+    expect(seen.size).toBe(layout.entries.size);
+  });
+  it('posições são estáveis entre reconstruções e objetivos removidos são recuperáveis (nunca descartados)', () => {
+    const again = buildLayout(species, forms);
+    expect([...again.locations].map(([k, l]) => `${k}@${l[0]!.boxId}:${l[0]!.slot}`)).toEqual([...layout.locations].map(([k, l]) => `${k}@${l[0]!.boxId}:${l[0]!.slot}`));
+    // objetivo da v1 (Arceus Fire, antes na caixa) com progresso: órfão listado, não removido
+    expect(orphanedKeys(layout, ['bulbasaur', 'arceus/fire', 'pichu/spiky-eared'])).toEqual(['arceus/fire', 'pichu/spiky-eared']);
   });
 });

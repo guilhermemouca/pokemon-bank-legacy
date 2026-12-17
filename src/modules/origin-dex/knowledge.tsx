@@ -1,0 +1,24 @@
+import { createContext, useContext } from 'react';
+import { MARKS, type MarkId } from '../../domain/origin-marks';
+import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+
+/** Origem preferencial (rank 1 do motor) por espécie, do índice leve `preferred.json`; `null` até carregar. Formas não herdam. */
+export const PreferredContext = createContext<Readonly<Record<string, string | null>> | null>(null);
+export const usePreferred = () => useContext(PreferredContext);
+
+const chip = style({
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', font: 'detail-sm', paddingX: 4, minWidth: 20, boxSizing: 'border-box', borderRadius: 'sm', borderWidth: 1,
+  borderStyle: { default: 'solid', isDesired: 'dashed' }, borderColor: { default: 'gray-500', isDivergent: 'orange-900' },
+  color: { default: 'neutral', isDivergent: 'orange-900' }, backgroundColor: { default: 'transparent', isDivergent: 'orange-subtle' }, whiteSpace: 'nowrap', flexShrink: 0,
+});
+
+/**
+ * Origin Mark como identificador textual compacto (sem símbolo gráfico: não há recurso com procedência/licença verificadas e
+ * não se inventa símbolo confundível com a marca oficial). Desejada = borda tracejada; obtida = sólida; divergência = "≠" + cor.
+ * Nunca depende só de cor; nome acessível e tooltip nativo.
+ */
+export function MarkChip({ mark, kind, divergent }: { mark: MarkId; kind: 'desired' | 'obtained'; divergent?: boolean }) {
+  const m = MARKS[mark];
+  const label = `${kind === 'desired' ? 'Marca desejada' : 'Marca obtida'}: ${m.name}${divergent ? ' (difere da desejada)' : ''}${m.evidence === 'unverified' ? ' — identificador textual, marca não verificada' : ''}`;
+  return <span role="img" aria-label={label} title={label} className={chip({ isDesired: kind === 'desired', isDivergent: !!divergent })}>{divergent ? '≠' : ''}{m.short}</span>;
+}

@@ -17,6 +17,19 @@ const EMPTY = {
 export type SpriteSize = keyof typeof BOX;
 
 /**
+ * Origem da imagem: 'own' = sprite específico da variedade/forma; 'species-fallback' = sprite da espécie-base usado como
+ * SUBSTITUTO (não é representação confirmada da variante); 'none' = sem sprite. Diferenças de sexo e formas que compartilham o
+ * id da espécie na PokéAPI caem em 'species-fallback' (só `defaultFront` é referenciado; sprites de sexo/forma não foram listados).
+ */
+export type SpriteSource = 'own' | 'species-fallback' | 'none';
+export function spriteSource(ids: ReadonlySet<number>, pokemonId: number, speciesId: number, isVariant: boolean): SpriteSource {
+  if (isVariant && pokemonId === speciesId) return ids.has(speciesId) ? 'species-fallback' : 'none';
+  if (ids.has(pokemonId)) return 'own';
+  return ids.has(speciesId) ? 'species-fallback' : 'none';
+}
+export const FALLBACK_TEXT = 'Sprite da espécie-base usado como substituto (não há sprite específico desta forma/sexo)';
+
+/**
  * Sprite estático decorativo (`alt=""`; o nome está no texto adjacente), em dimensões fixas (sem CLS), `loading="lazy"`.
  * Usa `<img>` nativo em vez de `Image` do S2 de propósito: o `Image` pinta um fundo cinza quadrado atrás do sprite
  * (problema da primeira versão). Se o id (forma) não tem sprite próprio, usa o da espécie.

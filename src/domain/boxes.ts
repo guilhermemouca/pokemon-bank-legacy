@@ -1,4 +1,5 @@
-import { ALTERNATES, BOX_COLUMNS, BOX_SIZE, COLLECTIONS, EXCLUDED_KEY, LAYOUT_VERSION, REGIONS, UNKNOWN_ORIGIN_SPECIES, regionalOf, type AlternateSpec, type KeySel, type RegionId } from '../catalog/boxspec';
+import { ALTERNATES, BOX_COLUMNS, BOX_SIZE, COLLECTIONS, LAYOUT_VERSION, REGIONS, UNKNOWN_ORIGIN_SPECIES, formRegionOf, type AlternateSpec, type KeySel, type RegionId } from '../catalog/boxspec';
+import { classifyForm, isBlocked, type HomeClass } from '../catalog/home-forms';
 
 /** Índice compacto de formas (public/data/v1/forms.json). */
 export interface FormsIndex { genderDifferences: number[]; species: Record<string, { d: string; f: [key: string, pokemonId: number, kind: string][] }> }
@@ -28,6 +29,16 @@ export interface Box {
 export type Category = 'dex' | 'females' | 'collection' | 'alternates' | 'regional' | 'unknown-origin';
 export interface Location { boxIndex: number; boxId: string; boxName: string; slot: number; row: number; column: number; alias: boolean }
 export interface Unclassified { speciesIdentifier: string; formKey: string; reason: string }
+/** Área de revisão: formas fora das caixas. Nada é descartado em silêncio. */
+export interface ReviewForm { speciesIdentifier: string; formKey: string; kind: string; home: HomeClass }
+export interface Review {
+  /** Comprovadamente não armazenáveis (fora das caixas e do denominador). */
+  excluded: ReviewForm[];
+  /** Compatibilidade não verificada (fora das caixas; incluem as não classificadas). */
+  unknown: ReviewForm[];
+  /** Curadas e posicionadas, mas já classificadas como bloqueadas (não entram): para auditoria. */
+  blockedFromSpec: ReviewForm[];
+}
 export interface BoxLayout {
   version: number;
   boxes: Box[];
@@ -35,6 +46,7 @@ export interface BoxLayout {
   locations: Map<string, Location[]>;
   entries: Map<string, BoxEntry>;
   unclassified: Unclassified[];
+  review: Review;
 }
 
 export const slotRowCol = (slot: number) => ({ row: Math.floor(slot / BOX_COLUMNS) + 1, column: (slot % BOX_COLUMNS) + 1 });
@@ -60,18 +72,18 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
   const aliasOf = (e: BoxEntry): BoxEntry => ({ ...e, alias: true });
   const push = (id: string, name: string, region: RegionId | 'unknown', category: Category, list: BoxEntry[]) => { if (list.length) groups.push({ id, name, region, category, list }); };
 
-  const select = (info: FormsIndex['species'][string] | undefined, keys: KeySel): [string, number][] => {
+  const select = (identifier: string, info: FormsIndex['species'][string] | undefined, keys: KeySel): [string, number][] => {
     if (!info) return [];
-    const usable = info.f.filter(([k, , kind]) => kind === 'o' && !EXCLUDED_KEY.test(k));
+    const usable = info.f.filter(([k, , kind]) => kind === 'o' && !isBlocked(classifyForm(identifier, k, kind)));
     if (Array.isArray(keys)) return (keys as readonly string[]).flatMap((k) => { const r = usable.find((u) => u[0] === k); return r ? [[k, r[1]] as [string, number]] : []; });
     const except = new Set((keys as { except?: readonly string[] }).except ?? []);
-    return usable.filter(([k]) => !except.has(k) && !regionalOf(k)).map(([k, p]) => [k, p]);
+    return usable.filter(([k]) => !except.has(k) && !formRegionOf(identifier, k)).map(([k, p]) => [k, p]);
   };
   const formsOf = (identifier: string, keys: KeySel): BoxEntry[] => {
     const s = byIdent.get(identifier);
     if (!s) return [];
     const info = forms.species[s.id];
-    return select(info, keys).map(([k, p]) => { placed.add(`${identifier}/${k}`); return own(formEntry(s, k, p)); });
+    return select(identifier, info, keys).map(([k, p]) => { placed.add(`${identifier}/${k}`); return own(formEntry(s, k, p)); });
   };
   const alternatesOf = (list: readonly AlternateSpec[]) => list.flatMap((a) => formsOf(a.species, a.keys));
 
@@ -103,24 +115,33 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
       const s = species.find((x) => x.id === Number(idStr));
       if (!s) continue;
       for (const [k, p, kind] of info.f) {
-        if (kind !== 'o' || EXCLUDED_KEY.test(k) || regionalOf(k) !== r.id) continue;
+        if (kind !== 'o' || isBlocked(classifyForm(s.identifier, k, kind)) || formRegionOf(s.identifier, k) !== r.id) continue;
         placed.add(`${s.identifier}/${k}`);
         regional.push(own(formEntry(s, k, p)));
       }
     }
     push(`${r.id}-forms`, `${r.name} Forms`, r.id, 'regional', regional);
+    // Ordem obrigatória: ... Alola, Unknown Origin (incl. Meltan/Melmetal), Galar, Hisui, Paldea.
+    if (r.id === 'alola') {
+      push('unknown-origin', 'Unknown Origin', 'unknown', 'unknown-origin',
+        species.filter((x) => UNKNOWN_ORIGIN_SPECIES.includes(x.id)).sort((a, b) => a.id - b.id).map((x) => own(speciesEntry(x))));
+    }
   }
-  push('unknown-origin', 'Unknown Origin', 'unknown', 'unknown-origin',
-    species.filter((s) => UNKNOWN_ORIGIN_SPECIES.includes(s.id)).sort((a, b) => a.id - b.id).map((s) => own(speciesEntry(s))));
 
   // lacunas: formas permanentes da PokéAPI que a especificação não classificou (nunca presumidas armazenáveis nem inexistentes)
   const unclassified: Unclassified[] = [];
+  const review: Review = { excluded: [], unknown: [], blockedFromSpec: [] };
   for (const [idStr, info] of Object.entries(forms.species).sort((a, b) => Number(a[0]) - Number(b[0]))) {
     const s = species.find((x) => x.id === Number(idStr));
     if (!s) continue;
     for (const [k, , kind] of info.f) {
-      if (kind !== 'o' || EXCLUDED_KEY.test(k) || placed.has(`${s.identifier}/${k}`)) continue;
-      unclassified.push({ speciesIdentifier: s.identifier, formKey: k, reason: 'forma da PokéAPI sem classificação na especificação (armazenabilidade no HOME não confirmada)' });
+      if (placed.has(`${s.identifier}/${k}`)) continue;
+      const home = classifyForm(s.identifier, k, kind);
+      const rf: ReviewForm = { speciesIdentifier: s.identifier, formKey: k, kind, home };
+      if (isBlocked(home)) { review.excluded.push(rf); continue; }
+      const u = { speciesIdentifier: s.identifier, formKey: k, reason: 'forma da PokéAPI sem classificação na especificação (armazenabilidade no HOME não confirmada)' };
+      unclassified.push(u);
+      review.unknown.push({ ...rf, home: { ...home, status: 'unknown', evidence: 'none', reason: u.reason } });
     }
   }
 
@@ -141,7 +162,7 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
       });
     }
   }
-  return { version: LAYOUT_VERSION, boxes, locations, entries, unclassified };
+  return { version: LAYOUT_VERSION, boxes, locations, entries, unclassified, review };
 }
 
 /** Posição primária (a da entrada original, não alias). */
@@ -167,3 +188,9 @@ export function searchEntries(layout: BoxLayout, query: string, normalize: (s: s
   }
   return out.sort((a, b) => a.speciesId - b.speciesId || a.key.localeCompare(b.key));
 }
+
+/**
+ * Chaves de progresso que NÃO têm posição no layout atual (objetivo removido ou reclassificado). Nunca são apagadas:
+ * a área de revisão as lista e o progresso permanece intacto no IndexedDB.
+ */
+export const orphanedKeys = (layout: BoxLayout, progressKeys: Iterable<string>): string[] => [...progressKeys].filter((k) => !layout.entries.has(k)).sort();

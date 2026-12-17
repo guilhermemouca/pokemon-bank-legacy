@@ -1,0 +1,181 @@
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { Badge } from '@react-spectrum/s2/Badge';
+import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
+import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
+import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
+import { SearchField } from '@react-spectrum/s2/SearchField';
+import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { loadEncounters, loadLocations, type Bootstrap, type SpeciesEntry } from '../../data/catalog';
+import { AVAILABILITY_LABEL, BANK_LABEL, FACT_LABEL, NOTE_LABEL, encounterLines, originVersionIdentifier, prettify } from '../../data/origins-view';
+import { METHODS, methodById } from '../../catalog/acquisition-methods';
+import { CATEGORY_LABEL, CATEGORY_ORDER, bestChance, isWildLine, sortGuide, type GuideEntry } from '../../domain/guide';
+import { MARKS } from '../../domain/origin-marks';
+import type { GuideSort, MethodPrefs } from '../../progress/method-prefs';
+import { isExecutableNow } from '../../progress/method-prefs';
+import { MarkChip } from './knowledge';
+
+const EncounterTable = lazy(() => import('./EncounterTable'));
+const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
+const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
+const small = style({ font: 'body-sm', margin: 0 });
+const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
+
+/** Escopo do guia: espécie/sexo herdam a espécie (sexo, com ressalva); forma com variedade própria só mostra encontros dela; demais = lacuna. */
+export type GuideScope = 'full' | 'female' | 'variety' | 'gap';
+const SORT_ITEMS: { id: GuideSort; name: string }[] = [
+  { id: 'direct', name: 'Obtenção direta' }, { id: 'chance', name: 'Maior chance de aparição' }, { id: 'steps', name: 'Menos etapas' },
+  { id: 'owned', name: 'Possuídos' }, { id: 'bank', name: 'Prioridade do Bank' }, { id: 'effort', name: 'Menor esforço (sem estimativa; = etapas)' },
+];
+
+interface Props {
+  entries: GuideEntry[]; hidden: { byPrefs: number; byGift: number }; scope: GuideScope; species: SpeciesEntry; pokemonId: number; bootstrap: Bootstrap;
+  prefs: MethodPrefs; label: (o: string) => string; selectedIndex: number; onSelect: (i: number) => void; desiredLabel: string;
+}
+
+/** Chance máxima comparável de cada início, só quando a ordenação por chance (ou o escopo de variedade) precisa dos encontros. */
+function useEncounterInfo(entries: GuideEntry[], species: SpeciesEntry, pokemonId: number, core: Bootstrap['core'], enabled: boolean, onlyPokemon: boolean) {
+  const [info, setInfo] = useState<{ chance: Map<string, number | null>; present: Set<string> } | null>(null);
+  useEffect(() => {
+    if (!enabled) { setInfo(null); return; }
+    let alive = true;
+    void (async () => {
+      const loc = await loadLocations();
+      const chance = new Map<string, number | null>(), present = new Set<string>();
+      for (const e of entries) {
+        const ident = originVersionIdentifier(e.start);
+        const v = ident ? core.versions.find((x) => x.identifier === ident) : undefined;
+        const gen = v ? core.versionGroups.find((g) => g.id === v.versionGroupId)?.generationId : undefined;
+        const sid = e.acquisition === 'evolution' && e.viaSpecies ? undefined : species.id;
+        if (!v || !gen || sid === undefined) { chance.set(e.id, null); continue; }
+        const lines = encounterLines(await loadEncounters(sid, gen), v.id, core, loc).filter((l) => !onlyPokemon || l.pokemonId === pokemonId);
+        if (lines.length) present.add(e.id);
+        chance.set(e.id, bestChance(lines.map((l) => ({ wild: isWildLine(l.method), chance: l.chance }))));
+      }
+      if (alive) setInfo({ chance, present });
+    })().catch(() => alive && setInfo({ chance: new Map(), present: new Set() }));
+    return () => { alive = false; };
+  }, [entries, species.id, pokemonId, core, enabled, onlyPokemon]);
+  return info;
+}
+
+export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap, prefs, label, selectedIndex, onSelect, desiredLabel }: Props) {
+  const core = bootstrap.core;
+  const [sort, setSort] = useState<GuideSort>(prefs.sort);
+  const [game, setGame] = useState('all');
+  const [cat, setCat] = useState('all');
+  const [text, setText] = useState('');
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const variety = scope === 'variety';
+  const info = useEncounterInfo(entries, species, pokemonId, core, sort === 'chance' || variety, variety);
+
+  const base = useMemo(() => (variety ? entries.filter((e) => e.acquisition === 'encounter' && info?.present.has(e.id)) : entries), [entries, variety, info]);
+  const filtered = useMemo(() => base.filter((e) => (game === 'all' || e.start === game) && (cat === 'all' || e.category === cat)), [base, game, cat]);
+  const sorted = useMemo(() => sortGuide(filtered, sort, { chance: info?.chance, prioritizeOwned: prefs.prioritizeOwned }), [filtered, sort, info, prefs.prioritizeOwned]);
+  const byCat = useMemo(() => CATEGORY_ORDER.map((c) => [c, sorted.filter((e) => e.category === c)] as const).filter(([, l]) => l.length), [sorted]);
+  const games = useMemo(() => [...new Set(base.map((e) => e.start))], [base]);
+  const cats = useMemo(() => [...new Set(base.map((e) => e.category))], [base]);
+
+  if (scope === 'gap') {
+    return (
+      <div className={style({ paddingTop: 12 })}>
+        <InlineAlert variant="notice">
+          <Heading>Sem dados de obtenção específicos desta forma</Heading>
+          <Content>Os encontros, origens e rotas da espécie-base ({species.name}) <strong>não</strong> são herdados por esta forma: não há regra de herança verificada. Trata-se de lacuna de dados, não de impossibilidade. Dados específicos poderão ser adicionados por importação ou complemento.</Content>
+        </InlineAlert>
+      </div>
+    );
+  }
+  if (variety && !info) return <div className={style({ paddingTop: 12 })}><ProgressCircle isIndeterminate aria-label="Carregando encontros da variedade" /></div>;
+
+  const gameItems = [{ id: 'all', name: 'Todos os jogos' }, ...games.map((g) => ({ id: g, name: label(g) }))];
+  const catItems = [{ id: 'all', name: 'Todas as categorias' }, ...cats.map((c) => ({ id: c as string, name: CATEGORY_LABEL[c] }))];
+  const idx = (e: GuideEntry) => entries.indexOf(e);
+
+  return (
+    <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12 })}>
+      <p className={muted}>
+        Todos os métodos cuja <strong>origem resultante</strong> satisfaz «{desiredLabel}», qualquer que seja o jogo ou serviço de início.
+        A chance é de <em>aparição</em> do encontro (não de captura com Poké Ball) e nunca é somada entre jogos, métodos, locais ou condições.
+      </p>
+      {scope === 'female' && <InlineAlert variant="notice"><Heading>Sexo: dados da espécie</Heading><Content>Encontros da espécie-base valem para exemplares fêmeas, mas a proporção de sexo não foi verificada: percentuais não são exibidos.</Content></InlineAlert>}
+      {variety && <p className={muted}>Somente encontros desta variedade (PokéAPI). Rotas de transferência são as da espécie e não foram verificadas para a forma.</p>}
+      <div className={row}>
+        <Picker aria-label="Ordenar o guia" selectedKey={sort} onSelectionChange={(k) => setSort(k as GuideSort)} styles={style({ width: 200 })} items={SORT_ITEMS}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+        <Picker aria-label="Filtrar por jogo" selectedKey={game} onSelectionChange={(k) => setGame(String(k))} styles={style({ width: 160 })} items={gameItems}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+        <Picker aria-label="Filtrar por método" selectedKey={cat} onSelectionChange={(k) => setCat(String(k))} styles={style({ width: 170 })} items={catItems}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+        <SearchField aria-label="Filtrar locais e condições" placeholder="Local ou condição" value={text} onChange={setText} styles={style({ width: 170 })} />
+      </div>
+      {sort === 'chance' && !info && <ProgressCircle isIndeterminate aria-label="Calculando chances" />}
+      {sorted.length === 0 && (
+        <InlineAlert variant="notice"><Heading>Nenhum método para exibir</Heading><Content>Não há método compatível com esta origem nos dados atuais ou os filtros/preferências o ocultam{hidden.byPrefs ? ` (${hidden.byPrefs} oculto(s) pelas Configurações)` : ''}. Isso não significa impossibilidade.</Content></InlineAlert>
+      )}
+      {byCat.map(([c, list]) => (
+        <section key={c} aria-label={CATEGORY_LABEL[c]} className={col}>
+          <h4 className={style({ font: 'title-sm', margin: 0 })}>{CATEGORY_LABEL[c]} ({list.length})</h4>
+          {list.map((e) => {
+            const ident = originVersionIdentifier(e.start);
+            const version = ident ? core.versions.find((v) => v.identifier === ident) : undefined;
+            const generationId = version ? core.versionGroups.find((g) => g.id === version.versionGroupId)?.generationId : undefined;
+            const expanded = open.has(e.id);
+            const defs = e.methodIds.map(methodById).filter((m): m is NonNullable<ReturnType<typeof methodById>> => !!m);
+            const mk = MARKS[e.mark];
+            return (
+              <Disclosure key={e.id} isExpanded={expanded} onExpandedChange={(v) => setOpen((s) => { const n = new Set(s); if (v) n.add(e.id); else n.delete(e.id); return n; })} styles={style({ width: 'full' })}>
+                <DisclosureTitle>
+                  <span className={row}>
+                    <span>{label(e.start)}</span>
+                    <Badge variant="neutral" fillStyle="subtle">{e.directness === 'direct' ? 'Direta' : `Indireta · ${e.steps} etapa(s)`}</Badge>
+                    {e.owned === true && <Badge variant="positive" fillStyle="subtle">Possuo</Badge>}
+                    {e.owned === false && <Badge variant="gray" fillStyle="subtle">Não possuo</Badge>}
+                    {sort === 'chance' && info?.chance.get(e.id) != null && <Badge variant="informative" fillStyle="subtle">{`até ${info.chance.get(e.id)}% de aparição`}</Badge>}
+                  </span>
+                </DisclosureTitle>
+                <DisclosurePanel>
+                  <div className={col}>
+                    <dl className={style({ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 12, rowGap: 4, font: 'body-sm' })}>
+                      <dt className={style({ fontWeight: 'bold' })}>Origem resultante</dt>
+                      <dd className={style({ margin: 0, display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' })}>
+                        {e.receivers.map((r) => label(r)).join(' / ')} <MarkChip mark={e.mark} kind="obtained" /> <span className={muted}>{mk.name}</span>
+                      </dd>
+                      <dt className={style({ fontWeight: 'bold' })}>Rota</dt>
+                      <dd className={style({ margin: 0 })}>{[label(e.start), ...defs.map((d) => d.name), 'Pokémon Bank', 'Pokémon HOME'].join(' → ')}{e.hops.length === 0 ? ' (sem regra de transferência conhecida: lacuna)' : ''}</dd>
+                      <dt className={style({ fontWeight: 'bold' })}>Obtenção</dt>
+                      <dd className={style({ margin: 0 })}>{e.encounterMethods.length ? e.encounterMethods.map(prettify).join(', ') : 'não informada'}{e.viaSpecies ? ` · a partir de ${prettify(e.viaSpecies)}` : ''}</dd>
+                      <dt className={style({ fontWeight: 'bold' })}>Disponibilidade</dt>
+                      <dd className={style({ margin: 0 })}>{AVAILABILITY_LABEL[e.availability] ?? e.availability}{defs.some((d) => !isExecutableNow(d)) ? ' · inclui método não executável hoje' : ''}</dd>
+                      <dt className={style({ fontWeight: 'bold' })}>Bank</dt>
+                      <dd className={style({ margin: 0 })}>{BANK_LABEL[e.bank] ?? e.bank}</dd>
+                    </dl>
+                    {e.best.notes.map((n) => <p key={n} className={small}>{NOTE_LABEL[n] ?? n}</p>)}
+                    {e.best.pendingFacts.length > 0 && <p className={small}>Requisitos do exemplar a conferir: {e.best.pendingFacts.map((f) => FACT_LABEL[f] ?? f).join('; ')}.</p>}
+                    {defs.flatMap((d) => d.requirements.map((r) => `${d.name}: ${r}`)).map((r) => <p key={r} className={small}>{r}</p>)}
+                    <ActionRow index={idx(e)} selected={selectedIndex === idx(e)} onSelect={onSelect} />
+                    {expanded && (e.acquisition === 'encounter' || e.acquisition === 'evolution' || e.acquisition === 'complementary') && version && generationId && e.acquisition !== 'evolution' ? (
+                      <Suspense fallback={<ProgressCircle isIndeterminate aria-label="Carregando encontros" />}>
+                        <EncounterTable speciesId={species.id} versionId={version.id} generationId={generationId} core={core} label={label(e.start)} onlyPokemonId={variety ? pokemonId : undefined} filter={text} hidePercent={scope === 'female'} />
+                      </Suspense>
+                    ) : expanded ? <p className={muted}>{e.acquisition === 'evolution' ? 'Obtida por evolução: veja os encontros da pré-evolução.' : 'Sem tabela de encontros importada (lacuna, não impossibilidade).'}</p> : null}
+                  </div>
+                </DisclosurePanel>
+              </Disclosure>
+            );
+          })}
+        </section>
+      ))}
+      {(hidden.byPrefs > 0 || hidden.byGift > 0) && (
+        <p className={muted}>
+          {hidden.byPrefs > 0 ? `${hidden.byPrefs} método(s) oculto(s) pelas preferências (Configurações → Métodos e recursos de obtenção). ` : ''}
+          {hidden.byGift > 0 ? `${hidden.byGift} presente(s)/distribuição(ões) de origem equivalente oculto(s) (opt-in nas Configurações). ` : ''}
+          Ocultar não apaga nada.
+        </p>
+      )}
+      <p className={muted}>Catálogo estrutural: {METHODS.length} métodos/recursos (detalhes não verificados aparecem como tal).</p>
+    </div>
+  );
+}
+
+function ActionRow({ index, selected, onSelect }: { index: number; selected: boolean; onSelect: (i: number) => void }) {
+  return <div><ActionButton size="S" isQuiet={!selected} onPress={() => onSelect(index)}>{selected ? 'Rota exibida na aba Transferência' : 'Ver rota em Transferência'}</ActionButton></div>;
+}

@@ -161,11 +161,37 @@ export function encounterLines(rows: readonly EncounterRow[], versionId: number,
       order: m?.order ?? 999,
     });
   });
-  return out
+  return mergeSlotLevels(out)
     .sort((a, b) => a.location.localeCompare(b.location) || a.area.localeCompare(b.area) || a.order - b.order || a.minLevel - b.minLevel)
     .map(({ order: _o, ...l }) => l);
 }
 
+/**
+ * Probabilidade de APARIÇÃO da espécie num mesmo grupo de encontro (versão + área + método + condições): os slots de níveis
+ * diferentes são mutuamente exclusivos, então somam (Caterpie em Viridian Forest: Blue 15+20+10 = 45%). Nunca soma entre
+ * jogos, métodos, locais, condições ou horários; soma > 100 ou parcela desconhecida ⇒ `null` (nunca inventada).
+ * Não é chance de captura com uma Poké Ball.
+ */
+function mergeSlotLevels<T extends EncounterLine>(lines: T[]): T[] {
+  const groups = new Map<string, T[]>();
+  for (const l of lines) {
+    const k = [l.location, l.area, l.method, l.pokemonId, [...l.conditions].sort().join('+')].join('|');
+    groups.set(k, [...(groups.get(k) ?? []), l]);
+  }
+  return [...groups.values()].map((g) => {
+    if (g.length === 1) return g[0]!;
+    const known = g.every((l) => l.chance !== null);
+    const sum = known ? g.reduce((n, l) => n + l.chance!, 0) : null;
+    return { ...g[0]!, id: g.map((l) => l.id).join('+'), minLevel: Math.min(...g.map((l) => l.minLevel)), maxLevel: Math.max(...g.map((l) => l.maxLevel)), chance: sum !== null && sum <= 100 ? sum : null };
+  });
+}
+
+/**
+ * Ordem das linhas: local → área → método; dentro do MESMO grupo comparável (mesmo local, área e método), maior chance de aparição
+ * primeiro (desconhecida por último); depois nível. Nunca compara percentuais entre locais, métodos ou jogos.
+ */
+export const compareEncounterLines = (a: EncounterLine, b: EncounterLine) =>
+  a.location.localeCompare(b.location) || a.area.localeCompare(b.area) || a.method.localeCompare(b.method) || (b.chance ?? -1) - (a.chance ?? -1) || a.minLevel - b.minLevel;
 export const levelText = (l: { minLevel: number; maxLevel: number }) => (l.minLevel === l.maxLevel ? `${l.minLevel}` : `${l.minLevel}–${l.maxLevel}`);
 export const chanceText = (c: number | null) => (c === null ? 'Desconhecida' : `${c}%`);
 
@@ -173,4 +199,5 @@ export const chanceText = (c: number | null) => (c === null ? 'Desconhecida' : `
 const NON_WILD = new Set(['Gift', 'Gift Egg', 'Only One', 'Npc Trade']);
 export const isWildMethod = (method: string) => !NON_WILD.has(method);
 /** Chance de encontro selvagem em %; para presentes/únicos mostra a natureza da obtenção, nunca um percentual. */
-export const chanceCell = (l: { method: string; chance: number | null }) => (isWildMethod(l.method) ? chanceText(l.chance) : 'Não se aplica (obtenção fixa)');
+export const chanceCell = (l: { method: string; chance: number | null; conditions?: readonly string[] }) =>
+  isWildMethod(l.method) ? `${chanceText(l.chance)}${l.chance !== null && l.conditions?.length ? ` (${l.conditions.join(', ')})` : ''}` : 'Não se aplica (obtenção fixa)';

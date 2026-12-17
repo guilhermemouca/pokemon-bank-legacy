@@ -148,6 +148,9 @@ export interface Manifest { source: { revision: string }; counts: Record<string,
 /** Índice de formas e diferenças de sexo (≈4 KB gzip); só carregado pela visualização Boxes/Grid/List. */
 export const loadForms = () => once<import('../domain/boxes').FormsIndex>('forms.json');
 
+/** Origem preferencial por espécie (≈6 KB gzip): só para marcas desejadas das células; nenhuma rota é carregada. */
+export const loadPreferred = () => once<Record<string, string | null>>('preferred.json');
+
 export const loadManifest = () => once<Manifest>('manifest.json');
 export const loadCoverage = () => once<{ completeness: string }>('coverage.json');
 

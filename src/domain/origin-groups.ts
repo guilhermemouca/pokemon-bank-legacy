@@ -75,3 +75,11 @@ export function originMatch(desired: string | undefined, obtained: string | unde
   if (!desired) return 'unspecified';
   return desired === obtained ? 'match' : 'differs';
 }
+
+/** Opção de origem DESEJADA: um GRUPO equivalente (id `group:*`) com todos os candidatos cuja origem resultante pertence a ele. */
+export interface GroupOption<C extends { origin: string; rank: number }> { origin: string; best: C; all: C[] }
+export function groupOptions<C extends { origin: string; rank: number }>(cands: readonly C[], groupIdOf: (origin: string) => string): GroupOption<C>[] {
+  const map = new Map<string, C[]>();
+  for (const c of cands) { const g = groupIdOf(c.origin); map.set(g, [...(map.get(g) ?? []), c]); }
+  return [...map].map(([origin, all]) => { const s = [...all].sort((a, b) => a.rank - b.rank); return { origin, best: s[0]!, all: s }; }).sort((a, b) => a.best.rank - b.best.rank);
+}

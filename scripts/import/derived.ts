@@ -50,6 +50,8 @@ export async function buildDerived(n: Normalized, files: Map<string, string>, so
   }
   const out = new Map<string, string>();
   for (const [f, b] of [...buckets].sort()) out.set(f, stableStringify(b));
+  // Origem preferencial (rank 1 do motor) por espécie: índice leve para a Origin Mark desejada das células (sem carregar os shards de origens).
+  out.set('preferred.json', stableStringify(Object.fromEntries(view.species.map((sp) => [sp.identifier, candidates.get(sp.identifier)?.[0]?.origin ?? null]))));
 
   const spriteIds = new Set<number>((JSON.parse(files.get('sprites.json')!) as { defaultFront: number[] }).defaultFront);
   const coverage = buildCoverage(n, catalog, view, candidates, spriteIds);

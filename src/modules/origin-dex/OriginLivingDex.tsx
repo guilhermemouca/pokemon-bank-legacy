@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
@@ -17,6 +17,11 @@ import { useBootstrap, useLayout } from '../../app/useCatalog';
 import { useProgressVersion } from '../../app/hooks';
 import { Loading } from '../../app/App';
 import { REGIONS } from '../../catalog/boxspec';
+import { loadPreferred } from '../../data/catalog';
+import { entryOrigin } from '../../domain/entry-origin';
+import { MARKS } from '../../domain/origin-marks';
+import { DEFAULT_FILTERS } from '../../app/context';
+import { PreferredContext } from './knowledge';
 import { searchEntries, type BoxEntry } from '../../domain/boxes';
 import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState, normalizeText } from '../../data/origins-view';
 import type { GoalState } from '../../progress/schema';
@@ -27,10 +32,15 @@ import { ListTable } from './ListTable';
 const SECTION_FIXED = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' });
 const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' });
 const DetailPanel = lazy(() => import('./DetailPanel'));
+const ReviewPanel = lazy(() => import('./ReviewDialog'));
+const MARK_ITEMS = [{ id: 'all', name: 'Todas as marcas' }, ...Object.values(MARKS).map((m) => ({ id: m.id as string, name: `${m.short} · ${m.name}` }))];
 const REGION_ITEMS = [{ id: 'all', name: 'Todas as regiões' }, ...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
 
 export default function OriginLivingDex() {
-  const { store, prefs, setPref } = useApp();
+  const { store, prefs, setPref, methodPrefs } = useApp();
+  const [preferred, setPreferred] = useState<Record<string, string | null> | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  useEffect(() => { let alive = true; loadPreferred().then((p) => alive && setPreferred(p), () => undefined); return () => { alive = false; }; }, []);
   const { data, error, retry } = useBootstrap();
   const { layout, error: layoutError } = useLayout(data);
   const wide = useMediaQuery('(min-width: 1100px)');
@@ -40,7 +50,7 @@ export default function OriginLivingDex() {
   const [selected, setSelected] = useState<string | null>(null);
   const [focusRequest, setFocusRequest] = useState<{ key: string; n: number } | null>(null);
   const deferred = useDeferredValue(query);
-  const f = prefs.filters;
+  const f = { ...DEFAULT_FILTERS, ...prefs.filters };
   const setFilter = (patch: Partial<DexFilters>) => setPref('filters', { ...f, ...patch });
   const view = prefs.view;
 
@@ -54,7 +64,7 @@ export default function OriginLivingDex() {
   /** Entradas únicas (sem aliases) na ordem das caixas. */
   const ordered = useMemo(() => (layout ? [...layout.entries.values()].sort((a, b) => layout.locations.get(a.key)![0]!.boxIndex - layout.locations.get(b.key)![0]!.boxIndex || layout.locations.get(a.key)![0]!.slot - layout.locations.get(b.key)![0]!.slot) : []), [layout]);
 
-  const stateKey = f.state || f.onlyMissing ? version : 0;
+  const stateKey = f.state || f.onlyMissing || f.desiredMark || f.obtainedMark ? version : 0;
   /** Filtros de geração/região/estado/faltantes. Em Boxes só esmaecem; em Grade/Lista removem. Nunca alteram posições. */
   const matches = useCallback((e: BoxEntry) => {
     const sp = speciesById.get(e.speciesId);
@@ -63,9 +73,14 @@ export default function OriginLivingDex() {
     const st = store.stateOf(e.key);
     if (f.state !== null && st !== f.state) return false;
     if (f.onlyMissing && isObtainedState(st)) return false;
+    if (f.desiredMark || f.obtainedMark) {
+      const o = entryOrigin(store.get(e.key), e.kind === 'species' ? preferred?.[e.key] ?? null : null, methodPrefs.equivalences);
+      if (f.desiredMark && o.desiredMark !== f.desiredMark) return false;
+      if (f.obtainedMark && o.obtainedMark !== f.obtainedMark) return false;
+    }
     return true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [f, speciesById, regionOfKey, store, stateKey]);
+  }, [f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
 
   const q = normalizeText(deferred);
   const flat = useMemo(() => ordered.filter((e) => matches(e) && (!q || (/^#?\d+$/.test(q) ? e.speciesId === Number(q.replace('#', '')) : normalizeText(e.label).includes(q) || e.key.includes(q)))),
@@ -97,7 +112,7 @@ export default function OriginLivingDex() {
   const hasPanel = !!(entry && species);
   const generations = data.core.generations;
   const emptyText = 'Nenhuma entrada corresponde à busca e aos filtros.';
-  const filtering = f.generation !== null || f.region !== null || f.state !== null || f.onlyMissing;
+  const filtering = f.generation !== null || f.region !== null || f.state !== null || f.onlyMissing || f.desiredMark !== null || f.obtainedMark !== null;
 
   const searchBar = (
   <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
@@ -113,12 +128,19 @@ export default function OriginLivingDex() {
       items={[{ id: 'all', name: 'Todos os estados' }, ...GOAL_STATE_ORDER.map((s) => ({ id: s, name: STATE_LABEL[s] }))]}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
+    <Picker aria-label="Filtrar por marca desejada" selectedKey={f.desiredMark ?? 'all'} onSelectionChange={(k) => setFilter({ desiredMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={MARK_ITEMS}>
+      {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+    </Picker>
+    <Picker aria-label="Filtrar por marca obtida" selectedKey={f.obtainedMark ?? 'all'} onSelectionChange={(k) => setFilter({ obtainedMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={MARK_ITEMS}>
+      {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+    </Picker>
     <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v })}>{view === 'boxes' ? 'Destacar faltantes' : 'Somente faltantes'}</Switch>
-    {filtering && <ActionButton isQuiet onPress={() => setPref('filters', { generation: null, region: null, state: null, onlyMissing: false })}>Limpar filtros</ActionButton>}
+    {filtering && <ActionButton isQuiet onPress={() => setPref('filters', DEFAULT_FILTERS)}>Limpar filtros</ActionButton>}
   </div>
   );
 
   return (
+    <PreferredContext.Provider value={preferred}>
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
         <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Origin Living Dex</h1>
@@ -130,6 +152,7 @@ export default function OriginLivingDex() {
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
           {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : `${flat.length} de ${ordered.length} entradas`}
         </span>
+        <ActionButton size="S" onPress={() => setReviewOpen(true)}>{`Revisão de formas (${layout.review.excluded.length + layout.review.unknown.length})`}</ActionButton>
         <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView} de ${scope.length}`} styles={style({ width: 200, maxWidth: 'full' })} />
       </div>
       {narrow ? (
@@ -171,6 +194,15 @@ export default function OriginLivingDex() {
           )}
         </DialogContainer>
       )}
+      <DialogContainer onDismiss={() => setReviewOpen(false)}>
+        {reviewOpen && (
+          <Dialog isDismissible size="XL">
+            <Heading>Revisão de formas e objetivos</Heading>
+            <DialogContent><Suspense fallback={<Loading />}><ReviewPanel layout={layout} /></Suspense></DialogContent>
+          </Dialog>
+        )}
+      </DialogContainer>
     </div>
+    </PreferredContext.Provider>
   );
 }

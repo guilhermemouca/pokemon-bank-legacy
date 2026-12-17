@@ -7,7 +7,7 @@
  * no HOME NÃO foi confirmada (Bulbapedia retornou HTTP 403 em 2026-12-16; ver docs/DATA_SOURCES.md): toda forma listada aqui
  * é uma escolha de planejamento `unverified`. Formas fora desta lista aparecem como "não classificadas", nunca como inexistentes.
  */
-export const LAYOUT_VERSION = 1;
+export const LAYOUT_VERSION = 2;
 export const BOX_SIZE = 30;
 export const BOX_COLUMNS = 6;
 export const BOX_ROWS = 5;
@@ -49,7 +49,7 @@ const ALL = (species: string, ...except: string[]): AlternateSpec => ({ species,
 
 /** Formas alternativas permanentes (não regionais, não Mega, não só de batalha), por região de introdução da espécie. */
 export const ALTERNATES: Record<RegionId, readonly AlternateSpec[]> = {
-  kanto: [ALT('pikachu', 'starter'), ALT('eevee', 'starter')],
+  kanto: [],
   johto: [ALT('pichu', 'spiky-eared')],
   hoenn: [ALT('deoxys', 'attack', 'defense', 'speed')],
   sinnoh: [
@@ -58,13 +58,13 @@ export const ALTERNATES: Record<RegionId, readonly AlternateSpec[]> = {
     ALL('arceus', 'unknown'),
   ],
   unova: [
-    ALT('basculin', 'blue-striped', 'white-striped'), ALT('deerling', 'summer', 'autumn', 'winter'), ALT('sawsbuck', 'summer', 'autumn', 'winter'),
+    ALT('basculin', 'blue-striped'), ALT('deerling', 'summer', 'autumn', 'winter'), ALT('sawsbuck', 'summer', 'autumn', 'winter'),
     ALT('tornadus', 'therian'), ALT('thundurus', 'therian'), ALT('landorus', 'therian'), ALT('kyurem', 'black', 'white'), ALT('keldeo', 'resolute'),
     ALT('genesect', 'douse', 'shock', 'burn', 'chill'),
   ],
   kalos: [
     ALL('furfrou'), ALT('flabebe', 'yellow', 'orange', 'blue', 'white'), ALT('floette', 'yellow', 'orange', 'blue', 'white'), ALT('florges', 'yellow', 'orange', 'blue', 'white'),
-    ALT('pumpkaboo', 'small', 'large', 'super'), ALT('gourgeist', 'small', 'large', 'super'), ALT('hoopa', 'unbound'), ALT('zygarde', '10'),
+    ALT('pumpkaboo', 'small', 'large', 'super'), ALT('gourgeist', 'small', 'large', 'super'), ALT('hoopa', 'unbound'),
   ],
   alola: [
     ALT('oricorio', 'pom-pom', 'pau', 'sensu'), ALT('lycanroc', 'midnight', 'dusk'), ALT('necrozma', 'dusk', 'dawn'), ALT('magearna', 'original'), ALL('silvally'),
@@ -72,7 +72,7 @@ export const ALTERNATES: Record<RegionId, readonly AlternateSpec[]> = {
   galar: [
     ALT('sinistea', 'antique'), ALT('polteageist', 'antique'), ALT('toxtricity', 'low-key'), ALT('urshifu', 'rapid-strike'), ALT('zarude', 'dada'), ALT('calyrex', 'ice', 'shadow'),
   ],
-  hisui: [ALT('ursaluna', 'bloodmoon')],
+  hisui: [],
   paldea: [
     ALT('maushold', 'family-of-three'), ALT('squawkabilly', 'blue-plumage', 'yellow-plumage', 'white-plumage'), ALT('tatsugiri', 'droopy', 'stretchy'),
     ALT('dudunsparce', 'three-segment'), ALT('gimmighoul', 'roaming'), ALT('ogerpon', 'wellspring-mask', 'hearthflame-mask', 'cornerstone-mask'),
@@ -80,12 +80,25 @@ export const ALTERNATES: Record<RegionId, readonly AlternateSpec[]> = {
   ],
 };
 
+/**
+ * Região de introdução da FORMA quando difere da espécie e não há prefixo regional (metadado explícito; não depende do nome).
+ * Valores `unverified` salvo Basculin Listrado Branco (exigido pelo produto: Hisui Regional). Bulbapedia não consultada.
+ */
+export const FORM_INTRO_REGION: Readonly<Record<string, RegionId>> = {
+  'basculin/white-striped': 'hisui',
+  'ursaluna/bloodmoon': 'paldea',
+  'zygarde/10': 'alola',
+  'zygarde/10-power-construct': 'alola',
+  'zygarde/50-power-construct': 'alola',
+};
 /** Formas regionais (agrupadas pela região de introdução da FORMA): chave exata ou variante regional documentada na PokéAPI. */
 const REGIONAL_FORM = /^(alola|galar|hisui|paldea)(?:-(?:standard|combat-breed|blaze-breed|aqua-breed))?$/;
 export const regionalOf = (key: string): RegionId | null => {
   const m = REGIONAL_FORM.exec(key);
   return m ? (m[1] as RegionId) : null;
 };
+/** Região de introdução da forma (override explícito → prefixo regional → null = a da espécie). */
+export const formRegionOf = (speciesIdentifier: string, key: string): RegionId | null => FORM_INTRO_REGION[`${speciesIdentifier}/${key}`] ?? regionalOf(key);
 
 /** Formas excluídas por regra (nunca ocupam posição): Mega/só em batalha vêm do tipo; abaixo, as demais exclusões nomeadas. */
 export const EXCLUDED_KEY = /(?:^|-)(?:totem|gmax|mega|primal|eternamax)(?:-|$)|^(?:rock-star|belle|pop-star|phd|libre|cosplay)$/;

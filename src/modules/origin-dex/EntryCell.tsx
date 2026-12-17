@@ -9,11 +9,13 @@ import AlertTriangle from '@react-spectrum/s2/icons/AlertTriangle';
 import { useApp } from '../../app/context';
 import { useGoal } from '../../app/hooks';
 import type { BoxEntry } from '../../domain/boxes';
-import { originMatch } from '../../domain/origin-groups';
+import { entryOrigin } from '../../domain/entry-origin';
+import { MARKS } from '../../domain/origin-marks';
+import { MarkChip, usePreferred } from './knowledge';
 import { isObtainedState } from '../../data/origins-view';
 import type { Sprites } from '../../data/catalog';
 import type { GoalState } from '../../progress/schema';
-import { Sprite } from './Sprite';
+import { FALLBACK_TEXT, Sprite, spriteSource } from './Sprite';
 
 /** Texto curto do estado do objetivo (sempre texto, nunca só cor). */
 export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido', registration_confirmed: 'Registrado' };
@@ -37,6 +39,7 @@ const sprite = style({ opacity: { default: 1, isMissing: 0.4 }, display: 'flex' 
 const name = style({ font: 'ui-sm', maxWidth: 'full', truncate: true });
 const status = style({ font: 'detail-sm', color: { default: 'neutral-subdued', isDone: 'green-900', isWarn: 'orange-900' }, display: 'flex', alignItems: 'center', gap: 2, maxWidth: 'full' });
 const check = style({ position: 'absolute', insetEnd: 2, top: 2 });
+const markPos = style({ position: 'absolute', insetStart: 2, top: 2, pointerEvents: 'none' });
 
 export interface CellProps {
   entry: BoxEntry;
@@ -53,13 +56,17 @@ export interface CellProps {
 
 /** Um objetivo numa célula compacta. Só re-renderiza quando o objetivo DESTA célula (ou as props) muda. */
 export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, selected, dim, compact, slot, active, onSelect }: CellProps) {
-  const { store } = useApp();
+  const { store, methodPrefs } = useApp();
+  const preferred = usePreferred();
   const goal = useGoal(entry.key);
   const state: GoalState = goal?.state ?? 'pending';
   const done = isObtainedState(state);
   const missing = state === 'pending';
-  const match = done ? originMatch(goal?.desiredOriginId, goal?.obtainedOriginId) : null;
-  const differs = match === 'differs';
+  // Formas não herdam a origem preferencial da espécie (dado específico ausente ⇒ marca desconhecida).
+  const o = entryOrigin(goal, entry.kind === 'species' ? preferred?.[entry.key] ?? null : null, methodPrefs.equivalences);
+  const differs = done && !!o.obtained && o.evaluation.verdict === 'different';
+  const markDiverges = done && o.markStatus === 'divergent';
+  const fallback = entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true) !== 'own';
 
   const toggle = (on: boolean) => {
     if (on) {
@@ -71,7 +78,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
       ToastQueue.info(`Estado atual: ${SHORT[state]}. Para desmarcar, altere o estado no painel de detalhes.`);
     }
   };
-  const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}`;
+  const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}. ${done && o.obtainedMark ? `Marca obtida: ${MARKS[o.obtainedMark].name}` : `Marca desejada: ${MARKS[o.desiredMark].name}`}${fallback ? '. Sprite da espécie-base' : ''}`;
   const sz = compact ? 40 : 72;
   return (
     <div role="gridcell" aria-selected={selected} className={style({ position: 'relative', minWidth: 0 })}>
@@ -83,12 +90,13 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isDone: done, isMissing: missing, isDim: dim })}
       >
         <span className={sprite({ isMissing: missing })}><Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} /></span>
-        <span className={name}>{compact ? `#${entry.speciesId}` : entry.label}</span>
+        <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>
         <span className={status({ isDone: done && !differs, isWarn: differs })} aria-hidden="true">
           {state === 'registration_confirmed' ? <CheckmarkCircle /> : done && !differs ? <Checkmark /> : differs ? <AlertTriangle /> : null}
           {compact ? null : differs ? 'Origem difere' : SHORT[state]}
         </span>
       </AriaButton>
+      <div className={markPos}>{done && o.obtainedMark ? <MarkChip mark={o.obtainedMark} kind="obtained" divergent={differs || markDiverges} /> : <MarkChip mark={o.desiredMark} kind="desired" />}</div>
       <div className={check}>
         <Checkbox
           aria-label={`Marcar ${entry.label} como obtido`}

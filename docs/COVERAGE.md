@@ -46,3 +46,8 @@ Total 18048. Proveniência: complementary: 15 · engine-inferred: 18033. Rota: b
 - Rotas ao HOME só existem para Gen I/II VC (Time Capsule/Transporter/Bank), BDSP e GO; demais jogos ficam como *sem regra conhecida* (`gap`).
 - Registrabilidade no HOME de movimentos, habilidades, espécies e formas: ver seções acima (quase tudo desconhecido).
 - Encontros de VC assumidos iguais aos do cartucho (inferência marcada em `notes`).
+
+## Tarefa 006-B (recuperada na 007)
+- Layout v2: 67 caixas / 1.380 objetivos; 233 formas não armazenáveis e 61 de compatibilidade desconhecida na área de revisão (fonte: PokéPC; Bulbapedia não consultada).
+- Guia de obtenção por origem resultante; catálogo estrutural de ~30 métodos (detalhes `unverified`). Marcas de origem: textuais, não verificadas.
+- Lacunas: Caterpie sem encontro em Silver na PokéAPI; sprites próprios de sexo/forma ausentes (fallback rotulado).

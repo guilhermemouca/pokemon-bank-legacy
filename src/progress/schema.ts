@@ -12,7 +12,7 @@ export type GoalState = Infer<typeof GOAL_STATES>;
  * Origem referenciável pelo progresso: jogo do catálogo complementar (`game:`) ou versão importada sem jogo
  * complementar (`version:`; D-020). Nenhuma das duas implica regra de transferência conhecida.
  */
-export const originRef = str({ pattern: /^(?:game|version):[a-z0-9]+(?:[-:][a-z0-9]+)*$/ });
+export const originRef = str({ pattern: /^(?:game|version|group):[a-z0-9]+(?:[-:][a-z0-9]+)*$/ });
 
 export const MODULES = lit('origin-living-dex', 'home-challenges', 'move-dex', 'ability-dex', 'special-pokemon');
 

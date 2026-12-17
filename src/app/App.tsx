@@ -5,6 +5,7 @@ import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { openProgressDb, type ProgressDb } from '../progress/db';
 import { ProgressStore } from '../progress/store';
+import { DEFAULT_METHOD_PREFS, METHOD_PREFS_KEY, normalizeMethodPrefs, type MethodPrefs } from '../progress/method-prefs';
 import { AppContext, DEFAULT_PREFS, type AppCtx, type Prefs } from './context';
 import { ROUTES, parseHash } from './routes';
 import { Shell } from './Shell';
@@ -14,7 +15,7 @@ const OriginLivingDex = lazy(() => import('../modules/origin-dex/OriginLivingDex
 const Settings = lazy(() => import('../modules/Settings'));
 const ComingSoon = lazy(() => import('../modules/ComingSoon'));
 
-interface Boot { db: ProgressDb | null; store: ProgressStore; prefs: Prefs; dbProblem: string | null }
+interface Boot { db: ProgressDb | null; store: ProgressStore; prefs: Prefs; methodPrefs: MethodPrefs; dbProblem: string | null }
 
 async function boot(): Promise<Boot> {
   let db: ProgressDb | null = null;
@@ -27,15 +28,18 @@ async function boot(): Promise<Boot> {
   }
   const store = new ProgressStore(db);
   let prefs = DEFAULT_PREFS;
+  let methodPrefs = DEFAULT_METHOD_PREFS;
   if (db) {
     try {
       await store.load();
-      prefs = { ...DEFAULT_PREFS, ...((await db.getSetting<Partial<Prefs>>('prefs')) ?? {}) };
+      const saved = (await db.getSetting<Partial<Prefs>>('prefs')) ?? {};
+      prefs = { ...DEFAULT_PREFS, ...saved, filters: { ...DEFAULT_PREFS.filters, ...(saved.filters ?? {}) } };
+      methodPrefs = normalizeMethodPrefs(await db.getSetting<unknown>(METHOD_PREFS_KEY));
     } catch (e) {
       dbProblem = `Falha ao ler o progresso salvo: ${e instanceof Error ? e.message : String(e)}`;
     }
   }
-  return { db, store, prefs, dbProblem };
+  return { db, store, prefs, methodPrefs, dbProblem };
 }
 
 export function App() {
@@ -60,7 +64,15 @@ function Root({ boot: b }: { boot: Boot }) {
       return next;
     });
   }, [b.db]);
-  const ctx = useMemo<AppCtx>(() => ({ store: b.store, db: b.db, dbProblem: b.dbProblem, prefs, setPref }), [b, prefs, setPref]);
+  const [methodPrefs, setMethodPrefsState] = useState(b.methodPrefs);
+  const setMethodPrefs = useCallback((update: (p: MethodPrefs) => MethodPrefs) => {
+    setMethodPrefsState((p) => {
+      const next = update(p);
+      b.db?.setSetting(METHOD_PREFS_KEY, next).catch((e: Error) => ToastQueue.negative(`Não foi possível salvar as preferências de obtenção: ${e.message}`));
+      return next;
+    });
+  }, [b.db]);
+  const ctx = useMemo<AppCtx>(() => ({ store: b.store, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs }), [b, prefs, setPref, methodPrefs, setMethodPrefs]);
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
     const on = () => setHash(window.location.hash);
