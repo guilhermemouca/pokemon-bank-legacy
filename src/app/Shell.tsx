@@ -1,6 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { SideNavPanel, SideNav, SideNavItem, SideNavItemContent, SideNavItemLink, Text } from '@react-spectrum/s2/SideNavPanel';
-import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Home from '@react-spectrum/s2/icons/Home';
 import Apps from '@react-spectrum/s2/icons/Apps';
@@ -8,19 +7,16 @@ import Layers from '@react-spectrum/s2/icons/Layers';
 import Flag from '@react-spectrum/s2/icons/Flag';
 import Properties from '@react-spectrum/s2/icons/Properties';
 import Star from '@react-spectrum/s2/icons/Star';
+import Target from '@react-spectrum/s2/icons/Target';
 import Settings from '@react-spectrum/s2/icons/Settings';
-import { useApp, type ThemePref } from './context';
+import { useApp } from './context';
 import { ROUTES, hrefFor, type RouteDef, type RouteId } from './routes';
 
 const ICON: Record<RouteId, typeof Home> = {
-  overview: Home, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, settings: Settings,
+  overview: Home, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'capture-planner': Target, settings: Settings,
 };
 
-const THEMES: { id: ThemePref; label: string }[] = [
-  { id: 'auto', label: 'Tema: automático' },
-  { id: 'light', label: 'Tema: claro' },
-  { id: 'dark', label: 'Tema: escuro' },
-];
+const ThemePicker = lazy(() => import('./ThemePicker'));
 
 /** Estrutura de aplicação: barra superior compacta, navegação lateral retrátil e área de trabalho (o painel contextual pertence ao módulo). */
 export function Shell({ route, children }: { route: RouteDef; children: ReactNode }) {
@@ -52,15 +48,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     })}>
       <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingX: 16, height: 48, backgroundColor: 'layer-1' })}>
         <span className={style({ font: 'title', truncate: true })}>Pokémon Bank Legacy</span>
-        <Picker
-          aria-label="Tema de cores"
-          size="S"
-          selectedKey={prefs.theme}
-          onSelectionChange={(k) => setPref('theme', k as ThemePref)}
-          styles={style({ width: 168, flexShrink: 0 })}
-        >
-          {THEMES.map((t) => <PickerItem key={t.id} id={t.id}>{t.label}</PickerItem>)}
-        </Picker>
+        <Suspense fallback={<span className={style({ width: 168, flexShrink: 0 })} />}><ThemePicker value={prefs.theme} onChange={(t) => setPref('theme', t)} /></Suspense>
       </header>
       <SideNavPanel
         isCollapsed={collapsed}

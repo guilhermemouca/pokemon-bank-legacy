@@ -2,12 +2,12 @@
 
 Aplicação web pessoal para planejar, obter e gerenciar coleções Pokémon HOME, priorizando oportunidades afetadas pelo encerramento do Pokémon Bank.
 
-**Versão:** v0.1.0 (beta) · **Endereço público:** https://guilhermemouca.github.io/pokemon-bank-legacy/ · **Repositório:** https://github.com/guilhermemouca/pokemon-bank-legacy
+**Versão:** v0.2.0 (beta) · **Endereço público:** https://guilhermemouca.github.io/pokemon-bank-legacy/ · **Repositório:** https://github.com/guilhermemouca/pokemon-bank-legacy
 
 Ferramenta **não oficial**, sem afiliação com Nintendo, Game Freak ou The Pokémon Company.
 
-## Funcionalidades (v0.1.0)
-Origin OT Living Dex · HOME Challenges · Move Dex · Ability Dex · Special Pokémon (categorias, QR de registro, associação de exemplares) · Configurações (método, treinador, atalhos, backup). Sem PWA/offline nesta versão.
+## Funcionalidades (v0.2.0)
+Origin OT Living Dex · HOME Challenges · Move Dex · Ability Dex · Special Pokémon (categorias, QR de registro, associação de exemplares) · Capture Planner (cruza os cinco módulos; lista pessoal de tarefas) · Configurações (método, treinador, atalhos, backup). Sem PWA/offline nesta versão.
 
 ## Execução local
 Requer Node 22 ou superior (CI usa 24).

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type RouteId = 'overview' | 'origin-living-dex' | 'home-challenges' | 'move-dex' | 'ability-dex' | 'special-pokemon' | 'settings';
+export type RouteId = 'overview' | 'origin-living-dex' | 'home-challenges' | 'move-dex' | 'ability-dex' | 'special-pokemon' | 'capture-planner' | 'settings';
 
 export interface RouteDef { id: RouteId; path: string; title: string; implemented: boolean }
 
@@ -12,6 +12,7 @@ export const ROUTES: RouteDef[] = [
   { id: 'move-dex', path: '/move-dex', title: 'Move Dex', implemented: true },
   { id: 'ability-dex', path: '/ability-dex', title: 'Ability Dex', implemented: true },
   { id: 'special-pokemon', path: '/special-pokemon', title: 'Special Pokémon', implemented: true },
+  { id: 'capture-planner', path: '/capture-planner', title: 'Capture Planner', implemented: true },
   { id: 'settings', path: '/settings', title: 'Configurações', implemented: true },
 ];
 

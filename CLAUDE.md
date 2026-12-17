@@ -12,7 +12,7 @@ Desenvolver e manter uma aplicação web pessoal, leve, acessível e responsiva 
 - Diferencie fatos confirmados, hipóteses, dados ausentes e informações conflitantes.
 - Não modifique arquivos externos ao projeto ou configurações globais.
 - Não introduza serviços pagos, dependências desnecessárias ou complexidade injustificada.
-- Não publique alterações sem autorização.
+- Autorização permanente (concedida na Tarefa 013): commits, push e publicação das versões validadas no repositório existente (GitHub Pages, mesmo endereço, identificadores de armazenamento e dados pessoais). Só publicar após TypeScript, suíte de testes, `data:build --check` e build de produção; confirmar o deploy e relatar limitações. Qualquer outro destino ou serviço continua exigindo autorização.
 
 ## Arquitetura
 

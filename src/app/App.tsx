@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Provider } from '@react-spectrum/s2/Provider';
-import { ToastContainer, ToastQueue } from '@react-spectrum/s2/Toast';
+import { LazyToastContainer, toastNegative } from './lazy-toast';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { openProgressDb, type ProgressDb } from '../progress/db';
@@ -22,6 +22,7 @@ const MoveDex = lazy(() => import('../modules/move-dex/MoveDex'));
 const AbilityDex = lazy(() => import('../modules/ability-dex/AbilityDex'));
 const SpecialPokemon = lazy(() => import('../modules/special/SpecialPokemon'));
 const HomeChallenges = lazy(() => import('../modules/home-challenges/HomeChallenges'));
+const CapturePlanner = lazy(() => import('../modules/planner/CapturePlanner'));
 const Settings = lazy(() => import('../modules/Settings'));
 const ComingSoon = lazy(() => import('../modules/ComingSoon'));
 
@@ -74,7 +75,7 @@ function usePersisted<T>(db: ProgressDb | null, key: string, initial: T, what: s
   const set = useCallback((update: (p: T) => T) => {
     setValue((p) => {
       const next = update(p);
-      db?.setSetting(key, next).catch((e: Error) => ToastQueue.negative(`Não foi possível salvar ${what}: ${e.message}`));
+      db?.setSetting(key, next).catch((e: Error) => toastNegative(`Não foi possível salvar ${what}: ${e.message}`));
       return next;
     });
   }, [db, key, what]);
@@ -99,7 +100,7 @@ function Root({ boot: b }: { boot: Boot }) {
   const setPref = useCallback(<K extends keyof Prefs>(k: K, v: Prefs[K]) => {
     setPrefs((p) => {
       const next = { ...p, [k]: v };
-      b.db?.setSetting('prefs', next).catch((e: Error) => ToastQueue.negative(`Não foi possível salvar a preferência: ${e.message}`));
+      b.db?.setSetting('prefs', next).catch((e: Error) => toastNegative(`Não foi possível salvar a preferência: ${e.message}`));
       return next;
     });
   }, [b.db]);
@@ -120,7 +121,7 @@ function Root({ boot: b }: { boot: Boot }) {
   return (
     <AppContext.Provider value={ctx}>
       <Provider background="base" locale="pt-BR" colorScheme={prefs.theme === 'auto' ? undefined : prefs.theme} styles={style({ height: 'screen', overflow: 'hidden', color: 'neutral', font: 'body' })}>
-        <ToastContainer placement="bottom" />
+        <LazyToastContainer />
         <Shell route={route}>
           {b.dbProblem && (
             <div role="alert" className={style({ paddingX: 12, paddingY: 4, font: 'body-sm', color: 'negative', backgroundColor: 'negative-subtle' })}>
@@ -134,6 +135,7 @@ function Root({ boot: b }: { boot: Boot }) {
               : route.id === 'ability-dex' ? <AbilityDex />
               : route.id === 'special-pokemon' ? <SpecialPokemon />
               : route.id === 'home-challenges' ? <HomeChallenges />
+              : route.id === 'capture-planner' ? <CapturePlanner />
               : route.id === 'settings' ? <Settings />
               : <ComingSoon route={ROUTES.find((r) => r.id === route.id)!} />}
           </Suspense>

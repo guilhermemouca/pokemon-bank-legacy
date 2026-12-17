@@ -31,3 +31,4 @@ Observações:
 - Tarefa 008 (HOME Challenges, primeira versão funcional: 68 desafios, painel, confirmação manual, backups): implementada; ver D-029.
 - Tarefa 009 (Move Dex primeira versão + preenchimento reutilizável para Move Dex/HOME Challenges/Ability Dex futura): implementada; ver D-030.
 - Tarefa 010 (Ability Dex primeira versão): implementada; ver D-031.
+- Tarefa 013 (Capture Planner, v0.2.0, redução do JS inicial): implementada; ver D-032.
