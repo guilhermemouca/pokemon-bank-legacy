@@ -6,6 +6,8 @@ import type { MethodPrefs } from '../progress/method-prefs';
 import type { TrainerProfiles } from '../progress/trainer-profiles';
 import type { FillPrefs } from '../progress/fill-prefs';
 import type { RegistryStore } from '../progress/registry-store';
+import type { SpecialLinks } from '../progress/special-links';
+import type { SpecialPrefs } from '../progress/special-prefs';
 
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type ViewPref = 'boxes' | 'grid' | 'list';
@@ -27,6 +29,11 @@ export interface AppCtx {
   moveDex: RegistryStore;
   /** Registros confirmados da Ability Dex (Tarefa 010). */
   abilityDex: RegistryStore;
+  /** Objetivos do Special Pokémon (Tarefa 011), exemplares associados e categorias ativas. */
+  special: RegistryStore;
+  specialLinks: SpecialLinks;
+  specialPrefs: SpecialPrefs;
+  setSpecialPrefs: (update: (p: SpecialPrefs) => SpecialPrefs) => void;
   /** Preferências de preenchimento por módulo (só apresentação; entram nos backups). */
   fillPrefs: FillPrefs;
   setFillPrefs: (update: (p: FillPrefs) => FillPrefs) => void;

@@ -8,7 +8,7 @@ export const FILL_PREFS_KEY = 'fill-prefs';
 export interface ModuleFillPrefs { mode: FillMode; onlyMissing: boolean }
 export interface FillPrefs { version: 1; modules: Record<FillModuleId, ModuleFillPrefs> }
 export const DEFAULT_MODULE_FILL: ModuleFillPrefs = { mode: 'registered', onlyMissing: false };
-export const DEFAULT_FILL_PREFS: FillPrefs = { version: 1, modules: { 'move-dex': DEFAULT_MODULE_FILL, 'home-challenges': DEFAULT_MODULE_FILL, 'ability-dex': DEFAULT_MODULE_FILL } };
+export const DEFAULT_FILL_PREFS: FillPrefs = { version: 1, modules: { 'move-dex': DEFAULT_MODULE_FILL, 'home-challenges': DEFAULT_MODULE_FILL, 'ability-dex': DEFAULT_MODULE_FILL, 'special-pokemon': DEFAULT_MODULE_FILL } };
 
 export function normalizeFillPrefs(raw: unknown): FillPrefs {
   const mods = ((raw && typeof raw === 'object' ? (raw as { modules?: unknown }).modules : undefined) ?? {}) as Record<string, Partial<ModuleFillPrefs> | undefined>;

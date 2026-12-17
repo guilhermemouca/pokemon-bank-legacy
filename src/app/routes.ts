@@ -11,7 +11,7 @@ export const ROUTES: RouteDef[] = [
   { id: 'home-challenges', path: '/home-challenges', title: 'HOME Challenges', implemented: true },
   { id: 'move-dex', path: '/move-dex', title: 'Move Dex', implemented: true },
   { id: 'ability-dex', path: '/ability-dex', title: 'Ability Dex', implemented: true },
-  { id: 'special-pokemon', path: '/special-pokemon', title: 'Special Pokémon', implemented: false },
+  { id: 'special-pokemon', path: '/special-pokemon', title: 'Special Pokémon', implemented: true },
   { id: 'settings', path: '/settings', title: 'Configurações', implemented: true },
 ];
 

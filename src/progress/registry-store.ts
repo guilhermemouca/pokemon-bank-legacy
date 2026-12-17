@@ -12,6 +12,8 @@ import type { FillChange, FillStatus } from '../domain/fill';
 export interface RegistryConfig {
   module: Goal['module'];
   kind: GoalKind;
+  /** Módulos com mais de um tipo de objetivo (ex.: Special Pokémon): tipo por chave; o padrão é `kind`. */
+  kindOf?(key: string): GoalKind;
   /** `key` → id do goal persistido. */
   goalId(key: string): string;
   subjectOf(key: string): string;
@@ -41,7 +43,7 @@ export class RegistryStore {
     this.items.clear();
     if (this.db) {
       for (const g of await this.db.getAll<Goal>('goals')) {
-        if (g.module !== this.cfg.module || g.kind !== this.cfg.kind || !validate(goalSchema, g).ok) continue;
+        if (g.module !== this.cfg.module || (this.cfg.kindOf ? false : g.kind !== this.cfg.kind) || !validate(goalSchema, g).ok) continue;
         const k = this.cfg.keyOf(g);
         if (k !== null && (g.state === 'registration_confirmed' || g.state === 'pending')) this.items.set(k, g);
       }
@@ -101,7 +103,7 @@ export class RegistryStore {
     const at = this.now();
     const tier = this.cfg.tierOf?.(key);
     return {
-      id: this.cfg.goalId(key), module: this.cfg.module, kind: this.cfg.kind, subjectId: this.cfg.subjectOf(key),
+      id: this.cfg.goalId(key), module: this.cfg.module, kind: this.cfg.kindOf?.(key) ?? this.cfg.kind, subjectId: this.cfg.subjectOf(key),
       state: status === 'registered' ? 'registration_confirmed' : 'pending',
       ...(tier !== undefined ? { tier } : {}), ...(status === 'registered' ? { obtainedDate: at.slice(0, 10) } : {}), updatedAt: at,
     };
@@ -157,4 +159,17 @@ export const ABILITY_DEX_CONFIG: RegistryConfig = {
   goalId: (k) => `goal:ab-${k}`,
   subjectOf: (k) => `ability:${k}`,
   keyOf: (g) => (g.id.startsWith('goal:ab-') && g.subjectId.startsWith('ability:') ? g.subjectId.slice(8) : null),
+};
+
+/**
+ * Special Pokémon (Tarefa 011): chave = id do objetivo (`catalog/sp`). Registros exclusivos da Pokédex (sem exemplar físico) têm ids `dex-shiny-*`
+ * e viram goals `registration`; os demais, `specimen`. O catálogo é carregado sob demanda, então o tipo é derivado do prefixo (invariante testada).
+ */
+export const SPECIAL_REGISTRATION_PREFIX = 'dex-shiny-';
+export const SPECIAL_CONFIG: RegistryConfig = {
+  module: 'special-pokemon', kind: 'specimen',
+  kindOf: (k) => (k.startsWith(SPECIAL_REGISTRATION_PREFIX) ? 'registration' : 'specimen'),
+  goalId: (k) => `goal:sp-${k}`,
+  subjectOf: (k) => `special:${k}`,
+  keyOf: (g) => (g.id.startsWith('goal:sp-') && g.subjectId.startsWith('special:') ? g.subjectId.slice(8) : null),
 };

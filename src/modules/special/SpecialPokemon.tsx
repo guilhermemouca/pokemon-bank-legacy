@@ -1,0 +1,207 @@
+import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { SearchField } from '@react-spectrum/s2/SearchField';
+import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { Checkbox } from '@react-spectrum/s2/Checkbox';
+import { Meter } from '@react-spectrum/s2/Meter';
+import { Button } from '@react-spectrum/s2/Button';
+import { Badge } from '@react-spectrum/s2/Badge';
+import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
+import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
+import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
+import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import Close from '@react-spectrum/s2/icons/Close';
+import { useApp } from '../../app/context';
+import { useMediaQuery } from '../../app/routes';
+import { useBootstrap } from '../../app/useCatalog';
+import { Loading } from '../../app/App';
+import { loadSpCatalog, type SpCatalog, type SpCategory, type SpEntry } from '../../catalog/sp';
+import { controlChecked, controlLabel, fillProgress, nextStatus } from '../../domain/fill';
+import {
+  ACQUISITION_LABEL, BANK_LABEL, GROUP_LABEL, KIND_LABEL, NO_SP_FILTERS, STATUS_LABEL_SP, availabilityAt, enabledCategories, fillItemsOf, filterEntries, groupOf, isEligible, isMarkable,
+  progressByCategory, toggleCategory, type SpFilters, type SpGroup, type SpSort,
+} from '../../domain/special';
+import { FillControls } from '../../ui/FillControls';
+import { setModuleFill } from '../../progress/fill-prefs';
+import { CATEGORY_ORDER, STATUS_BADGE, STATUS_LABEL } from './labels';
+
+const SpecialPanel = lazy(() => import('./SpecialPanel'));
+type Opt = { id: string; name: string };
+const all = (label: string, opts: Opt[]): Opt[] => [{ id: 'all', name: label }, ...opts];
+const pick = (id: string | number | null) => (id === 'all' || id === null ? null : String(id));
+
+/** Special Pokémon: checklist de objetivos especiais, com preenchimento reutilizado (RegistryStore + FillControls) e associação explícita de exemplares. */
+export default function SpecialPokemon() {
+  const { special, specialLinks, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs } = useApp();
+  const { data, error: dataError } = useBootstrap();
+  const version = useSyncExternalStore(special.subscribe, special.getVersion);
+  useSyncExternalStore(specialLinks.subscribe, specialLinks.getVersion);
+  const [cat, setCat] = useState<SpCatalog | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [f, setF] = useState<SpFilters>(NO_SP_FILTERS);
+  const [open, setOpen] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [expanded, setExpanded] = useState<Set<string>>(new Set(['species-forms']));
+  const deferred = useDeferredValue(f.query);
+  const wide = useMediaQuery('(min-width: 1100px)');
+  const prefs = fillPrefs.modules['special-pokemon'];
+  const now = useMemo(() => new Date().toISOString().replace(/\.\d+Z$/, 'Z'), []);
+
+  useEffect(() => {
+    let alive = true;
+    loadSpCatalog().then((c) => alive && setCat(c), (e: Error) => alive && setLoadError(e.message));
+    return () => { alive = false; };
+  }, []);
+
+  const enabled = useMemo(() => (cat ? enabledCategories(cat, specialPrefs) : new Set<string>()), [cat, specialPrefs]);
+  const speciesName = useMemo(() => { const m = new Map((data?.species ?? []).map((s) => [s.id, s.name])); return (dex: number) => m.get(dex); }, [data]);
+  const statusOf = special.statusOf;
+  const entries = cat?.entries ?? [];
+  const items = useMemo(() => fillItemsOf(entries, statusOf, enabled),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entries, enabled, version]);
+  const list = useMemo(() => filterEntries(entries, { ...f, query: deferred }, { now, statusOf, enabled, onlyMissing: prefs.onlyMissing, speciesName }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entries, f, deferred, enabled, prefs.onlyMissing, version, now, speciesName]);
+  const progress = useMemo(() => fillProgress(items), [items]);
+  const cats = useMemo(() => (cat ? CATEGORY_ORDER.filter((c) => cat.categories.some((x) => x.id === c)) : []), [cat]);
+  const byCat = useMemo(() => progressByCategory(entries, statusOf, cats.filter((c) => enabled.has(c))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entries, cats, enabled, version]);
+
+  if (loadError || dataError) {
+    return <div className={style({ padding: 16 })}><InlineAlert variant="negative"><AlertHeading>Falha ao carregar os dados</AlertHeading><AlertContent>{loadError ?? dataError} <Button variant="secondary" onPress={() => window.location.reload()}>Tentar novamente</Button></AlertContent></InlineAlert></div>;
+  }
+  if (!cat || !data) return <Loading />;
+
+  const patch = (p: Partial<SpFilters>) => setF((x) => ({ ...x, ...p }));
+  const filtering = JSON.stringify({ ...f, query: '' }) !== JSON.stringify({ ...NO_SP_FILTERS, query: '' }) || prefs.onlyMissing;
+  const current = open ? entries.find((e) => e.id === open) ?? null : null;
+  const mode = prefs.mode;
+  const keys = list.map((e) => e.id);
+  const gens = [...new Set(entries.map((e) => e.generation).filter((g): g is number => g !== undefined))].sort((a, b) => a - b);
+  const games = [...new Set(entries.flatMap((e) => e.games))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const speciesOpts = [...new Set(entries.map((e) => e.dex).filter((d): d is number => d !== undefined))].sort((a, b) => a - b)
+    .map((d) => ({ id: String(d), name: `#${d} ${speciesName(d) ?? ''}`.trim() }));
+  const toggle = (e: SpEntry) => { const r = special.set(e.id, nextStatus(statusOf(e.id), mode)); if (!r.ok) ToastQueue.negative(r.error); };
+  const filteringText = f.query.trim().length > 0 || filtering;
+
+  const note = (
+    <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12 })} role="note">
+      Catálogo parcial ({cat.manifest.catalogVersion}): não lista todos os eventos existentes e é priorizado pelo encerramento do Bank (26/02/2027, 00h em Brasília). {cat.manifest.coverageNote} O denominador conta só os {progress.eligible} objetivos verificados, não opcionais e armazenáveis; opcionais, não verificados, registros exclusivos da Pokédex e formas temporárias ficam separados. Registrar é declaração sua: o aplicativo não lê o HOME e um Pokémon comum da Origin Living Dex nunca conta como exemplar especial sem a sua associação.
+    </p>
+  );
+
+  const searchBar = (
+    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
+      <SearchField aria-label="Pesquisar objetivo, espécie ou jogo" placeholder="Objetivo, espécie ou jogo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
+      <Picker aria-label="Filtrar por espécie" selectedKey={f.dex === null ? 'all' : String(f.dex)} onSelectionChange={(k) => patch({ dex: pick(k) === null ? null : Number(k) })} styles={style({ width: 200 })}
+        items={all('Espécie: todas', speciesOpts)}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+      <Picker aria-label="Filtrar por jogo" selectedKey={f.game ?? 'all'} onSelectionChange={(k) => patch({ game: pick(k) })} styles={style({ width: 230 })}
+        items={all('Jogo: todos', games.map((g) => ({ id: g, name: g })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+      <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: pick(k) === null ? null : Number(k) })} styles={style({ width: 150 })}
+        items={all('Geração: todas', gens.map((g) => ({ id: String(g), name: `Geração ${g}` })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+      <Picker aria-label="Filtrar por categoria" selectedKey={f.category ?? 'all'} onSelectionChange={(k) => patch({ category: pick(k) as SpCategory | null })} styles={style({ width: 280 })}
+        items={all('Categoria: todas', cat.categories.map((c) => ({ id: c.id, name: c.label })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+      <Picker aria-label="Filtrar por disponibilidade" selectedKey={f.availability ?? 'all'} onSelectionChange={(k) => patch({ availability: pick(k) as SpFilters['availability'] })} styles={style({ width: 220 })}
+        items={all('Disponibilidade: todas', Object.entries(STATUS_LABEL_SP).map(([id, name]) => ({ id, name })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+      <Picker aria-label="Filtrar por dependência do Bank" selectedKey={f.bank ?? 'all'} onSelectionChange={(k) => patch({ bank: pick(k) as SpFilters['bank'] })} styles={style({ width: 220 })}
+        items={all('Bank: todos', Object.entries(BANK_LABEL).map(([id, name]) => ({ id, name })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+      <Picker aria-label="Filtrar por grupo" selectedKey={f.group ?? 'all'} onSelectionChange={(k) => patch({ group: pick(k) as SpGroup | null })} styles={style({ width: 270 })}
+        items={all('Grupo: todos', Object.entries(GROUP_LABEL).map(([id, name]) => ({ id, name })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+      <Picker aria-label="Filtrar por situação de registro" selectedKey={f.status ?? 'all'} onSelectionChange={(k) => patch({ status: pick(k) as SpFilters['status'] })} styles={style({ width: 200 })}
+        items={all('Registro: todos', Object.entries(STATUS_LABEL).map(([id, name]) => ({ id, name })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+      <Picker aria-label="Ordenar por" selectedKey={f.sort} onSelectionChange={(k) => patch({ sort: String(k) as SpSort })} styles={style({ width: 190 })}
+        items={[{ id: 'urgency', name: 'Ordem: urgência' }, { id: 'name', name: 'Ordem: nome' }, { id: 'generation', name: 'Ordem: geração' }]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+      {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_SP_FILTERS); setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
+    </div>
+  );
+
+  const fillBar = <FillControls moduleId="special-pokemon" store={special} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="objetivos" />;
+  const panel = current && (
+    <Suspense fallback={<Loading />}>
+      <SpecialPanel key={current.id} entry={current} bootstrap={data} now={now} mode={mode} onClose={() => setOpen(null)} />
+    </Suspense>
+  );
+  const isOpen = (c: string) => filteringText || expanded.has(c);
+
+  return (
+    <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, overflow: 'auto' })}>
+      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
+        <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Special Pokémon</h1>
+        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {entries.filter((e) => enabled.has(e.category)).length} objetivos</span>
+        <Meter size="S" label="Registrados (confirmados, elegíveis)" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
+      </div>
+      {wide ? note : <Disclosure styles={style({ marginX: 12, marginTop: 4 })}><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>}
+      <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
+        <DisclosureTitle>Categorias da coleção e progresso</DisclosureTitle>
+        <DisclosurePanel>
+          <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 8 })}>
+            {cats.map((c) => {
+              const def = cat.categories.find((x) => x.id === c)!;
+              const p = byCat.find((x) => x.category === c);
+              return (
+                <div key={c} className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+                  <Checkbox isSelected={enabled.has(c)} onChange={(on) => setSpecialPrefs((s) => toggleCategory(s, c, on))}>{`${def.label} (${entries.filter((e) => e.category === c).length})`}</Checkbox>
+                  {p && p.eligible > 0 && <Meter size="S" label="Registrados" value={p.registered} minValue={0} maxValue={p.eligible} valueLabel={`${p.registered} de ${p.eligible} (${p.pending} pendentes${p.optionalRegistered ? `; ${p.optionalRegistered} extras` : ''})`} />}
+                  {p && p.eligible === 0 && enabled.has(c) && <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Sem objetivos elegíveis (só opcionais, não verificados ou registros exclusivos).</span>}
+                </div>
+              );
+            })}
+          </div>
+        </DisclosurePanel>
+      </Disclosure>
+      {wide ? <div className={style({ paddingX: 12, paddingY: 4 })}>{fillBar}</div> : <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>Preenchimento e marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>}
+      {!wide ? <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
+      <div className={style({ display: 'flex', flexGrow: 1, gap: 8, paddingX: 8, paddingBottom: 8, alignItems: 'start' })}>
+        <section aria-label="Checklist de objetivos especiais" className={style({ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
+          {cats.filter((c) => enabled.has(c)).map((c) => {
+            const def = cat.categories.find((x) => x.id === c)!;
+            const rows = list.filter((e) => e.category === c);
+            if (rows.length === 0 && filteringText) return null;
+            return (
+              <Disclosure key={c} isExpanded={isOpen(c)} onExpandedChange={(v) => setExpanded((s) => { const n = new Set(s); if (v) n.add(c); else n.delete(c); return n; })}>
+                <DisclosureTitle>{`${def.label} — ${rows.length} objetivo(s)`}</DisclosureTitle>
+                <DisclosurePanel>
+                  <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingBottom: 4 })}>{def.description}</p>
+                  <ul aria-label={def.label} className={style({ listStyleType: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 2 })}>
+                    {rows.map((e) => {
+                      const av = availabilityAt(e, now);
+                      const st = statusOf(e.id);
+                      return (
+                        <li key={e.id} className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 2, paddingX: 4, borderRadius: 'default', backgroundColor: 'layer-1' })}>
+                          <Checkbox aria-label={`Selecionar ${e.name}`} isSelected={selected.has(e.id)} onChange={(on) => setSelected((s) => { const n = new Set(s); if (on) n.add(e.id); else n.delete(e.id); return n; })} />
+                          <Checkbox aria-label={`${controlLabel(mode)}: ${e.name}`} isDisabled={!isMarkable(e)} isSelected={controlChecked(st, mode)} onChange={() => toggle(e)}>{controlLabel(mode)}</Checkbox>
+                          <ActionButton isQuiet onPress={() => setOpen(e.id)} aria-label={`Abrir guia de ${e.name}`}>{e.name}</ActionButton>
+                          <Badge variant="neutral" fillStyle="subtle">{STATUS_LABEL[st]}</Badge>
+                          <Badge variant={STATUS_BADGE[av.status]} fillStyle="subtle">{STATUS_LABEL_SP[av.status]}</Badge>
+                          <Badge variant={e.bank === 'required' ? 'negative' : 'neutral'} fillStyle="subtle">{BANK_LABEL[e.bank]}</Badge>
+                          {groupOf(e) !== 'core' && <Badge variant="notice" fillStyle="subtle">{GROUP_LABEL[groupOf(e)]}</Badge>}
+                          {e.kind !== 'physical' && <Badge variant="informative" fillStyle="subtle">{e.kind === 'registration-only' ? 'Sem exemplar físico' : 'Forma temporária'}</Badge>}
+                          {!isEligible(e) && isMarkable(e) && <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>fora do denominador</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </DisclosurePanel>
+              </Disclosure>
+            );
+          })}
+          {list.length === 0 && <div className={style({ padding: 24, textAlign: 'center' })}>Nenhum objetivo corresponde à busca e aos filtros (ou todas as categorias estão desativadas).</div>}
+        </section>
+        {wide && current && (
+          <aside aria-label="Guia de obtenção do objetivo" className={style({ width: 500, flexShrink: 0, maxHeight: 'screen', overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
+            <div className={style({ display: 'flex', justifyContent: 'end', padding: 4 })}><ActionButton isQuiet aria-label="Fechar guia" onPress={() => setOpen(null)}><Close /></ActionButton></div>
+            {panel}
+          </aside>
+        )}
+      </div>
+      {!wide && (
+        <DialogContainer onDismiss={() => setOpen(null)}>
+          {current && <Dialog isDismissible size="L"><Heading>{current.name}</Heading><DialogContent>{panel}</DialogContent></Dialog>}
+        </DialogContainer>
+      )}
+    </div>
+  );
+}

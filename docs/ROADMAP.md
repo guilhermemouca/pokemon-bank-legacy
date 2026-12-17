@@ -13,7 +13,7 @@ Cada fase tem entrada, saída verificável e não inicia sem a anterior concluí
 | 7 | HOME Challenges | RF-HC-01..03 | 4, 5 |
 | 8 | Move Dex | RF-MV-01..04 | 4, 5 |
 | 9 | Ability Dex | RF-AB-01..03 | 4, 5 |
-| 10 | Special Pokémon | categorias de PRODUCT.md §1.5 | 4, 5 |
+| 10 | Special Pokémon | categorias de PRODUCT.md §1.5 (primeira versão funcional: Tarefa 011, ver DECISIONS) | 4, 5 |
 | 11 | Integração, testes e publicação | Funcionalidades transversais (RF-TR), E2E, auditoria de acessibilidade e desempenho, teste offline/PWA, medições de PERFORMANCE.md §4, workflow GitHub Actions + GitHub Pages; publicação só com autorização | 6–10 |
 
 Estado da fase 3 (Tarefa 003): tipos, schemas, regras de domínio, catálogo semente e testes de invariantes implementados (ver DECISIONS D-013–D-016). **Pendentes**: migrações e store IndexedDB, backup/restauração, testes de migração.

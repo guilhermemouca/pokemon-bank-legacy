@@ -10,8 +10,8 @@
  */
 export type FillStatus = 'registered' | 'pending' | 'unassessed';
 export type FillMode = 'registered' | 'missing';
-export type FillModuleId = 'move-dex' | 'home-challenges' | 'ability-dex';
-export const FILL_MODULES: readonly FillModuleId[] = ['move-dex', 'home-challenges', 'ability-dex'];
+export type FillModuleId = 'move-dex' | 'home-challenges' | 'ability-dex' | 'special-pokemon';
+export const FILL_MODULES: readonly FillModuleId[] = ['move-dex', 'home-challenges', 'ability-dex', 'special-pokemon'];
 
 export interface FillItem { key: string; status: FillStatus; eligible: boolean }
 export type FillOp = 'mark-registered' | 'mark-pending' | 'toggle';

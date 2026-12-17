@@ -325,5 +325,41 @@
     "kind": "open-data",
     "consultedAt": "2026-12-17",
     "note": "Tabelas pokemon_abilities e pokemon_abilities_past (revisão fixada em source.json)."
+  },
+  {
+    "id": "src:serebii-b2w2-ns-pokemon",
+    "title": "Serebii — Black 2 & White 2: N's Pokémon",
+    "url": "https://www.serebii.net/black2white2/nspokemon.shtml",
+    "publisher": "Serebii",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Consulta única, leitura da tabela; sem raspagem recorrente."
+  },
+  {
+    "id": "src:serebii-colosseum-pokemon",
+    "title": "Serebii — Pokémon Colosseum: Available Pokémon",
+    "url": "https://www.serebii.net/colosseum/pokemon.shtml",
+    "publisher": "Serebii",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Consulta única, leitura da tabela; sem raspagem recorrente."
+  },
+  {
+    "id": "src:serebii-xd-pokemon",
+    "title": "Serebii — Pokémon XD: Available Pokémon",
+    "url": "https://www.serebii.net/xd/pokemon.shtml",
+    "publisher": "Serebii",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Consulta única, leitura da tabela; sem raspagem recorrente."
+  },
+  {
+    "id": "src:serebii-sm-qr-scanner",
+    "title": "Serebii — Sun & Moon: QR Scanner",
+    "url": "https://www.serebii.net/sunmoon/qrscanner.shtml",
+    "publisher": "Serebii",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Consulta única, leitura da tabela; sem raspagem recorrente."
   }
 ]
