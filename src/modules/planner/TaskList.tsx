@@ -7,14 +7,16 @@ import { TextField } from '@react-spectrum/s2/TextField';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import type { PlannerTask, PlannerTasks } from '../../progress/planner-store';
+import { Switch } from '@react-spectrum/s2/Switch';
+import { newTaskId, type PlannerTask, type PlannerTasks } from '../../progress/planner-store';
 
 const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 
 /** Lista pessoal de tarefas prioritárias: anotações e etapas próprias. Nunca altera o progresso dos módulos. */
-export function TaskList({ tasks, update }: { tasks: PlannerTasks; update: (f: (t: PlannerTasks) => PlannerTasks) => void }) {
+export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: PlannerTasks; update: (f: (t: PlannerTasks) => PlannerTasks) => void; hideDone: boolean; onHideDone: (v: boolean) => void }) {
+  const [newTitle, setNewTitle] = useState('');
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [stepText, setStepText] = useState<Record<string, string>>({});
   const stamp = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
@@ -25,10 +27,29 @@ export function TaskList({ tasks, update }: { tasks: PlannerTasks; update: (f: (
     const next = [...p.tasks]; [next[i], next[j]] = [next[j]!, next[i]!];
     return { ...p, tasks: next };
   });
-  if (!tasks.tasks.length) return <p className={muted}>Sua lista está vazia. Adicione oportunidades pela aba “Oportunidades”. A ordem da lista é a sua prioridade.</p>;
+  const addManual = () => {
+    const title = newTitle.trim();
+    if (!title) return;
+    update((p) => ({ ...p, tasks: [...p.tasks, { id: newTaskId(p.tasks), title, summary: [], species: null, objectiveIds: [], note: '', steps: [], done: false, createdAt: stamp(), updatedAt: stamp() }] }));
+    setNewTitle('');
+  };
+  const shown = hideDone ? tasks.tasks.filter((t) => !t.done) : tasks.tasks;
+  const hiddenCount = tasks.tasks.length - shown.length;
+  const toolbar = (
+    <div className={row}>
+      <TextField aria-label="Título de nova tarefa manual" placeholder="Nova tarefa (sessão personalizada)" value={newTitle} onChange={setNewTitle} styles={style({ flexGrow: 1, maxWidth: 420 })} />
+      <Button variant="secondary" isDisabled={!newTitle.trim()} onPress={addManual}>Adicionar tarefa</Button>
+      <Switch isSelected={hideDone} onChange={onHideDone}>Ocultar concluídas{hiddenCount ? ` (${hiddenCount})` : ''}</Switch>
+    </div>
+  );
+  if (!tasks.tasks.length) return <div className={col}>{toolbar}<p className={muted}>Sua lista está vazia. Crie uma tarefa acima ou adicione oportunidades pela aba “Oportunidades”. A ordem da lista é a sua prioridade.</p></div>;
   return (
+    <div className={col}>
+    {toolbar}
+    {!shown.length && <p className={muted}>Todas as tarefas estão concluídas e ocultas.</p>}
     <ol aria-label="Lista pessoal de tarefas prioritárias" className={style({ margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 8 })}>
-      {tasks.tasks.map((t, i) => {
+      {shown.map((t) => {
+        const i = tasks.tasks.indexOf(t);
         const done = t.steps.filter((s) => s.done).length;
         return (
           <li key={t.id}>
@@ -69,5 +90,6 @@ export function TaskList({ tasks, update }: { tasks: PlannerTasks; update: (f: (
         );
       })}
     </ol>
+    </div>
   );
 }

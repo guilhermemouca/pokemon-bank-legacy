@@ -188,3 +188,12 @@ describe('Seleção múltipla: List e HOME Challenges reutilizam edição em mas
     db.close();
   });
 });
+
+import { normalizePlannerPrefs as _np } from '../src/progress/planner-store';
+describe('Tarefa 017: preferências do planner', () => {
+  it('hideDone persiste e o padrão é falso', () => {
+    expect(_np({}).hideDone).toBe(false);
+    expect(_np({ hideDone: true }).hideDone).toBe(true);
+    expect(_np('lixo').hideDone).toBe(false);
+  });
+});

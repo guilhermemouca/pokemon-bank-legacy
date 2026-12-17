@@ -33,8 +33,10 @@ export interface PlannerPrefs {
   includeNotAssessed: boolean;
   sort: PlannerSort;
   group: PlannerGroup;
+  /** Oculta tarefas concluídas na lista pessoal. */
+  hideDone: boolean;
 }
-export const DEFAULT_PLANNER_PREFS: PlannerPrefs = { version: 1, modules: [...PLANNER_MODULES], includeNotAssessed: false, sort: 'urgency', group: 'urgency' };
+export const DEFAULT_PLANNER_PREFS: PlannerPrefs = { version: 1, modules: [...PLANNER_MODULES], includeNotAssessed: false, sort: 'urgency', group: 'urgency', hideDone: false };
 
 const SORTS = ['urgency', 'objectives', 'specimens', 'chance', 'steps', 'resources'];
 const GROUPS = ['game', 'location', 'species', 'objective', 'urgency'];
@@ -45,7 +47,7 @@ export function normalizePlannerPrefs(raw: unknown): PlannerPrefs {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const mods = Array.isArray(r.modules) ? PLANNER_MODULES.filter((m) => (r.modules as unknown[]).includes(m)) : [...PLANNER_MODULES];
   return {
-    version: 1, modules: mods, includeNotAssessed: r.includeNotAssessed === true,
+    version: 1, modules: mods, includeNotAssessed: r.includeNotAssessed === true, hideDone: r.hideDone === true,
     sort: SORTS.includes(r.sort as string) ? (r.sort as PlannerSort) : 'urgency', group: GROUPS.includes(r.group as string) ? (r.group as PlannerGroup) : 'urgency',
   };
 }

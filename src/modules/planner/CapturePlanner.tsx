@@ -355,7 +355,7 @@ export default function CapturePlanner() {
         <TabPanel id="list">
           <div className={col}>
             <p className={muted}>Sua lista pessoal de prioridades, com anotações e etapas. Fica salva neste navegador e entra nos backups. Marcar etapas aqui <strong>não</strong> altera os módulos.</p>
-            <TaskList tasks={tasks} update={updateTasks} />
+            <TaskList tasks={tasks} update={updateTasks} hideDone={prefs.hideDone} onHideDone={(v) => savePrefs({ ...prefs, hideDone: v })} />
           </div>
         </TabPanel>
       </Tabs>
