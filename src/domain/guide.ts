@@ -1,3 +1,4 @@
+import { OT_OUTCOME_RANK, otOutcomeOf, type OtOutcome } from './ot';
 import type { Cand } from '../data/origins-view';
 import { METHODS, methodById, methodsOfHops, type GuideCategory, type MethodDef } from '../catalog/acquisition-methods';
 import { acceptedGroups, groupOf, memberKey, type EquivalenceSettings } from './origin-equivalence';
@@ -37,6 +38,8 @@ export interface GuideEntry {
   /** `true`/`false` conforme o jogo de início conste nos jogos possuídos; `null` = nada informado. */
   owned: boolean | null;
   viaCustomEquivalence: boolean;
+  /** OT típico do método (regra geral; não presume o OT de exemplares existentes). */
+  ot: OtOutcome;
   best: Cand;
 }
 
@@ -96,7 +99,7 @@ export function buildGuide(cands: readonly Cand[], { desired, prefs, eq = prefs.
     byKey.set(key, {
       id: key, start: c.start, origin: c.origin, receivers: [c.origin], group: og, mark: groupOf(c.origin).mark, category: categoryOf(c, directness, historical), directness,
       steps: c.hops.length, hops: c.hops, methodIds, encounterMethods: c.methods, acquisition: c.acquisition, viaSpecies: c.viaSpecies, routeStatus: c.routeStatus,
-      availability: c.availability, bank: c.bank, historical, owned, viaCustomEquivalence: viaCustom, best: c,
+      availability: c.availability, bank: c.bank, historical, owned, viaCustomEquivalence: viaCustom, ot: otOutcomeOf(categoryOf(c, directness, historical)).outcome, best: c,
     });
   }
 
@@ -129,9 +132,10 @@ const DIRECT_ORDER: Record<Directness, number> = { direct: 0, indirect: 1 };
  * Ordenação estável por critério; empates desempatam pela ordem do motor (`rank`). `effort` só ordena quando há dado suficiente
  * (hoje: nenhuma estimativa objetiva existe, então cai em etapas) e NUNCA exibe uma estimativa arbitrária.
  */
-export function sortGuide(entries: readonly GuideEntry[], sort: GuideSort, opts: { chance?: ReadonlyMap<string, number | null>; prioritizeOwned?: boolean } = {}): GuideEntry[] {
+export function sortGuide(entries: readonly GuideEntry[], sort: GuideSort, opts: { chance?: ReadonlyMap<string, number | null>; prioritizeOwned?: boolean; preferOwnOt?: boolean } = {}): GuideEntry[] {
   const chance = (e: GuideEntry) => opts.chance?.get(e.id) ?? null;
   const cmp = (a: GuideEntry, b: GuideEntry): number => {
+    if (opts.preferOwnOt && a.ot !== b.ot) return OT_OUTCOME_RANK[a.ot] - OT_OUTCOME_RANK[b.ot];
     if (opts.prioritizeOwned && a.owned !== b.owned) return a.owned === true ? -1 : b.owned === true ? 1 : 0;
     switch (sort) {
       case 'chance': { const ca = chance(a), cb = chance(b); if (ca !== cb) return ca === null ? 1 : cb === null ? -1 : cb - ca; break; }

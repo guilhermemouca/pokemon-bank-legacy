@@ -27,6 +27,7 @@ import { buildGuide, sortGuide, type GuideEntry } from '../../domain/guide';
 import { MARKS } from '../../domain/origin-marks';
 import { GuideTab, type GuideScope } from './GuideTab';
 import { MarkChip } from './knowledge';
+import { SpecimenForm } from './SpecimenForm';
 import type { SpeciesDetail } from '../../importer/types';
 import type { GoalState } from '../../progress/schema';
 import { EvidenceBadge } from '../../ui/Evidence';
@@ -52,7 +53,7 @@ interface PanelProps { entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootst
  * sexo herdam esses dados sem verificação própria (dito no painel).
  */
 export default function DetailPanel({ entry, species, bootstrap, layout, onSelect, onLocate }: PanelProps) {
-  const { store, methodPrefs } = useApp();
+  const { store, methodPrefs, profiles } = useApp();
   const key = entry.key;
   const goal = useGoal(key);
   useProgressVersion();
@@ -82,7 +83,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
     const desired = ok ? chosenGroup : inherits ? load.options[0]?.origin : undefined;
     if (!desired) return { entries: [] as GuideEntry[], hidden: { byPrefs: 0, byGift: 0 }, desired };
     const g = buildGuide(load.cands, { desired, prefs: methodPrefs });
-    return { entries: sortGuide(g.entries, methodPrefs.sort, { prioritizeOwned: methodPrefs.prioritizeOwned }), hidden: g.hidden, desired };
+    return { entries: sortGuide(g.entries, methodPrefs.sort, { prioritizeOwned: methodPrefs.prioritizeOwned, preferOwnOt: methodPrefs.preferOwnOt }), hidden: g.hidden, desired };
   }, [load, scope, inherits, chosenGroup, methodPrefs]);
   const spriteIds = useMemo(() => new Set(bootstrap.sprites.defaultFront), [bootstrap.sprites]);
   const locs = layout.locations.get(key) ?? [];
@@ -222,10 +223,8 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
         <Picker label="Estado" selectedKey={state} onSelectionChange={(k) => changeState(k as GoalState)} items={GOAL_STATE_ORDER.map((s) => ({ id: s, name: STATE_LABEL[s] }))}>
           {(s) => <PickerItem id={s.id}>{s.name}</PickerItem>}
         </Picker>
-        {isObtainedState(state) && options.length > 0 && (
-          <Picker label="Jogo de origem efetivamente obtido" selectedKey={obtained ?? null} placeholder="Não declarado" onSelectionChange={(k) => apply(store.setObtainedOrigin(key, String(k)))} items={obtainedItems}>
-            {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
-          </Picker>
+        {isObtainedState(state) && (
+          <SpecimenForm goal={goal} desired={selected} profiles={profiles.profiles} eq={methodPrefs.equivalences} onChange={(d) => apply(store.setSpecimen(key, d))} />
         )}
         {ev?.verdict === 'different' && (
           <InlineAlert variant="notice"><Heading>Origem obtida difere da desejada</Heading><Content>O exemplar fica registrado como obtido ({obtained ? label(obtained) : ''}), mas o objetivo de origem ({selInfo?.label}) <strong>não</strong> está cumprido. Marca desejada: {MARKS[eo.desiredMark].name}; obtida: {eo.obtainedMark ? MARKS[eo.obtainedMark].name : '—'}.</Content></InlineAlert>

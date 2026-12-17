@@ -227,9 +227,10 @@ export function generateCandidates({ catalog }: GenerateOptions, view: ImportedV
     const gen = c.origin.startsWith('game:') && gameGen.has(c.origin) ? gameGen.get(c.origin)! : (v?.generationId ?? 99);
     const introRegion = view.generationRegion.get(sp.generationId);
     const regionMiss = v && introRegion !== undefined && v.regionIds.includes(introRegion) ? 0 : 1;
-    // Faixa: rota com regra verificada (0) → com regra não verificada (1) → sem regra conhecida (2) → bloqueada/impossível (3). Dentro da faixa: geração, região de introdução, jogo, saltos.
+    // Tier de rota: verificada (0) → não verificada (1) → sem regra (2) → bloqueada/impossível (3).
     const tier = c.routeStatus === 'blocked' || c.availability === 'impossible' ? 3 : c.routeStatus === 'gap' ? 2 : c.routeStatus === 'rule-unverified' ? 1 : 0;
-    return [tier, gen, regionMiss, v?.id ?? 1000, c.hops.length, c.start, c.origin, c.acquisition];
+    // D-025: a origem preferencial é HISTÓRICA (geração/região de introdução). Cobertura de regras de rota (tier) só desempata depois; apenas 'impossível/bloqueada' vai ao fim.
+    return [tier === 3 ? 1 : 0, gen, regionMiss, v?.id ?? 1000, tier, c.hops.length, c.start, c.origin, c.acquisition];
   };
   for (const sp of view.species) {
     const cands = finalFor(sp).map((c) => ({ ...c }));

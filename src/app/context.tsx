@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { ProgressDb } from '../progress/db';
 import type { ProgressStore } from '../progress/store';
 import type { MethodPrefs } from '../progress/method-prefs';
+import type { TrainerProfiles } from '../progress/trainer-profiles';
 
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type ViewPref = 'boxes' | 'grid' | 'list';
@@ -25,6 +26,8 @@ export interface AppCtx {
   /** Preferências globais de obtenção (D-023); persistidas em `settings` e incluídas nos backups. */
   methodPrefs: MethodPrefs;
   setMethodPrefs: (update: (p: MethodPrefs) => MethodPrefs) => void;
+  profiles: TrainerProfiles;
+  setProfiles: (update: (p: TrainerProfiles) => TrainerProfiles) => void;
 }
 export const AppContext = createContext<AppCtx | null>(null);
 export const useApp = () => {

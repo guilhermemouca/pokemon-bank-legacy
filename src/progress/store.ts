@@ -21,6 +21,10 @@ type Listener = () => void;
  * Objetivos da Origin Living Dex, por espécie. Memória é a fonte de leitura; toda alteração é validada
  * (`goalSchema`) e gravada em fila serial no IndexedDB. Sem IndexedDB, opera só em memória e avisa (`persistent`).
  */
+export interface SpecimenDeclaration {
+  obtainedOriginId?: string; obtainedMarkId?: string; obtainedDate?: string; obtainedNote?: string;
+  otKind?: 'own' | 'third-party' | 'event-fixed' | 'unknown'; otName?: string; otProfileId?: string; otAccepted?: boolean;
+}
 export class ProgressStore {
   private goals = new Map<string, Goal>();
   private all = new Set<Listener>();
@@ -101,7 +105,7 @@ export class ProgressStore {
   }
 
   private static isEmpty(g: Goal) {
-    return g.state === 'pending' && !g.desiredOriginId && !g.obtainedOriginId && !g.shiny;
+    return g.state === 'pending' && !g.desiredOriginId && !g.obtainedOriginId && !g.shiny && !g.obtainedDate && !g.obtainedNote && !g.obtainedMarkId && !g.otKind && !g.otName && !g.otAccepted;
   }
 
   /** Origem selecionada (desejada). `undefined` volta à origem preferencial. Não toca estado nem origem obtida (RF-OLD-10). */
@@ -115,7 +119,7 @@ export class ProgressStore {
     const cur = this.base(identifier);
     const obtains = next === 'obtained' || next === 'transferred' || next === 'registration_confirmed';
     const patch: Parameters<typeof transitionGoal>[3] = {};
-    if (obtains && !cur.obtainedOriginId && opts.defaultObtainedOrigin && opts.defaultObtainedOrigin !== 'unknown') patch.obtainedOriginId = opts.defaultObtainedOrigin;
+    if (obtains && !cur.obtainedOriginId && opts.defaultObtainedOrigin && opts.defaultObtainedOrigin !== 'unknown') { patch.obtainedOriginId = opts.defaultObtainedOrigin; patch.obtainedOriginSource = 'auto'; }
     if (next === 'transferred') {
       if (opts.transferRouteRuleIds?.length) patch.transferRouteRuleIds = opts.transferRouteRuleIds;
       if (opts.transferGameId) patch.transferGameId = opts.transferGameId;
@@ -131,8 +135,23 @@ export class ProgressStore {
   /** Origem efetivamente obtida, declarada pelo usuário (independente da selecionada). */
   setObtainedOrigin(identifier: string, origin: string | undefined): Result {
     const { obtainedOriginId: _o, ...rest } = this.base(identifier);
-    const g: Goal = { ...rest, ...(origin ? { obtainedOriginId: origin } : {}), updatedAt: this.now() };
+    const { obtainedOriginSource: _s, ...rest2 } = rest;
+    const g: Goal = { ...rest2, ...(origin ? { obtainedOriginId: origin, obtainedOriginSource: 'declared' as const } : {}), updatedAt: this.now() };
     return this.commit(identifier, ProgressStore.isEmpty(g) ? undefined : g);
+  }
+
+  /**
+   * Declaração pessoal do exemplar (origem, marca, data, OT). Campos `undefined`/'' removem o valor; os demais campos
+   * do objetivo (estado, origem desejada) não são tocados. Não exige rota de obtenção atual nem valida legalidade.
+   */
+  setSpecimen(identifier: string, d: SpecimenDeclaration): Result {
+    const cur = this.base(identifier);
+    const g: Record<string, unknown> = { ...cur };
+    const put = (k: string, v: unknown) => { if (v === undefined || v === '' || v === false) delete g[k]; else g[k] = v; };
+    if ('obtainedOriginId' in d) { put('obtainedOriginId', d.obtainedOriginId); put('obtainedOriginSource', d.obtainedOriginId ? 'declared' : undefined); }
+    for (const k of ['obtainedMarkId', 'obtainedDate', 'obtainedNote', 'otKind', 'otName', 'otProfileId', 'otAccepted'] as const) if (k in d) put(k, d[k]);
+    g.updatedAt = this.now();
+    return this.commit(identifier, ProgressStore.isEmpty(g as Goal) ? undefined : (g as Goal));
   }
 
   /** Recarrega após restauração de backup. */

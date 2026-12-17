@@ -10,7 +10,7 @@ export type TransitionResult = { ok: true; goal: Goal } | { ok: false; errors: s
  * Estado é por objetivo e muda só por ação explícita. Transições não precisam ser lineares.
  * `transferred` exige jogo/rota de transferência informados (DATA_SCHEMA §5).
  */
-export function transitionGoal(goal: Goal, next: GoalState, now: string, patch: Partial<Pick<Goal, 'transferGameId' | 'transferRouteRuleIds' | 'obtainedOriginId'>> = {}): TransitionResult {
+export function transitionGoal(goal: Goal, next: GoalState, now: string, patch: Partial<Pick<Goal, 'transferGameId' | 'transferRouteRuleIds' | 'obtainedOriginId' | 'obtainedOriginSource'>> = {}): TransitionResult {
   const merged: Goal = { ...goal, ...patch, state: next, updatedAt: now };
   const errors: string[] = [];
   if (next === 'transferred' && !merged.transferGameId && !(merged.transferRouteRuleIds?.length)) {

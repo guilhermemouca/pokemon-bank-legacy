@@ -72,7 +72,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
 
   const base = useMemo(() => (variety ? entries.filter((e) => e.acquisition === 'encounter' && info?.present.has(e.id)) : entries), [entries, variety, info]);
   const filtered = useMemo(() => base.filter((e) => (game === 'all' || e.start === game) && (cat === 'all' || e.category === cat)), [base, game, cat]);
-  const sorted = useMemo(() => sortGuide(filtered, sort, { chance: info?.chance, prioritizeOwned: prefs.prioritizeOwned }), [filtered, sort, info, prefs.prioritizeOwned]);
+  const sorted = useMemo(() => sortGuide(filtered, sort, { chance: info?.chance, prioritizeOwned: prefs.prioritizeOwned, preferOwnOt: prefs.preferOwnOt }), [filtered, sort, info, prefs.prioritizeOwned, prefs.preferOwnOt]);
   const byCat = useMemo(() => CATEGORY_ORDER.map((c) => [c, sorted.filter((e) => e.category === c)] as const).filter(([, l]) => l.length), [sorted]);
   const games = useMemo(() => [...new Set(base.map((e) => e.start))], [base]);
   const cats = useMemo(() => [...new Set(base.map((e) => e.category))], [base]);

@@ -79,3 +79,7 @@ Desenvolver e manter uma aplicação web pessoal, leve, acessível e responsiva 
 Responda em português brasileiro, de maneira objetiva. Preserve nomes oficiais em inglês de Pokémon, jogos, movimentos, habilidades e registros.
 
 Ao concluir uma tarefa, apresente alterações realizadas, validações, limitações e pendências, sem reproduzir desnecessariamente o código.
+
+## Fontes externas
+- Não faça consultas automatizadas à Bulbapedia (403 recorrente); não repita requisições bloqueadas nem contorne proteções contra bots.
+- Use dados já documentados e fontes estruturadas acessíveis (PokéAPI, PokéPC, Serebii, PKHeX como referência técnica, sem integrá-lo); verifique licenças; registre lacunas.

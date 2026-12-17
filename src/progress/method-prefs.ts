@@ -21,11 +21,13 @@ export interface MethodPrefs {
   showUnowned: boolean;
   onlyExecutable: boolean;
   prioritizeOwned: boolean;
+  /** Priorizar métodos compatíveis com OT próprio no guia (padrão: sim). */
+  preferOwnOt: boolean;
   equivalences: EquivalenceSettings;
   sort: GuideSort;
 }
 export const DEFAULT_METHOD_PREFS: MethodPrefs = {
-  version: 1, ownedGames: [], access: {}, enabled: {}, canTrade: true, showHistorical: false, showUnowned: true, onlyExecutable: false, prioritizeOwned: false,
+  version: 1, ownedGames: [], access: {}, enabled: {}, canTrade: true, showHistorical: false, showUnowned: true, onlyExecutable: false, prioritizeOwned: false, preferOwnOt: true,
   equivalences: NO_EQUIVALENCES, sort: 'direct',
 };
 
@@ -39,7 +41,7 @@ export function normalizeMethodPrefs(raw: unknown): MethodPrefs {
     version: 1,
     ownedGames: Array.isArray(r.ownedGames) ? r.ownedGames.filter((x): x is string => typeof x === 'string') : [],
     access: rec(r.access), enabled: rec(r.enabled),
-    canTrade: r.canTrade !== false, showHistorical: r.showHistorical === true, showUnowned: r.showUnowned !== false, onlyExecutable: r.onlyExecutable === true, prioritizeOwned: r.prioritizeOwned === true,
+    canTrade: r.canTrade !== false, showHistorical: r.showHistorical === true, showUnowned: r.showUnowned !== false, onlyExecutable: r.onlyExecutable === true, prioritizeOwned: r.prioritizeOwned === true, preferOwnOt: r.preferOwnOt !== false,
     equivalences: { enabled: Array.isArray(eq.enabled) ? eq.enabled.filter((x): x is string => typeof x === 'string') : [], includeGifts: eq.includeGifts === true },
     sort: SORTS.includes(r.sort as GuideSort) ? (r.sort as GuideSort) : 'direct',
   };

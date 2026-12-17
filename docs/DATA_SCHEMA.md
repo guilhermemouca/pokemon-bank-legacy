@@ -97,3 +97,6 @@ Camada separada do catálogo complementar, em `public/data/v1/` (gerada, reprodu
 - Um objetivo existe por chave única; aparecer em duas caixas (alias) não cria objetivo nem progresso extra. Progresso por espécie/forma/origem/preenchimento/cobertura é derivado dos objetivos, nunca armazenado duplicado.
 - O layout das caixas é derivado (não persistido): plano do usuário, não leitura do HOME. Preferências persistidas em `settings` (`pbl-progress`): modo, caixa, nº de caixas, filtros.
 - Shard `forms.json` (`{d, f:[[chave, pokemonId, 'm'|'b'|'o']]}` por espécie com formas + `genderDifferences`), gerado por `npm run data:build`.
+
+## Adendo (Tarefa 007-B): declaração de exemplar e perfis
+Goal ganha campos opcionais `obtainedOriginSource`, `obtainedMarkId`, `obtainedDate`, `obtainedNote`, `otKind`, `otName`, `otProfileId`, `otAccepted`. `settings['trainer-profiles']` = `{version:1, profiles:[{id,name,games[],trainerId?,notes?}]}`; `method-prefs.preferOwnOt`. Ver D-025.

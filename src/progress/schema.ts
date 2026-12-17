@@ -27,6 +27,19 @@ export const goalSchema = obj({
   /** Origem efetivamente obtida/registrada (declarada pelo usuário ou derivada do exemplar). */
   obtainedOriginId: opt(originRef),
   state: GOAL_STATES,
+  /** Como `obtainedOriginId` foi definida: 'auto' = preenchida pelo aplicativo ao marcar obtido; 'declared' = declarada pelo usuário. Ausente = dado legado (indistinguível, preservado). */
+  obtainedOriginSource: opt(lit('auto', 'declared')),
+  /** Origin Mark declarada do exemplar (id de MarkId); ausente = derivada da origem obtida. */
+  obtainedMarkId: opt(str()),
+  /** Data conhecida do exemplar (AAAA-MM-DD); declaração pessoal. */
+  obtainedDate: opt(str({ pattern: /^\d{4}-\d{2}-\d{2}$/ })),
+  /** Texto livre: método/evento (ex.: Mystery Gift). Declaração pessoal, não legalidade verificada. */
+  obtainedNote: opt(str()),
+  /** Original Trainer efetivo (nunca presumido). `otAccepted` = exceção aceita pelo usuário, sem alterar os metadados. */
+  otKind: opt(lit('own', 'third-party', 'event-fixed', 'unknown')),
+  otName: opt(str()),
+  otProfileId: opt(str()),
+  otAccepted: opt(bool()),
   /** Informado quando state = transferred. */
   transferGameId: opt(id('game')),
   transferRouteRuleIds: opt(arr(id('rule'))),
