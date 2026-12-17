@@ -14,6 +14,8 @@ import Close from '@react-spectrum/s2/icons/Close';
 import { useApp, type DexFilters } from '../../app/context';
 import { useMediaQuery } from '../../app/routes';
 import { useBootstrap, useLayout } from '../../app/useCatalog';
+import { useBoxLayout } from '../../app/useBoxLayout';
+import { PRESET_LABEL, fromLayout, presetData, type PresetId } from '../../domain/box-layouts';
 import { useProgressVersion } from '../../app/hooks';
 import { Loading } from '../../app/App';
 import { REGIONS } from '../../catalog/boxspec';
@@ -33,6 +35,7 @@ import { ListTable } from './ListTable';
 
 const SECTION_FIXED = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' });
 const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' });
+const BoxEditor = lazy(() => import('./BoxEditor'));
 const DetailPanel = lazy(() => import('./DetailPanel'));
 const ReviewPanel = lazy(() => import('./ReviewDialog'));
 const BulkBar = lazy(() => import('./BulkBar'));
@@ -48,7 +51,10 @@ export default function OriginLivingDex() {
   const [reviewOpen, setReviewOpen] = useState(false);
   useEffect(() => { let alive = true; loadPreferred().then((p) => alive && setPreferred(p), () => undefined); return () => { alive = false; }; }, []);
   const { data, error, retry } = useBootstrap();
-  const { layout, error: layoutError } = useLayout(data);
+  const { layout: baseLayout, error: layoutError } = useLayout(data);
+  const bl = useBoxLayout(baseLayout);
+  const layout = bl.layout;
+  const [editing, setEditing] = useState(false);
   const wide = useMediaQuery('(min-width: 1100px)');
   const narrow = useMediaQuery('(max-width: 767px)');
   const version = useProgressVersion();
@@ -199,10 +205,25 @@ export default function OriginLivingDex() {
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
           {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : `${flat.length} de ${ordered.length} entradas`}
         </span>
+        {view === 'boxes' && !editing && (
+          <>
+            <Picker aria-label="Layout das caixas" size="S" selectedKey={bl.setting.active} onSelectionChange={(k) => bl.setSetting({ ...bl.setting, active: String(k) as PresetId })} styles={style({ width: 250 })}>
+              {(['classic', 'optimized', 'national', 'custom'] as PresetId[]).map((id) => <PickerItem key={id} id={id} isDisabled={id === 'custom' && !bl.setting.custom}>{PRESET_LABEL[id]}</PickerItem>)}
+            </Picker>
+            <ActionButton size="S" isDisabled={!baseLayout} onPress={() => {
+              if (!baseLayout) return;
+              if (bl.setting.active !== 'custom' || !bl.setting.custom) {
+                const from = bl.setting.active === 'custom' ? 'classic' : bl.setting.active;
+                bl.setSetting({ ...bl.setting, active: 'custom', custom: { ...presetData(from, baseLayout), basedOn: from } });
+              }
+              setEditing(true);
+            }}>Editar caixas</ActionButton>
+          </>
+        )}
         <ActionButton size="S" onPress={() => setReviewOpen(true)}>{`Revisão de formas (${layout.review.excluded.length + layout.review.unknown.length})`}</ActionButton>
         <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView} de ${scope.length}`} styles={style({ width: 200, maxWidth: 'full' })} />
       </div>
-      {narrow ? (
+      {editing && view === 'boxes' ? null : narrow ? (
         <Disclosure styles={style({ marginX: 12 })}>
           <DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle>
           <DisclosurePanel>{searchBar}</DisclosurePanel>
@@ -214,7 +235,9 @@ export default function OriginLivingDex() {
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
         <section aria-label="Entradas" className={view === 'list' ? SECTION_FIXED : SECTION_SCROLL}>
           {view === 'boxes' ? (
-            <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={matches} selectedKey={selected} onSelect={select} results={results} query={deferred} focusRequest={focusRequest} />
+            editing && baseLayout && bl.setting.custom ? (
+              <Suspense fallback={<Loading />}><BoxEditor base={baseLayout} data={bl.setting.custom} sprites={data.sprites} spriteIds={spriteIds} onChange={(d) => bl.setSetting({ ...bl.setting, active: 'custom', custom: d })} onClose={() => setEditing(false)} /></Suspense>
+            ) : <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={matches} selectedKey={selected} onSelect={select} results={results} query={deferred} focusRequest={focusRequest} />
           ) : view === 'grid' ? (
             <GridView entries={flat} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
           ) : (
