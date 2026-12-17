@@ -5,7 +5,7 @@
     "url": "https://altissimo1.github.io/General/bank-exclusives.html",
     "publisher": "Altissimo",
     "kind": "community",
-    "consultedAt": "2026-12-16",
+    "consultedAt": "2026-12-17",
     "note": "Levantamento comunitário; publicação não equivale a validação individual das entradas."
   },
   {
@@ -111,6 +111,15 @@
     "note": "Citada na pesquisa inicial (S1); conteúdo não relido nesta tarefa."
   },
   {
+    "id": "src:nintendo-br-home-compat",
+    "title": "Nintendo Support (Américas, PT) — Quais jogos são compatíveis com o Pokémon HOME?",
+    "url": "https://pt-americas-support.nintendo.com/app/answers/detail/a_id/46070",
+    "publisher": "Nintendo",
+    "kind": "official",
+    "consultedAt": "2026-12-17",
+    "note": "Lista Scarlet, Violet, Legends: Arceus, BDSP, Sword, Shield e Let's Go; NÃO menciona Legends: Z-A. Avisa que pode haver restrições por Pokémon e que Pokémon só vão a jogos em que aparecem."
+  },
+  {
     "id": "src:nintendo-home-history",
     "title": "Nintendo — histórico de atualizações do HOME",
     "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/49104/p/1076",
@@ -127,6 +136,24 @@
     "kind": "official",
     "consultedAt": "2026-12-16",
     "note": "Lida na Tarefa 002 (data com fuso: 2027-02-25 19:00 PST)."
+  },
+  {
+    "id": "src:nintendo-us-sun-moon-bank",
+    "title": "Nintendo Support (EUA) — Pokémon Sun/Moon compatíveis com o Pokémon Bank?",
+    "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/17576",
+    "publisher": "Nintendo",
+    "kind": "official",
+    "consultedAt": "2026-12-17",
+    "note": "Compatibilidade geral (Bank ≥ 1.3). Não detalha restrições por espécie."
+  },
+  {
+    "id": "src:nintendo-us-usum-bank",
+    "title": "Nintendo Support (EUA) — Pokémon Ultra Sun/Ultra Moon compatíveis com o Pokémon Bank?",
+    "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/27912",
+    "publisher": "Nintendo",
+    "kind": "official",
+    "consultedAt": "2026-12-17",
+    "note": "Compatibilidade geral (Bank ≥ 1.4). Não detalha restrições por espécie."
   },
   {
     "id": "src:pokeapi",
@@ -198,7 +225,7 @@
     "url": "https://www.serebii.net/pokemonhome/challenges.shtml",
     "publisher": "Serebii",
     "kind": "community",
-    "consultedAt": "2026-12-16"
+    "consultedAt": "2026-12-17"
   },
   {
     "id": "src:smogon-transfer-guide",

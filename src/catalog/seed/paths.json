@@ -80,7 +80,7 @@
     "methodId": "method:greninja-battle-bond:sun-moon-demo",
     "hopRuleIds": [
       "rule:sun-moon-demo-to-sun",
-      "rule:sun-to-bank",
+      "rule:battle-bond-greninja-sun-to-bank",
       "rule:bank-to-home"
     ],
     "availability": {

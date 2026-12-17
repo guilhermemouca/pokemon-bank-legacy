@@ -40,6 +40,8 @@ export const goalSchema = obj({
   otName: opt(str()),
   otProfileId: opt(str()),
   otAccepted: opt(bool()),
+  /** HOME Challenges (Tarefa 008): nível confirmado (1..n) do desafio `subjectId`; ausente nos demais módulos. */
+  tier: opt(num({ int: true, min: 1 })),
   /** Informado quando state = transferred. */
   transferGameId: opt(id('game')),
   transferRouteRuleIds: opt(arr(id('rule'))),

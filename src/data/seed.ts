@@ -13,3 +13,4 @@ export const services = new Map<string, Service>(catalog.services.map((s) => [s.
 export const paths = new Map<string, ObtainPath>(catalog.paths.map((p) => [p.id, p]));
 export const rules = new Map<string, TransferRule>(allRules(catalog).map((r) => [r.id, r]));
 export const catalogVersion = catalog.manifest.catalogVersion;
+export const actions = new Map(catalog.actions.map((a) => [a.id, a]));

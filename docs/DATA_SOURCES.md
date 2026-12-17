@@ -61,3 +61,6 @@ S1 `nintendo-br-bank-eos` · S2 `pokemon-bank-eos-utc` · S3 `nintendo-home-hist
 
 ## 7. Fontes não acessadas na Tarefa 006
 Bulbapedia (Gender differences; Pokédex do HOME) retornou HTTP 403 a clientes automatizados: **nada foi verificado contra ela**. pokepc.net foi lido parcialmente; só os pontos citados em DECISIONS D-021 foram usados. A classificação de formas em `src/catalog/boxspec.ts` permanece curada e a revisar manualmente (armazenabilidade no HOME: hipótese).
+
+## Adendo (Tarefa 008)
+Consultadas em 2026-12-17: Nintendo a_id 17576, 27912, 46070 (oficiais; compatibilidade geral Bank/HOME), Serebii (HOME Challenges) e Altissimo (seção "HOME Achievements"). Bulbapedia não consultada. Termos de uso de Serebii/Altissimo não verificados: armazenado só o mínimo factual com atribuição.

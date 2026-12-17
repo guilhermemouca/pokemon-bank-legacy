@@ -36,9 +36,12 @@ describe('Regras generalizáveis entre gerações', () => {
     expect(byId.get('rule:bank-to-home')!.closesAt).toBe('2027-02-26T03:00:00Z');
     expect(rules.filter((r) => r.closesAt && r.id !== 'rule:bank-to-home')).toHaveLength(0);
   });
-  it('Gen VII → Bank e Scarlet/Violet/Legends → HOME permanecem não verificados (sem fonte)', () => {
-    expect(byId.get('rule:direct-gen7-to-bank:moon-bank')!.evidence.grade).toBe('unverified');
-    for (const g of ['scarlet', 'violet', 'legends-arceus', 'legends-za']) expect(byId.get(`rule:switch-other-to-home:${g}-home`)!.evidence.grade).toBe('unverified');
+  it('Gen VII → Bank e SV/PLA → HOME: compatibilidade geral oficial (Tarefa 008); Z-A e restrições seguem não verificados', () => {
+    for (const g of ['moon', 'ultra-sun', 'ultra-moon']) expect(byId.get(`rule:direct-gen7-to-bank:${g}-bank`)!.evidence.grade).toBe('official');
+    expect(byId.get('rule:sun-to-bank')!.evidence.grade).toBe('official');
+    for (const g of ['scarlet', 'violet', 'legends-arceus']) expect(byId.get(`rule:switch-sv-pla-to-home:${g}-home`)!.evidence.grade).toBe('official');
+    // Legends: Z-A não consta na lista oficial consultada
+    expect(byId.get('rule:switch-other-to-home:legends-za-home')!.evidence.grade).toBe('unverified');
     expect(byId.get('rule:switch-lets-go-sword-shield-to-home:sword-home')!.evidence.grade).toBe('documented');
   });
   it('nenhuma regra nova é "corroborated" com fonte única', () => {

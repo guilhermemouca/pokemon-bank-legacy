@@ -5,6 +5,7 @@ import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { openProgressDb, type ProgressDb } from '../progress/db';
 import { ProgressStore } from '../progress/store';
+import { ChallengeStore } from '../progress/challenge-store';
 import { EMPTY_PROFILES, TRAINER_PROFILES_KEY, normalizeProfiles, type TrainerProfiles } from '../progress/trainer-profiles';
 import { DEFAULT_METHOD_PREFS, METHOD_PREFS_KEY, normalizeMethodPrefs, type MethodPrefs } from '../progress/method-prefs';
 import { AppContext, DEFAULT_PREFS, type AppCtx, type Prefs } from './context';
@@ -13,10 +14,11 @@ import { Shell } from './Shell';
 
 const Overview = lazy(() => import('../modules/Overview'));
 const OriginLivingDex = lazy(() => import('../modules/origin-dex/OriginLivingDex'));
+const HomeChallenges = lazy(() => import('../modules/home-challenges/HomeChallenges'));
 const Settings = lazy(() => import('../modules/Settings'));
 const ComingSoon = lazy(() => import('../modules/ComingSoon'));
 
-interface Boot { db: ProgressDb | null; store: ProgressStore; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
+interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
 
 async function boot(): Promise<Boot> {
   let db: ProgressDb | null = null;
@@ -28,12 +30,14 @@ async function boot(): Promise<Boot> {
     dbProblem = e instanceof Error ? e.message : String(e);
   }
   const store = new ProgressStore(db);
+  const challenges = new ChallengeStore(db);
   let prefs = DEFAULT_PREFS;
   let methodPrefs = DEFAULT_METHOD_PREFS;
   let profiles = EMPTY_PROFILES;
   if (db) {
     try {
       await store.load();
+      await challenges.load();
       const saved = (await db.getSetting<Partial<Prefs>>('prefs')) ?? {};
       prefs = { ...DEFAULT_PREFS, ...saved, filters: { ...DEFAULT_PREFS.filters, ...(saved.filters ?? {}) } };
       methodPrefs = normalizeMethodPrefs(await db.getSetting<unknown>(METHOD_PREFS_KEY));
@@ -42,7 +46,7 @@ async function boot(): Promise<Boot> {
       dbProblem = `Falha ao ler o progresso salvo: ${e instanceof Error ? e.message : String(e)}`;
     }
   }
-  return { db, store, prefs, methodPrefs, profiles, dbProblem };
+  return { db, store, challenges, prefs, methodPrefs, profiles, dbProblem };
 }
 
 export function App() {
@@ -83,7 +87,7 @@ function Root({ boot: b }: { boot: Boot }) {
       return next;
     });
   }, [b.db]);
-  const ctx = useMemo<AppCtx>(() => ({ store: b.store, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles }), [b, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles]);
+  const ctx = useMemo<AppCtx>(() => ({ store: b.store, challenges: b.challenges, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles }), [b, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles]);
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
     const on = () => setHash(window.location.hash);
@@ -106,6 +110,7 @@ function Root({ boot: b }: { boot: Boot }) {
           <Suspense fallback={<Loading />}>
             {route.id === 'overview' ? <Overview />
               : route.id === 'origin-living-dex' ? <OriginLivingDex />
+              : route.id === 'home-challenges' ? <HomeChallenges />
               : route.id === 'settings' ? <Settings />
               : <ComingSoon route={ROUTES.find((r) => r.id === route.id)!} />}
           </Suspense>

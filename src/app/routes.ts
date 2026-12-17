@@ -8,7 +8,7 @@ export interface RouteDef { id: RouteId; path: string; title: string; implemente
 export const ROUTES: RouteDef[] = [
   { id: 'overview', path: '/', title: 'Visão geral', implemented: true },
   { id: 'origin-living-dex', path: '/origin-living-dex', title: 'Origin Living Dex', implemented: true },
-  { id: 'home-challenges', path: '/home-challenges', title: 'HOME Challenges', implemented: false },
+  { id: 'home-challenges', path: '/home-challenges', title: 'HOME Challenges', implemented: true },
   { id: 'move-dex', path: '/move-dex', title: 'Move Dex', implemented: false },
   { id: 'ability-dex', path: '/ability-dex', title: 'Ability Dex', implemented: false },
   { id: 'special-pokemon', path: '/special-pokemon', title: 'Special Pokémon', implemented: false },

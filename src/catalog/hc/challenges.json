@@ -1,0 +1,3461 @@
+{
+ "manifest": {
+  "schemaVersion": 1,
+  "catalogVersion": "hc-0.1.0",
+  "consultedAt": "2026-12-17",
+  "coverageNote": "Primeira versão: prioriza desafios dependentes de jogos antigos, do Bank e do Poké Transporter. Não catalogados (fora da prioridade): depósitos por natureza, Poké Ball, tipo, marcas/Ribbons, trocas, Pokédex regionais modernas e demais coleções."
+ },
+ "challenges": [
+  {
+   "id": "challenge:alola-100-species",
+   "label": "100 espécies que vivem em Alola",
+   "taskText": "Register 100 different species of Pokémon that live in the Alola Region",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "100 espécies da Alola; lista exata e origem exigida não verificadas."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "challenge:alola-cosmog-line",
+   "label": "Cosmog, Cosmoem, Solgaleo e Lunala (Alola)",
+   "taskText": "Register Cosmog, Cosmoem, Solgaleo and Lunala from the Alola Region",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:cosmog",
+      "originGameIds": [
+       "game:sun",
+       "game:moon",
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:cosmoem",
+      "originGameIds": [
+       "game:sun",
+       "game:moon",
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:solgaleo",
+      "originGameIds": [
+       "game:sun",
+       "game:moon",
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:lunala",
+      "originGameIds": [
+       "game:sun",
+       "game:moon",
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "\"Alola\" interpretado como Sun/Moon/Ultra Sun/Ultra Moon (Altissimo)."
+  },
+  {
+   "id": "challenge:alola-legends",
+   "label": "Solgaleo, Lunala e Necrozma (Alola)",
+   "taskText": "Register Solgaleo, Lunala and Necrozma from the Alola Region",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:solgaleo",
+      "originGameIds": [
+       "game:sun",
+       "game:moon",
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:lunala",
+      "originGameIds": [
+       "game:sun",
+       "game:moon",
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:necrozma",
+      "originGameIds": [
+       "game:sun",
+       "game:moon",
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:b2w2-reshiram-kyurem",
+   "label": "Reshiram e Kyurem de B2W2",
+   "taskText": "Register Reshiram and Kyurem from Pokémon Black 2 or Pokémon White 2",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:reshiram",
+      "originGameIds": [
+       "game:black-2",
+       "game:white-2"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:kyurem",
+      "originGameIds": [
+       "game:black-2",
+       "game:white-2"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:b2w2-zekrom-kyurem",
+   "label": "Zekrom e Kyurem de B2W2",
+   "taskText": "Register Zekrom and Kyurem from Pokémon Black 2 or Pokémon White 2",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:zekrom",
+      "originGameIds": [
+       "game:black-2",
+       "game:white-2"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:kyurem",
+      "originGameIds": [
+       "game:black-2",
+       "game:white-2"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:bdsp-dialga",
+   "label": "Dialga de BDSP",
+   "taskText": "Register Dialga from Pokémon Brilliant Diamond or Shining Pearl",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:dialga",
+    "originGameIds": [
+     "game:brilliant-diamond",
+     "game:shining-pearl"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "challenge:bdsp-line-staraptor",
+   "label": "Staraptor, Bidoof e Bibarel (BDSP)",
+   "taskText": "Register Staraptor, Bidoof and Bibarel from Pokémon Brilliant Diamond or Shining Pearl",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:staraptor",
+      "originGameIds": [
+       "game:brilliant-diamond",
+       "game:shining-pearl"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:bidoof",
+      "originGameIds": [
+       "game:brilliant-diamond",
+       "game:shining-pearl"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:bibarel",
+      "originGameIds": [
+       "game:brilliant-diamond",
+       "game:shining-pearl"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "challenge:bdsp-palkia",
+   "label": "Palkia de BDSP",
+   "taskText": "Register Palkia from Pokémon Brilliant Diamond or Shining Pearl",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:palkia",
+    "originGameIds": [
+     "game:brilliant-diamond",
+     "game:shining-pearl"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "challenge:bdsp-sinnoh-starters",
+   "label": "Iniciais de Sinnoh (BDSP)",
+   "taskText": "Register Torterra, Infernape and Empoleon from Pokémon Brilliant Diamond or Shining Pearl",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:torterra",
+      "originGameIds": [
+       "game:brilliant-diamond",
+       "game:shining-pearl"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:infernape",
+      "originGameIds": [
+       "game:brilliant-diamond",
+       "game:shining-pearl"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:empoleon",
+      "originGameIds": [
+       "game:brilliant-diamond",
+       "game:shining-pearl"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "challenge:bdsp-to-pla",
+   "label": "Mover de BDSP para Legends: Arceus",
+   "taskText": "Move Pokémon from Pokémon Brilliant Diamond or Shining Pearl to Pokémon Legends: Arceus!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "others",
+   "category": "transfer-action",
+   "requirement": {
+    "kind": "unverified",
+    "text": "Transferir Pokémon de BDSP para PLA via HOME."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "challenge:bw-reshiram",
+   "label": "Reshiram de Black/White",
+   "taskText": "Register Reshiram from Pokémon Black or Pokémon White",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:reshiram",
+    "originGameIds": [
+     "game:black",
+     "game:white"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:bw-zekrom",
+   "label": "Zekrom de Black/White",
+   "taskText": "Register Zekrom from Pokémon Black or Pokémon White",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:zekrom",
+    "originGameIds": [
+     "game:black",
+     "game:white"
+    ]
+   },
+   "status": {
+    "missing": true,
+    "note": "Consta em Altissimo; ausente da lista da Serebii consultada — status no app não verificado."
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:deposit-pokemon",
+   "label": "Depositar Pokémon",
+   "taskText": "Deposit Pokémon",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "Depositar Pokémon (total acumulado) — níveis 30/100/300."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [
+    {
+     "tier": 1,
+     "target": 30
+    },
+    {
+     "tier": 2,
+     "target": 100
+    },
+    {
+     "tier": 3,
+     "target": 300
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "challenge:deposit-shiny",
+   "label": "Depositar Pokémon Shiny",
+   "taskText": "Deposit Shiny Pokémon",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "Depositar Pokémon Shiny — níveis 1/5/10."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [
+    {
+     "tier": 1,
+     "target": 1
+    },
+    {
+     "tier": 2,
+     "target": 5
+    },
+    {
+     "tier": 3,
+     "target": 10
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Altissimo trata das entradas Shiny do HOME via Bank (seção separada, não importada)."
+  },
+  {
+   "id": "challenge:diancie-xy",
+   "label": "Diancie de X/Y",
+   "taskText": "Register Diancie from Pokémon X or Pokémon Y!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "legacy",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:diancie",
+    "originGameIds": [
+     "game:x",
+     "game:y"
+    ]
+   },
+   "status": {
+    "value": "legacy",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Listado como legacy: removido da lista do app se não concluído, mas segue concluível ao cumprir a tarefa (Serebii)."
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "Altissimo indica \"event only\" (Diancie de evento)."
+  },
+  {
+   "id": "challenge:dppt-dialga",
+   "label": "Dialga de DPPt",
+   "taskText": "Register Dialga from Pokémon Diamond, Pearl, or Platinum",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:dialga",
+    "originGameIds": [
+     "game:diamond",
+     "game:pearl",
+     "game:platinum"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:dppt-giratina",
+   "label": "Giratina de DPPt",
+   "taskText": "Register Giratina from Pokémon Diamond, Pearl, or Platinum",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:giratina",
+    "originGameIds": [
+     "game:diamond",
+     "game:pearl",
+     "game:platinum"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:dppt-palkia",
+   "label": "Palkia de DPPt",
+   "taskText": "Register Palkia from Pokémon Diamond, Pearl, or Platinum",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:palkia",
+    "originGameIds": [
+     "game:diamond",
+     "game:pearl",
+     "game:platinum"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:dppt-starters",
+   "label": "Iniciais de Sinnoh (DPPt)",
+   "taskText": "Register Turtwig, Chimchar and Piplup from Pokémon Diamond, Pearl, or Platinum",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:turtwig",
+      "originGameIds": [
+       "game:diamond",
+       "game:pearl",
+       "game:platinum"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:chimchar",
+      "originGameIds": [
+       "game:diamond",
+       "game:pearl",
+       "game:platinum"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:piplup",
+      "originGameIds": [
+       "game:diamond",
+       "game:pearl",
+       "game:platinum"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:dppt-trio",
+   "label": "Dialga, Palkia e Giratina (DPPt)",
+   "taskText": "Register Dialga, Palkia and Giratina from Pokémon Diamond, Pearl, or Platinum",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:dialga",
+      "originGameIds": [
+       "game:diamond",
+       "game:pearl",
+       "game:platinum"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:palkia",
+      "originGameIds": [
+       "game:diamond",
+       "game:pearl",
+       "game:platinum"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:giratina",
+      "originGameIds": [
+       "game:diamond",
+       "game:pearl",
+       "game:platinum"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:eevee-evolutions",
+   "label": "Eevee e suas 8 evoluções",
+   "taskText": "Register Eevee and its 8 Evolutions",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:eevee"
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:vaporeon"
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:jolteon"
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:flareon"
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:espeon"
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:umbreon"
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:leafeon"
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:glaceon"
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:sylveon"
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "inferred",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Conjunto de espécies deduzido das evoluções de Eevee; requisitos de origem não indicados pela fonte."
+   },
+   "note": "Conjunto de espécies deduzido das evoluções de Eevee; requisitos de origem não indicados pela fonte."
+  },
+  {
+   "id": "challenge:eevee-transporter",
+   "label": "Eevee trazido pelo Poké Transporter",
+   "taskText": "Register Eevee brought over using Poké Transporter!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "legacy",
+   "category": "transporter-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:eevee",
+    "viaServiceId": "service:poke-transporter"
+   },
+   "status": {
+    "value": "legacy",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Listado como legacy: removido da lista do app se não concluído, mas segue concluível ao cumprir a tarefa (Serebii)."
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "A origem exigida (jogo) não é especificada pela fonte; só a rota. Relação com `challenge:wip:eevee-litwick-transporter` (rótulo de trabalho anterior, mantido no seed)."
+  },
+  {
+   "id": "challenge:frlg-charizard",
+   "label": "Charizard de FireRed/LeafGreen",
+   "taskText": "Register Charizard from Pokémon FireRed & LeafGreen",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:charizard",
+    "originGameIds": [
+     "game:firered",
+     "game:leafgreen"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "unverified",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "note": "Idem Venusaur de FRLG."
+   }
+  },
+  {
+   "id": "challenge:frlg-switch-bugs-pikachu",
+   "label": "Depositar Caterpie, Weedle, Metapod, Kakuna, Pikachu (FRLG Switch)",
+   "taskText": "Deposit Caterpie, Weedle, Metapod, Kakuna and Pikachu from Pokémon FireRed or LeafGreen for Nintendo Switch",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "deposit-origin",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:caterpie",
+      "originGameIds": [
+       "game:firered-switch",
+       "game:leafgreen-switch"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:weedle",
+      "originGameIds": [
+       "game:firered-switch",
+       "game:leafgreen-switch"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:metapod",
+      "originGameIds": [
+       "game:firered-switch",
+       "game:leafgreen-switch"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:kakuna",
+      "originGameIds": [
+       "game:firered-switch",
+       "game:leafgreen-switch"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:pikachu",
+      "originGameIds": [
+       "game:firered-switch",
+       "game:leafgreen-switch"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Ação de depositar no HOME; modelada como registro por origem (não há folha de depósito no modelo). Confirmação manual."
+  },
+  {
+   "id": "challenge:frlg-switch-chansey-tauros",
+   "label": "Depositar Chansey, Tauros (FRLG Switch)",
+   "taskText": "Deposit Chansey and Tauros from Pokémon FireRed or LeafGreen for Nintendo Switch",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "deposit-origin",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:chansey",
+      "originGameIds": [
+       "game:firered-switch",
+       "game:leafgreen-switch"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:tauros",
+      "originGameIds": [
+       "game:firered-switch",
+       "game:leafgreen-switch"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Ação de depositar no HOME; modelada como registro por origem (não há folha de depósito no modelo). Confirmação manual."
+  },
+  {
+   "id": "challenge:frlg-switch-kanto-dex",
+   "label": "Pokédex de Kanto (FRLG Switch)",
+   "taskText": "Fill in your Kanto region Pokédex (GBA) in Pokémon FireRed or LeafGreen for Nintendo Switch",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "dex-completion",
+   "requirement": {
+    "kind": "unverified",
+    "text": "Completar a Pokédex de Kanto (GBA) no jogo; depende do jogo, não do HOME."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "challenge:frlg-switch-lapras",
+   "label": "Depositar Lapras (FRLG Switch)",
+   "taskText": "Deposit Lapras from Pokémon FireRed or LeafGreen for Nintendo Switch",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "deposit-origin",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:lapras",
+      "originGameIds": [
+       "game:firered-switch",
+       "game:leafgreen-switch"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Ação de depositar no HOME; modelada como registro por origem (não há folha de depósito no modelo). Confirmação manual."
+  },
+  {
+   "id": "challenge:frlg-switch-porygon",
+   "label": "Depositar Porygon (FRLG Switch)",
+   "taskText": "Deposit Porygon from Pokémon FireRed or LeafGreen for Nintendo Switch",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "deposit-origin",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:porygon",
+      "originGameIds": [
+       "game:firered-switch",
+       "game:leafgreen-switch"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Ação de depositar no HOME; modelada como registro por origem (não há folha de depósito no modelo). Confirmação manual."
+  },
+  {
+   "id": "challenge:frlg-venusaur",
+   "label": "Venusaur de FireRed/LeafGreen",
+   "taskText": "Register Venusaur from Pokémon FireRed & LeafGreen",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:venusaur",
+    "originGameIds": [
+     "game:firered",
+     "game:leafgreen"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "unverified",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "note": "O texto não distingue GBA e relançamento Switch (outros desafios citam \"for Nintendo Switch\" explicitamente); interpretado como GBA, não verificado."
+   }
+  },
+  {
+   "id": "challenge:furfrou-10",
+   "label": "10 formas de Furfrou",
+   "taskText": "Register 10 forms of Furfrou",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "10 formas de Furfrou (contagem de formas/padrões); itens individuais e origem exigida não verificados."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Dependência do Bank não verificada; formas dependem da obtenção em cada jogo.",
+   "linkSubjectIds": [
+    "species:furfrou"
+   ]
+  },
+  {
+   "id": "challenge:hgss-ho-oh",
+   "label": "Ho-Oh de HeartGold/SoulSilver",
+   "taskText": "Register Ho-Oh from Pokémon HeartGold or Pokémon SoulSilver",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:ho-oh",
+    "originGameIds": [
+     "game:heartgold",
+     "game:soulsilver"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:hgss-lugia",
+   "label": "Lugia de HeartGold/SoulSilver",
+   "taskText": "Register Lugia from Pokémon HeartGold or Pokémon SoulSilver",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:lugia",
+    "originGameIds": [
+     "game:heartgold",
+     "game:soulsilver"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:johto-vc-ho-oh",
+   "label": "Ho-Oh de Johto (VC)",
+   "taskText": "Register Ho-Oh from the good ol' Johto Region",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:ho-oh",
+    "originGameIds": [
+     "game:gold-vc",
+     "game:silver-vc",
+     "game:crystal-vc"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "\"Good ol' Johto Region\" interpretado como G/S/C Virtual Console (Altissimo)."
+  },
+  {
+   "id": "challenge:johto-vc-lugia",
+   "label": "Lugia de Johto (VC)",
+   "taskText": "Register Lugia from the good ol' Johto Region",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:lugia",
+    "originGameIds": [
+     "game:gold-vc",
+     "game:silver-vc",
+     "game:crystal-vc"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "\"Good ol' Johto Region\" interpretado como G/S/C Virtual Console (Altissimo)."
+  },
+  {
+   "id": "challenge:johto-vc-suicune",
+   "label": "Suicune de Johto (VC)",
+   "taskText": "Register Suicune from the good ol' Johto Region",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:suicune",
+    "originGameIds": [
+     "game:gold-vc",
+     "game:silver-vc",
+     "game:crystal-vc"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "\"Good ol' Johto Region\" interpretado como G/S/C Virtual Console (Altissimo)."
+  },
+  {
+   "id": "challenge:kanto-vc-blastoise",
+   "label": "Blastoise de Kanto (VC)",
+   "taskText": "Register Blastoise from the good ol' Kanto Region!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:blastoise",
+    "originGameIds": [
+     "game:red-vc",
+     "game:blue-vc",
+     "game:yellow-vc"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "\"Good ol' Kanto Region\" interpretado como R/B/Y Virtual Console (Altissimo: seção VC Red/Green/Blue/Yellow). Green (Japão) VC não consta do catálogo de jogos."
+  },
+  {
+   "id": "challenge:kanto-vc-charizard",
+   "label": "Charizard de Kanto (VC)",
+   "taskText": "Register Charizard from the good ol' Kanto Region!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:charizard",
+    "originGameIds": [
+     "game:red-vc",
+     "game:blue-vc",
+     "game:yellow-vc"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "\"Good ol' Kanto Region\" interpretado como R/B/Y Virtual Console (Altissimo: seção VC Red/Green/Blue/Yellow). Green (Japão) VC não consta do catálogo de jogos."
+  },
+  {
+   "id": "challenge:kanto-vc-pikachu",
+   "label": "Pikachu de Kanto (VC)",
+   "taskText": "Register Pikachu from the good ol' Kanto Region!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:pikachu",
+    "originGameIds": [
+     "game:red-vc",
+     "game:blue-vc",
+     "game:yellow-vc"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "\"Good ol' Kanto Region\" interpretado como R/B/Y Virtual Console (Altissimo: seção VC Red/Green/Blue/Yellow). Green (Japão) VC não consta do catálogo de jogos."
+  },
+  {
+   "id": "challenge:kanto-vc-venusaur",
+   "label": "Venusaur de Kanto (VC)",
+   "taskText": "Register Venusaur from the good ol' Kanto Region!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:venusaur",
+    "originGameIds": [
+     "game:red-vc",
+     "game:blue-vc",
+     "game:yellow-vc"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "\"Good ol' Kanto Region\" interpretado como R/B/Y Virtual Console (Altissimo: seção VC Red/Green/Blue/Yellow). Green (Japão) VC não consta do catálogo de jogos."
+  },
+  {
+   "id": "challenge:litwick-transporter",
+   "label": "Litwick trazido pelo Poké Transporter",
+   "taskText": "Register Litwick brought over using Poké Transporter!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "legacy",
+   "category": "transporter-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:litwick",
+    "viaServiceId": "service:poke-transporter"
+   },
+   "status": {
+    "value": "legacy",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Listado como legacy: removido da lista do app se não concluído, mas segue concluível ao cumprir a tarefa (Serebii)."
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "Idem Eevee."
+  },
+  {
+   "id": "challenge:meloetta",
+   "label": "Meloetta",
+   "taskText": "Register Meloetta",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "unverified",
+    "text": "Requisito exato (formas?) não detalhado pela fonte."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "linkSubjectIds": [
+    "species:meloetta"
+   ]
+  },
+  {
+   "id": "challenge:minior-7",
+   "label": "7 cores de Minior",
+   "taskText": "Register 7 colors of Minior",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "7 cores de Minior (contagem de formas/padrões); itens individuais e origem exigida não verificados."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Dependência do Bank não verificada; formas dependem da obtenção em cada jogo.",
+   "linkSubjectIds": [
+    "species:minior"
+   ]
+  },
+  {
+   "id": "challenge:move-from-bank",
+   "label": "Mover Pokémon do Pokémon Bank",
+   "taskText": "Move Pokémon from Pokémon Bank!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "legacy",
+   "category": "bank-action",
+   "requirement": {
+    "kind": "action",
+    "actionId": "action:bank-to-home-transfer"
+   },
+   "status": {
+    "value": "legacy",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Listado como legacy: removido da lista do app se não concluído, mas segue concluível ao cumprir a tarefa (Serebii)."
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "direct-bank-action",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: única conquista permanentemente perdível."
+    }
+   },
+   "note": "Exige a ação direta no Bank; encerra com o serviço (2027-02-26T03:00:00Z, prazo oficial já catalogado)."
+  },
+  {
+   "id": "challenge:oras-groudon",
+   "label": "Groudon de ORAS",
+   "taskText": "Register Groudon from Pokémon Omega Ruby or Pokémon Alpha Sapphire",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:groudon",
+    "originGameIds": [
+     "game:omega-ruby",
+     "game:alpha-sapphire"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:oras-groudon-kyogre",
+   "label": "Groudon e Kyogre (ORAS)",
+   "taskText": "Register Groudon and Kyogre from Pokémon Omega Ruby or Alpha Sapphire",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:groudon",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:kyogre",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:oras-hoenn-starters",
+   "label": "Iniciais de Hoenn (ORAS)",
+   "taskText": "Register Treecko, Torchic and Mudkip from Pokémon Omega Ruby or Alpha Sapphire",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:treecko",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:torchic",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:mudkip",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:oras-kyogre",
+   "label": "Kyogre de ORAS",
+   "taskText": "Register Kyogre from Pokémon Omega Ruby or Pokémon Alpha Sapphire",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:kyogre",
+    "originGameIds": [
+     "game:omega-ruby",
+     "game:alpha-sapphire"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:oras-mudkip-line",
+   "label": "Linha de Mudkip (ORAS)",
+   "taskText": "Register Mudkip, Marshtomp and Swampert from Pokémon Omega Ruby or Alpha Sapphire",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:mudkip",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:marshtomp",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:swampert",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:oras-rayquaza",
+   "label": "Rayquaza de ORAS",
+   "taskText": "Register Rayquaza from Pokémon Omega Ruby or Pokémon Alpha Sapphire",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:rayquaza",
+    "originGameIds": [
+     "game:omega-ruby",
+     "game:alpha-sapphire"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:oras-torchic-line",
+   "label": "Linha de Torchic (ORAS)",
+   "taskText": "Register Torchic, Combusken and Blaziken from Pokémon Omega Ruby or Alpha Sapphire",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:torchic",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:combusken",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:blaziken",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:oras-treecko-line",
+   "label": "Linha de Treecko (ORAS)",
+   "taskText": "Register Treecko, Grovyle and Sceptile from Pokémon Omega Ruby or Alpha Sapphire",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:treecko",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:grovyle",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:sceptile",
+      "originGameIds": [
+       "game:omega-ruby",
+       "game:alpha-sapphire"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:oricorio-4",
+   "label": "4 formas de Oricorio",
+   "taskText": "Register 4 forms of Oricorio",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "4 formas de Oricorio (contagem de formas/padrões); itens individuais e origem exigida não verificados."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Dependência do Bank não verificada; formas dependem da obtenção em cada jogo.",
+   "linkSubjectIds": [
+    "species:oricorio"
+   ]
+  },
+  {
+   "id": "challenge:pla-to-bdsp",
+   "label": "Mover de Legends: Arceus para BDSP",
+   "taskText": "Move Pokémon from Pokémon Legends: Arceus to Pokémon Brilliant Diamond or Shining Pearl!",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "others",
+   "category": "transfer-action",
+   "requirement": {
+    "kind": "unverified",
+    "text": "Transferir Pokémon de PLA para BDSP via HOME."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "challenge:pulverizing-snorlax",
+   "label": "Pulverizing Snorlax",
+   "taskText": "Register Pulverizing Snorlax",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "legacy",
+   "category": "other",
+   "requirement": {
+    "kind": "unverified",
+    "text": "Requisito não detalhado pela fonte (Snorlax \"Pulverizing\"); não verificado."
+   },
+   "status": {
+    "value": "legacy",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Listado como legacy: removido da lista do app se não concluído, mas segue concluível ao cumprir a tarefa (Serebii)."
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "Altissimo indica \"event only\". Requisito exato e dependência do Bank não verificados.",
+   "linkSubjectIds": [
+    "species:snorlax"
+   ]
+  },
+  {
+   "id": "challenge:register-alcremie",
+   "label": "Formas de Alcremie",
+   "taskText": "Register Alcremie's Forms",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "Registrar formas de Alcremie — níveis 1/3/9."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [
+    {
+     "tier": 1,
+     "target": 1
+    },
+    {
+     "tier": 2,
+     "target": 3
+    },
+    {
+     "tier": 3,
+     "target": 9
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "linkSubjectIds": [
+    "species:alcremie"
+   ]
+  },
+  {
+   "id": "challenge:rotom-6",
+   "label": "6 formas de Rotom",
+   "taskText": "Register 6 forms of Rotom",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "6 formas de Rotom (contagem de formas/padrões); itens individuais e origem exigida não verificados."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Dependência do Bank não verificada; formas dependem da obtenção em cada jogo.",
+   "linkSubjectIds": [
+    "species:rotom"
+   ]
+  },
+  {
+   "id": "challenge:rse-groudon",
+   "label": "Groudon de Ruby/Sapphire/Emerald",
+   "taskText": "Register Groudon from Pokémon Ruby, Pokémon Sapphire, or Pokémon Emerald",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:groudon",
+    "originGameIds": [
+     "game:ruby",
+     "game:sapphire",
+     "game:emerald"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "Altissimo: pode voltar a ser obtível caso RSE sejam relançados no Switch com HOME."
+  },
+  {
+   "id": "challenge:rse-kyogre",
+   "label": "Kyogre de Ruby/Sapphire/Emerald",
+   "taskText": "Register Kyogre from Pokémon Ruby, Pokémon Sapphire, or Pokémon Emerald",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:kyogre",
+    "originGameIds": [
+     "game:ruby",
+     "game:sapphire",
+     "game:emerald"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "Altissimo: pode voltar a ser obtível caso RSE sejam relançados no Switch com HOME."
+  },
+  {
+   "id": "challenge:rse-rayquaza",
+   "label": "Rayquaza de Ruby/Sapphire/Emerald",
+   "taskText": "Register Rayquaza from Pokémon Ruby, Pokémon Sapphire, or Pokémon Emerald",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:rayquaza",
+    "originGameIds": [
+     "game:ruby",
+     "game:sapphire",
+     "game:emerald"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   },
+   "note": "Altissimo: pode voltar a ser obtível caso RSE sejam relançados no Switch com HOME."
+  },
+  {
+   "id": "challenge:shaymin",
+   "label": "Shaymin",
+   "taskText": "Register Shaymin",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "unverified",
+    "text": "Requisito exato (formas?) não detalhado pela fonte."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "linkSubjectIds": [
+    "species:shaymin"
+   ]
+  },
+  {
+   "id": "challenge:sm-lunala",
+   "label": "Lunala de Sun/Moon",
+   "taskText": "Register Lunala from Pokémon Sun or Pokémon Moon",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:lunala",
+    "originGameIds": [
+     "game:sun",
+     "game:moon"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:sm-solgaleo",
+   "label": "Solgaleo de Sun/Moon",
+   "taskText": "Register Solgaleo from Pokémon Sun or Pokémon Moon",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:solgaleo",
+    "originGameIds": [
+     "game:sun",
+     "game:moon"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:unown-28",
+   "label": "28 padrões de Unown",
+   "taskText": "Register 28 patterns of Unown",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "28 padrões de Unown (contagem de formas/padrões); itens individuais e origem exigida não verificados."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Dependência do Bank não verificada; formas dependem da obtenção em cada jogo.",
+   "linkSubjectIds": [
+    "species:unown"
+   ]
+  },
+  {
+   "id": "challenge:usum-lunala-necrozma",
+   "label": "Lunala e Necrozma de Ultra Sun/Moon",
+   "taskText": "Register Lunala and Necrozma from Pokémon Ultra Sun or Pokémon Ultra Moon",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:lunala",
+      "originGameIds": [
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:necrozma",
+      "originGameIds": [
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:usum-solgaleo-necrozma",
+   "label": "Solgaleo e Necrozma de Ultra Sun/Moon",
+   "taskText": "Register Solgaleo and Necrozma from Pokémon Ultra Sun or Pokémon Ultra Moon",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-set",
+   "requirement": {
+    "kind": "all",
+    "items": [
+     {
+      "kind": "registered",
+      "subjectId": "species:solgaleo",
+      "originGameIds": [
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     },
+     {
+      "kind": "registered",
+      "subjectId": "species:necrozma",
+      "originGameIds": [
+       "game:ultra-sun",
+       "game:ultra-moon"
+      ]
+     }
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:vivillon-18",
+   "label": "18 padrões de Vivillon",
+   "taskText": "Register 18 patterns of Vivillon",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "collection-count",
+   "requirement": {
+    "kind": "unverified",
+    "text": "18 padrões de Vivillon (contagem de formas/padrões); itens individuais e origem exigida não verificados."
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:serebii-home-challenges"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "note": "Dependência do Bank não verificada; formas dependem da obtenção em cada jogo.",
+   "linkSubjectIds": [
+    "species:vivillon"
+   ]
+  },
+  {
+   "id": "challenge:xy-xerneas",
+   "label": "Xerneas de X/Y",
+   "taskText": "Register Xerneas from Pokémon X or Pokémon Y",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:xerneas",
+    "originGameIds": [
+     "game:x",
+     "game:y"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  },
+  {
+   "id": "challenge:xy-yveltal",
+   "label": "Yveltal de X/Y",
+   "taskText": "Register Yveltal from Pokémon X or Pokémon Y",
+   "officialName": {
+    "missing": true,
+    "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
+   },
+   "section": "pokemon",
+   "category": "register-origin",
+   "requirement": {
+    "kind": "registered",
+    "subjectId": "species:yveltal",
+    "originGameIds": [
+     "game:x",
+     "game:y"
+    ]
+   },
+   "status": {
+    "value": "active",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:serebii-home-challenges"
+     ],
+     "verifiedAt": "2026-12-17"
+    }
+   },
+   "levels": [],
+   "evidence": {
+    "grade": "corroborated",
+    "sources": [
+     "src:serebii-home-challenges",
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   },
+   "bankContinuity": {
+    "value": "existing-specimens",
+    "evidence": {
+     "grade": "documented",
+     "sources": [
+      "src:altissimo-bank-exclusives"
+     ],
+     "verifiedAt": "2026-12-17",
+     "note": "Altissimo: só a transferência do Bank é permanentemente perdível; as demais podem ser obtidas trocando por um Pokémon já transferido antes do encerramento."
+    }
+   }
+  }
+ ]
+}

@@ -17,3 +17,9 @@ export function useGoal(identifier: string): Goal | undefined {
 }
 
 export const useGoalState = (identifier: string): GoalState => useGoal(identifier)?.state ?? 'pending';
+
+/** Re-renderiza a cada alteração das conclusões de HOME Challenges. */
+export function useChallengeVersion(): number {
+  const { challenges } = useApp();
+  return useSyncExternalStore(challenges.subscribe, challenges.getVersion);
+}

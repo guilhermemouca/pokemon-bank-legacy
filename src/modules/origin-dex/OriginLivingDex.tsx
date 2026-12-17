@@ -131,6 +131,15 @@ export default function OriginLivingDex() {
   const select = useCallback((k: string | null) => setSelected(k), []);
   const locate = useCallback((key: string) => { setPref('view', 'boxes'); setSelected(key); setFocusRequest((r) => ({ key, n: (r?.n ?? 0) + 1 })); }, [setPref]);
 
+  // Ligação vinda de outros módulos (ex.: HOME Challenges): `#/origin-living-dex?open=<chave>` abre a entrada uma única vez.
+  const deepLinked = useRef(false);
+  useEffect(() => {
+    if (!layout || deepLinked.current) return;
+    deepLinked.current = true;
+    const key = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('open');
+    if (key && layout.entries.has(key)) { locate(key); window.history.replaceState(null, '', '#/origin-living-dex'); }
+  }, [layout, locate]);
+
   const fail = error ?? layoutError;
   if (fail) {
     return (

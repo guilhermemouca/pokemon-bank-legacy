@@ -11,7 +11,7 @@
 - Formas (`pokemon_forms`): **1579** (battle-only: 60 · default: 1188 · mega: 97 · other: 234); armazenáveis 1422, transformações temporárias (Mega/batalha) 157. Armazenável **não** implica registrável no HOME.
 
 ## Jogos
-9 gerações · 11 regiões · 32 grupos de versões · **53** versões importadas; 40 com jogo no catálogo complementar (origens, VC e relançamentos só existem no complementar: demo: 1 · original: 32 · relaunch: 1 · remake: 9 · virtual-console: 6).
+9 gerações · 11 regiões · 32 grupos de versões · **53** versões importadas; 40 com jogo no catálogo complementar (origens, VC e relançamentos só existem no complementar: demo: 1 · original: 32 · relaunch: 2 · remake: 9 · virtual-console: 6).
 
 ## Encontros importados
 | Geração | Linhas | Espécies | Versões |
@@ -38,7 +38,7 @@ Espécies com ao menos um encontro: 847; sem encontro importado: 178. Linhas con
 4 regras de registro no catálogo complementar (3 com evidência utilizável). Nenhuma espécie/forma tem registro no HOME confirmado por fonte; PokéAPI não é evidência de registrabilidade.
 
 ## Candidatos de obtenção (Origin Living Dex)
-Total 18048. Proveniência: complementary: 15 · engine-inferred: 18033. Rota: blocked: 3 · gap: 2993 · rule-backed: 13341 · rule-unverified: 1711. Veredito: allowed: 2672 · denied: 3 · unverified: 15373. Dependem do Bank: 13959. Espécies com rota amparada por regra: 893.
+Total 18048. Proveniência: complementary: 15 · engine-inferred: 18033. Rota: blocked: 3 · gap: 2993 · rule-backed: 15051 · rule-unverified: 1. Veredito: allowed: 4382 · denied: 3 · unverified: 13663. Dependem do Bank: 13959. Espécies com rota amparada por regra: 893.
 
 ## Lacunas que exigem complementação
 - **124 espécies sem dados de obtenção** (nenhum encontro importado, evolução herdável nem caminho complementar): phione, meloetta, genesect, diancie, hoopa, volcanion, marshadow, zeraora, meltan, melmetal, zarude, enamorus, …. Predominam espécies da Gen IX: a tabela de encontros da PokéAPI não cobre Scarlet/Violet nem Legends: Z-A.
@@ -46,6 +46,3 @@ Total 18048. Proveniência: complementary: 15 · engine-inferred: 18033. Rota: b
 - Rotas ao HOME só existem para Gen I/II VC (Time Capsule/Transporter/Bank), BDSP e GO; demais jogos ficam como *sem regra conhecida* (`gap`).
 - Registrabilidade no HOME de movimentos, habilidades, espécies e formas: ver seções acima (quase tudo desconhecido).
 - Encontros de VC assumidos iguais aos do cartucho (inferência marcada em `notes`).
-
-## Tarefa 007-E — transferência
-Candidatos (18.048): rule-backed 13.341 · rule-unverified 1.711 · gap 2.993 · blocked 3. Lacunas restantes: Gen VII→Bank e Scarlet/Violet/Legends→HOME sem fonte; restrições por espécie/forma não modeladas além do já existente; Dream World/Dream Radar/Pokéwalker/eventos com OT próprio continuam só estruturais; Time Capsule e Colosseum/XD já cobertos pelos modelos. Nenhum encontro, percentual ou evento foi inventado.

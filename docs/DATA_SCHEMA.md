@@ -100,3 +100,6 @@ Camada separada do catálogo complementar, em `public/data/v1/` (gerada, reprodu
 
 ## Adendo (Tarefa 007-B): declaração de exemplar e perfis
 Goal ganha campos opcionais `obtainedOriginSource`, `obtainedMarkId`, `obtainedDate`, `obtainedNote`, `otKind`, `otName`, `otProfileId`, `otAccepted`. `settings['trainer-profiles']` = `{version:1, profiles:[{id,name,games[],trainerId?,notes?}]}`; `method-prefs.preferOwnOt`. Ver D-025.
+
+## Adendo (Tarefa 008): HOME Challenges
+`src/catalog/hc.ts` (`hcChallengeSchema`, carregamento dinâmico de `src/catalog/hc/challenges.json`). Progresso: `Goal.tier` opcional; conclusões em `goals` (`module: home-challenges`, `kind: achievement`, `state: registration_confirmed`) e ações em `personalActions`. Ver D-029.

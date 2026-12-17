@@ -23,6 +23,17 @@
         "--strictPort"
       ],
       "port": 4175
+    },
+    {
+      "name": "dev-isolated",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--port",
+        "5199",
+        "--strictPort"
+      ],
+      "port": 5199
     }
   ]
 }

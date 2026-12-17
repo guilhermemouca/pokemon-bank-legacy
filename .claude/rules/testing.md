@@ -18,3 +18,4 @@ paths:
 - Testes de migração: banco da versão anterior preservado após migrar; backup exportado e restaurado resulta em dados idênticos.
 - Testes não dependem de rede; PokéAPI é substituída por fixtures.
 - Fixtures de progresso sintéticas ficam comentadas como tais; o catálogo semente (`src/catalog/seed`) é a única fonte de fatos nos testes de domínio.
+- Testes de interface e verificação manual usam SEMPRE banco isolado (fake-indexeddb no Vitest; no navegador, origem separada `dev-isolated`/porta 5199). Nunca modifique o progresso pessoal real para testar.

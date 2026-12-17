@@ -20,6 +20,22 @@
     }
   },
   {
+    "id": "rule:battle-bond-greninja-sun-to-bank",
+    "from": "game:sun",
+    "to": "service:bank",
+    "conditions": [],
+    "metadataChanges": [],
+    "bankDependency": "required",
+    "scope": "case",
+    "evidence": {
+      "grade": "unverified",
+      "sources": [
+        "src:nintendo-us-sun-moon-bank"
+      ],
+      "note": "A compatibilidade geral Sun → Bank é oficial (rule:sun-to-bank), mas restrições específicas do Greninja Battle Bond (Pokémon de demo/distribuição) não foram verificadas."
+    }
+  },
+  {
     "id": "rule:brilliant-diamond-to-home",
     "from": "game:brilliant-diamond",
     "to": "service:home",
@@ -136,9 +152,12 @@
     "metadataChanges": [],
     "bankDependency": "required",
     "evidence": {
-      "grade": "unverified",
-      "sources": [],
-      "note": "Depósito Gen VII → Bank não verificado nesta tarefa; resultado deve ser nao-verificado."
+      "grade": "official",
+      "sources": [
+        "src:nintendo-us-sun-moon-bank"
+      ],
+      "verifiedAt": "2026-12-17",
+      "note": "Compatibilidade geral oficial (Bank ≥ 1.3). Restrições por espécie não verificadas."
     }
   },
   {

@@ -343,6 +343,26 @@
     }
   },
   {
+    "id": "game:leafgreen-switch",
+    "titleFamily": "leafgreen",
+    "title": "Pokémon LeafGreen Version (Switch)",
+    "generation": 3,
+    "edition": "relaunch",
+    "platform": "Nintendo Switch",
+    "variantOf": "game:leafgreen",
+    "originMark": {
+      "missing": true,
+      "note": "não verificada separadamente da versão FireRed (Switch)"
+    },
+    "evidence": {
+      "grade": "unverified",
+      "sources": [
+        "src:nintendo-home-history"
+      ],
+      "note": "Par de FireRed (Switch); suporte do HOME à versão LeafGreen do relançamento não verificado individualmente nesta entrada."
+    }
+  },
+  {
     "id": "game:legends-arceus",
     "titleFamily": "legends-arceus",
     "title": "Pokémon Legends: Arceus",

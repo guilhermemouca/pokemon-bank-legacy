@@ -28,3 +28,4 @@ Observações:
 - Tarefa 005 (interface e Origin Living Dex): implementada — shell responsivo, tema, rota por hash, persistência IndexedDB, backup/restauração. Demais módulos: "Em breve". Sem PWA/Service Worker. Comandos: `npm run dev`, `npm run build`, `npm run preview`, `node scripts/measure-bundle.mjs`.
 - Tarefa 006-B: recuperada e validada na 007 (grupos de origem, guia, métodos, marcas textuais, revisão de formas).
 - Futuro (não implementado): presets regionais, National Dex Order, layouts personalizados, importar/exportar layouts, favoritas, nomes/cores de caixas, Shiny/Alpha/Poké Ball, Capture Planner, agrupamento por jogo/local.
+- Tarefa 008 (HOME Challenges, primeira versão funcional: 68 desafios, painel, confirmação manual, backups): implementada; ver D-029.
