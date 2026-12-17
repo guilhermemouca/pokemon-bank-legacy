@@ -56,6 +56,9 @@ class Lru<V> {
     }
     return v;
   }
+  delete(k: string) {
+    this.m.delete(k);
+  }
   set(k: string, v: V) {
     this.m.delete(k);
     this.m.set(k, v);
@@ -180,13 +183,44 @@ export const moveShardFile = (moveId: number) => `movelearn/m${String(moveId >= 
 type MoveLearn = Record<string, Record<string, (number | [number, number])[]>>;
 const moveLearnCache = new Lru<MoveLearn>(8);
 /** Aprendizado de UM movimento (shard pequeno por bloco de 25 ids; só o recorte do movimento é retido). */
+const shardCache = new Lru<Promise<Record<string, MoveLearn>>>(3);
+/** Shard parseado compartilhado (≤ 3 em memória): movimentos consecutivos do mesmo shard não o relêem nem reparseiam. */
+function loadMoveShard(file: string): Promise<Record<string, MoveLearn>> {
+  let p = shardCache.get(file);
+  if (!p) {
+    p = fetchJson<Record<string, MoveLearn>>(file);
+    shardCache.set(file, p);
+    p.catch(() => shardCache.delete(file));
+  }
+  return p;
+}
 export async function loadMoveLearn(moveId: number): Promise<MoveLearn> {
   const hit = moveLearnCache.get(String(moveId));
   if (hit) return hit;
-  const shard = await fetchJson<Record<string, MoveLearn>>(moveShardFile(moveId));
+  const shard = await loadMoveShard(moveShardFile(moveId));
   const slice = shard[String(moveId)] ?? {};
   moveLearnCache.set(String(moveId), slice);
   return slice;
+}
+/**
+ * Vários movimentos de uma vez: agrupa por shard (cada shard é lido e parseado UMA vez, em até 3 em paralelo) e devolve só os recortes.
+ * Shard indisponível ⇒ movimentos ausentes do mapa (o chamador comunica a lacuna). Cancelável por `signal`.
+ */
+export async function loadMoveLearnMany(ids: readonly number[], opts: { signal?: { aborted: boolean }; onShard?: (done: number, total: number) => void } = {}): Promise<Map<number, MoveLearn>> {
+  const byFile = new Map<string, number[]>();
+  for (const id of new Set(ids)) { const f = moveShardFile(id); (byFile.get(f) ?? byFile.set(f, []).get(f)!).push(id); }
+  const out = new Map<number, MoveLearn>();
+  const files = [...byFile.keys()].sort();
+  let done = 0, next = 0;
+  const worker = async () => {
+    while (next < files.length && !opts.signal?.aborted) {
+      const f = files[next++]!;
+      try { const shard = await fetchJson<Record<string, MoveLearn>>(f); for (const id of byFile.get(f)!) out.set(id, shard[String(id)] ?? {}); } catch { /* lacuna comunicada pelo chamador */ }
+      opts.onShard?.(++done, files.length);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  return out;
 }
 
 const speciesMovesCache = new Lru<Set<number>>(8);

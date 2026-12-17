@@ -27,8 +27,6 @@ import { hcKey } from '../../progress/registry-store';
 import type { FillItem } from '../../domain/fill';
 import { CATEGORY_LABEL, COMPLETION_LABEL, CONTINUITY_LABEL, LIFECYCLE_LABEL, SECTION_LABEL } from './labels';
 
-const noSelection: ReadonlySet<string> = new Set();
-const ignoreSelection = () => undefined;
 const ChallengePanel = lazy(() => import('./ChallengePanel'));
 type Seed = Awaited<ReturnType<typeof loadSeed>>;
 const all = <T extends string>(label: string, ids: readonly T[], names: Record<string, string>) => [{ id: 'all', name: label }, ...ids.map((i) => ({ id: i as string, name: names[i] ?? i }))];
@@ -44,6 +42,7 @@ export default function HomeChallenges() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [f, setF] = useState<HcFilters>(NO_FILTERS);
   const [selected, setSelected] = useState<string | null>(null);
+  const [multi, setMulti] = useState<ReadonlySet<string>>(new Set());
   const deferred = useDeferredValue(f.query);
   const wide = useMediaQuery('(min-width: 1100px)');
   const narrow = useMediaQuery('(max-width: 767px)');
@@ -90,6 +89,8 @@ export default function HomeChallenges() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [cat, challenges, hcVersion]);
   const filteredKeys = useMemo(() => list.flatMap((c) => tiersOf(c).map((t) => hcKey(c.id, t))), [list]);
+
+  const selectedTiers = useMemo(() => new Set(multi.size > 0 && cat ? cat.challenges.filter((c) => multi.has(c.id)).flatMap((c) => tiersOf(c).map((t) => hcKey(c.id, t))) : []), [multi, cat]);
 
   const totals = useMemo(() => (cat ? progressOf(cat.challenges, confirmedOf) : { done: 0, total: 0 }), [cat, confirmedOf]);
   const byCategory = useMemo(() => (cat ? progressBy(cat.challenges, (c) => c.category, confirmedOf) : new Map()), [cat, confirmedOf]);
@@ -156,14 +157,21 @@ export default function HomeChallenges() {
         </DisclosurePanel>
       </Disclosure>
       <div className={style({ paddingX: 12, paddingY: 4 })}>
-        <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={noSelection} onSelect={ignoreSelection} noun="níveis" selectable={false} />
+        <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={selectedTiers} onSelect={(keys) => setMulti(new Set([...keys].map((k) => k.slice(0, k.lastIndexOf('#')))))} noun="níveis" selectable />
       </div>
       {narrow ? <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
         <section aria-label="Lista de desafios" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>
-          <TableView aria-label="Checklist de HOME Challenges" density="compact" overflowMode="truncate" selectionMode="single" selectionStyle="highlight"
-            selectedKeys={selected ? new Set([selected]) : new Set()}
-            onSelectionChange={(k) => setSelected(k === 'all' ? null : (([...k][0] as string | undefined) ?? null))}
+          <TableView aria-label="Checklist de HOME Challenges" density="compact" overflowMode="truncate" selectionMode="multiple" selectionStyle="highlight"
+            selectedKeys={multi.size > 0 ? multi : selected ? new Set([selected]) : new Set()}
+            onSelectionChange={(k) => {
+              // 0–1 linha = abre o painel; 2+ = seleção múltipla (todos os níveis de cada desafio entram no escopo "Selecionados" da marcação em massa)
+              const keys = k === 'all' ? rows.map((r) => r.id) : ([...k] as string[]);
+              if (!wide || keys.length >= 2) { setMulti(new Set(keys)); return; } // sem painel lateral o painel é modal: só a ação da linha o abre
+              setMulti(new Set());
+              setSelected(keys[0] ?? null);
+            }}
+            onAction={(k) => { setMulti(new Set()); setSelected(String(k)); }}
             styles={style({ width: 'full', height: 'full' })}>
             <TableHeader>
               <Column id="label" isRowHeader width={300} minWidth={180}>Desafio</Column>

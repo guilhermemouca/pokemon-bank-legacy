@@ -1,7 +1,7 @@
 import { allRules } from '../catalog/templates';
 import type { Availability, BankDependency, Catalog, EvidenceGrade, TransferRule } from '../catalog/schema';
 import { evaluateRoute, type SpecimenInput, type Verdict } from './transfer';
-import { breedingIn, type BreedingIndex, type VersionPresence } from './breeding';
+import { breedingFor, type BreedingIndex, type VersionPresence } from './breeding';
 
 /** Visão mínima dos dados IMPORTADOS necessária à geração (mantém o domínio puro e desacoplado do formato dos shards). */
 export interface SpeciesInfo { id: number; identifier: string; generationId: number; evolvesFromId: number | null }
@@ -14,7 +14,7 @@ export interface ImportedView {
   /** espécie → identificador de versão → identificadores de métodos de encontro (ausência ≠ impossibilidade) */
   encounterMethods(speciesId: number): ReadonlyMap<string, readonly string[]>;
   /** Reprodução (Tarefa 015): índice de linhagens/grupos de ovos e presença por versão. Ausente ⇒ nenhum candidato por reprodução. */
-  breeding?: { index: BreedingIndex; presence(versionIdentifier: string): VersionPresence; versionGroupOf(versionIdentifier: string): number };
+  breeding?: { index: BreedingIndex; presence(versionIdentifier: string): VersionPresence; versionGroupOf(versionIdentifier: string): number; /** espécies com forma regional (o ovo segue a forma da mãe) */ hasRegionalForm?(speciesIdentifier: string): boolean };
 }
 
 export type RouteStatus =
@@ -189,19 +189,21 @@ export function generateCandidates({ catalog }: GenerateOptions, view: ImportedV
         }
       }
     }
-    // 1b) reprodução: a linhagem inteira é considerada (mãe de qualquer estágio + Ditto/par), com origem = jogo do Day Care (hipótese; não verificada)
-    if (view.breeding && sp.evolvesFromId === null) {
+    // 1b) reprodução (cenário único: ovo produzido, recebido e chocado pelo mesmo treinador no mesmo jogo ⇒ origem = esse jogo, OT próprio).
+    //     Outros cenários (ovo recebido/trocado, outro treinador, outro jogo) NÃO são modelados e ficam condicionais (`breeding-other-scenarios-conditional`).
+    if (view.breeding) {
       const b = view.breeding;
       for (const v of view.versions) {
         if (!b.index.hasBreeding(b.versionGroupOf(v.identifier)) || view.encounterMethods(sp.id).has(v.identifier)) continue;
-        const verdict = breedingIn(b.index, sp.identifier, b.presence(v.identifier));
+        const verdict = breedingFor(b.index, sp.identifier, b.presence(v.identifier), v.generationId);
         if (!verdict.ok) continue;
         const starts = [`game:${v.identifier}`, `game:${v.identifier}-vc`].filter((g) => gameIds.has(g) || g === `game:${v.identifier}`);
         for (const start of starts) {
           for (const r of routesFor(start, sp, v.identifier)) {
             list.push({
               ...r, speciesId: spId, acquisition: 'breeding', methods: ['breeding'], grade: 'inferred', provenance: 'engine-inferred', availability: 'unknown', rank: 0,
-              notes: [`breeding-via-${verdict.via}`, 'breeding-origin-assumed-game-where-egg-received', 'breeding-exceptions-not-modeled', ...(b.index.babyRoot(sp.identifier) ? ['baby-incense-or-item-unverified'] : []), ...(start.endsWith('-vc') ? ['encounter-assumed-same-as-cartridge'] : [])],
+              notes: [`breeding-via-${verdict.via}`, 'breeding-scenario-same-game-same-trainer', 'breeding-other-scenarios-conditional', 'breeding-exceptions-partly-modeled', ...verdict.requires.map((q) => `breeding-requires-${q}`), ...verdict.conditions.map((c) => `breeding-${c}`),
+                ...(b.hasRegionalForm?.(sp.identifier) ? ['breeding-regional-form-follows-mother'] : []), ...(start.endsWith('-vc') ? ['encounter-assumed-same-as-cartridge'] : [])].sort(),
             });
           }
         }

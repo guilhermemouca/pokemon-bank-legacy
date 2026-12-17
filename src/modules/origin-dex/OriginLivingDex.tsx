@@ -218,7 +218,7 @@ export default function OriginLivingDex() {
           ) : view === 'grid' ? (
             <GridView entries={flat} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
           ) : (
-            <ListTable entries={flat} layout={layout} core={data.core} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
+            <ListTable inlinePanel={wide} entries={flat} layout={layout} core={data.core} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
           )}
         </section>
         {wide && hasPanel && (

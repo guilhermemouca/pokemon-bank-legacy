@@ -35,3 +35,4 @@ Observações:
 - Tarefa 014 (Pokémon Radio, v0.2.1): implementada; ver D-033.
 - Tarefa 014-B (Pokémon Radio: cobertura, simplificação e aba externa, v0.2.2): implementada; ver D-034.
 - Tarefa 015 (v0.3.0): Radio desativado (`docs/RADIO.md`); reprodução/evoluções no guia; candidatos para objetivos abertos no Capture Planner; ver D-035.
+- Tarefa 016 (v0.3.1): reprodução/OT separados por cenário, compatibilidade preliminar de movimentos, Planner em lotes, sprites de formas e símbolos das Origin Marks, seleção múltipla na List e nos HOME Challenges; ver D-036.

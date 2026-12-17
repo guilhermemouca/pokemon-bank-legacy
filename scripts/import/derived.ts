@@ -28,7 +28,12 @@ export function importedView(n: Normalized, breedingData?: BreedingData | null):
     const index = makeBreedingIndex(breedingData);
     const presenceByVersion = new Map<string, VersionPresence>();
     const byVer = new Map<string, Set<string>>();
-    for (const [sid, m] of bySpecies) for (const ident of m.keys()) { const set = byVer.get(ident) ?? new Set<string>(); set.add(speciesById.get(sid)!); byVer.set(ident, set); }
+    // Presença para reprodução = só a FORMA-BASE (pokemon.id < 10000): uma forma regional presente não prova um genitor da forma-base (o ovo segue a forma da mãe).
+    const baseVersions = new Map<number, Set<string>>();
+    for (const bySid of n.encounters.values()) for (const [sid, rows] of bySid) for (const r of rows) if (r[0] < 10000) { const set = baseVersions.get(sid) ?? new Set<string>(); set.add(versionById.get(r[1])!.identifier); baseVersions.set(sid, set); }
+    for (const [sid, m] of bySpecies) for (const ident of m.keys()) { if (!baseVersions.get(sid)?.has(ident)) continue; const set = byVer.get(ident) ?? new Set<string>(); set.add(speciesById.get(sid)!); byVer.set(ident, set); }
+    const regional = new Set<string>();
+    for (const [sid, detail] of n.species) for (const vr of detail.varieties) if (/-(alola|galar|hisui|paldea)(-|$)/.test(vr.identifier)) regional.add(speciesById.get(sid)!);
     for (const [ident, present] of byVer) {
       const male = new Set<number>();
       let ditto = false;
@@ -40,7 +45,7 @@ export function importedView(n: Normalized, breedingData?: BreedingData | null):
     }
     const empty: VersionPresence = { ditto: false, maleByGroup: new Set(), present: new Set() };
     const vgOf = new Map(n.core.versions.map((v) => [v.identifier, v.versionGroupId]));
-    breeding = { index, presence: (v) => presenceByVersion.get(v) ?? empty, versionGroupOf: (v) => vgOf.get(v) ?? -1 };
+    breeding = { index, presence: (v) => presenceByVersion.get(v) ?? empty, versionGroupOf: (v) => vgOf.get(v) ?? -1, hasRegionalForm: (s) => regional.has(s) };
   }
   return {
     ...(breeding ? { breeding } : {}),

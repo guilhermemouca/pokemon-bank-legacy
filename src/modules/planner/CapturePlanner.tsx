@@ -102,6 +102,21 @@ export default function CapturePlanner() {
     });
   }, [db]);
 
+  const analyzeMore = useCallback(async () => {
+    if (!result?.analyzer) return;
+    const token = { aborted: false };
+    abort.current = token;
+    setBusy('Analisando o próximo lote…');
+    try {
+      const sug = await result.analyzer.next((m) => { if (!token.aborted) setBusy(m); }, token);
+      if (!token.aborted) setResult((r) => (r ? { ...r, suggestions: sug } : r));
+    } catch (e) {
+      if (!token.aborted) setError(`Falha ao analisar o próximo lote: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      if (!token.aborted) setBusy(null);
+    }
+  }, [result]);
+
   const generate = useCallback(async (p: PlannerPrefs) => {
     if (!data) return;
     abort.current.aborted = true;
@@ -286,14 +301,23 @@ export default function CapturePlanner() {
                   <p className={muted}>Movimentos e habilidades cujos Pokémon compatíveis não estão entre seus objetivos ou possuídos, ações pessoais e requisitos não verificados. O planejador sugere candidatos, mas não escolhe espécie por você.</p>
                   {result.suggestions && result.suggestions.combined.length > 0 && (
                     <Disclosure styles={style({ width: 'full' })}>
-                      <DisclosureTitle>Pokémon que satisfazem vários objetivos abertos ({result.suggestions.combined.length})</DisclosureTitle>
+                      <DisclosureTitle>Pokémon que satisfazem vários objetivos abertos ({result.suggestions.combined.length}{result.suggestions.combinedTotal > result.suggestions.combined.length ? ` de ${result.suggestions.combinedTotal}` : ''})</DisclosureTitle>
                       <DisclosurePanel>
-                        <p className={muted}>Espécies obteníveis nos dados, ordenadas por objetivos satisfeitos, posse e dependência do Bank. Não são garantias: leia as ressalvas.</p>
+                        <p className={muted}>Espécies obteníveis nos dados, ordenadas por objetivos satisfeitos e urgentes (dependência do Bank), posse e rota. Compatibilidade preliminar, não garantia: leia as ressalvas.</p>
                         <CandidateList candidates={result.suggestions.combined} titleOf={(id) => openTitles.get(id) ?? id} />
                       </DisclosurePanel>
                     </Disclosure>
                   )}
-                  {result.suggestions && result.suggestions.truncated > 0 && <p className={muted}>{result.suggestions.truncated} objetivo(s) aberto(s) não foram analisados (limite por execução).</p>}
+                  {result.suggestions && (
+                    <div className={col}>
+                      <p className={muted} role="status">
+                        Cobertura da busca de candidatos: {result.suggestions.analyzed} de {result.suggestions.total} movimento(s) aberto(s) analisado(s) (lotes de {result.suggestions.batchSize}, mais urgentes primeiro; habilidades sempre incluídas) em {(result.suggestions.elapsedMs / 1000).toFixed(1)} s.
+                        {result.suggestions.failed.length > 0 ? ` ${result.suggestions.failed.length} sem dados de aprendizado (shard indisponível).` : ''}
+                        {result.suggestions.pending.length > 0 ? ` Pendentes de análise: ${result.suggestions.pending.slice(0, 5).map((o) => openTitles.get(o.id) ?? o.title).join(', ')}${result.suggestions.pending.length > 5 ? '…' : ''}.` : ''}
+                      </p>
+                      {result.suggestions.pending.length > 0 && result.analyzer && <div><Button variant="secondary" size="S" isDisabled={!!busy} onPress={() => void analyzeMore()}>{`Analisar mais ${Math.min(result.suggestions.batchSize, result.suggestions.pending.length)} (restam ${result.suggestions.pending.length})`}</Button></div>}
+                    </div>
+                  )}
                   <Disclosure styles={style({ width: 'full' })}>
                     <DisclosureTitle>Mostrar lista</DisclosureTitle>
                     <DisclosurePanel>

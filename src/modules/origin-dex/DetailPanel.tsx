@@ -94,8 +94,8 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
   const header = (
     <div className={style({ display: 'flex', gap: 12, alignItems: 'center' })}>
       <div className={col}>
-        <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} female={entry.kind === 'female'} />
-        {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female') !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
+        <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} female={entry.kind === 'female'} formKey={entry.formKey} />
+        {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
       </div>
       <div className={col}>
         <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={style({ font: 'body', color: 'neutral-subdued' })}>#{String(species.id).padStart(4, '0')}</span></h2>

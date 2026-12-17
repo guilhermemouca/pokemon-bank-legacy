@@ -25,7 +25,7 @@ const tables: Tables = {
     { id: '6', identifier: 'myth', gender_rate: '-1', hatch_counter: '120', is_baby: '0', evolves_from_species_id: '' },
   ],
 };
-const n = { core: { learnMethods: [{ id: 2, identifier: 'egg' }] }, learnsets: new Map([[3, new Map([[10, { '5': { '2': [[1, 0]] }, '7': { '1': [[2, 5]] } }]])]]) } as unknown as Normalized;
+const n = { core: { learnMethods: [{ id: 2, identifier: 'egg' }], versionGroups: [{ id: 5, identifier: 'ruby-sapphire' }, { id: 7, identifier: 'red-blue' }] }, learnsets: new Map([[3, new Map([[10, { '5': { '2': [[1, 0]] }, '7': { '1': [[2, 5]] } }]])]]) } as unknown as Normalized;
 const data = buildBreeding(tables, n)!;
 const ix = makeBreedingIndex(data);
 const pres = (present: string[], ditto: boolean, male: number[]): VersionPresence => ({ present: new Set(present), ditto, maleByGroup: new Set(male) });
@@ -35,10 +35,11 @@ describe('Reprodução derivada de dados estruturados', () => {
     expect(data.species.adult).toEqual([4, 10, [1], 0, 'baby']);
     expect(buildBreeding({}, n)).toBeNull();
   });
-  it('grupos de versões com reprodução vêm apenas de golpes de ovo importados', () => {
+  it('grupos de versões com reprodução vêm de lista explícita; golpes de ovo só verificam (Egg Moves não são a única evidência)', () => {
     expect(data.breedingVersionGroups).toEqual([5]);
+    expect(data.eggMoveVersionGroups).toEqual([5]);
     expect(ix.hasBreeding(5)).toBe(true);
-    expect(ix.hasBreeding(7)).toBe(false);
+    expect(ix.hasBreeding(7)).toBe(false); // vg 7 fictício = red-blue: sem reprodução mesmo que houvesse golpes de ovo
   });
   it('a linhagem usa os grupos dos estágios não-indescobertos (bebê é no-eggs, adulto não)', () => {
     expect(ix.rootOf('adult')).toBe('baby');
@@ -87,7 +88,7 @@ describe('Candidatos para objetivos abertos', () => {
     const r = suggestCandidates([mA, mB, ab], pool, ctx());
     const s1 = r.combined.find((c) => c.species === 's1')!;
     expect(s1.objectiveIds.sort()).toEqual(['ab:x', 'mv:a', 'mv:b']);
-    expect(s1.simultaneity).toBe('verified');
+    expect(s1.simultaneity).toBe('preliminary');
     expect(s1.learnVg).toBe(7);
     expect(s1.level).toBe(20);
     expect(s1.hiddenAbility).toBe(true);
@@ -140,10 +141,80 @@ describe('Candidatos por reprodução no motor de origens', () => {
     expect(b.length).toBeGreaterThan(0);
     expect(b[0]!.grade).toBe('inferred');
     expect(b[0]!.start).toBe('game:sun');
-    expect(b[0]!.notes).toContain('breeding-origin-assumed-game-where-egg-received');
-    expect(b[0]!.notes).toContain('baby-incense-or-item-unverified');
+    expect(b[0]!.notes).toContain('breeding-scenario-same-game-same-trainer');
+    expect(b[0]!.notes).toContain('breeding-other-scenarios-conditional');
+    expect(b[0]!.notes.some((x) => x.startsWith('breeding-requires-incense'))).toBe(false); // bebê fictício sem incenso na tabela
     // Ditto não gera Ditto; espécie com encontro direto na versão não ganha candidato redundante
     expect(c.get('blob')!.some((x) => x.acquisition === 'breeding')).toBe(false);
     expect(c.get('adult')!.some((x) => x.acquisition === 'breeding')).toBe(false);
+  });
+});
+
+
+import { BREEDING_EXCEPTIONS, breedingFor, eggOutcome, incenseApplies, pairCompatibility, INCENSE_BABIES } from '../src/domain/breeding';
+
+// Estrutura SINTÉTICA com identificadores reais só para exercitar as regras nomeadas (números de gênero/grupos fictícios).
+const t2: Tables = {
+  egg_groups: [{ id: '1', identifier: 'water1' }, { id: '2', identifier: 'ground' }, { id: '13', identifier: 'ditto' }, { id: '15', identifier: 'no-eggs' }],
+  pokemon_egg_groups: [
+    { species_id: '1', egg_group_id: '1' }, { species_id: '2', egg_group_id: '15' }, { species_id: '3', egg_group_id: '1' }, { species_id: '4', egg_group_id: '1' }, { species_id: '5', egg_group_id: '13' },
+    { species_id: '6', egg_group_id: '2' }, { species_id: '7', egg_group_id: '2' }, { species_id: '8', egg_group_id: '1' }, { species_id: '9', egg_group_id: '15' },
+  ],
+  pokemon_species: [
+    { id: '1', identifier: 'manaphy', gender_rate: '-1', hatch_counter: '10', is_baby: '0', evolves_from_species_id: '' },
+    { id: '2', identifier: 'azurill', gender_rate: '6', hatch_counter: '10', is_baby: '1', evolves_from_species_id: '' },
+    { id: '3', identifier: 'marill', gender_rate: '4', hatch_counter: '10', is_baby: '0', evolves_from_species_id: '2' },
+    { id: '4', identifier: 'phione', gender_rate: '-1', hatch_counter: '10', is_baby: '0', evolves_from_species_id: '' },
+    { id: '5', identifier: 'ditto', gender_rate: '-1', hatch_counter: '20', is_baby: '0', evolves_from_species_id: '' },
+    { id: '6', identifier: 'nidoran-f', gender_rate: '8', hatch_counter: '20', is_baby: '0', evolves_from_species_id: '' },
+    { id: '7', identifier: 'nidoran-m', gender_rate: '0', hatch_counter: '20', is_baby: '0', evolves_from_species_id: '' },
+    { id: '8', identifier: 'wartortle-like', gender_rate: '4', hatch_counter: '20', is_baby: '0', evolves_from_species_id: '' },
+    { id: '9', identifier: 'unown-like', gender_rate: '-1', hatch_counter: '120', is_baby: '0', evolves_from_species_id: '' },
+  ],
+};
+const ix2 = makeBreedingIndex(buildBreeding(t2, { core: { learnMethods: [], versionGroups: [] }, learnsets: new Map() } as unknown as Normalized)!);
+describe('Reprodução: exceções, incenso, pares e cenários de ovo (Tarefa 016)', () => {
+  it('Manaphy não nasce de reprodução; Phione exige Manaphy + Ditto (condicional)', () => {
+    expect(BREEDING_EXCEPTIONS.manaphy!.kind).toBe('not-breedable');
+    expect(breedingFor(ix2, 'manaphy', pres(['manaphy'], true, []), 4)).toMatchObject({ ok: false });
+    const p = breedingFor(ix2, 'phione', pres(['manaphy'], true, []), 4);
+    expect(p).toMatchObject({ ok: true, via: 'ditto' });
+    expect(p.ok && p.conditions).toContain('exception:phione');
+    expect(breedingFor(ix2, 'phione', pres(['phione'], true, []), 4)).toMatchObject({ ok: false });
+  });
+  it('Nidoran♂ só por mãe Nidoran♀ (condicional); a linhagem só macho sem Ditto não gera', () => {
+    expect(breedingFor(ix2, 'nidoran-m', pres(['nidoran-f'], true, []), 3)).toMatchObject({ ok: true });
+    expect(breedingFor(ix2, 'nidoran-m', pres(['nidoran-m'], false, [2]), 3)).toMatchObject({ ok: false });
+  });
+  it('bebê de incenso: raiz exige incenso entre a estreia e a Geração VI; sem incenso nasce o 1º estágio; Geração VII sem exigência', () => {
+    expect(incenseApplies('azurill', 3)).toBe(true);
+    expect(incenseApplies('azurill', 2)).toBe(false);
+    expect(incenseApplies('azurill', 7)).toBe(false);
+    const root = breedingFor(ix2, 'azurill', pres(['marill'], true, []), 4);
+    expect(root.ok && root.requires).toEqual([`incense:${INCENSE_BABIES.azurill!.item}`]);
+    const first = breedingFor(ix2, 'marill', pres(['marill'], true, []), 4);
+    expect(first.ok && first.requires).toEqual([]);
+    expect(first.ok && first.conditions).toContain('incense-absent-hatches-first-stage');
+    const g7 = breedingFor(ix2, 'azurill', pres(['marill'], true, []), 7);
+    expect(g7.ok && g7.requires).toEqual([]);
+    expect(breedingFor(ix2, 'marill', pres(['marill'], true, []), 7)).toMatchObject({ ok: false }); // sem incenso obrigatório o ovo é Azurill
+  });
+  it('compatibilidade de pares: Ditto, sexo, sem gênero, grupos e indescobertos', () => {
+    const f = (species: string) => ({ species, gender: 'female' as const }), m = (species: string) => ({ species, gender: 'male' as const }), x = (species: string) => ({ species, gender: 'genderless' as const });
+    expect(pairCompatibility(ix2, x('ditto'), x('ditto')).ok).toBe(false);
+    expect(pairCompatibility(ix2, x('ditto'), f('marill')).ok).toBe(true);
+    expect(pairCompatibility(ix2, x('phione'), m('marill')).ok).toBe(false);
+    expect(pairCompatibility(ix2, f('marill'), f('wartortle-like')).ok).toBe(false);
+    expect(pairCompatibility(ix2, f('marill'), m('wartortle-like')).ok).toBe(true);
+    expect(pairCompatibility(ix2, f('nidoran-f'), m('marill')).ok).toBe(false);
+    expect(pairCompatibility(ix2, x('ditto'), x('unown-like')).ok).toBe(false);
+  });
+  it('cenário do ovo: só coincidência total determina origem e OT; o OT não é o de quem recebeu', () => {
+    const same = eggOutcome({ producedIn: 'x', receivedIn: 'x', hatchedIn: 'x', receivedBy: 'self', hatchedBy: 'self' });
+    expect(same).toMatchObject({ origin: { state: 'determined', game: 'x' }, ot: { state: 'own' } });
+    const traded = eggOutcome({ producedIn: 'x', receivedIn: 'x', hatchedIn: 'x', receivedBy: 'other', hatchedBy: 'self' });
+    expect(traded.ot.state).toBe('conditional');
+    const moved = eggOutcome({ producedIn: 'x', receivedIn: 'y', hatchedIn: 'z', receivedBy: 'self', hatchedBy: 'self' });
+    expect(moved.origin).toMatchObject({ state: 'conditional', candidates: ['x', 'y', 'z'] });
   });
 });

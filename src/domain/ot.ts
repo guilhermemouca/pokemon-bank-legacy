@@ -17,7 +17,7 @@ export const OT_OUTCOME_LABEL: Record<OtOutcome, string> = {
 export function otOutcomeOf(category: GuideCategory): { outcome: OtOutcome; note: string } {
   switch (category) {
     case 'direct': case 'indirect': return { outcome: 'own', note: 'Captura ou obtenção no próprio jogo: OT do treinador que a realizou. Transferências preservam o OT conforme cada mecânica (conferir se o perfil cobre o jogo de início).' };
-    case 'breeding': return { outcome: 'own', note: 'Ovo obtido e chocado no próprio jogo; ovo recebido de outro treinador ou como presente não é presumido.' };
+    case 'breeding': return { outcome: 'conditional', note: 'OT próprio só no cenário em que você produz, recebe e choca o ovo no mesmo jogo, sem troca; ovo recebido, trocado ou chocado em outro jogo/por outro treinador não é presumido (o OT não é, por padrão, o de quem recebeu o ovo).' };
     case 'trade': return { outcome: 'third', note: 'Troca: o OT é o do treinador original.' };
     case 'distribution': case 'event': case 'historical': return { outcome: 'fixed-possible', note: 'Eventos podem usar OT fixo ou o do jogador, conforme a distribuição (verificar caso a caso).' };
     default: return { outcome: 'conditional', note: 'Presentes, evoluções, fósseis e mudanças de forma dependem da origem do exemplar-base e das regras de cada jogo.' };

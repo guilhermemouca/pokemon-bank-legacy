@@ -57,7 +57,7 @@ describe('Origem manual × automática e preservação', () => {
 describe('OT e avaliação por dimensões', () => {
   it('métodos próprios: captura/reprodução; presentes e eventos não presumem OT próprio; troca = terceiros', () => {
     expect(otOutcomeOf('direct').outcome).toBe('own');
-    expect(otOutcomeOf('breeding').outcome).toBe('own');
+    expect(otOutcomeOf('breeding').outcome).toBe('conditional'); // T016: OT do ovo depende do cenário (não é o de quem recebeu por padrão)
     expect(otOutcomeOf('gift').outcome).toBe('conditional');
     expect(otOutcomeOf('distribution').outcome).toBe('fixed-possible');
     expect(otOutcomeOf('trade').outcome).toBe('third');

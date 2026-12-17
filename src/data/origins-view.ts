@@ -94,10 +94,16 @@ export const NOTE_LABEL: Record<string, string> = {
   'evolution-inherits-origin-inferred': 'Origem herdada da pré-evolução (inferência do motor).',
   'breeding-via-ditto': 'Reprodução com Ditto: o ovo gera a espécie-raiz da linhagem do genitor não-Ditto; exige um membro da linhagem e Ditto obteníveis neste jogo.',
   'breeding-via-partner': 'Reprodução com par: fêmea da linhagem + macho do mesmo grupo de ovos, ambos obteníveis neste jogo.',
-  'breeding-origin-assumed-game-where-egg-received': 'Hipótese (não verificada): a origem do exemplar chocado é o jogo onde o ovo foi recebido. O OT é o do treinador que recebeu o ovo.',
-  'breeding-exceptions-not-modeled': 'Exceções de reprodução (Manaphy/Phione, Nidoran, Volbeat/Illumise, itens de herança) não são modeladas; pais vindos de outros jogos/HOME também não.',
-  'baby-incense-or-item-unverified': 'Bebê: a reprodução pode exigir um item específico no genitor (não consta dos dados importados).',
+  'breeding-scenario-same-game-same-trainer': 'Cenário modelado: genitores obtidos, ovo produzido, recebido e chocado por você neste mesmo jogo, sem troca. Só então origem registrada (este jogo) e OT (o seu) coincidem em todos os eventos.',
+  'breeding-other-scenarios-conditional': 'Condicional: ovo recebido de outro treinador, trocado, chocado por outra pessoa ou em outro jogo, e genitores vindos de outros jogos/HOME, não são modelados. Jogo de origem e OT resultantes dependem de cada geração e NÃO são presumidos (o OT não é, por padrão, o de quem recebeu o ovo).',
+  'breeding-exceptions-partly-modeled': 'Exceções modeladas como condicionais (sem fonte estruturada verificada): Manaphy/Phione, Nidoran♂, Volbeat, bebês de incenso. Itens de herança e demais exceções por geração não são modelados.',
+  'breeding-exception:phione': 'Phione: o ovo vem de um genitor Manaphy (com Ditto); regra por geração não verificada.',
+  'breeding-exception:nidoran-m': 'Nidoran♂: pode nascer de ovo de mãe da linhagem de Nidoran♀; regra por geração não verificada.',
+  'breeding-exception:volbeat': 'Volbeat: pode nascer de ovo de mãe Illumise; regra por geração não verificada.',
+  'breeding-incense-absent-hatches-first-stage': 'Sem o incenso no genitor, o ovo nasce no primeiro estágio não-bebê (regra de incenso não verificada em fonte estruturada).',
+  'breeding-regional-form-follows-mother': 'Forma regional: o ovo segue a forma da mãe; este candidato considera só genitores da forma-base (formas regionais não têm rota própria).',
 };
+export const breedingNoteLabel = (n: string): string | undefined => NOTE_LABEL[n] ?? (n.startsWith('breeding-requires-incense:') ? `Exige que um genitor segure ${n.slice(26)} (incenso; obtenção do item não verificada neste jogo).` : undefined);
 export const STATE_LABEL: Record<GoalState, string> = {
   pending: 'Pendente', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido ao HOME', registration_confirmed: 'Registro confirmado',
 };

@@ -6,18 +6,19 @@ import { useProgressVersion } from '../../app/hooks';
 import { locationText, primaryLocation, type BoxEntry, type BoxLayout } from '../../domain/boxes';
 import { entryOrigin } from '../../domain/entry-origin';
 import { groupOf } from '../../domain/origin-equivalence';
-import { MarkChip, usePreferred } from './knowledge';
+import { MarkChip, usePreferred, useSelection } from './knowledge';
 import { STATE_LABEL, originLabel, versionNameMap } from '../../data/origins-view';
 import type { Core } from '../../importer/types';
 import type { Sprites } from '../../data/catalog';
 import { Sprite } from './Sprite';
 
 /** Tabela compacta e virtualizada (TableView do Spectrum 2): sprite, número, nome, forma, origens, estado e caixa. */
-export function ListTable({ entries, layout, core, sprites, spriteIds, selectedKey, onSelect, empty }: {
-  entries: BoxEntry[]; layout: BoxLayout; core: Core; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string | null) => void; empty: string;
+export function ListTable({ entries, layout, core, sprites, spriteIds, selectedKey, onSelect, empty, inlinePanel }: {
+  inlinePanel: boolean; entries: BoxEntry[]; layout: BoxLayout; core: Core; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string | null) => void; empty: string;
 }) {
   const { store, methodPrefs } = useApp();
   const preferred = usePreferred();
+  const sel = useSelection();
   const version = useProgressVersion();
   const names = useMemo(() => versionNameMap(core), [core]);
   const rows = useMemo(() => entries.map((e) => {
@@ -42,10 +43,19 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
       aria-label="Tabela de entradas da Origin Living Dex"
       density="compact"
       overflowMode="truncate"
-      selectionMode="single"
+      selectionMode="multiple"
       selectionStyle="highlight"
-      selectedKeys={selectedKey ? new Set([selectedKey]) : new Set()}
-      onSelectionChange={(k) => onSelect(k === 'all' ? null : ((([...k][0] as string | undefined)) ?? null))}
+      selectedKeys={sel.keys.size > 0 ? new Set(sel.keys) : selectedKey ? new Set([selectedKey]) : new Set()}
+      onSelectionChange={(k) => {
+        // 0–1 linha = abrir no painel (como nas outras visões); 2+ = seleção múltipla da edição em massa (chaves estáveis, independentes do filtro).
+        const keys = k === 'all' ? entries.map((e) => e.key) : ([...k] as string[]);
+        // Sem painel lateral (tela estreita) o painel é um diálogo modal: abri-lo ao selecionar impediria estender a seleção; então só a ação da linha
+        // (Enter, duplo clique/toque) o abre e qualquer seleção alimenta a edição em massa.
+        if (!inlinePanel || keys.length >= 2) { if (keys.length) sel.replace(keys); else sel.clear(); return; }
+        sel.clear();
+        onSelect(keys[0] ?? null);
+      }}
+      onAction={(k) => onSelect(String(k))}
       styles={style({ width: 'full', height: 'full' })}
     >
       <TableHeader>
@@ -61,7 +71,7 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
       <TableBody items={rows} dependencies={[version, names, preferred, methodPrefs.equivalences]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>{empty}</div>}>
         {(r) => (
           <Row id={r.id} textValue={r.entry.label}>
-            <Cell><Sprite sprites={sprites} ids={spriteIds} pokemonId={r.entry.pokemonId} fallbackId={r.entry.speciesId} size={40} female={r.entry.kind === 'female'} /></Cell>
+            <Cell><Sprite sprites={sprites} ids={spriteIds} pokemonId={r.entry.pokemonId} fallbackId={r.entry.speciesId} size={40} female={r.entry.kind === 'female'} formKey={r.entry.formKey} /></Cell>
             <Cell>{`#${String(r.entry.speciesId).padStart(4, '0')}`}</Cell>
             <Cell>{r.entry.kind === 'species' ? r.entry.label : r.entry.label.replace(/ \(.*\)$/, '')}</Cell>
             <Cell>{r.form}</Cell>

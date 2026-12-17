@@ -1,6 +1,6 @@
 import type { AppCtx } from '../app/context';
 import type { Bootstrap, SpeciesEntry } from '../data/catalog';
-import { loadAbilities, loadAbilityMap, loadForms, loadMoveLearn, loadMoves, loadPokemonTable, loadSeed, loadSpeciesBank } from '../data/catalog';
+import { loadAbilities, loadAbilityMap, loadForms, loadMoveLearnMany, loadMoves, loadPokemonTable, loadSeed, loadSpeciesBank } from '../data/catalog';
 import { loadHcCatalog } from '../catalog/hc';
 import { loadMvCatalog } from '../catalog/mv';
 import { loadAbCatalog } from '../catalog/ab';
@@ -196,12 +196,16 @@ async function moveObjectives(env: PlannerEnv, relevant: ReadonlySet<string>, pr
   });
   const out: Objective[] = [];
   let n = 0;
+  // Cada shard (25 movimentos) é lido e parseado uma única vez, em vez de uma vez por movimento.
+  const shards = await loadMoveLearnMany(todo.map((v) => v.row.id), { onShard: (d, t) => progress(`Move Dex: dados de aprendizado ${d}/${t}`) });
   for (const v of todo) {
-    if (++n % 10 === 0) progress(`Move Dex: ${n}/${todo.length}`);
+    if (++n % 50 === 0) progress(`Move Dex: ${n}/${todo.length}`);
     const learners: Record<string, LearnOpt[]> = {};
     const all = new Set<string>();
     try {
-      for (const o of learnOptions(await loadMoveLearn(v.row.id), 1)) {
+      const slice = shards.get(v.row.id);
+      if (!slice) throw new Error('shard indisponível');
+      for (const o of learnOptions(slice, 1)) {
         const sp = pk.get(o.pokemonId);
         if (!sp) continue;
         all.add(sp);

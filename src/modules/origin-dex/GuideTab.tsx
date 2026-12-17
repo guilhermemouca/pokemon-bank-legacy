@@ -9,7 +9,7 @@ import { SearchField } from '@react-spectrum/s2/SearchField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { loadEncounters, loadLocations, loadSpeciesDetail, type Bootstrap, type SpeciesEntry } from '../../data/catalog';
 import { describeEvolution } from '../../domain/breeding';
-import { AVAILABILITY_LABEL, BANK_LABEL, FACT_LABEL, NOTE_LABEL, encounterLines, originVersionIdentifier, prettify } from '../../data/origins-view';
+import { AVAILABILITY_LABEL, BANK_LABEL, FACT_LABEL, breedingNoteLabel, encounterLines, originVersionIdentifier, prettify } from '../../data/origins-view';
 import { methodById } from '../../catalog/acquisition-methods';
 import { CATEGORY_LABEL, CATEGORY_ORDER, bestChance, isWildLine, sortGuide, type GuideEntry } from '../../domain/guide';
 import { MARKS } from '../../domain/origin-marks';
@@ -150,7 +150,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
                     <dl className={style({ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 12, rowGap: 4, font: 'body-sm' })}>
                       <dt className={style({ fontWeight: 'bold' })}>Origem resultante</dt>
                       <dd className={style({ margin: 0, display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' })}>
-                        {e.receivers.map((r) => label(r)).join(' / ')} <MarkChip mark={e.mark} kind="obtained" /> <span className={muted}>{mk.name}</span>
+                        {e.receivers.map((r) => label(r)).join(' / ')} <MarkChip mark={e.mark} kind="obtained" /> {e.mark !== 'none' && <span className={muted}>{mk.name}</span>}
                       </dd>
                       <dt className={style({ fontWeight: 'bold' })}>Rota</dt>
                       <dd className={style({ margin: 0 })}>{[label(e.start), ...defs.map((d) => d.name), 'Pokémon Bank', 'Pokémon HOME'].join(' → ')}{e.hops.length === 0 ? ' (sem regra de transferência conhecida: lacuna)' : ''}</dd>
@@ -161,7 +161,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
                       <dt className={style({ fontWeight: 'bold' })}>Bank</dt>
                       <dd className={style({ margin: 0 })}>{BANK_LABEL[e.bank] ?? e.bank}</dd>
                     </dl>
-                    {e.best.notes.map((n) => <p key={n} className={small}>{NOTE_LABEL[n] ?? n}</p>)}
+                    {e.best.notes.map((n) => <p key={n} className={small}>{breedingNoteLabel(n) ?? n}</p>)}
                     {e.best.pendingFacts.length > 0 && <p className={small}>Requisitos do exemplar a conferir: {e.best.pendingFacts.map((f) => FACT_LABEL[f] ?? f).join('; ')}.</p>}
                     {defs.flatMap((d) => d.requirements.map((r) => `${d.name}: ${r}`)).map((r) => <p key={r} className={small}>{r}</p>)}
                     {expanded && e.acquisition === 'evolution' && <EvolutionRequirements species={species} />}

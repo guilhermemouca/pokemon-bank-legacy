@@ -70,7 +70,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const o = entryOrigin(goal, entry.kind === 'species' ? preferred?.[entry.key] ?? null : null, methodPrefs.equivalences);
   const differs = done && !!o.obtained && o.evaluation.verdict === 'different';
   const markDiverges = done && o.markStatus === 'divergent';
-  const fallback = entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female') !== 'own';
+  const fallback = entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own';
 
   const toggle = (on: boolean) => {
     if (on) {
@@ -93,7 +93,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         onPress={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
         className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isMulti: multi, isDone: done, isMissing: missing, isDim: dim })}
       >
-        <span className={sprite({ isMissing: missing })}><Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} /></span>
+        <span className={sprite({ isMissing: missing })}><Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} formKey={entry.formKey} /></span>
         <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>
         <span className={status({ isDone: done && !differs, isWarn: differs })} aria-hidden="true">
           {multi && !compact ? <span>Selecionado</span> : null}{state === 'registration_confirmed' ? <CheckmarkCircle /> : done && !differs ? <Checkmark /> : differs ? <AlertTriangle /> : null}

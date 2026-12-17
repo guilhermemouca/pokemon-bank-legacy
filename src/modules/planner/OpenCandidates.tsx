@@ -5,7 +5,7 @@ import type { Candidate } from '../../domain/planner-candidates';
 
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 const list = style({ margin: 0, paddingStart: 20, display: 'flex', flexDirection: 'column', gap: 4 });
-const SIM_LABEL = { verified: 'Simultaneidade verificada (grupo de versões comum)', single: 'Um objetivo', unverified: 'Simultaneidade não verificada' } as const;
+const SIM_LABEL = { preliminary: 'Compatibilidade preliminar (grupo de versões comum; não confirma moveset legal)', single: 'Um objetivo', unverified: 'Simultaneidade não verificada' } as const;
 
 /** Candidatos compatíveis para um objetivo aberto; sempre com as ressalvas dos dados (nunca como garantia). */
 export function CandidateList({ candidates, titleOf }: { candidates: readonly Candidate[]; titleOf: (id: string) => string }) {

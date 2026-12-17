@@ -2,6 +2,11 @@
  * Origin Marks. A marca é função da ORIGEM REGISTRADA do exemplar (jogo/plataforma de origem), nunca da geração da espécie,
  * da região de introdução, do jogo de captura nem do último jogo visitado. Rotas indiretas usam a origem RESULTANTE.
  *
+ * Símbolos (Tarefa 016): 8 das marcas têm imagem no repositório msikma/pokesprite (`misc/origin-marks/home`, commit fixado; código MIT, imagens ©
+ * Nintendo/Creatures/GAME FREAK — apenas REFERENCIADAS por URL, carregadas sob demanda e nunca redistribuídas, como os sprites). Paldea, Lumiose e
+ * Game Boy Advance não têm imagem verificada: mantêm o identificador textual (fallback discreto). Nada foi desenhado ou inventado.
+ * Origin Marks da Bulbagarden Archives não foram consultadas (mesma política de Bulbapedia; imagens sem licença livre).
+ *
  * Procedência: o mapeamento vem do conhecimento do mantenedor e do enunciado da tarefa; a página Bulbapedia "Origin mark"
  * NÃO foi consultada nesta sessão (acesso não autorizado/403). Logo, `evidence: 'unverified'` em todas as marcas com símbolo.
  * Não há recurso gráfico com procedência e licença verificadas: usa-se identificador textual compacto + nome acessível
@@ -37,3 +42,8 @@ export function markStatus(desired: MarkId, obtained: MarkId | null): MarkStatus
   return desired === obtained ? 'match' : 'divergent';
 }
 export const markLabel = (m: MarkId) => `${MARKS[m].short} · ${MARKS[m].name}`;
+
+export const MARK_ICON_REVISION = 'c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e';
+const MARK_ICON_FILE: Partial<Record<MarkId, string>> = { 'game-boy': 'game-boy', pentagon: 'pentagon', clover: 'clover', 'lets-go': 'lets-go', galar: 'galar', sinnoh: 'sinnoh-gen8', hisui: 'hisui', go: 'go' };
+/** URL do símbolo (pokesprite, commit fixado) ou `null` quando não há imagem verificada. */
+export const markIconUrl = (m: MarkId): string | null => (MARK_ICON_FILE[m] ? `https://raw.githubusercontent.com/msikma/pokesprite/${MARK_ICON_REVISION}/misc/origin-marks/home/${MARK_ICON_FILE[m]}.png` : null);

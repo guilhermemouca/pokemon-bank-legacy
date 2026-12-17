@@ -84,3 +84,5 @@ Altissimo (bank-exclusives: Battle Bond; bank-impacts: tabela de Hidden Abilitie
 | dragonflycave.com/locations | comunitária; cobre só até X/Y | índice consultado; dados redundantes com a PokéAPI; nada transcrito |
 | pokepc.net, catchdex.com, altissimo1 (nesta tarefa) | — | **não consultados** |
 Regra mantida: dado de terceiro sem licença verificável não é copiado; fica como lacuna.
+| msikma/pokesprite | código MIT; imagens © Nintendo/Creatures/GAME FREAK (readme) | **Só referência por URL** no commit `c5aaa61`: 8 símbolos de Origin Marks (`misc/origin-marks/home`), carregados sob demanda; nada copiado ao repositório |
+| kwsch/PKHeX | GPLv3 (arquivo LICENSE; a API devolve `NOASSERTION`) | **Não integrado**; referência técnica; regras factuais reimplementadas de forma própria e marcadas condicionais |

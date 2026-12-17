@@ -128,6 +128,7 @@ export function mergeNeeds(a: Need, b: Need, maxMoves = 4): MergeResult {
   };
 }
 
+export const PRELIMINARY_MOVESET = 'Compatibilidade preliminar dos movimentos: há grupo de versões em comum nos dados importados, o que não confirma um moveset legalmente obtenível nem preservável até o HOME.';
 /** Opção de aprendizado em comum a TODOS os movimentos (mesmo grupo de versões). `null` = nenhuma ⇒ simultaneidade não demonstrada. */
 export function commonLearnVg(options: readonly (readonly LearnOpt[])[]): number | null {
   if (!options.length || options.some((o) => !o.length)) return null;
@@ -195,7 +196,7 @@ export function planSpecimens(species: string, fixed: readonly Objective[], move
       const lv = levelFor(all, learnVg);
       if (lv !== null) m.need.level = Math.max(m.need.level ?? 0, lv);
     }
-    p.need = m.need; p.learnVg = learnVg; p.caveats = [...new Set([...p.caveats, ...m.caveats])]; p.objectives.push(o); if (!p.objectives[0]) p.form = o.form;
+    p.need = m.need; p.learnVg = learnVg; p.caveats = [...new Set([...p.caveats, ...m.caveats, ...(m.need.moves.length > 1 ? [PRELIMINARY_MOVESET] : [])])]; p.objectives.push(o); if (!p.objectives[0]) p.form = o.form;
     return true;
   };
 

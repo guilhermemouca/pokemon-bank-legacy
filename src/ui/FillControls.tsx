@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Button, ButtonGroup, Dialog, DialogContainer, Heading, Content } from '@react-spectrum/s2/Dialog';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -41,6 +41,8 @@ export function FillControls({ moduleId, store, items, filteredKeys, selected, o
   const prefs = fillPrefs.modules[moduleId];
   const [scope, setScope] = useState<Scope>('filtered');
   const [pending, setPending] = useState<Pending | null>(null);
+  const hasSelection = selected.size > 0;
+  useEffect(() => { if (selectable && hasSelection) setScope('selected'); }, [selectable, hasSelection]); // seleção feita ⇒ escopo "Selecionados" (a contagem é confirmada antes de aplicar)
   const progress = fillProgress(items);
 
   const scopeKeys = selectable && scope === 'selected' ? new Set(selected) : new Set(filteredKeys);
