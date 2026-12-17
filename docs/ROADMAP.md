@@ -32,3 +32,4 @@ Observações:
 - Tarefa 009 (Move Dex primeira versão + preenchimento reutilizável para Move Dex/HOME Challenges/Ability Dex futura): implementada; ver D-030.
 - Tarefa 010 (Ability Dex primeira versão): implementada; ver D-031.
 - Tarefa 013 (Capture Planner, v0.2.0, redução do JS inicial): implementada; ver D-032.
+- Tarefa 014 (Pokémon Radio, v0.2.1): implementada; ver D-033.

@@ -1,0 +1,149 @@
+0:00:06	Opening Movie
+0:02:12	Introduction
+00:03:25	Special Report: "Search for the Red Gyarados!"
+00:03:45	Twinleaf Town (Day)
+00:05:07	Rival
+00:05:43	Route 201 (Day)
+00:06:19	Lake
+00:07:32	A Surprise at the Lake!
+00:07:51	Battle! (Wild Pokémon)
+00:09:08	Victory! (Wild Pokémon)
+00:09:26	Dawn
+00:10:20	Obtained an Item!
+00:10:25	Sandgem Town (Day)
+00:11:25	The Pokémon Lab
+00:12:37	Hurry Along
+00:13:05	Pokémon Center (Day)
+00:13:53	Pokémon Healed
+00:13:58	Trainers' Eyes Meet (Youngster)
+00:14:18	Trainers' Eyes Meet (Lass)
+00:14:44	Battle! (Trainer Battle)
+00:16:27	Victory! (Trainer Battle)
+00:16:49	Jubilife City (Day)
+00:17:40	Obtained a Key Item!
+00:17:45	Poké Mart
+00:18:38	Route 203 (Day)
+00:20:08	Battle! (Rival)
+00:21:22	Oreburgh Gate
+00:22:47	Obtained a TM!
+00:22:53	Oreburgh City (Day)
+00:23:42	Oreburgh Mine
+00:25:18	Pokémon Gym
+00:26:22	Battle! (Gym Leader)
+00:28:00	Victory! (Gym Leader)
+00:28:50	Obtained a Badge!
+00:28:57	Trainers' Eyes Meet (Twins)
+00:29:15	Level Up!
+00:29:19	Floaroma Town (Day)
+00:30:37	Obtained a Berry!
+00:30:41	Route 205 (Day)
+00:31:36	Team Galactic Appears!
+00:32:01	Battle! (Team Galactic)
+00:33:19	Eterna Forest
+00:34:42	Let's Go Together!
+00:34:47	Eterna City (Day)
+00:36:38	Galactic Eterna Building
+00:37:06	Battle! (Team Galactic Commander)
+00:38:23	Victory! (Team Galactic)
+00:38:42	Evolution
+00:39:13	Congratulations! Your Pokémon Evolved!
+00:39:20	Bicycle
+00:40:36	Trainers' Eyes Meet (Cyclist)
+00:41:08	Route 206 (Day)
+00:41:57	Hearthome City (Day)
+00:43:05	Route 209 (Day)
+00:44:28	Trainers' Eyes Meet (Hiker)
+00:44:47	Solaceon Town (Day)
+00:45:44	Obtained a Pokétch App!
+00:45:49	Route 210 (Day)
+00:47:06	Veilstone City (Day)
+00:48:33	Valor Lakefront (Day)
+00:50:03	Canalave City (Day)
+00:51:24	Route 216 (Day)
+00:53:14	Snowpoint City (Day)
+00:55:10	Team Galactic HQ
+00:56:10	Battle! (Team Galactic Boss)
+00:58:25	Deep Within Team Galactic HQ
+00:58:58	Mt. Coronet
+01:00:29	Spear Pillar
+01:01:18	The Legendary Pokémon Appears!
+01:01:57	Catastrophe!
+01:02:35	Battle! (Dialga/Palkia)
+01:05:15	Sunyshore City (Day)
+01:06:44	Victory Road
+01:07:20	Trainers' Eyes Meet (Ace Trainer)
+01:07:47	Pokémon League (Day)
+01:09:10	Fight Area (Day)
+01:10:18	Route 225 (Day)
+01:11:39	Route 228 (Day)
+01:12:33	Twinleaf Town (Night)
+01:13:54	Route 201 (Night)
+01:14:31	Pokémon Center (Night)
+01:16:00	Nintendo Wi-Fi Connection
+01:16:20	Sandgem Town (Night)
+01:17:23	Lucas
+01:18:17	Jubilife City
+01:19:09	TV Station
+01:20:14	GTS
+01:21:03	Surf
+01:22:30	Canalave City (Night)
+01:24:00	Move Deleted
+01:24:05	Route 203 (Night)
+01:25:43	Trainers' Eyes Meet (Black Belt)
+01:26:00	Oreburgh City (Night)
+01:26:50	Route 205 (Night)
+01:27:44	Trainers' Eyes Meet (Sailor)
+01:28:25	Eterna City (Night)
+01:30:06	The Underground
+01:31:31	Captured a Flag Underground!
+01:32:27	Trainers' Eyes Meet (Aroma Lady)
+01:32:48	Floaroma Town (Night)
+01:34:06	Old Chateau
+01:35:54	Solaceon Town (Night)
+01:36:55	Great Marsh
+01:37:54	Route 206 (Night)
+01:38:43	Trainers' Eyes Meet (Collector)
+01:39:11	Veilstone City (Night)
+01:40:48	Game Corner
+01:42:12	You're a Winner!
+01:42:32	You're a Jackpot Winner!
+01:42:50	Trainers' Eyes Meet (PI)
+01:43:19	Route 209 (Night)
+01:44:41	Snowpoint City (Night)
+01:46:37	Route 216 (Night)
+01:48:29	Lake Caverns
+01:49:39	Battle! (Azelf/Mesprit/Uxie)
+01:51:35	Route 210 (Night)
+01:52:55	A Poké Radar Hit!
+01:53:19	Sunyshore City (Night)
+01:54:51	Trainers' Eyes Meet (Artist)
+01:55:30	Amity Square
+01:56:31	Got an Accessory
+01:56:35	Hearthome City (Night)
+01:57:49	Contest Hall
+01:58:23	Poffins
+01:58:59	Super Contest!
+01:59:53	Contest: Dress Up
+02:00:55	Dance: Easy
+02:02:18	Dance: Difficult
+02:03:41	Contest: Results Announcement
+02:04:02	Contest: Winner
+02:04:22	Route 228 (Night)
+02:05:16	Valor Lakefront (Night)
+02:06:45	Fight Area (Night)
+02:07:53	Battle Tower
+02:08:59	Route 225 (Night)
+02:10:21	Stark Mountain
+02:11:38	Battle! (Legendary Pokémon)
+02:12:46	Mystery Gift
+02:13:06	Pokémon League (Night)
+02:14:28	Decisive Battle! (Pokémon League)
+02:15:51	The Elite Four Appear!
+02:16:14	Battle! (Elite Four)
+02:17:52	Victory! (Elite Four)
+02:18:12	Champion Cynthia
+02:18:56	Battle! (Champion)
+02:20:28	Victory! (Champion)
+02:21:09	Hall of Fame
+02:22:22	Congratulations on Entering the Hall of Fame!
+02:23:10	Ending Theme

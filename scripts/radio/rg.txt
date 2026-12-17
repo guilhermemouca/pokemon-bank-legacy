@@ -1,0 +1,45 @@
+00:13	Title Screen	～オープニング～
+02:11	Pallet Town Theme	マサラタウンのテーマ
+03:29	Professor Oak	オーキド博士
+04:18	Professor Oak's Laboratory	オーキド研究所
+05:04	A Rival Appears	ライバルあらわる
+05:47	Road to Viridian City: Leaving Pallet Town	トキワへの道－マサラより
+06:47	Battle! (Wild Pokémon)	戦い（ＶＳ野生ポケモン）
+08:17	Victory! (Trainer Battle)	勝利（ＶＳトレーナー）
+08:54	Pewter City Theme	ニビシティのテーマ
+11:05	Pokémon Center	ポケモンセンター
+12:19	Pokémon Healed	ポケモン回復
+12:27	Viridian Forest	トキワの森
+14:19	Guide	道案内
+14:57	A Trainer Appears (Girl Version)	トレーナーあらわる（女の子編）
+15:23	Battle! (Trainer Battle)	戦い（ＶＳトレーナー）
+18:40	Victory! (Wild Pokémon)	勝利（ＶＳ野生ポケモン）
+19:11	Caves of Mt. Moon	おつきみ山のどうくつ
+20:50	Road to Cerulean City: Leaving Mt. Moon	ハナダへの道－おつきみ山より
+22:19	Cerulean City Theme	ハナダシティのテーマ
+23:36	Pokémon Gym	ポケモンジム
+24:52	To Bill: Leaving Cerulean City	マサキのもとへ－ハナダより
+25:43	Jigglypuff's Song	プリンの歌
+25:54	Vermilion City Theme	クチバシティのテーマ
+26:57	The S.S. Anne	サントアンヌ号
+28:21	Road to Lavender Town: Leaving Vermilion City	シオンへの道－クチバより
+29:38	The Poké Flute	ポケモンの笛
+29:53	A Trainer Appears (Boy Version)	トレーナーあらわる（男の子編）
+30:23	Battle! (Gym Leader Battle)	戦い（ＶＳジムリーダー）
+32:22	Victory! (Gym Leader Battle)	勝利（ＶＳジムリーダー）
+33:19	Cycling	サイクリング
+34:44	Lavender Town Theme	シオンタウンのテーマ
+36:33	Pokémon Tower	ポケモンタワー
+38:53	Celadon City Theme	タマムシシティのテーマ
+40:11	Rocket Game Corner	カジノ
+41:41	A Trainer Appears (Bad Guy Version)	トレーナーあらわる（悪いヤツ編）
+42:09	Rocket Hideout	ロケット団アジト
+44:38	Silph Co.	シルフカンパニー
+45:59	The Sea	海
+47:30	Cinnabar Island Theme	グレンタウンのテーマ
+48:29	Pokémon Mansion	ポケモン屋敷
+49:52	Evolution	進化
+50:28	The Final Road	最後の道
+51:44	Final Battle! (Rival)	ラストバトル（ＶＳライバル）
+54:13	Hall of Fame	殿堂入り
+55:17	Ending Theme	～エンディング～
