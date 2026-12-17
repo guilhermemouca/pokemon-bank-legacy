@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { SideNavPanel, SideNav, SideNavItem, SideNavItemContent, SideNavItemLink, Text } from '@react-spectrum/s2/SideNavPanel';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Home from '@react-spectrum/s2/icons/Home';
@@ -17,14 +17,10 @@ const ICON: Record<RouteId, typeof Home> = {
 };
 
 const ThemePicker = lazy(() => import('./ThemePicker'));
-const RadioLauncher = lazy(() => import('../radio/RadioLauncher'));
 
 /** Estrutura de aplicação: barra superior compacta, navegação lateral retrátil e área de trabalho (o painel contextual pertence ao módulo). */
 export function Shell({ route, children }: { route: RouteDef; children: ReactNode }) {
-  const { prefs, setPref, radioPrefs } = useApp();
-  // O rádio só é carregado após clique explícito; o estado vive no Shell para sobreviver à navegação entre módulos e nunca é persistido.
-  const [radioOn, setRadioOn] = useState(false);
-  useEffect(() => { if (!radioPrefs.enabled) setRadioOn(false); }, [radioPrefs.enabled]);
+  const { prefs, setPref } = useApp();
   // Telas estreitas sempre iniciam recolhidas (trilho de ícones); a preferência salva vale só em telas largas.
   const narrow = window.innerWidth < 768;
   const [collapsed, setCollapsed] = useState(narrow ? true : (prefs.navCollapsed ?? false));
@@ -53,7 +49,6 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', gap: 12, paddingX: 16, height: 48, backgroundColor: 'layer-1' })}>
         <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>Pokémon Bank Legacy</span>
         <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', flexGrow: 1, flexShrink: 0 })}>
-          {radioPrefs.enabled && <Suspense fallback={null}><RadioLauncher active={radioOn} onActivate={() => setRadioOn(true)} onDeactivate={() => setRadioOn(false)} /></Suspense>}
         </div>
         <Suspense fallback={<span className={style({ width: { default: 128, md: 168 }, flexShrink: 0 })} />}><ThemePicker value={prefs.theme} onChange={(t) => setPref('theme', t)} /></Suspense>
       </header>

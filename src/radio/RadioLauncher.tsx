@@ -4,7 +4,7 @@ import { Tooltip, TooltipTrigger } from '@react-spectrum/s2/Tooltip';
 import MusicNote from '@react-spectrum/s2/icons/MusicNote';
 import OpenIn from '@react-spectrum/s2/icons/OpenIn';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { useApp } from '../app/context';
+import { useRadioPrefs } from './useRadioPrefs';
 import { toastNegative } from '../app/lazy-toast';
 
 const RadioPlayer = lazy(() => import('./RadioPlayer'));
@@ -12,7 +12,7 @@ const RadioConsent = lazy(() => import('./RadioConsent'));
 
 /** Ponto de entrada do rádio no cabeçalho: botão mínimo (sem rede) → aviso (1ª vez) → player sob demanda. */
 export default function RadioLauncher({ active, onActivate, onDeactivate }: { active: boolean; onActivate: () => void; onDeactivate: () => void }) {
-  const { radioPrefs, setRadioPrefs } = useApp();
+  const { radioPrefs, setRadioPrefs } = useRadioPrefs();
   const [asking, setAsking] = useState(false);
   if (active) {
     return (

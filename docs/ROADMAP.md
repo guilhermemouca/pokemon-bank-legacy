@@ -34,3 +34,4 @@ Observações:
 - Tarefa 013 (Capture Planner, v0.2.0, redução do JS inicial): implementada; ver D-032.
 - Tarefa 014 (Pokémon Radio, v0.2.1): implementada; ver D-033.
 - Tarefa 014-B (Pokémon Radio: cobertura, simplificação e aba externa, v0.2.2): implementada; ver D-034.
+- Tarefa 015 (v0.3.0): Radio desativado (`docs/RADIO.md`); reprodução/evoluções no guia; candidatos para objetivos abertos no Capture Planner; ver D-035.

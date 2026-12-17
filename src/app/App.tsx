@@ -12,7 +12,6 @@ import { DEFAULT_SPECIAL_PREFS, SPECIAL_PREFS_KEY, normalizeSpecialPrefs, type S
 import { DEFAULT_FILL_PREFS, FILL_PREFS_KEY, normalizeFillPrefs, type FillPrefs } from '../progress/fill-prefs';
 import { EMPTY_PROFILES, TRAINER_PROFILES_KEY, normalizeProfiles, type TrainerProfiles } from '../progress/trainer-profiles';
 import { DEFAULT_METHOD_PREFS, METHOD_PREFS_KEY, normalizeMethodPrefs, type MethodPrefs } from '../progress/method-prefs';
-import { DEFAULT_RADIO_PREFS, RADIO_PREFS_KEY, normalizeRadioPrefs, type RadioPrefs } from '../radio/prefs';
 import { AppContext, DEFAULT_PREFS, type AppCtx, type Prefs } from './context';
 import { ROUTES, parseHash } from './routes';
 import { Shell } from './Shell';
@@ -27,7 +26,7 @@ const CapturePlanner = lazy(() => import('../modules/planner/CapturePlanner'));
 const Settings = lazy(() => import('../modules/Settings'));
 const ComingSoon = lazy(() => import('../modules/ComingSoon'));
 
-interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; moveDex: RegistryStore; abilityDex: RegistryStore; special: RegistryStore; specialLinks: SpecialLinks; specialPrefs: SpecialPrefs; radioPrefs: RadioPrefs; fillPrefs: FillPrefs; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
+interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; moveDex: RegistryStore; abilityDex: RegistryStore; special: RegistryStore; specialLinks: SpecialLinks; specialPrefs: SpecialPrefs; fillPrefs: FillPrefs; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
 
 async function boot(): Promise<Boot> {
   let db: ProgressDb | null = null;
@@ -45,7 +44,6 @@ async function boot(): Promise<Boot> {
   const special = new RegistryStore(SPECIAL_CONFIG, db);
   const specialLinks = new SpecialLinks(db);
   let specialPrefs = DEFAULT_SPECIAL_PREFS;
-  let radioPrefs = DEFAULT_RADIO_PREFS;
   let fillPrefs = DEFAULT_FILL_PREFS;
   let prefs = DEFAULT_PREFS;
   let methodPrefs = DEFAULT_METHOD_PREFS;
@@ -59,7 +57,6 @@ async function boot(): Promise<Boot> {
       await special.load();
       await specialLinks.load();
       specialPrefs = normalizeSpecialPrefs(await db.getSetting<unknown>(SPECIAL_PREFS_KEY));
-      radioPrefs = normalizeRadioPrefs(await db.getSetting<unknown>(RADIO_PREFS_KEY));
       fillPrefs = normalizeFillPrefs(await db.getSetting<unknown>(FILL_PREFS_KEY));
       const saved = (await db.getSetting<Partial<Prefs>>('prefs')) ?? {};
       prefs = { ...DEFAULT_PREFS, ...saved, filters: { ...DEFAULT_PREFS.filters, ...(saved.filters ?? {}) } };
@@ -69,7 +66,7 @@ async function boot(): Promise<Boot> {
       dbProblem = `Falha ao ler o progresso salvo: ${e instanceof Error ? e.message : String(e)}`;
     }
   }
-  return { db, store, challenges, moveDex, abilityDex, special, specialLinks, specialPrefs, radioPrefs, fillPrefs, prefs, methodPrefs, profiles, dbProblem };
+  return { db, store, challenges, moveDex, abilityDex, special, specialLinks, specialPrefs, fillPrefs, prefs, methodPrefs, profiles, dbProblem };
 }
 
 /** Estado persistido em `settings` (classe A, incluído nos backups); a gravação nunca é silenciosa. */
@@ -110,9 +107,8 @@ function Root({ boot: b }: { boot: Boot }) {
   const [methodPrefs, setMethodPrefs] = usePersisted(b.db, METHOD_PREFS_KEY, b.methodPrefs, 'as preferências de obtenção');
   const [fillPrefs, setFillPrefs] = usePersisted(b.db, FILL_PREFS_KEY, b.fillPrefs, 'as preferências de preenchimento');
   const [specialPrefs, setSpecialPrefs] = usePersisted(b.db, SPECIAL_PREFS_KEY, b.specialPrefs, 'as categorias do Special Pokémon');
-  const [radioPrefs, setRadioPrefs] = usePersisted(b.db, RADIO_PREFS_KEY, b.radioPrefs, 'as preferências do Pokémon Radio');
   const [profiles, setProfiles] = usePersisted(b.db, TRAINER_PROFILES_KEY, b.profiles, 'os perfis de treinador');
-  const ctx = useMemo<AppCtx>(() => ({ store: b.store, challenges: b.challenges, moveDex: b.moveDex, abilityDex: b.abilityDex, special: b.special, specialLinks: b.specialLinks, specialPrefs, setSpecialPrefs, radioPrefs, setRadioPrefs, fillPrefs, setFillPrefs, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles }), [b, prefs, setPref, specialPrefs, setSpecialPrefs, radioPrefs, setRadioPrefs, fillPrefs, setFillPrefs, methodPrefs, setMethodPrefs, profiles, setProfiles]);
+  const ctx = useMemo<AppCtx>(() => ({ store: b.store, challenges: b.challenges, moveDex: b.moveDex, abilityDex: b.abilityDex, special: b.special, specialLinks: b.specialLinks, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles }), [b, prefs, setPref, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs, methodPrefs, setMethodPrefs, profiles, setProfiles]);
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
     const on = () => setHash(window.location.hash);

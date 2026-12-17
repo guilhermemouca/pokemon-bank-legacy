@@ -56,14 +56,14 @@ export const METHODS: readonly MethodDef[] = [
   M('trade-versions', 'Troca entre versões', null, 'mechanic', 'trade', 'varia', { availability: 'conditional', availabilityNote: 'Exige segundo jogador/jogo.' }),
   M('historical-events', 'Eventos e distribuições históricas', null, 'event', 'event', 'varia', { availability: 'ended', historical: true, availabilityNote: 'Eventos encerrados; só como registro histórico.' }),
   // Geração III
-  M('colosseum', 'Pokémon Colosseum', 3, 'parallel-game', 'gift', 'GameCube', { availability: 'conditional', originRule: 'per-case', availabilityNote: 'Exige o jogo e hardware/rota própria de transferência (não verificado).' }),
-  M('xd', 'Pokémon XD: Gale of Darkness', 3, 'parallel-game', 'gift', 'GameCube', { availability: 'conditional', originRule: 'per-case' }),
+  M('colosseum', 'Pokémon Colosseum', 3, 'parallel-game', 'gift', 'GameCube', { availability: 'conditional', originRule: 'per-case', relatedGames: ['game:colosseum'], receivers: ['game:ruby', 'game:sapphire', 'game:emerald', 'game:firered', 'game:leafgreen'], availabilityNote: 'Exige o jogo e hardware/rota própria de transferência (não verificado).' }),
+  M('xd', 'Pokémon XD: Gale of Darkness', 3, 'parallel-game', 'gift', 'GameCube', { availability: 'conditional', originRule: 'per-case', relatedGames: ['game:xd'], receivers: ['game:ruby', 'game:sapphire', 'game:emerald', 'game:firered', 'game:leafgreen'] }),
   M('colosseum-bonus-disc', 'Colosseum Bonus Disc', 3, 'parallel-game', 'distribution', 'GameCube', { originRule: 'per-case' }),
   M('pokemon-channel', 'Pokémon Channel', 3, 'parallel-game', 'distribution', 'GameCube', { originRule: 'per-case' }),
   M('pokemon-box-rs', 'Pokémon Box: Ruby & Sapphire', 3, 'parallel-game', 'accessory', 'GameCube', { originRule: 'per-case' }),
   M('e-reader', 'e-Reader', 3, 'accessory', 'distribution', 'Game Boy Advance', { historical: true, availability: 'ended', availabilityNote: 'Hardware descontinuado; não verificado como executável.' }),
   // Geração IV
-  M('pokewalker', 'Pokéwalker', 4, 'accessory', 'accessory', 'Pokéwalker (HG/SS)', { requirements: ['Acessório Pokéwalker', 'Passos/Watts (valores não verificados)'], originRule: 'per-case' }),
+  M('pokewalker', 'Pokéwalker', 4, 'accessory', 'accessory', 'Pokéwalker (HG/SS)', { relatedGames: ['game:heartgold', 'game:soulsilver'], receivers: ['game:heartgold', 'game:soulsilver'], requirements: ['Acessório Pokéwalker', 'Passos/Watts (valores não verificados)'], originRule: 'per-case' }),
   M('pokemon-ranger', 'Pokémon Ranger e distribuições', 4, 'parallel-game', 'distribution', 'Nintendo DS', { originRule: 'per-case' }),
   M('pokemon-battle-revolution', 'Pokémon Battle Revolution', 4, 'parallel-game', 'gift', 'Wii', { originRule: 'per-case' }),
   M('my-pokemon-ranch', 'My Pokémon Ranch', 4, 'app', 'accessory', 'Wii', { availability: 'ended', historical: true, originRule: 'per-case' }),
@@ -72,7 +72,7 @@ export const METHODS: readonly MethodDef[] = [
   M('dream-world', 'Pokémon Dream World (original)', 5, 'service', 'historical', 'Web (serviço encerrado)', {
     availability: 'ended', historical: true, availabilityNote: 'Serviço oficial encerrado: permanece no catálogo histórico e NÃO é recomendado como executável.', originRule: 'per-case',
   }),
-  M('dream-radar', 'Pokémon Dream Radar', 5, 'app', 'direct', 'Nintendo 3DS', { availability: 'conditional', availabilityNote: 'Aplicativo distinto do Dream World; disponibilidade atual (eShop encerrada) não verificada.', originRule: 'per-case' }),
+  M('dream-radar', 'Pokémon Dream Radar', 5, 'app', 'direct', 'Nintendo 3DS', { relatedGames: ['game:black', 'game:white', 'game:black-2', 'game:white-2'], receivers: ['game:black', 'game:white', 'game:black-2', 'game:white-2'], availability: 'conditional', availabilityNote: 'Aplicativo distinto do Dream World; disponibilidade atual (eShop encerrada) não verificada.', originRule: 'per-case' }),
   // Geração VI
   M('friend-safari', 'Friend Safari', 6, 'mechanic', 'direct', 'Pokémon X/Y', { requirements: ['Códigos de amigo'], originRule: 'per-case' }),
   M('dexnav', 'DexNav', 6, 'mechanic', 'direct', 'Omega Ruby / Alpha Sapphire', { originRule: 'per-case' }),

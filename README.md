@@ -2,12 +2,12 @@
 
 Aplicação web pessoal para planejar, obter e gerenciar coleções Pokémon HOME, priorizando oportunidades afetadas pelo encerramento do Pokémon Bank.
 
-**Versão:** v0.2.2 (beta) · **Endereço público:** https://guilhermemouca.github.io/pokemon-bank-legacy/ · **Repositório:** https://github.com/guilhermemouca/pokemon-bank-legacy
+**Versão:** v0.3.0 (beta) · **Endereço público:** https://guilhermemouca.github.io/pokemon-bank-legacy/ · **Repositório:** https://github.com/guilhermemouca/pokemon-bank-legacy
 
 Ferramenta **não oficial**, sem afiliação com Nintendo, Game Freak ou The Pokémon Company.
 
-## Funcionalidades (v0.2.2)
-Origin OT Living Dex · HOME Challenges · Move Dex · Ability Dex · Special Pokémon (categorias, QR de registro, associação de exemplares) · Capture Planner (cruza os cinco módulos; lista pessoal de tarefas) · Pokémon Radio (opcional; trilhas oficiais do YouTube, no cabeçalho ou em outra aba) · Configurações (método, treinador, atalhos, backup, rádio). Sem PWA/offline nesta versão.
+## Funcionalidades (v0.3.0)
+Origin OT Living Dex · HOME Challenges · Move Dex · Ability Dex · Special Pokémon (categorias, QR de registro, associação de exemplares) · Capture Planner (cruza os cinco módulos; lista pessoal de tarefas) · Configurações (método, treinador, atalhos, backup). O Pokémon Radio está desativado (ver `docs/RADIO.md`). Sem PWA/offline nesta versão.
 
 ## Execução local
 Requer Node 22 ou superior (CI usa 24).
@@ -19,7 +19,7 @@ npm run typecheck && npm test && npm run build
 Build para subdiretório: `PBL_BASE=/pokemon-bank-legacy/ npm run build`. Navegação por hash (`#/...`), sem fallback 404.
 
 ## Privacidade e armazenamento
-Sem backend, contas, analytics ou telemetria. O **Pokémon Radio** é opcional: nada é pedido ao YouTube/Google até você clicar nele e aceitar o aviso (cookies e dados técnicos podem ser coletados por eles); pode ser desligado em Configurações. O progresso fica só no IndexedDB do navegador (`pbl-progress`, schemaVersion 3), separado por endereço: **localhost e a versão publicada não compartilham dados**. Limpar os dados do site apaga o progresso; atualizações do aplicativo não. Os sprites são pedidos diretamente ao GitHub (raw.githubusercontent.com), que recebe o IP do navegador.
+Sem backend, contas, analytics ou telemetria. O Pokémon Radio está desativado: nenhuma requisição ao YouTube/Google é feita. O progresso fica só no IndexedDB do navegador (`pbl-progress`, schemaVersion 3), separado por endereço: **localhost e a versão publicada não compartilham dados**. Limpar os dados do site apaga o progresso; atualizações do aplicativo não. Os sprites são pedidos diretamente ao GitHub (raw.githubusercontent.com), que recebe o IP do navegador.
 
 ## Backups
 Configurações → **Exportar backup** gera um JSON só com progresso e preferências. Para migrar do ambiente local para o publicado: exporte em localhost e use **Restaurar de arquivo…** no endereço público. Faça backups periódicos e guarde o arquivo fora do navegador.

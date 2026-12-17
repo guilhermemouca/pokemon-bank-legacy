@@ -65,6 +65,8 @@ export interface Objective {
   move?: string; learners?: Record<string, LearnOpt[]>; learnersTotal?: number;
   /** Ability Dex: variedades que possuem a habilidade, por espécie. */
   ability?: string; holders?: Record<string, { hidden: boolean; variety: string }[]>; holdersTotal?: number;
+  /** Todas as espécies armazenáveis com a habilidade (para busca de candidatos de objetivos abertos). */
+  holdersAll?: Record<string, { hidden: boolean; variety: string }[]>;
   bank: BankDep;
   availability: MethodStatus;
   closesAt?: string;

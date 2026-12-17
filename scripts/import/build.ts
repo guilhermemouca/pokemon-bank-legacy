@@ -37,7 +37,7 @@ export async function main(args: string[]): Promise<number> {
   const files = buildFiles(n, spriteRefs(JSON.parse(spriteBytes.toString('utf8')), {
     revision: source.sprites.revision, urlTemplate: source.sprites.urlTemplate, license: source.sprites.license,
   }));
-  const derived = await buildDerived(n, files, source);
+  const derived = await buildDerived(n, files, source, tables);
   for (const [p, c] of derived.files) files.set(p, c);
 
   const manifest = {

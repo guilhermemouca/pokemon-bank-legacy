@@ -38,7 +38,13 @@ Espécies com ao menos um encontro: 847; sem encontro importado: 178. Linhas con
 4 regras de registro no catálogo complementar (3 com evidência utilizável). Nenhuma espécie/forma tem registro no HOME confirmado por fonte; PokéAPI não é evidência de registrabilidade.
 
 ## Candidatos de obtenção (Origin Living Dex)
-Total 18048. Proveniência: complementary: 15 · engine-inferred: 18033. Rota: blocked: 3 · gap: 2993 · rule-backed: 15051 · rule-unverified: 1. Veredito: allowed: 4382 · denied: 3 · unverified: 13663. Dependem do Bank: 13959. Espécies com rota amparada por regra: 893.
+Total 18599. Proveniência: complementary: 15 · engine-inferred: 18584. Rota: blocked: 16 · gap: 3025 · rule-backed: 15557 · rule-unverified: 1. Veredito: allowed: 4667 · denied: 16 · unverified: 13916. Dependem do Bank: 14465. Espécies com rota amparada por regra: 893.
+
+## Métodos de obtenção derivados (Tarefa 015)
+- Candidatos por tipo de obtenção: breeding: 507 · complementary: 15 · encounter: 12710 · evolution: 5367.
+- Reprodução (grupos de ovos importados): 1025 espécies com dados; 17 grupos de versões com reprodução (derivados dos golpes de ovo importados); 418 linhagens que se reproduzem; 133 espécies com candidato por ovo (hipótese de origem = jogo onde o ovo foi recebido).
+- Variantes armazenáveis não padrão: 171; com encontro próprio importado 56; **sem encontro próprio 115** (não herdam a rota da espécie-base). Específicas: rockruff-own-tempo: encontro próprio; zygarde-10-power-construct: sem encontro próprio importado; zygarde-50-power-construct: encontro próprio; zygarde-complete: ausente; calyrex-ice: sem encontro próprio importado; calyrex-shadow: sem encontro próprio importado.
+- Variedades com habilidade oculta: 988. Habilidade oculta vem da PokéAPI por variedade; o MÉTODO que a concede (Dream World, Patch etc.) não está nos dados importados. Espécies com diferença visual de gênero: 102.
 
 ## Lacunas que exigem complementação
 - **124 espécies sem dados de obtenção** (nenhum encontro importado, evolução herdável nem caminho complementar): phione, meloetta, genesect, diancie, hoopa, volcanion, marshadow, zeraora, meltan, melmetal, zarude, enamorus, …. Predominam espécies da Gen IX: a tabela de encontros da PokéAPI não cobre Scarlet/Violet nem Legends: Z-A.

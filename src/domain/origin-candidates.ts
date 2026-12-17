@@ -1,6 +1,7 @@
 import { allRules } from '../catalog/templates';
 import type { Availability, BankDependency, Catalog, EvidenceGrade, TransferRule } from '../catalog/schema';
 import { evaluateRoute, type SpecimenInput, type Verdict } from './transfer';
+import { breedingIn, type BreedingIndex, type VersionPresence } from './breeding';
 
 /** Visão mínima dos dados IMPORTADOS necessária à geração (mantém o domínio puro e desacoplado do formato dos shards). */
 export interface SpeciesInfo { id: number; identifier: string; generationId: number; evolvesFromId: number | null }
@@ -12,6 +13,8 @@ export interface ImportedView {
   species: readonly SpeciesInfo[];
   /** espécie → identificador de versão → identificadores de métodos de encontro (ausência ≠ impossibilidade) */
   encounterMethods(speciesId: number): ReadonlyMap<string, readonly string[]>;
+  /** Reprodução (Tarefa 015): índice de linhagens/grupos de ovos e presença por versão. Ausente ⇒ nenhum candidato por reprodução. */
+  breeding?: { index: BreedingIndex; presence(versionIdentifier: string): VersionPresence; versionGroupOf(versionIdentifier: string): number };
 }
 
 export type RouteStatus =
@@ -26,7 +29,7 @@ export interface Candidate {
   origin: string;
   originInCatalog: boolean;
   start: string;
-  acquisition: 'encounter' | 'evolution' | 'complementary';
+  acquisition: 'encounter' | 'evolution' | 'complementary' | 'breeding';
   viaSpeciesId?: string;
   methods: string[];
   routeStatus: RouteStatus;
@@ -183,6 +186,24 @@ export function generateCandidates({ catalog }: GenerateOptions, view: ImportedV
             ...r, speciesId: spId, acquisition: 'encounter', methods: [...methodList], grade: 'inferred', provenance: 'engine-inferred', availability: 'unknown', rank: 0,
             notes: isVc ? ['encounter-assumed-same-as-cartridge'] : [],
           });
+        }
+      }
+    }
+    // 1b) reprodução: a linhagem inteira é considerada (mãe de qualquer estágio + Ditto/par), com origem = jogo do Day Care (hipótese; não verificada)
+    if (view.breeding && sp.evolvesFromId === null) {
+      const b = view.breeding;
+      for (const v of view.versions) {
+        if (!b.index.hasBreeding(b.versionGroupOf(v.identifier)) || view.encounterMethods(sp.id).has(v.identifier)) continue;
+        const verdict = breedingIn(b.index, sp.identifier, b.presence(v.identifier));
+        if (!verdict.ok) continue;
+        const starts = [`game:${v.identifier}`, `game:${v.identifier}-vc`].filter((g) => gameIds.has(g) || g === `game:${v.identifier}`);
+        for (const start of starts) {
+          for (const r of routesFor(start, sp, v.identifier)) {
+            list.push({
+              ...r, speciesId: spId, acquisition: 'breeding', methods: ['breeding'], grade: 'inferred', provenance: 'engine-inferred', availability: 'unknown', rank: 0,
+              notes: [`breeding-via-${verdict.via}`, 'breeding-origin-assumed-game-where-egg-received', 'breeding-exceptions-not-modeled', ...(b.index.babyRoot(sp.identifier) ? ['baby-incense-or-item-unverified'] : []), ...(start.endsWith('-vc') ? ['encounter-assumed-same-as-cartridge'] : [])],
+            });
+          }
         }
       }
     }

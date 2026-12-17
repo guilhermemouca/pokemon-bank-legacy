@@ -2,11 +2,13 @@ import type { Catalog } from '../catalog/schema';
 import type { Candidate, ImportedView } from '../domain/origin-candidates';
 import { isUsableGrade } from '../domain/evidence';
 import type { Normalized } from './types';
+import type { BreedingData } from './breeding';
+import { makeBreedingIndex } from '../domain/breeding';
 
 /** Relatório de cobertura. Números descrevem o que foi IMPORTADO; nada aqui afirma completude do domínio. */
 export function buildCoverage(
   n: Normalized, catalog: Catalog, view: ImportedView, candidates: Map<string, Candidate[]>,
-  spriteIds: ReadonlySet<number>,
+  spriteIds: ReadonlySet<number>, breeding: BreedingData | null = null,
 ) {
   const count = <T>(items: Iterable<T>, key: (x: T) => string) => {
     const m: Record<string, number> = {};
@@ -47,6 +49,19 @@ export function buildCoverage(
   const importedMoves = n.moves.length, importedAbilities = n.abilities.length;
   const mapped = n.core.versions.filter((v) => catalog.games.some((g) => g.id === `game:${v.identifier}`));
 
+  // Variantes: formas/variedades NÃO herdam encontros da espécie-base; quantas têm encontro próprio importado?
+  const pokemonWithEncounter = new Set<number>();
+  for (const bySpecies of n.encounters.values()) for (const rows of bySpecies.values()) for (const r of rows) pokemonWithEncounter.add(r[0]);
+  const storableVariants = [...n.species.values()].flatMap((s) => s.varieties.filter((v) => !v.isDefault && v.forms.some((f) => f.storable)));
+  const withOwn = storableVariants.filter((v) => pokemonWithEncounter.has(v.id));
+  const NAMED = ['rockruff-own-tempo', 'zygarde-10-power-construct', 'zygarde-50-power-construct', 'zygarde-complete', 'calyrex-ice', 'calyrex-shadow'];
+  const namedVariants = Object.fromEntries(NAMED.map((id) => { const v = storableVariants.find((x) => x.identifier === id); return [id, v ? (pokemonWithEncounter.has(v.id) ? 'encontro próprio' : 'sem encontro próprio importado') : 'ausente'] as const; }));
+  const hiddenVarieties = varieties.filter((v) => v.abilities.some((a) => a[1] === 1));
+  const brIndex = breeding ? makeBreedingIndex(breeding) : null;
+  const breedableLines = brIndex ? [...brIndex.lines.keys()].filter((r) => brIndex.lineGroups(r).length > 0).length : null;
+  const speciesGainedByBreeding = [...candidates].filter(([, list]) => list.some((c) => c.acquisition === 'breeding')).length;
+  const noEncounterBreedingOnly = [...candidates].filter(([, list]) => list.length > 0 && list.every((c) => c.acquisition === 'breeding' || c.acquisition === 'evolution') && list.some((c) => c.acquisition === 'breeding')).length;
+
   return {
     completeness: 'partial' as const,
     notice: 'Cobertura de dados importados e do catálogo complementar; NÃO implica que a coleção esteja completa nem que os itens sejam registráveis no HOME.',
@@ -73,6 +88,13 @@ export function buildCoverage(
       speciesWithRuleBackedRoute: speciesWithRoute.size,
       speciesWithoutCandidates: noCandidates.length,
       speciesOnlyEvolutionInherited: evolutionOnly.length,
+    },
+    acquisition: {
+      candidatesByAcquisition: count(all, (c) => c.acquisition),
+      breeding: { eggGroupDataSpecies: breeding ? Object.keys(breeding.species).length : 0, versionGroupsWithBreeding: breeding?.breedingVersionGroups.length ?? 0, breedableLines, speciesWithBreedingCandidate: speciesGainedByBreeding, speciesOnlyViaBreedingOrEvolution: noEncounterBreedingOnly },
+      variants: { storableNonDefault: storableVariants.length, withOwnEncounter: withOwn.length, withoutOwnEncounter: storableVariants.length - withOwn.length, named: namedVariants },
+      hiddenAbilities: { varietiesWithHidden: hiddenVarieties.length, note: 'Habilidade oculta vem da PokéAPI por variedade; o MÉTODO que a concede (Dream World, Patch etc.) não está nos dados importados.' },
+      genderDifferenceSpecies: n.genderDifferences.length,
     },
     gaps: {
       speciesWithoutAcquisitionData: noCandidates,
@@ -123,6 +145,12 @@ ${c.homeRegistration.registrationRules} regras de registro no catálogo compleme
 
 ## Candidatos de obtenção (Origin Living Dex)
 Total ${c.originCandidates.total}. Proveniência: ${kv(c.originCandidates.byProvenance)}. Rota: ${kv(c.originCandidates.byRouteStatus)}. Veredito: ${kv(c.originCandidates.byVerdict)}. Dependem do Bank: ${c.originCandidates.bankDependent}. Espécies com rota amparada por regra: ${c.originCandidates.speciesWithRuleBackedRoute}.
+
+## Métodos de obtenção derivados (Tarefa 015)
+- Candidatos por tipo de obtenção: ${kv(c.acquisition.candidatesByAcquisition)}.
+- Reprodução (grupos de ovos importados): ${c.acquisition.breeding.eggGroupDataSpecies} espécies com dados; ${c.acquisition.breeding.versionGroupsWithBreeding} grupos de versões com reprodução (derivados dos golpes de ovo importados); ${c.acquisition.breeding.breedableLines ?? 'n/d'} linhagens que se reproduzem; ${c.acquisition.breeding.speciesWithBreedingCandidate} espécies com candidato por ovo (hipótese de origem = jogo onde o ovo foi recebido).
+- Variantes armazenáveis não padrão: ${c.acquisition.variants.storableNonDefault}; com encontro próprio importado ${c.acquisition.variants.withOwnEncounter}; **sem encontro próprio ${c.acquisition.variants.withoutOwnEncounter}** (não herdam a rota da espécie-base). Específicas: ${Object.entries(c.acquisition.variants.named).map(([k, v]) => `${k}: ${v}`).join('; ')}.
+- Variedades com habilidade oculta: ${c.acquisition.hiddenAbilities.varietiesWithHidden}. ${c.acquisition.hiddenAbilities.note} Espécies com diferença visual de gênero: ${c.acquisition.genderDifferenceSpecies}.
 
 ## Lacunas que exigem complementação
 - **${gaps.length} espécies sem dados de obtenção** (nenhum encontro importado, evolução herdável nem caminho complementar): ${gaps.slice(0, 12).join(', ')}${gaps.length > 12 ? ', …' : ''}. Predominam espécies da Gen IX: a tabela de encontros da PokéAPI não cobre Scarlet/Violet nem Legends: Z-A.

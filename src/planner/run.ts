@@ -4,6 +4,7 @@ import type { GuideEntry } from '../domain/guide';
 import { buildOpportunities, type Objective, type Opportunity, type PlannerModule } from '../domain/planner';
 import { loadObjectives, ownedLookup, type AdapterOutput, type PlannerEnv } from './adapters';
 import { annotateOwned, makeRouteEnv, resolveRoutes, type RouteEnv } from './route';
+import { suggestForOpen, type OpenSuggestions } from './candidates';
 
 export interface PlanResult {
   opportunities: Opportunity[];
@@ -17,6 +18,8 @@ export interface PlanResult {
   versions: string;
   env: RouteEnv;
   total: number;
+  /** Candidatos para movimentos/habilidades abertos (Tarefa 015); `null` se a busca falhou. */
+  suggestions: OpenSuggestions | null;
 }
 
 export const versionsOf = (app: AppCtx) => [app.store.getVersion(), app.challenges.getVersion(), app.moveDex.getVersion(), app.abilityDex.getVersion(), app.special.getVersion()].join('.');
@@ -36,5 +39,11 @@ export async function runPlan(
   opportunities.forEach((o) => { annotateOwned(o, app); });
   const routeEnv = await makeRouteEnv(app, bootstrap);
   const entries = await resolveRoutes(opportunities, routeEnv, (d, t) => { if (d % 5 === 0 || d === t) progress(`Calculando rotas ${d}/${t}…`); }, signal);
-  return { opportunities, open: openObjectives, entries, counts: loaded.counts, notes: loaded.notes, generatedAt: now, versions, env: routeEnv, total: loaded.objectives.length };
+  let suggestions: OpenSuggestions | null = null;
+  const notes = [...loaded.notes];
+  if (!signal.aborted && openObjectives.some((o) => o.move || o.ability)) {
+    progress('Procurando candidatos para objetivos abertos…');
+    try { suggestions = await suggestForOpen(openObjectives, app, bootstrap, env, signal); } catch (e) { notes.push(`Candidatos para objetivos abertos indisponíveis (${e instanceof Error ? e.message : String(e)}).`); }
+  }
+  return { opportunities, open: openObjectives, entries, counts: loaded.counts, notes, generatedAt: now, versions, env: routeEnv, total: loaded.objectives.length, suggestions };
 }

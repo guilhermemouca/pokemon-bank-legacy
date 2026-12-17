@@ -8,7 +8,6 @@ import type { FillPrefs } from '../progress/fill-prefs';
 import type { RegistryStore } from '../progress/registry-store';
 import type { SpecialLinks } from '../progress/special-links';
 import type { SpecialPrefs } from '../progress/special-prefs';
-import type { RadioPrefs } from '../radio/prefs';
 
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type ViewPref = 'boxes' | 'grid' | 'list';
@@ -35,9 +34,6 @@ export interface AppCtx {
   specialLinks: SpecialLinks;
   specialPrefs: SpecialPrefs;
   setSpecialPrefs: (update: (p: SpecialPrefs) => SpecialPrefs) => void;
-  /** Preferências do Pokémon Radio (Tarefa 014); nunca incluem estado de reprodução. */
-  radioPrefs: RadioPrefs;
-  setRadioPrefs: (update: (p: RadioPrefs) => RadioPrefs) => void;
   /** Preferências de preenchimento por módulo (só apresentação; entram nos backups). */
   fillPrefs: FillPrefs;
   setFillPrefs: (update: (p: FillPrefs) => FillPrefs) => void;

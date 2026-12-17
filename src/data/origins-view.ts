@@ -70,6 +70,7 @@ export const ACQUISITION_LABEL: Record<string, string> = {
   encounter: 'Encontro (dados importados)',
   evolution: 'Evolução (herda a origem da pré-evolução; inferido)',
   complementary: 'Caminho complementar',
+  breeding: 'Reprodução (ovo; inferido de grupos de ovos importados)',
 };
 export const ROUTE_LABEL: Record<string, string> = {
   'rule-backed': 'Rota amparada por regras com evidência utilizável',
@@ -91,6 +92,11 @@ export const FACT_LABEL: Record<string, string> = {
 export const NOTE_LABEL: Record<string, string> = {
   'encounter-assumed-same-as-cartridge': 'Encontros do Virtual Console assumidos iguais aos do cartucho (inferência).',
   'evolution-inherits-origin-inferred': 'Origem herdada da pré-evolução (inferência do motor).',
+  'breeding-via-ditto': 'Reprodução com Ditto: o ovo gera a espécie-raiz da linhagem do genitor não-Ditto; exige um membro da linhagem e Ditto obteníveis neste jogo.',
+  'breeding-via-partner': 'Reprodução com par: fêmea da linhagem + macho do mesmo grupo de ovos, ambos obteníveis neste jogo.',
+  'breeding-origin-assumed-game-where-egg-received': 'Hipótese (não verificada): a origem do exemplar chocado é o jogo onde o ovo foi recebido. O OT é o do treinador que recebeu o ovo.',
+  'breeding-exceptions-not-modeled': 'Exceções de reprodução (Manaphy/Phione, Nidoran, Volbeat/Illumise, itens de herança) não são modeladas; pais vindos de outros jogos/HOME também não.',
+  'baby-incense-or-item-unverified': 'Bebê: a reprodução pode exigir um item específico no genitor (não consta dos dados importados).',
 };
 export const STATE_LABEL: Record<GoalState, string> = {
   pending: 'Pendente', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido ao HOME', registration_confirmed: 'Registro confirmado',

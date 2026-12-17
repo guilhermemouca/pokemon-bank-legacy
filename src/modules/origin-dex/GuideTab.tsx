@@ -7,7 +7,8 @@ import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { loadEncounters, loadLocations, type Bootstrap, type SpeciesEntry } from '../../data/catalog';
+import { loadEncounters, loadLocations, loadSpeciesDetail, type Bootstrap, type SpeciesEntry } from '../../data/catalog';
+import { describeEvolution } from '../../domain/breeding';
 import { AVAILABILITY_LABEL, BANK_LABEL, FACT_LABEL, NOTE_LABEL, encounterLines, originVersionIdentifier, prettify } from '../../data/origins-view';
 import { methodById } from '../../catalog/acquisition-methods';
 import { CATEGORY_LABEL, CATEGORY_ORDER, bestChance, isWildLine, sortGuide, type GuideEntry } from '../../domain/guide';
@@ -17,6 +18,22 @@ import { isExecutableNow } from '../../progress/method-visibility';
 import { MarkChip } from './knowledge';
 
 const EncounterTable = lazy(() => import('./EncounterTable'));
+
+/** Requisitos de evolução importados (PokéAPI) da pré-evolução imediata até esta espécie; carregados só com o painel aberto. */
+function EvolutionRequirements({ species }: { species: SpeciesEntry }) {
+  const [lines, setLines] = useState<string[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const pre = species.evolvesFromId ? await loadSpeciesDetail(species.evolvesFromId) : null;
+      const edges = pre?.evolvesTo.filter((x) => x.to === species.id) ?? [];
+      if (alive) setLines(edges.map((x) => describeEvolution(x.trigger, x.condition).join(' · ')));
+    })().catch(() => alive && setLines([]));
+    return () => { alive = false; };
+  }, [species.id, species.evolvesFromId]);
+  if (!lines?.length) return null;
+  return <p className={style({ font: 'body-sm', margin: 0 })}>Requisito de evolução (dados importados): {lines.join(' ou ')}. Condições não listadas nos dados não são presumidas.</p>;
+}
 const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
 const small = style({ font: 'body-sm', margin: 0 });
@@ -147,12 +164,13 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
                     {e.best.notes.map((n) => <p key={n} className={small}>{NOTE_LABEL[n] ?? n}</p>)}
                     {e.best.pendingFacts.length > 0 && <p className={small}>Requisitos do exemplar a conferir: {e.best.pendingFacts.map((f) => FACT_LABEL[f] ?? f).join('; ')}.</p>}
                     {defs.flatMap((d) => d.requirements.map((r) => `${d.name}: ${r}`)).map((r) => <p key={r} className={small}>{r}</p>)}
+                    {expanded && e.acquisition === 'evolution' && <EvolutionRequirements species={species} />}
                     <ActionRow index={idx(e)} selected={selectedIndex === idx(e)} onSelect={onSelect} />
                     {expanded && (e.acquisition === 'encounter' || e.acquisition === 'evolution' || e.acquisition === 'complementary') && version && generationId && e.acquisition !== 'evolution' ? (
                       <Suspense fallback={<ProgressCircle isIndeterminate aria-label="Carregando encontros" />}>
                         <EncounterTable speciesId={species.id} versionId={version.id} generationId={generationId} core={core} label={label(e.start)} onlyPokemonId={variety ? pokemonId : undefined} filter={text} hidePercent={scope === 'female'} />
                       </Suspense>
-                    ) : expanded ? <p className={muted}>{e.acquisition === 'evolution' ? 'Obtida por evolução: veja os encontros da pré-evolução.' : 'Sem tabela de encontros importada (lacuna, não impossibilidade).'}</p> : null}
+                    ) : expanded ? <p className={muted}>{e.acquisition === 'evolution' ? 'Obtida por evolução: veja os encontros da pré-evolução.' : e.acquisition === 'breeding' ? 'Obtida por reprodução: sem tabela de encontros; veja as notas acima (genitores, Ditto, hipótese de origem).' : 'Sem tabela de encontros importada (lacuna, não impossibilidade).'}</p> : null}
                   </div>
                 </DisclosurePanel>
               </Disclosure>

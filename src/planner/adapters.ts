@@ -235,10 +235,11 @@ async function abilityObjectives(env: PlannerEnv, relevant: ReadonlySet<string>)
     if (!(st === 'pending' || (st === 'unassessed' && env.includeNotAssessed))) continue;
     const holders: Record<string, { hidden: boolean; variety: string }[]> = {};
     const all = new Set<string>();
-    for (const h of v.currentStorable) { all.add(h.speciesIdentifier); if (relevant.has(h.speciesIdentifier)) (holders[h.speciesIdentifier] ??= []).push({ hidden: h.hidden, variety: h.identifier }); }
+    const holdersAll: Record<string, { hidden: boolean; variety: string }[]> = {};
+    for (const h of v.currentStorable) { all.add(h.speciesIdentifier); (holdersAll[h.speciesIdentifier] ??= []).push({ hidden: h.hidden, variety: h.identifier }); if (relevant.has(h.speciesIdentifier)) (holders[h.speciesIdentifier] ??= []).push({ hidden: h.hidden, variety: h.identifier }); }
     out.push({
       id: `ab:${v.key}`, module: 'ability-dex', title: `${v.name} — Ability Dex`, assessment: st === 'pending' ? 'confirmed' : 'not-assessed', species: null, form: null,
-      need: { ...emptyNeed(), ability: v.key }, ability: v.key, holders, holdersTotal: all.size,
+      need: { ...emptyNeed(), ability: v.key }, ability: v.key, holders, holdersTotal: all.size, holdersAll,
       bank: v.bank === 'bank-documented' || v.bank === 'bank-inferred' ? 'required' : v.bank === 'switch' ? 'none' : 'unknown',
       availability: v.bank === 'switch' ? 'available' : v.bank === 'historical' ? 'historical' : v.bank === 'unknown' ? 'unverified' : 'conditional', grade: v.grade,
       gaps: [...(all.size ? [] : ['Nenhuma variedade armazenável com a habilidade atual nos dados.']), ...(v.bank === 'bank-inferred' ? ['Dependência do Bank inferida, não documentada.'] : [])],

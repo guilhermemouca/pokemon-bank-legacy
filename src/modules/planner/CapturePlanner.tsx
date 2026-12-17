@@ -31,6 +31,7 @@ import { loadEncounterInfo } from '../../planner/route';
 import { runPlan, type PlanResult } from '../../planner/run';
 import { OpportunityCard, bankBadge } from './OpportunityCard';
 import { TaskList } from './TaskList';
+import { CandidateList, titleMap } from './OpenCandidates';
 
 const col = style({ display: 'flex', flexDirection: 'column', gap: 12 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
@@ -71,6 +72,7 @@ export default function CapturePlanner() {
   const abort = useRef({ aborted: false });
   const started = useRef(false);
   const now = result?.generatedAt ?? new Date().toISOString();
+  const openTitles = useMemo(() => titleMap(result?.open ?? []), [result]);
 
   useEffect(() => {
     let alive = true;
@@ -281,7 +283,17 @@ export default function CapturePlanner() {
               {result.open.length > 0 && (
                 <section aria-labelledby="pl-open" className={col}>
                   <h2 id="pl-open" className={style({ font: 'heading', margin: 0 })}>Objetivos sem Pokémon definido ({result.open.length})</h2>
-                  <p className={muted}>Movimentos e habilidades cujos Pokémon compatíveis não estão entre seus objetivos ou possuídos, ações pessoais e requisitos não verificados. O planejador não escolhe espécie por você.</p>
+                  <p className={muted}>Movimentos e habilidades cujos Pokémon compatíveis não estão entre seus objetivos ou possuídos, ações pessoais e requisitos não verificados. O planejador sugere candidatos, mas não escolhe espécie por você.</p>
+                  {result.suggestions && result.suggestions.combined.length > 0 && (
+                    <Disclosure styles={style({ width: 'full' })}>
+                      <DisclosureTitle>Pokémon que satisfazem vários objetivos abertos ({result.suggestions.combined.length})</DisclosureTitle>
+                      <DisclosurePanel>
+                        <p className={muted}>Espécies obteníveis nos dados, ordenadas por objetivos satisfeitos, posse e dependência do Bank. Não são garantias: leia as ressalvas.</p>
+                        <CandidateList candidates={result.suggestions.combined} titleOf={(id) => openTitles.get(id) ?? id} />
+                      </DisclosurePanel>
+                    </Disclosure>
+                  )}
+                  {result.suggestions && result.suggestions.truncated > 0 && <p className={muted}>{result.suggestions.truncated} objetivo(s) aberto(s) não foram analisados (limite por execução).</p>}
                   <Disclosure styles={style({ width: 'full' })}>
                     <DisclosureTitle>Mostrar lista</DisclosureTitle>
                     <DisclosurePanel>
@@ -298,6 +310,12 @@ export default function CapturePlanner() {
                               {o.move ? `${o.learnersTotal ?? 0} Pokémon aprendem este movimento nos dados; nenhum está entre os seus objetivos ou possuídos.` : o.ability ? `${o.holdersTotal ?? 0} espécie(s) armazenável(is) possuem esta habilidade; nenhuma está entre os seus objetivos ou possuídos.` : o.action ?? ''}
                               {o.gaps.length ? ` Lacunas: ${o.gaps.join(' ')}` : ''}
                             </span>
+                            {result.suggestions?.byObjective.has(o.id) && (
+                              <details>
+                                <summary>Candidatos compatíveis ({result.suggestions.byObjective.get(o.id)!.length})</summary>
+                                <CandidateList candidates={result.suggestions.byObjective.get(o.id)!} titleOf={(id) => openTitles.get(id) ?? id} />
+                              </details>
+                            )}
                           </li>
                         ))}
                       </ul>

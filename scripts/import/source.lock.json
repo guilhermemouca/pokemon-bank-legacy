@@ -3,6 +3,7 @@
   "files": {
     "abilities": "cdbb24eef35c25b60d0b8d11c444e5463b2265625db7dc4e81095ac12b3fdddc",
     "ability_names": "3ab56e90e939cc12fb3a351961fa43d7f65339fc812230f8e780af8c689f046c",
+    "egg_groups": "71c825ac27eab7a08d8d42d2c9726276f167e3f6a22d4747598c6838c8d9680e",
     "encounter_condition_value_map": "4e197b8c3e9c427a90f84471a18cfc55afe6838b43506118310c856e8ee8877f",
     "encounter_condition_values": "b78fd7d1aab6f6b171bc47c03b9cd3ed93bc2ffd41c24e95beb6f737a52aa124",
     "encounter_conditions": "489a58710644df3daef44e86227fba98ecfe9fc4349e86901997f9d9b20c8a18",
@@ -21,6 +22,7 @@
     "pokemon": "eb8a7f59134bf3763a0f3072a7794cb097413e6f6027c380a92dd8d63082ab80",
     "pokemon_abilities": "ded19b969cc7ba6d34e391d9465b1071939f78c6d979817910eb0901e088439a",
     "pokemon_abilities_past": "cc77c6d85f8323f5f52047d45671140309d19ec0eb0e5e610b68971dc9c64e02",
+    "pokemon_egg_groups": "a49e707ed5eb26fd27233ce2699ae336ca1c445b66b02fd653e9a06fee9e3c5a",
     "pokemon_evolution": "a7a57fe79c076264e4895c889a736114ee57061d539ead236d8ab2e9ac3a5efa",
     "pokemon_form_names": "611518a329d2eb94f225ca8819aaf43829214d067ada6bf2837641fde0dd3cbe",
     "pokemon_forms": "99bf8f7ad4dc1f2e291357a090cef6a575623ec3cbf9030d0e33656e6e608ae2",

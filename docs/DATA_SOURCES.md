@@ -72,3 +72,15 @@ Consultadas em 2026-12-17 (uma requisição cada, sem Bulbapedia): Altissimo —
 Altissimo (bank-exclusives: Battle Bond; bank-impacts: tabela de Hidden Abilities, comunitária), Serebii (Ability Patch, Ability Capsule, SV habilidades novas, SwSh Hidden Ability: efeito, grade de jogos, Max Raid; listas por espécie não transcritas), HOME Features (habilidades visíveis por Pokémon), Pokémon Showdown FORMES.md (taxonomia de formas), PokéAPI (`pokemon_abilities`, `pokemon_abilities_past`). Pendência 6 (registrabilidade de habilidades no HOME) segue em aberto: o denominador é hipótese.
 
 **Tarefa 011 (Special Pokémon, consultas de 2026-12-17):** Altissimo bank-exclusives e bank-impacts (comunitária, grau documentado); Serebii N's Pokémon B2W2, Colosseum e XD (tabelas lidas uma vez; Shadow × não Shadow inferido das colunas e anotações da página); página oficial GO Tour: Alola – Global (datas 27–28/02/2027; Type: Null em Reides e pesquisa de 22/02; Poipole shiny via Pesquisa magistral para quem tem ingresso); Serebii leitor de QR de Sun/Moon (só informativo; não traz os QR shiny). Busca web não localizou QR shiny verificável. Não consultados: Serebii events/National Pokédex/depositable, EventsGallery (apenas acesso verificado), Bulbapedia.
+
+## Tarefa 015 — fontes (verificadas em 2026-12-17; Bulbapedia não consultada)
+| Fonte | Licença (verificada) | Situação |
+|---|---|---|
+| PokeAPI/pokeapi (CSV, revisão fixada) | BSD-3-Clause | **Incorporada**: + `egg_groups`, `pokemon_egg_groups`; colunas `gender_rate`, `hatch_counter`, `is_baby` (já no lock) |
+| kwsch/PKHeX | API do GitHub: `NOASSERTION` (licença não identificada automaticamente; o projeto é conhecido como GPL, **não confirmado aqui**) | **Não integrado**; só referência técnica |
+| projectpokemon/EventsGallery | sem licença declarada | **Não incorporado** (todos os direitos reservados presumidos) |
+| Scotts-Thoughts/pokemon-data | sem licença declarada | **Não incorporado** |
+| serebii.net/dreamradar | comunitária; robots.txt não proíbe | consultada superficialmente; nenhum dado transcrito |
+| dragonflycave.com/locations | comunitária; cobre só até X/Y | índice consultado; dados redundantes com a PokéAPI; nada transcrito |
+| pokepc.net, catchdex.com, altissimo1 (nesta tarefa) | — | **não consultados** |
+Regra mantida: dado de terceiro sem licença verificável não é copiado; fica como lacuna.

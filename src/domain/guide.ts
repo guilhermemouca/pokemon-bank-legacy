@@ -53,6 +53,7 @@ const isGiftLike = (c: Cand) => c.acquisition === 'complementary' || c.methods.s
 export function categoryOf(c: Cand, directness: Directness, historical: boolean): GuideCategory {
   if (historical) return 'historical';
   if (c.acquisition === 'evolution') return 'evolution';
+  if (c.acquisition === 'breeding') return 'breeding';
   if (c.methods.some((m) => TRADE.has(m))) return 'trade';
   if (c.methods.includes('event')) return 'event';
   // captura "wild" do catálogo complementar é um encontro comum (categoria por rota), não uma distribuição
@@ -75,7 +76,7 @@ export function buildGuide(cands: readonly Cand[], { desired, prefs, eq = prefs.
     const viaCustom = og !== desiredGroup;
     if (viaCustom && isGiftLike(c) && !eq.includeGifts) { hidden.byGift++; continue; }
     const startGroup = groupOf(c.start).id;
-    const methodIds = methodsOfHops(c.hops);
+    const methodIds = [...methodsOfHops(c.hops), ...(c.acquisition === 'breeding' ? ['amethod:breeding'] : [])];
     const usesCapsule = methodIds.includes('amethod:time-capsule');
     // ida-e-volta redundante: já começa num jogo do grupo e só passa pela Time Capsule para "voltar" ao mesmo grupo
     if (usesCapsule && accepted.has(startGroup)) continue;
@@ -84,7 +85,7 @@ export function buildGuide(cands: readonly Cand[], { desired, prefs, eq = prefs.
     const historical = c.availability === 'event-ended' || defs.some((m) => m.historical);
     // um item por início; caminho complementar de captura "wild" funde-se ao encontro do motor (mesmo local de captura)
     const special = c.acquisition === 'complementary' && !c.methods.every((m) => m === 'wild');
-    const key = `${c.start}|${c.viaSpecies ?? ''}|${special ? c.pathId ?? c.acquisition : ''}`;
+    const key = `${c.start}|${c.viaSpecies ?? ''}|${special ? c.pathId ?? c.acquisition : c.acquisition === 'breeding' ? 'breeding' : ''}`;
     const cur = byKey.get(key);
     if (cur) {
       if (!cur.receivers.includes(c.origin)) cur.receivers.push(c.origin);

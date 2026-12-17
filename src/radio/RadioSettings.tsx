@@ -1,12 +1,12 @@
 import { Button } from '@react-spectrum/s2/Button';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { useApp } from '../app/context';
-import { PrivacyNotice } from '../radio/PrivacyNotice';
+import { useRadioPrefs } from './useRadioPrefs';
+import { PrivacyNotice } from './PrivacyNotice';
 
 /** Pokémon Radio: interruptor geral (desligado = sem controles, sem chunks, sem requisições) e aviso de privacidade. */
 export default function RadioSettings() {
-  const { radioPrefs: p, setRadioPrefs } = useApp();
+  const { radioPrefs: p, setRadioPrefs } = useRadioPrefs();
   return (
     <section aria-labelledby="st-radio" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
       <h2 id="st-radio" className={style({ font: 'heading', margin: 0 })}>Pokémon Radio</h2>

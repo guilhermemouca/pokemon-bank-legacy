@@ -17,7 +17,7 @@ import Shuffle from '@react-spectrum/s2/icons/Shuffle';
 import StepBackward from '@react-spectrum/s2/icons/StepBackward';
 import StepForward from '@react-spectrum/s2/icons/StepForward';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { useApp } from '../app/context';
+import { useRadioPrefs } from './useRadioPrefs';
 import { loadRadioCatalog, watchUrl, type RadioCatalog } from './catalog';
 import { Playlist, eligibleTracks } from './queue';
 import { pickExternal } from './external';
@@ -32,7 +32,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '
  * e destruída ao desmontar. Sempre inicia pausado. O painel com o vídeo fica visível durante a reprodução; fechá-lo ou ocultar a página pausa.
  */
 export default function RadioPlayer({ onClose }: { onClose: () => void }) {
-  const { radioPrefs: prefs, setRadioPrefs } = useApp();
+  const { radioPrefs: prefs, setRadioPrefs } = useRadioPrefs();
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YtPlayer | null>(null);
   const listRef = useRef<Playlist | null>(null);

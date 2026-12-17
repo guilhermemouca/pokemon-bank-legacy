@@ -215,4 +215,6 @@ export const loadAbilities = () => once<{ columns: string[]; rows: AbilityTuple[
 /** Habilidade → variedades (≈14 KB gzip) e presença em jogos de Switch; um único arquivo, só com a Ability Dex. */
 export const loadAbilityMap = () => once<import('../domain/abilitydex').AbilityMapData>('abilitymap.json');
 /** Resumo da dependência do Bank por espécie, derivado do motor de transferência (≈5 KB gzip). */
+/** Reprodução (Tarefa 015): grupos de ovos, gênero e linhagem (PokéAPI). Só sob demanda (Capture Planner / guia). */
+export const loadBreeding = () => once<import('../importer/breeding').BreedingData>('breeding.json');
 export const loadSpeciesBank = () => once<Record<string, string>>('speciesbank.json');
