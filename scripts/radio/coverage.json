@@ -1,0 +1,30 @@
+{
+  "verifiedOn": "2026-12-17",
+  "noSource": "Nenhuma publicação oficial reproduzível (incorporável, sem assinatura) localizada: no YouTube só há gravações de terceiros; Pokémon Game Sound Library e Nintendo Music não oferecem reprodução incorporável gratuita.",
+  "items": [
+    { "name": "Red, Green e Blue", "gen": 1, "game": "rg", "note": "Vídeo oficial «Red & Green» (descrição em inglês: Red and Blue)." },
+    { "name": "Yellow", "gen": 1 },
+    { "name": "Gold, Silver e Crystal", "gen": 2 },
+    { "name": "Ruby e Sapphire", "gen": 3, "game": "rs" },
+    { "name": "Emerald", "gen": 3 },
+    { "name": "FireRed e LeafGreen", "gen": 3, "game": "frlg" },
+    { "name": "Colosseum e XD", "gen": 3 },
+    { "name": "Diamond e Pearl", "gen": 4, "game": "dp" },
+    { "name": "Platinum", "gen": 4 },
+    { "name": "HeartGold e SoulSilver", "gen": 4 },
+    { "name": "Black, White, Black 2 e White 2", "gen": 5 },
+    { "name": "X e Y", "gen": 6 },
+    { "name": "Omega Ruby e Alpha Sapphire", "gen": 6 },
+    { "name": "Sun, Moon, Ultra Sun e Ultra Moon", "gen": 7 },
+    { "name": "Let's Go, Pikachu! e Let's Go, Eevee!", "gen": 7 },
+    { "name": "Sword e Shield", "gen": 8 },
+    { "name": "Brilliant Diamond e Shining Pearl", "gen": 8 },
+    { "name": "Legends: Arceus", "gen": 8 },
+    { "name": "Scarlet e Violet", "gen": 9 },
+    { "name": "Legends: Z-A", "gen": 9 },
+    { "name": "Mystery Dungeon" },
+    { "name": "Pokémon Ranger" },
+    { "name": "Pokémon GO", "note": "O canal oficial do Pokémon GO publica versões vocais/remix de temas, que não entram na playlist (somente trilhas originais)." },
+    { "name": "Pokémon HOME" }
+  ]
+}

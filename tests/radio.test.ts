@@ -3,13 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 import radioRaw from '../src/catalog/radio/radio.json';
 import { toCatalog, watchUrl, type RawRadio } from '../src/radio/catalog';
 import { Playlist, eligibleTracks, shuffled } from '../src/radio/queue';
+import { pickExternal } from '../src/radio/external';
 import { DEFAULT_RADIO_PREFS, RADIO_PREFS_KEY, normalizeRadioPrefs } from '../src/radio/prefs';
 import { openProgressDb } from '../src/progress/db';
 import { makeBackup, parseBackup } from '../src/progress/backup';
 import { build } from '../scripts/radio-catalog.mjs';
 
 const cat = toCatalog(radioRaw as unknown as RawRadio);
-const all = { game: null, gen: null, includeShort: false };
+const all = {};
 /** RNG determinístico (LCG) — fixture sintética para os testes. */
 const lcg = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 
@@ -44,7 +45,8 @@ describe('Catálogo do Pokémon Radio (capítulos oficiais)', () => {
     expect(shorts.every((t) => t.end - t.start < 30)).toBe(true);
     expect(cat.tracks.filter((t) => !t.short).every((t) => t.end - t.start >= 30)).toBe(true);
     expect(eligibleTracks(cat, all).some((id) => cat.tracks[id]!.short)).toBe(false);
-    expect(eligibleTracks(cat, { ...all, includeShort: true })).toHaveLength(375);
+    expect(eligibleTracks(cat, { includeShort: true })).toHaveLength(375);
+    expect(eligibleTracks(cat, all)).toHaveLength(289); // playlist padrão: 375 − 86 curtas
   });
   it('videoIds são os 4 vídeos oficiais informados; links do YouTube levam ao instante da faixa', () => {
     expect(cat.games.map((g) => g.videoId)).toEqual(['Q53CDIGPJ58', 'DzFlPk2UnQg', 'YLzt-WYPqsc', 'XDg0T0hsJkc']);
@@ -62,6 +64,9 @@ describe('Filtros e playlist', () => {
     const g3 = eligibleTracks(cat, { ...all, gen: 3 });
     expect(new Set(g3.map((id) => cat.games[cat.tracks[id]!.game]!.id))).toEqual(new Set(['rs', 'frlg']));
     expect(eligibleTracks(cat, { game: 'rg', gen: 3, includeShort: true })).toEqual([]);
+    const noDp = eligibleTracks(cat, { disabled: ['dp'] });
+    expect(noDp.some((id) => cat.games[cat.tracks[id]!.game]!.id === 'dp')).toBe(false);
+    expect(noDp.length).toBe(eligibleTracks(cat, all).length - eligibleTracks(cat, { game: 'dp' }).length);
   });
   it('aleatório percorre todas as faixas exatamente uma vez antes de repetir (e o novo ciclo não começa na última tocada)', () => {
     const ids = eligibleTracks(cat, all);
@@ -102,20 +107,38 @@ describe('Filtros e playlist', () => {
   });
 });
 
+describe('Cobertura e reprodução externa', () => {
+  it('a cobertura lista os 24 itens pedidos; só os 4 jogos com vídeo oficial verificado têm fonte', () => {
+    expect(cat.coverage).toHaveLength(24);
+    const playable = cat.coverage.filter((c) => c.game);
+    expect(playable.map((c) => c.game)).toEqual(['rg', 'rs', 'frlg', 'dp']);
+    expect(new Set(playable.map((c) => c.gen))).toEqual(new Set([1, 3, 4]));
+    for (const c of playable) expect(cat.games.some((g) => g.id === c.game)).toBe(true);
+    expect(cat.coverage.filter((c) => !c.game).length).toBe(20);
+  });
+  it('pickExternal sorteia uma faixa padrão dos jogos habilitados e devolve link oficial com instante', () => {
+    const p = pickExternal(cat, ['rg', 'rs', 'frlg'], lcg(5))!;
+    expect(p.game).toBe('Diamond & Pearl');
+    expect(p.url).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=XDg0T0hsJkc&t=\d+s$/);
+    for (let i = 0; i < 50; i++) { const q = pickExternal(cat, [], lcg(i))!; const t = cat.tracks.find((x) => x.title === q.title && q.url.endsWith(`t=${x.start}s`))!; expect(t.short).toBe(false); }
+    expect(pickExternal(cat, cat.games.map((g) => g.id))).toBeNull();
+  });
+});
+
 describe('Preferências e persistência (banco isolado)', () => {
   it('padrões: ligado, sem aviso aceito, aleatório ativo, volume 50 — e não existe campo de reprodução', () => {
-    expect(DEFAULT_RADIO_PREFS).toMatchObject({ enabled: true, consent: false, shuffle: true, volume: 50, includeShort: false, game: null, gen: null });
+    expect(DEFAULT_RADIO_PREFS).toMatchObject({ enabled: true, consent: false, shuffle: true, volume: 50, disabledGames: [] });
     expect(Object.keys(DEFAULT_RADIO_PREFS).some((k) => /play|autoplay|track|position|current/i.test(k))).toBe(false);
   });
   it('normaliza valores corrompidos sem lançar e descarta campos de reprodução desconhecidos', () => {
     expect(normalizeRadioPrefs(null)).toEqual(DEFAULT_RADIO_PREFS);
-    expect(normalizeRadioPrefs({ volume: 400, shuffle: false, gen: 'x', playing: true, currentTrack: 4 })).toEqual({ ...DEFAULT_RADIO_PREFS, volume: 100, shuffle: false });
-    expect(normalizeRadioPrefs({ volume: -5, enabled: false, consent: true, game: 'dp', gen: 4, includeShort: true })).toMatchObject({ volume: 0, enabled: false, consent: true, game: 'dp', gen: 4, includeShort: true });
+    expect(normalizeRadioPrefs({ volume: 400, shuffle: false, gen: 'x', game: 'dp', includeShort: true, playing: true, currentTrack: 4 })).toEqual({ ...DEFAULT_RADIO_PREFS, volume: 100, shuffle: false });
+    expect(normalizeRadioPrefs({ volume: -5, enabled: false, consent: true, disabledGames: ['rs', 'dp', 'rs', 3] })).toMatchObject({ volume: 0, enabled: false, consent: true, disabledGames: ['dp', 'rs'] });
   });
   it('preferências persistem após reabrir o banco e entram no backup/restauração', async () => {
     const factory = new IDBFactory();
     const db = await openProgressDb(factory);
-    const saved = { ...DEFAULT_RADIO_PREFS, volume: 20, shuffle: false, consent: true, gen: 3 };
+    const saved = { ...DEFAULT_RADIO_PREFS, volume: 20, shuffle: false, consent: true, disabledGames: ['rg'] };
     await db.setSetting(RADIO_PREFS_KEY, saved);
     db.close();
     const again = await openProgressDb(factory);

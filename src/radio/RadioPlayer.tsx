@@ -4,14 +4,13 @@ import { Button } from '@react-spectrum/s2/Button';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { Link } from '@react-spectrum/s2/Link';
 import { ListView, ListViewItem, Text } from '@react-spectrum/s2/ListView';
-import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { Checkbox, CheckboxGroup } from '@react-spectrum/s2/CheckboxGroup';
 import { Slider } from '@react-spectrum/s2/Slider';
-import { Switch } from '@react-spectrum/s2/Switch';
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { Tooltip, TooltipTrigger } from '@react-spectrum/s2/Tooltip';
 import ChevronDown from '@react-spectrum/s2/icons/ChevronDown';
 import ChevronUp from '@react-spectrum/s2/icons/ChevronUp';
-import MusicNote from '@react-spectrum/s2/icons/MusicNote';
+import OpenIn from '@react-spectrum/s2/icons/OpenIn';
 import Pause from '@react-spectrum/s2/icons/Pause';
 import Play from '@react-spectrum/s2/icons/Play';
 import Shuffle from '@react-spectrum/s2/icons/Shuffle';
@@ -21,6 +20,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
 import { loadRadioCatalog, watchUrl, type RadioCatalog } from './catalog';
 import { Playlist, eligibleTracks } from './queue';
+import { pickExternal } from './external';
 import { EMBED_BLOCKED, VIDEO_GONE, YT_STATE, createPlayer, type YtPlayer } from './youtube';
 import { PrivacyNotice } from './PrivacyNotice';
 
@@ -47,6 +47,8 @@ export default function RadioPlayer({ onClose }: { onClose: () => void }) {
   const live = useRef({ cat, cur, playing, open, bad, volume });
   live.current = { cat, cur, playing, open, bad, volume };
   const wantPlay = useRef(false);
+  const [hint, setHint] = useState(false);
+  const [tracksOpen, setTracksOpen] = useState(false);
 
   const load = useCallback((id: number, play: boolean) => {
     const { cat: c } = live.current, p = playerRef.current;
@@ -68,7 +70,7 @@ export default function RadioPlayer({ onClose }: { onClose: () => void }) {
     (async () => {
       const c = await loadRadioCatalog();
       if (dead) return;
-      const pl = new Playlist(eligibleTracks(c, prefs), prefs.shuffle);
+      const pl = new Playlist(eligibleTracks(c, { disabled: prefs.disabledGames }), prefs.shuffle);
       listRef.current = pl;
       live.current.cat = c;
       setCat(c);
@@ -82,7 +84,7 @@ export default function RadioPlayer({ onClose }: { onClose: () => void }) {
         events: {
           onReady: (e) => { if (dead) return; e.target.setVolume(live.current.volume); if (pl.current !== undefined) { live.current.cur = pl.current; load(pl.current, false); } setReady(true); },
           onStateChange: (e) => {
-            if (e.data === YT_STATE.Playing || e.data === YT_STATE.Buffering) setPlaying(true);
+            if (e.data === YT_STATE.Playing || e.data === YT_STATE.Buffering) { setPlaying(true); setHint(false); }
             else if (e.data === YT_STATE.Paused || e.data === YT_STATE.Cued) setPlaying(false);
             else if (e.data === YT_STATE.Ended) go(pl.next(skipBad), true);
           },
@@ -106,7 +108,7 @@ export default function RadioPlayer({ onClose }: { onClose: () => void }) {
 
   // Ocultar a página pausa (requisito do YouTube: o vídeo precisa estar visível durante a reprodução).
   useEffect(() => {
-    const on = () => { if (document.hidden) playerRef.current?.pauseVideo(); };
+    const on = () => { if (document.hidden) { if (live.current.playing) setHint(true); playerRef.current?.pauseVideo(); } };
     document.addEventListener('visibilitychange', on);
     return () => document.removeEventListener('visibilitychange', on);
   }, []);
@@ -134,19 +136,28 @@ export default function RadioPlayer({ onClose }: { onClose: () => void }) {
     if (open) go(id, true); else { go(id, false); wantPlay.current = true; setOpen(true); }
   };
   const setShuffle = (on: boolean) => { listRef.current?.setShuffle(on); setRadioPrefs((p) => ({ ...p, shuffle: on })); };
-  const setFilter = (patch: Partial<Pick<typeof prefs, 'game' | 'gen' | 'includeShort'>>) => {
-    const next = { ...prefs, ...patch };
-    setRadioPrefs((p) => ({ ...p, ...patch }));
+  /** Habilita/desabilita um jogo na playlist (ao menos um permanece habilitado). */
+  const setEnabledGames = (enabled: string[]) => {
+    if (!cat || !enabled.length) return;
+    const disabled = cat.games.map((g) => g.id).filter((id) => !enabled.includes(id)).sort();
+    setRadioPrefs((p) => ({ ...p, disabledGames: disabled }));
     const pl = listRef.current;
-    if (!pl || !cat) return;
+    if (!pl) return;
     const before = pl.current;
-    pl.setIds(eligibleTracks(cat, next));
+    pl.setIds(eligibleTracks(cat, { disabled }));
     if (pl.current !== before) { setPlaying(false); go(pl.current, false); }
+  };
+  /** Segue em outra aba, sem controle interno: pausa o player embutido e abre um vídeo oficial no instante de uma faixa sorteada. */
+  const openExternal = () => {
+    const pick = cat && pickExternal(cat, prefs.disabledGames);
+    if (!pick) return;
+    playerRef.current?.pauseVideo(); setPlaying(false);
+    const w = window.open(pick.url, '_blank');
+    if (w) w.opener = null; else setErr({ kind: 'other', message: `O navegador bloqueou a nova aba. Abra manualmente: ${pick.url}` });
   };
   const setVol = (v: number) => { setVolume(v); playerRef.current?.setVolume(v); };
 
-  const ids = useMemo(() => (cat ? eligibleTracks(cat, prefs) : []), [cat, prefs]);
-  const gens = useMemo(() => (cat ? [...new Set(cat.games.map((g) => g.gen))] : []), [cat]);
+  const ids = useMemo(() => (cat ? eligibleTracks(cat, { disabled: prefs.disabledGames }) : []), [cat, prefs.disabledGames]);
   const iconBtn = (label: string, icon: React.ReactNode, onPress: () => void, extra?: { isDisabled?: boolean }) => (
     <TooltipTrigger>
       <ActionButton isQuiet aria-label={label} onPress={onPress} isDisabled={extra?.isDisabled ?? !ready}>{icon}</ActionButton>
@@ -173,6 +184,7 @@ export default function RadioPlayer({ onClose }: { onClose: () => void }) {
         </TooltipTrigger>
       </div>
       <div className={style({ display: { default: 'none', xl: 'flex' }, alignItems: 'center' })}>{volume_}</div>
+      <div className={style({ display: { default: 'none', md: 'flex' }, alignItems: 'center' })}>{iconBtn('Ouvir em outra aba do YouTube (segue tocando em segundo plano)', <OpenIn />, openExternal)}</div>
       {iconBtn(open ? 'Recolher o player e pausar' : 'Expandir player e playlist', open ? <ChevronUp /> : <ChevronDown />, () => (open ? closePanel() : setOpen(true)), { isDisabled: false })}
 
       {/* Painel do vídeo: sempre montado (instância única); `hidden` quando recolhido (a reprodução já foi pausada). */}
@@ -213,15 +225,21 @@ export default function RadioPlayer({ onClose }: { onClose: () => void }) {
             </div>
             <div className={style({ display: 'flex', alignItems: 'center', flexGrow: 1, justifyContent: 'end' })}>{volume_}</div>
           </div>
-          <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
-            <Picker aria-label="Filtrar por jogo" size="S" selectedKey={prefs.game ?? 'all'} onSelectionChange={(k) => setFilter({ game: k === 'all' ? null : String(k) })} styles={style({ flexGrow: 1, minWidth: 140 })}
-              items={[{ id: 'all', name: 'Jogo: todos' }, ...(cat?.games ?? []).filter((g) => prefs.gen === null || g.gen === prefs.gen).map((g) => ({ id: g.id, name: g.name }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
-            <Picker aria-label="Filtrar por geração" size="S" selectedKey={prefs.gen === null ? 'all' : String(prefs.gen)} onSelectionChange={(k) => setFilter({ gen: k === 'all' ? null : Number(k), game: null })} styles={style({ flexGrow: 1, minWidth: 140 })}
-              items={[{ id: 'all', name: 'Geração: todas' }, ...gens.map((g) => ({ id: String(g), name: `Geração ${g}` }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
-          </div>
-          <Switch isSelected={prefs.includeShort} onChange={(v) => setFilter({ includeShort: v })}>Incluir jingles e faixas curtas (&lt; 30 s)</Switch>
-          <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{ids.length} faixas na playlist{prefs.shuffle ? ' · aleatório sem repetir até percorrer todas' : ' · ordem do jogo'}</span>
-          <ListView
+          {hint && (
+            <InlineAlert variant="notice">
+              <AlertHeading>Pausado ao ocultar a página</AlertHeading>
+              <AlertContent>O player incorporado do YouTube precisa ficar visível, então pausa quando você troca de aba do navegador. Para ouvir em segundo plano use «Ouvir em outra aba».</AlertContent>
+            </InlineAlert>
+          )}
+          <CheckboxGroup label="Jogos na playlist" value={cat ? cat.games.map((g) => g.id).filter((id) => !prefs.disabledGames.includes(id)) : []} onChange={setEnabledGames} styles={style({ width: 'full' })}>
+            {(cat?.games ?? []).map((g) => <Checkbox key={g.id} value={g.id} isDisabled={bad.has(g.id)}>{`Geração ${g.gen} · ${g.name}`}</Checkbox>)}
+          </CheckboxGroup>
+          <Button variant="secondary" size="S" onPress={openExternal} isDisabled={!ready}><OpenIn /><span>Ouvir em outra aba (segundo plano)</span></Button>
+          <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{ids.length} faixas originais (efeitos e jingles curtos excluídos){prefs.shuffle ? ' · aleatório sem repetir até percorrer todas' : ' · ordem do jogo'}</span>
+          <details onToggle={(e) => setTracksOpen((e.currentTarget as HTMLDetailsElement).open)} className={style({ font: 'detail-sm' })}>
+            <summary>Escolher uma faixa específica</summary>
+          </details>
+          {tracksOpen && <ListView
             aria-label="Playlist" selectionMode="single" selectionStyle="highlight" disallowEmptySelection selectedKeys={cur === null ? [] : [String(cur)]}
             onSelectionChange={(s) => { const k = s === 'all' ? undefined : [...s][0]; if (k !== undefined) choose(Number(k)); }}
             items={cat ? ids.map((i) => ({ id: String(i), t: cat.tracks[i]! })) : []}
@@ -233,11 +251,18 @@ export default function RadioPlayer({ onClose }: { onClose: () => void }) {
                 <Text slot="description">{`${cat!.games[it.t.game]!.name} · ${fmt(it.t.start)}${it.t.short ? ' · faixa curta' : ''}`}</Text>
               </ListViewItem>
             )}
-          </ListView>
+          </ListView>}
           <details className={style({ font: 'detail-sm' })}>
             <summary>Privacidade, fontes e atribuição</summary>
             <div className={style({ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 8 })}>
               <PrivacyNotice />
+              {cat && (
+                <div>
+                  <strong>Cobertura (verificada em {cat.verifiedOn})</strong>
+                  <ul>{cat.coverage.map((c) => <li key={c.name}>{c.name}: {c.game ? `reproduzível (${cat.games.find((g) => g.id === c.game)?.count} faixas)` : 'sem fonte oficial reproduzível'}{c.note ? ` — ${c.note}` : ''}</li>)}</ul>
+                  <p>{cat.noSource}</p>
+                </div>
+              )}
               <p>Áudio e vídeo vêm dos vídeos oficiais do canal Pokémon no YouTube (Pokémon Game Sound Library, soundlibrary.pokemon.co.jp), reproduzidos pelo player oficial do YouTube; este app não hospeda nem extrai músicas. Capítulos e horários conforme as descrições oficiais. © Pokémon. © Nintendo / Creatures Inc. / GAME FREAK inc.</p>
             </div>
           </details>

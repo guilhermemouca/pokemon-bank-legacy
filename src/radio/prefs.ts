@@ -11,13 +11,10 @@ export interface RadioPrefs {
   consent: boolean;
   volume: number;
   shuffle: boolean;
-  /** Filtros da playlist: id do jogo e/ou geração (`null` = todos). */
-  game: string | null;
-  gen: number | null;
-  /** Incluir jingles e faixas curtas (< 30 s) no embaralhamento. */
-  includeShort: boolean;
+  /** Jogos desabilitados na playlist (ids do catálogo); ausente = habilitado. Efeitos e jingles curtos nunca entram. */
+  disabledGames: string[];
 }
-export const DEFAULT_RADIO_PREFS: RadioPrefs = { version: 1, enabled: true, consent: false, volume: 50, shuffle: true, game: null, gen: null, includeShort: false };
+export const DEFAULT_RADIO_PREFS: RadioPrefs = { version: 1, enabled: true, consent: false, volume: 50, shuffle: true, disabledGames: [] };
 export function normalizeRadioPrefs(raw: unknown): RadioPrefs {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof RadioPrefs, unknown>>;
   const d = DEFAULT_RADIO_PREFS;
@@ -28,8 +25,6 @@ export function normalizeRadioPrefs(raw: unknown): RadioPrefs {
     consent: r.consent === true,
     volume: vol,
     shuffle: r.shuffle !== false,
-    game: typeof r.game === 'string' ? r.game : null,
-    gen: typeof r.gen === 'number' && Number.isInteger(r.gen) ? r.gen : null,
-    includeShort: r.includeShort === true,
+    disabledGames: Array.isArray(r.disabledGames) ? [...new Set(r.disabledGames.filter((x): x is string => typeof x === 'string'))].sort() : [],
   };
 }

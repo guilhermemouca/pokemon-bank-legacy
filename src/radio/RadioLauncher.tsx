@@ -2,8 +2,10 @@ import { Suspense, lazy, useState } from 'react';
 import { ActionButton, Text } from '@react-spectrum/s2/ActionButton';
 import { Tooltip, TooltipTrigger } from '@react-spectrum/s2/Tooltip';
 import MusicNote from '@react-spectrum/s2/icons/MusicNote';
+import OpenIn from '@react-spectrum/s2/icons/OpenIn';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
+import { toastNegative } from '../app/lazy-toast';
 
 const RadioPlayer = lazy(() => import('./RadioPlayer'));
 const RadioConsent = lazy(() => import('./RadioConsent'));
@@ -19,6 +21,14 @@ export default function RadioLauncher({ active, onActivate, onDeactivate }: { ac
       </Suspense>
     );
   }
+  /** Link-out: abre um vídeo oficial numa nova aba (nada do YouTube é carregado neste site; sem controles internos). */
+  const external = async () => {
+    const [{ loadRadioCatalog }, { pickExternal }] = await Promise.all([import('./catalog'), import('./external')]);
+    const pick = pickExternal(await loadRadioCatalog(), radioPrefs.disabledGames);
+    if (!pick) return;
+    const w = window.open(pick.url, '_blank');
+    if (w) w.opener = null; else toastNegative(`O navegador bloqueou a nova aba. Abra: ${pick.url}`);
+  };
   const confirm = () => { setRadioPrefs((p) => ({ ...p, consent: true })); setAsking(false); onActivate(); };
   return (
     <>
@@ -28,6 +38,10 @@ export default function RadioLauncher({ active, onActivate, onDeactivate }: { ac
           <Text styles={style({ display: { default: 'none', lg: 'block' } })}>Pokémon Radio</Text>
         </ActionButton>
         <Tooltip>Pokémon Radio — carrega o player do YouTube só após clicar</Tooltip>
+      </TooltipTrigger>
+      <TooltipTrigger>
+        <ActionButton isQuiet aria-label="Ouvir em outra aba do YouTube (segundo plano), sem carregar o player aqui" onPress={() => { void external(); }}><OpenIn /></ActionButton>
+        <Tooltip>Ouvir em outra aba do YouTube (segue tocando em segundo plano)</Tooltip>
       </TooltipTrigger>
       {asking && <Suspense fallback={null}><RadioConsent onConfirm={confirm} onCancel={() => setAsking(false)} /></Suspense>}
     </>

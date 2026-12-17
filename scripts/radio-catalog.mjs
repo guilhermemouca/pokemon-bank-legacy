@@ -29,7 +29,9 @@ export function build() {
     });
     return { id: g.id, name: g.name, gen: g.gen, videoId: g.videoId, duration: g.duration, lang: g.lang, count: rows.length, note: g.note };
   });
-  return { version: 1, source: 'Pokémon Game Sound Library — vídeos oficiais do canal Pokémon (descrições/capítulos)', games, tracks };
+  const cov = JSON.parse(readFileSync(new URL('coverage.json', dir), 'utf8'));
+  const coverage = cov.items.map((c) => (c.game ? { name: c.name, gen: c.gen, game: c.game, ...(c.note ? { note: c.note } : {}) } : { name: c.name, ...(c.gen ? { gen: c.gen } : {}), ...(c.note ? { note: c.note } : {}) }));
+  return { version: 2, verifiedOn: cov.verifiedOn, noSource: cov.noSource, coverage, source: 'Pokémon Game Sound Library — vídeos oficiais do canal Pokémon (descrições/capítulos)', games, tracks };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

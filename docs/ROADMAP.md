@@ -33,3 +33,4 @@ Observações:
 - Tarefa 010 (Ability Dex primeira versão): implementada; ver D-031.
 - Tarefa 013 (Capture Planner, v0.2.0, redução do JS inicial): implementada; ver D-032.
 - Tarefa 014 (Pokémon Radio, v0.2.1): implementada; ver D-033.
+- Tarefa 014-B (Pokémon Radio: cobertura, simplificação e aba externa, v0.2.2): implementada; ver D-034.

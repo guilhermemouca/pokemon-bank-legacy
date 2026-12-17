@@ -1,12 +1,12 @@
 import type { RadioCatalog } from './catalog';
 
-export interface RadioFilter { game: string | null; gen: number | null; includeShort: boolean }
+export interface RadioFilter { game?: string | null; gen?: number | null; includeShort?: boolean; /** ids de jogos desabilitados */ disabled?: readonly string[] }
 
 /** Ids de faixas elegíveis (ordem do catálogo). Efeitos/jingles curtos só entram se `includeShort`. */
 export function eligibleTracks(c: RadioCatalog, f: RadioFilter): number[] {
   return c.tracks.filter((t) => {
     const g = c.games[t.game]!;
-    return (f.game === null || g.id === f.game) && (f.gen === null || g.gen === f.gen) && (f.includeShort || !t.short);
+    return (f.game == null || g.id === f.game) && (f.gen == null || g.gen === f.gen) && (f.includeShort || !t.short) && !f.disabled?.includes(g.id);
   }).map((t) => t.id);
 }
 
