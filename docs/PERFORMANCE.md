@@ -67,3 +67,4 @@ Teste Playwright com catálogo completo: do evento de entrada ao próximo *paint
 
 Dependência nova: registrar custo em KB gzip e justificativa em DECISIONS.md.
 | 2026-12-17 | Tarefa 008 (`vite build`) | Node 26 / Windows 11; Lighthouse e RAM **não medidos** | 198,1 KB (JS inicial; gzip) | não medida | — | — | — | — | — | Módulo HOME Challenges em chunks próprios (≈6,8 + 3,9 KB gzip) + catálogo ≈5,3 KB gzip, carregados sob demanda |
+| 2026-12-17 | Tarefa 009 (`vite build`) | Node 26 / Windows 11; Lighthouse e RAM **não medidos** | 198,2 KB (JS inicial; gzip) | não medida | — | — | — | — | — | Move Dex em chunks próprios (MoveDex ≈7,4 + MovePanel ≈4,6 + catálogo ≈2,5 KB gzip); `moves.json` ≈10 KB gzip, `pokemon.json` ≈8 KB, `movelearn/mNN.json` ≤ 30 KB gzip por movimento aberto; busca por Pokémon baixa até 9 shards de learnsets (~0,5 MB gzip no total) só ao digitar um nome de espécie |

@@ -14,3 +14,8 @@ export const paths = new Map<string, ObtainPath>(catalog.paths.map((p) => [p.id,
 export const rules = new Map<string, TransferRule>(allRules(catalog).map((r) => [r.id, r]));
 export const catalogVersion = catalog.manifest.catalogVersion;
 export const actions = new Map(catalog.actions.map((a) => [a.id, a]));
+
+/** Registrabilidade declarada no catálogo complementar por identificador PokéAPI (só valores conhecidos; ausente = desconhecido). */
+export const moveRegistrable = new Map<string, boolean>(
+  catalog.moves.flatMap((m) => (m.pokeapi?.name && !('missing' in m.registrable) ? [[m.pokeapi.name, m.registrable.value] as [string, boolean]] : [])),
+);

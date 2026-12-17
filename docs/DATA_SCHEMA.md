@@ -103,3 +103,6 @@ Goal ganha campos opcionais `obtainedOriginSource`, `obtainedMarkId`, `obtainedD
 
 ## Adendo (Tarefa 008): HOME Challenges
 `src/catalog/hc.ts` (`hcChallengeSchema`, carregamento dinâmico de `src/catalog/hc/challenges.json`). Progresso: `Goal.tier` opcional; conclusões em `goals` (`module: home-challenges`, `kind: achievement`, `state: registration_confirmed`) e ações em `personalActions`. Ver D-029.
+
+## Adendo (Tarefa 009): Move Dex e preenchimento
+`src/catalog/mv.ts` (`mvCatalogSchema`, carregamento dinâmico de `src/catalog/mv/moves.json`): `entries[{move, bank: bank-required|alt-frlg-switch|alt-go, routes[{source, species, formNote?, minLevel, maxLevel?}], evidence}]`, `movesets[]` (preserved|replaced|replaced-change-moves), `registration`, `sketch`. Importado: `moves.json` (+`typeId, classId, vgMask, methodMask`), `movelearn/mNN.json` (move → grupo de versões → método → pokémon; level-up `[pokemonId, nível]`), `pokemon.json`. Progresso: `schemaVersion` 3; goals `move-dex` (`goal:md-<slug>`, `subjectId move:<slug>`) e `home-challenges` com `state: pending` explícito; `settings['fill-prefs'] = {version:1, modules:{'move-dex'|'home-challenges'|'ability-dex': {mode, onlyMissing}}}`. Ver D-030.

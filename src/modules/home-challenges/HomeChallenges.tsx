@@ -22,14 +22,20 @@ import {
   type Completion, type Continuity, type HcFilters, type Lifecycle,
 } from '../../domain/challenges';
 import { allRulesList } from './seed-view';
+import { FillControls } from '../../ui/FillControls';
+import { hcKey } from '../../progress/registry-store';
+import type { FillItem } from '../../domain/fill';
 import { CATEGORY_LABEL, COMPLETION_LABEL, CONTINUITY_LABEL, LIFECYCLE_LABEL, SECTION_LABEL } from './labels';
 
+const noSelection: ReadonlySet<string> = new Set();
+const ignoreSelection = () => undefined;
 const ChallengePanel = lazy(() => import('./ChallengePanel'));
 type Seed = Awaited<ReturnType<typeof loadSeed>>;
 const all = <T extends string>(label: string, ids: readonly T[], names: Record<string, string>) => [{ id: 'all', name: label }, ...ids.map((i) => ({ id: i as string, name: names[i] ?? i }))];
 
 export default function HomeChallenges() {
-  const { store, challenges, methodPrefs } = useApp();
+  const { store, challenges, methodPrefs, fillPrefs } = useApp();
+  const onlyMissing = fillPrefs.modules['home-challenges'].onlyMissing;
   const { data, error: dataError } = useBootstrap();
   const dexVersion = useProgressVersion();
   const hcVersion = useChallengeVersion();
@@ -69,11 +75,21 @@ export default function HomeChallenges() {
 
   const list = useMemo(() => {
     if (!cat || !seed) return [];
-    return filterChallenges(cat.challenges, { ...f, query: deferred }, {
+    const base = filterChallenges(cat.challenges, { ...f, query: deferred }, {
       gameGeneration: (g) => seed.games.get(g)?.generation, speciesName, confirmedOf, bank: bankOf,
     });
+    return onlyMissing ? base.filter((c) => tiersOf(c).some((t) => challenges.statusOfTier(c.id, t) !== 'registered')) : base;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cat, seed, f, deferred, speciesName, confirmedOf, bankOf, hcVersion]);
+  }, [cat, seed, f, deferred, speciesName, confirmedOf, bankOf, hcVersion, onlyMissing]);
+
+  /** Unidade de preenchimento = nível de um desafio. Elegível só com situação conhecida e concluível (ativo/legacy). */
+  const fillItems = useMemo<FillItem[]>(() => (cat ? cat.challenges.flatMap((c) => {
+    const life = lifecycleOf(c);
+    return tiersOf(c).map((t) => ({ key: hcKey(c.id, t), status: challenges.statusOfTier(c.id, t), eligible: life === 'active' || life === 'legacy' }));
+  }) : []),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [cat, challenges, hcVersion]);
+  const filteredKeys = useMemo(() => list.flatMap((c) => tiersOf(c).map((t) => hcKey(c.id, t))), [list]);
 
   const totals = useMemo(() => (cat ? progressOf(cat.challenges, confirmedOf) : { done: 0, total: 0 }), [cat, confirmedOf]);
   const byCategory = useMemo(() => (cat ? progressBy(cat.challenges, (c) => c.category, confirmedOf) : new Map()), [cat, confirmedOf]);
@@ -139,6 +155,9 @@ export default function HomeChallenges() {
           </div>
         </DisclosurePanel>
       </Disclosure>
+      <div className={style({ paddingX: 12, paddingY: 4 })}>
+        <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={noSelection} onSelect={ignoreSelection} noun="níveis" selectable={false} />
+      </div>
       {narrow ? <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
         <section aria-label="Lista de desafios" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>

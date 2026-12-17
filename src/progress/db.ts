@@ -6,8 +6,9 @@ import type { Progress } from './schema';
  */
 export const DB_NAME = 'pbl-progress';
 export const DB_VERSION = 1;
+/** v3 (Tarefa 009): Move Dex e estado `pending` explícito por item (goals de `move-dex`/`home-challenges`), preferências de preenchimento em `settings`; só muda a versão. */
 /** v2 (Tarefa 006): objetivos por forma/sexo (`form:`) além dos de espécie. Sem alteração dos registros da v1. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const KEYS = {
   settings: 'key',

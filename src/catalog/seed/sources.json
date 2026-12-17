@@ -235,5 +235,32 @@
     "kind": "specialized",
     "consultedAt": "2026-12-16",
     "note": "Lida em 2026-12-16: Time Capsule na VC, restrições Gen I/II e itens no Transporter."
+  },
+  {
+    "id": "src:serebii-home-changemoves",
+    "title": "Serebii — Pokémon HOME: Changing Moves",
+    "url": "https://www.serebii.net/pokemonhome/changemoves.shtml",
+    "publisher": "Serebii",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Regras de Change Moves; não lista a Move Dex."
+  },
+  {
+    "id": "src:pokemon-home-features",
+    "title": "Pokémon HOME — Features",
+    "url": "https://home.pokemon.com/en-us/features/",
+    "publisher": "The Pokémon Company",
+    "kind": "official",
+    "consultedAt": "2026-12-17",
+    "note": "Descrição oficial de Change Pokémon Moves; não detalha a Move Dex."
+  },
+  {
+    "id": "src:pokemondb-sketch",
+    "title": "PokémonDB — Sketch",
+    "url": "https://pokemondb.net/move/sketch",
+    "publisher": "Pokémon Database",
+    "kind": "specialized",
+    "consultedAt": "2026-12-17",
+    "note": "Efeito de Sketch."
   }
 ]

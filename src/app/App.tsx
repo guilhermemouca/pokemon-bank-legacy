@@ -6,6 +6,8 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { openProgressDb, type ProgressDb } from '../progress/db';
 import { ProgressStore } from '../progress/store';
 import { ChallengeStore } from '../progress/challenge-store';
+import { MOVE_DEX_CONFIG, RegistryStore } from '../progress/registry-store';
+import { DEFAULT_FILL_PREFS, FILL_PREFS_KEY, normalizeFillPrefs, type FillPrefs } from '../progress/fill-prefs';
 import { EMPTY_PROFILES, TRAINER_PROFILES_KEY, normalizeProfiles, type TrainerProfiles } from '../progress/trainer-profiles';
 import { DEFAULT_METHOD_PREFS, METHOD_PREFS_KEY, normalizeMethodPrefs, type MethodPrefs } from '../progress/method-prefs';
 import { AppContext, DEFAULT_PREFS, type AppCtx, type Prefs } from './context';
@@ -14,11 +16,12 @@ import { Shell } from './Shell';
 
 const Overview = lazy(() => import('../modules/Overview'));
 const OriginLivingDex = lazy(() => import('../modules/origin-dex/OriginLivingDex'));
+const MoveDex = lazy(() => import('../modules/move-dex/MoveDex'));
 const HomeChallenges = lazy(() => import('../modules/home-challenges/HomeChallenges'));
 const Settings = lazy(() => import('../modules/Settings'));
 const ComingSoon = lazy(() => import('../modules/ComingSoon'));
 
-interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
+interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; moveDex: RegistryStore; fillPrefs: FillPrefs; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
 
 async function boot(): Promise<Boot> {
   let db: ProgressDb | null = null;
@@ -31,6 +34,8 @@ async function boot(): Promise<Boot> {
   }
   const store = new ProgressStore(db);
   const challenges = new ChallengeStore(db);
+  const moveDex = new RegistryStore(MOVE_DEX_CONFIG, db);
+  let fillPrefs = DEFAULT_FILL_PREFS;
   let prefs = DEFAULT_PREFS;
   let methodPrefs = DEFAULT_METHOD_PREFS;
   let profiles = EMPTY_PROFILES;
@@ -38,6 +43,8 @@ async function boot(): Promise<Boot> {
     try {
       await store.load();
       await challenges.load();
+      await moveDex.load();
+      fillPrefs = normalizeFillPrefs(await db.getSetting<unknown>(FILL_PREFS_KEY));
       const saved = (await db.getSetting<Partial<Prefs>>('prefs')) ?? {};
       prefs = { ...DEFAULT_PREFS, ...saved, filters: { ...DEFAULT_PREFS.filters, ...(saved.filters ?? {}) } };
       methodPrefs = normalizeMethodPrefs(await db.getSetting<unknown>(METHOD_PREFS_KEY));
@@ -46,7 +53,20 @@ async function boot(): Promise<Boot> {
       dbProblem = `Falha ao ler o progresso salvo: ${e instanceof Error ? e.message : String(e)}`;
     }
   }
-  return { db, store, challenges, prefs, methodPrefs, profiles, dbProblem };
+  return { db, store, challenges, moveDex, fillPrefs, prefs, methodPrefs, profiles, dbProblem };
+}
+
+/** Estado persistido em `settings` (classe A, incluído nos backups); a gravação nunca é silenciosa. */
+function usePersisted<T>(db: ProgressDb | null, key: string, initial: T, what: string): [T, (update: (p: T) => T) => void] {
+  const [value, setValue] = useState(initial);
+  const set = useCallback((update: (p: T) => T) => {
+    setValue((p) => {
+      const next = update(p);
+      db?.setSetting(key, next).catch((e: Error) => ToastQueue.negative(`Não foi possível salvar ${what}: ${e.message}`));
+      return next;
+    });
+  }, [db, key, what]);
+  return [value, set];
 }
 
 export function App() {
@@ -71,23 +91,10 @@ function Root({ boot: b }: { boot: Boot }) {
       return next;
     });
   }, [b.db]);
-  const [methodPrefs, setMethodPrefsState] = useState(b.methodPrefs);
-  const setMethodPrefs = useCallback((update: (p: MethodPrefs) => MethodPrefs) => {
-    setMethodPrefsState((p) => {
-      const next = update(p);
-      b.db?.setSetting(METHOD_PREFS_KEY, next).catch((e: Error) => ToastQueue.negative(`Não foi possível salvar as preferências de obtenção: ${e.message}`));
-      return next;
-    });
-  }, [b.db]);
-  const [profiles, setProfilesState] = useState(b.profiles);
-  const setProfiles = useCallback((update: (p: TrainerProfiles) => TrainerProfiles) => {
-    setProfilesState((p) => {
-      const next = update(p);
-      b.db?.setSetting(TRAINER_PROFILES_KEY, next).catch((e: Error) => ToastQueue.negative(`Não foi possível salvar os perfis de treinador: ${e.message}`));
-      return next;
-    });
-  }, [b.db]);
-  const ctx = useMemo<AppCtx>(() => ({ store: b.store, challenges: b.challenges, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles }), [b, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles]);
+  const [methodPrefs, setMethodPrefs] = usePersisted(b.db, METHOD_PREFS_KEY, b.methodPrefs, 'as preferências de obtenção');
+  const [fillPrefs, setFillPrefs] = usePersisted(b.db, FILL_PREFS_KEY, b.fillPrefs, 'as preferências de preenchimento');
+  const [profiles, setProfiles] = usePersisted(b.db, TRAINER_PROFILES_KEY, b.profiles, 'os perfis de treinador');
+  const ctx = useMemo<AppCtx>(() => ({ store: b.store, challenges: b.challenges, moveDex: b.moveDex, fillPrefs, setFillPrefs, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles }), [b, prefs, setPref, fillPrefs, setFillPrefs, methodPrefs, setMethodPrefs, profiles, setProfiles]);
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
     const on = () => setHash(window.location.hash);
@@ -110,6 +117,7 @@ function Root({ boot: b }: { boot: Boot }) {
           <Suspense fallback={<Loading />}>
             {route.id === 'overview' ? <Overview />
               : route.id === 'origin-living-dex' ? <OriginLivingDex />
+              : route.id === 'move-dex' ? <MoveDex />
               : route.id === 'home-challenges' ? <HomeChallenges />
               : route.id === 'settings' ? <Settings />
               : <ComingSoon route={ROUTES.find((r) => r.id === route.id)!} />}

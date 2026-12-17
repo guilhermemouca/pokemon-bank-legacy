@@ -3,7 +3,8 @@ import type { Cand } from '../data/origins-view';
 import { METHODS, methodById, methodsOfHops, type GuideCategory, type MethodDef } from '../catalog/acquisition-methods';
 import { acceptedGroups, groupOf, memberKey, type EquivalenceSettings } from './origin-equivalence';
 import { MARKS, type MarkId } from './origin-marks';
-import { isExecutableNow, isMethodShown, type GuideSort, type MethodPrefs } from '../progress/method-prefs';
+import { isExecutableNow, isMethodShown } from '../progress/method-visibility';
+import type { GuideSort, MethodPrefs } from '../progress/method-prefs';
 
 /**
  * Guia de obtenção CONSOLIDADO: pesquisa pela ORIGEM RESULTANTE (depois das regras de obtenção e transferência), não pelo

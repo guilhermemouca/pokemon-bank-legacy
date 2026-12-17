@@ -64,3 +64,6 @@ Bulbapedia (Gender differences; Pokédex do HOME) retornou HTTP 403 a clientes a
 
 ## Adendo (Tarefa 008)
 Consultadas em 2026-12-17: Nintendo a_id 17576, 27912, 46070 (oficiais; compatibilidade geral Bank/HOME), Serebii (HOME Challenges) e Altissimo (seção "HOME Achievements"). Bulbapedia não consultada. Termos de uso de Serebii/Altissimo não verificados: armazenado só o mínimo factual com atribuição.
+
+## Adendo (Tarefa 009)
+Consultadas em 2026-12-17 (uma requisição cada, sem Bulbapedia): Altissimo — seção Moves de *Bank-Exclusive Entities* (comunitária; listas de R_N/Smogon; **fonte única, não oficial**), Serebii (Changing Moves; National Pokédex — não descrevem a Move Dex), Pokémon HOME Features (oficial; nota de Change Moves), PokémonDB (efeito de Sketch). Novas fontes no catálogo: `src:serebii-home-changemoves`, `src:pokemon-home-features`, `src:pokemondb-sketch`. PokéAPI: movimentos e aprendizagem já importados (r. `8ad646541e`).

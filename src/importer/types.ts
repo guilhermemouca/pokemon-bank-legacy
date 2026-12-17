@@ -66,7 +66,8 @@ export interface Normalized {
   /** Por geração do jogo (version → version group → generation). Chave: species id. */
   encounters: Map<number, Map<number, EncounterRow[]>>;
   learnsets: Map<number, Map<number, VgLearn>>;
-  moves: [id: number, identifier: string, name: string | null, generationId: number][];
+  /** [id, identifier, nome, geração, typeId, damageClassId, máscara de grupos de versões com aprendizes, máscara de métodos de aprendizado] */
+  moves: [id: number, identifier: string, name: string | null, generationId: number, typeId: number, classId: number, vgMask: number, methodMask: number][];
   abilities: [id: number, identifier: string, name: string | null, generationId: number, mainSeries: 0 | 1][];
   locations: {
     locations: [id: number, identifier: string, name: string | null, regionId: number | null][];

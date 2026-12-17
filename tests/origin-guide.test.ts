@@ -4,7 +4,8 @@ import { decodeCandidates, encounterLines, chanceCell, type Cand } from '../src/
 import { ORIGIN_GROUPS, acceptedGroups, evaluateOrigin, groupOf } from '../src/domain/origin-equivalence';
 import { MARKS, markStatus } from '../src/domain/origin-marks';
 import { bestChance, buildGuide, sortGuide, categoryOf } from '../src/domain/guide';
-import { DEFAULT_METHOD_PREFS, isExecutableNow, isMethodShown, normalizeMethodPrefs, setMany, type MethodPrefs } from '../src/progress/method-prefs';
+import { DEFAULT_METHOD_PREFS, normalizeMethodPrefs, type MethodPrefs } from '../src/progress/method-prefs';
+import { isExecutableNow, isMethodShown, setMany } from '../src/progress/method-visibility';
 import { METHODS, methodById, methodsOfHops } from '../src/catalog/acquisition-methods';
 import { makeBackup, parseBackup } from '../src/progress/backup';
 import { SCHEMA_VERSION } from '../src/progress/db';

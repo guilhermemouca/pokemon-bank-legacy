@@ -1,6 +1,8 @@
 import { validate } from '../schema/core';
 import { goalSchema, personalActionSchema, type Goal, type PersonalAction } from './schema';
 import type { ProgressDb } from './db';
+import { HC_CONFIG, RegistryStore, hcKey } from './registry-store';
+import type { FillStatus } from '../domain/fill';
 
 export const HC_MODULE = 'home-challenges' as const;
 const slugOf = (challengeId: string) => challengeId.slice(challengeId.indexOf(':') + 1);
@@ -16,27 +18,29 @@ export type HcResult = { ok: true } | { ok: false; error: string };
  * `personalActions`, portanto já incluídas nos backups. Confirmar nunca altera a Living Dex; a Living Dex nunca confirma.
  */
 export class ChallengeStore {
-  private tiers = new Map<string, Goal>();
+  /** Níveis por desafio: registrado / pendente / não avaliado, via store genérico (Tarefa 009). */
+  readonly registry: RegistryStore;
   private actions = new Map<string, PersonalAction>();
   private listeners = new Set<Listener>();
   private queue: Promise<void> = Promise.resolve();
   private version = 0;
   lastError: string | null = null;
 
-  constructor(private db: ProgressDb | null, private now: () => string = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z')) {}
+  constructor(private db: ProgressDb | null, private now: () => string = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z')) {
+    this.registry = new RegistryStore(HC_CONFIG, db, now);
+    this.registry.subscribe(() => this.bump());
+  }
 
   async load(): Promise<void> {
-    this.tiers.clear(); this.actions.clear();
+    this.actions.clear();
+    await this.registry.load();
     if (this.db) {
-      for (const g of await this.db.getAll<Goal>('goals')) {
-        if (g.module === HC_MODULE && g.kind === 'achievement' && g.tier && validate(goalSchema, g).ok) this.tiers.set(g.id, g);
-      }
       for (const a of await this.db.getAll<PersonalAction>('personalActions')) if (validate(personalActionSchema, a).ok) this.actions.set(a.actionId, a);
     }
     this.bump();
   }
   reload = () => this.load();
-  flush = () => this.queue;
+  flush = async () => { await this.registry.flush(); await this.queue; };
 
   subscribe = (fn: Listener) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
   getVersion = () => this.version;
@@ -48,28 +52,24 @@ export class ChallengeStore {
     );
   }
 
+  statusOfTier = (challengeId: string, tier: number): FillStatus => this.registry.statusOf(hcKey(challengeId, tier));
   confirmedTiers(challengeId: string): ReadonlySet<number> {
     const out = new Set<number>();
-    for (const g of this.tiers.values()) if (g.subjectId === challengeId && g.tier) out.add(g.tier);
+    for (const k of this.registry.keys()) { const [c, t] = k.split('#'); if (c === challengeId && this.registry.statusOf(k) === 'registered') out.add(Number(t)); }
     return out;
   }
-  isConfirmed = (challengeId: string, tier: number) => this.tiers.has(tierGoalId(challengeId, tier));
-  confirmedAt(challengeId: string, tier: number) { return this.tiers.get(tierGoalId(challengeId, tier))?.obtainedDate; }
+  isConfirmed = (challengeId: string, tier: number) => this.statusOfTier(challengeId, tier) === 'registered';
+  confirmedAt(challengeId: string, tier: number) { return this.registry.dateOf(hcKey(challengeId, tier)); }
 
+  /** Definição explícita do estado de um nível (registrado, pendente ou não avaliado). */
+  setTierStatus(challengeId: string, tier: number, status: FillStatus): HcResult {
+    const r = this.registry.set(hcKey(challengeId, tier), status);
+    return r.ok ? r : { ok: false, error: r.error };
+  }
+  /** Compatível com a Tarefa 008: `false` só remove um registro confirmado (pendências explícitas não são tocadas). */
   setConfirmed(challengeId: string, tier: number, value: boolean): HcResult {
-    const id = tierGoalId(challengeId, tier);
-    if (!value) {
-      if (this.tiers.delete(id)) { this.enqueue(async () => { await this.db?.remove('goals', id); }); this.bump(); }
-      return { ok: true };
-    }
-    const at = this.now();
-    const goal: Goal = { id, module: HC_MODULE, kind: 'achievement', subjectId: challengeId, state: 'registration_confirmed', tier, obtainedDate: at.slice(0, 10), updatedAt: at };
-    const v = validate(goalSchema, goal);
-    if (!v.ok) return { ok: false, error: v.issues.map((i) => `${i.path}: ${i.message}`).join('; ') };
-    this.tiers.set(id, goal);
-    this.enqueue(async () => { await this.db?.put('goals', goal); });
-    this.bump();
-    return { ok: true };
+    if (!value && this.statusOfTier(challengeId, tier) !== 'registered') return { ok: true };
+    return this.setTierStatus(challengeId, tier, value ? 'registered' : 'unassessed');
   }
 
   // ---- ações pessoais (distintas de registro e de conclusão)

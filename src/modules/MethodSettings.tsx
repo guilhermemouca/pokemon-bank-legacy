@@ -9,7 +9,8 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { METHODS, type MethodDef } from '../catalog/acquisition-methods';
 import { CUSTOM_EQUIVALENCES, ORIGIN_GROUPS } from '../domain/origin-equivalence';
 import { useApp } from '../app/context';
-import { isExecutableNow, setMany, type GuideSort } from '../progress/method-prefs';
+import { isExecutableNow, setMany } from '../progress/method-visibility';
+import type { GuideSort } from '../progress/method-prefs';
 
 const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
 const row = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 });

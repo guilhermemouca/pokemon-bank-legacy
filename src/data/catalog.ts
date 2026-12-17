@@ -168,3 +168,42 @@ export const loadCoverage = () => once<{ completeness: string }>('coverage.json'
 
 /** Dados complementares (jogos, regras, fontes): chunk separado, só quando um painel de detalhes pede. */
 export const loadSeed = () => import('./seed');
+
+// ------------------------------------------------------------------ Move Dex (Tarefa 009)
+export type MoveTuple = [id: number, identifier: string, name: string | null, generationId: number, typeId: number, classId: number, vgMask: number, methodMask: number];
+/** Movimentos (≈10 KB gzip): só quando o módulo é aberto. Existência ≠ aprendizado ≠ registro. */
+export const loadMoves = () => once<{ columns: string[]; rows: MoveTuple[] }>('moves.json');
+/** Variedade → espécie/identificador (≈8 KB gzip); só para o guia. */
+export const loadPokemonTable = () => once<{ rows: [pokemonId: number, speciesId: number, identifier: string][] }>('pokemon.json');
+
+export const moveShardFile = (moveId: number) => `movelearn/m${String(moveId >= 10000 ? 99 : Math.floor(moveId / 25)).padStart(2, '0')}.json`;
+type MoveLearn = Record<string, Record<string, (number | [number, number])[]>>;
+const moveLearnCache = new Lru<MoveLearn>(8);
+/** Aprendizado de UM movimento (shard pequeno por bloco de 25 ids; só o recorte do movimento é retido). */
+export async function loadMoveLearn(moveId: number): Promise<MoveLearn> {
+  const hit = moveLearnCache.get(String(moveId));
+  if (hit) return hit;
+  const shard = await fetchJson<Record<string, MoveLearn>>(moveShardFile(moveId));
+  const slice = shard[String(moveId)] ?? {};
+  moveLearnCache.set(String(moveId), slice);
+  return slice;
+}
+
+const speciesMovesCache = new Lru<Set<number>>(8);
+/**
+ * Todos os movimentos que uma espécie (qualquer variedade) aprende em qualquer jogo — busca por Pokémon na Move Dex.
+ * Percorre os shards de aprendizagem por geração (sob demanda, sem reter os shards).
+ */
+export async function loadSpeciesMoveIds(speciesId: number): Promise<Set<number>> {
+  const hit = speciesMovesCache.get(String(speciesId));
+  if (hit) return hit;
+  const detail = await loadSpeciesDetail(speciesId);
+  const ids = (detail?.varieties ?? []).map((v) => String(v.id));
+  const out = new Set<number>();
+  for (let gen = 1; gen <= 9; gen++) {
+    const shard = await fetchJson<Record<string, Record<string, Record<string, (number | [number, number])[]>>>>(`learnsets/g${gen}.json`);
+    for (const id of ids) for (const byMethod of Object.values(shard[id] ?? {})) for (const list of Object.values(byMethod)) for (const e of list) out.add(Array.isArray(e) ? e[0] : e);
+  }
+  speciesMovesCache.set(String(speciesId), out);
+  return out;
+}

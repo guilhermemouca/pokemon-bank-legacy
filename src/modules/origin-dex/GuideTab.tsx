@@ -13,7 +13,7 @@ import { methodById } from '../../catalog/acquisition-methods';
 import { CATEGORY_LABEL, CATEGORY_ORDER, bestChance, isWildLine, sortGuide, type GuideEntry } from '../../domain/guide';
 import { MARKS } from '../../domain/origin-marks';
 import type { GuideSort, MethodPrefs } from '../../progress/method-prefs';
-import { isExecutableNow } from '../../progress/method-prefs';
+import { isExecutableNow } from '../../progress/method-visibility';
 import { MarkChip } from './knowledge';
 
 const EncounterTable = lazy(() => import('./EncounterTable'));

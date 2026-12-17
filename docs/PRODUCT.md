@@ -43,6 +43,7 @@ Casos de referência obrigatórios (critérios de aceitação de dados, não de 
 - RF-MV-02 Por movimento: Pokémon que o aprendem, jogos, níveis, métodos, condições, rotas de transferência.
 - RF-MV-03 Diferenciar três conceitos: **existência** do movimento, **possibilidade de aprendizagem**, **possibilidade de registro**.
 - RF-MV-04 Priorizar movimentos cuja obtenção ou registro é afetado pelo encerramento do Bank.
+- RF-MV-05 Preenchimento reutilizável (modos registrados/faltantes, operações em massa com contagem, inicialização, desfazer/refazer) para Move Dex, HOME Challenges e Ability Dex (D-030).
 
 ### 1.4 Ability Dex
 - RF-AB-01 Checklist de habilidades efetivamente registráveis no HOME.

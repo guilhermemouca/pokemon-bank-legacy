@@ -4,6 +4,8 @@ import type { ProgressStore } from '../progress/store';
 import type { ChallengeStore } from '../progress/challenge-store';
 import type { MethodPrefs } from '../progress/method-prefs';
 import type { TrainerProfiles } from '../progress/trainer-profiles';
+import type { FillPrefs } from '../progress/fill-prefs';
+import type { RegistryStore } from '../progress/registry-store';
 
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type ViewPref = 'boxes' | 'grid' | 'list';
@@ -21,6 +23,11 @@ export interface AppCtx {
   store: ProgressStore;
   /** Conclusões confirmadas de HOME Challenges e ações pessoais (Tarefa 008). */
   challenges: ChallengeStore;
+  /** Registros confirmados da Move Dex (Tarefa 009). */
+  moveDex: RegistryStore;
+  /** Preferências de preenchimento por módulo (só apresentação; entram nos backups). */
+  fillPrefs: FillPrefs;
+  setFillPrefs: (update: (p: FillPrefs) => FillPrefs) => void;
   db: ProgressDb | null;
   /** Mensagem quando o IndexedDB não está disponível (progresso só em memória). */
   dbProblem: string | null;

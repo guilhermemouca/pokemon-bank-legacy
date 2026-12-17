@@ -179,6 +179,10 @@ export function normalize(t: Tables): Normalized {
     grouped.set(k, g);
   }
   const learnsets = new Map<number, Map<number, VgLearn>>();
+  // máscaras por movimento: bit (id-1) de cada grupo de versões / método em que ALGUM Pokémon o aprende (consulta/filtro; não é registro)
+  const vgMask = new Map<number, number>(), methodMask = new Map<number, number>();
+  const orBit = (m: Map<number, number>, move: number, bit: number) => { const v = m.get(move) ?? 0; if (Math.floor(v / 2 ** bit) % 2 === 0) m.set(move, v + 2 ** bit); };
+  for (const g of grouped.values()) for (const [move] of g.moves) { orBit(vgMask, move, g.vg - 1); orBit(methodMask, move, g.method - 1); }
   for (const g of [...grouped.values()].sort((a, b) => a.pokemon - b.pokemon || a.vg - b.vg || a.method - b.method)) {
     const gen = vgById.get(g.vg)!.generationId;
     const isLevel = g.method === levelUp;
@@ -199,7 +203,7 @@ export function normalize(t: Tables): Normalized {
   return {
     core, index, species, encounters, learnsets, pokemonSpecies,
     genderDifferences: speciesRows.filter((r) => r.has_gender_differences === '1').map((r) => Number(r.id)),
-    moves: byNum(need(t, 'moves').map((r) => [Number(r.id), r.identifier!, moveNames.get(Number(r.id)) ?? null, Number(r.generation_id)] as Normalized['moves'][number]), (x) => x[0]),
+    moves: byNum(need(t, 'moves').map((r) => [Number(r.id), r.identifier!, moveNames.get(Number(r.id)) ?? null, Number(r.generation_id), Number(r.type_id), Number(r.damage_class_id), vgMask.get(Number(r.id)) ?? 0, methodMask.get(Number(r.id)) ?? 0] as Normalized['moves'][number]), (x) => x[0]),
     abilities: byNum(need(t, 'abilities').map((r) => [Number(r.id), r.identifier!, abilityNames.get(Number(r.id)) ?? null, Number(r.generation_id), flag(r.is_main_series)] as Normalized['abilities'][number]), (x) => x[0]),
     locations: {
       locations: byNum(need(t, 'locations').map((r) => [Number(r.id), r.identifier!, locNames.get(Number(r.id)) ?? null, int(r.region_id)] as Normalized['locations']['locations'][number]), (x) => x[0]),

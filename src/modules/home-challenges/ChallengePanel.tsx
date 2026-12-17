@@ -22,6 +22,7 @@ import { NO_EQUIVALENCES } from '../../domain/origin-equivalence';
 import type { MethodPrefs } from '../../progress/method-prefs';
 import type { TransferRule } from '../../catalog/schema';
 import { STATE_LABEL } from '../../data/origins-view';
+import { controlChecked, nextStatus } from '../../domain/fill';
 import { EvidenceBadge } from '../../ui/Evidence';
 import { COMPLETION_LABEL, CONTINUITY_LABEL, LIFECYCLE_HELP, LIFECYCLE_LABEL, SECTION_LABEL, CATEGORY_LABEL } from './labels';
 
@@ -37,7 +38,8 @@ const STATUS_VARIANT = { satisfied: 'positive', unsatisfied: 'neutral', unknown:
 interface Props { challenge: HcChallenge; bootstrap: Bootstrap; seed: Seed; rules: readonly TransferRule[]; contexts: EvalContexts; speciesName: (s: string) => string; methodPrefs: MethodPrefs }
 
 export default function ChallengePanel({ challenge: c, bootstrap, seed, rules, contexts, speciesName, methodPrefs }: Props) {
-  const { challenges } = useApp();
+  const { challenges, fillPrefs } = useApp();
+  const fillMode = fillPrefs.modules['home-challenges'].mode;
   useChallengeVersion(); useProgressVersion();
   const ev = evaluateChallenge(c, contexts);
   const leaves = leavesOf(c.requirement, contexts);
@@ -100,9 +102,11 @@ export default function ChallengePanel({ challenge: c, bootstrap, seed, rules, c
         {tiersOf(c).map((t) => {
           const lvl = c.levels.find((l) => l.tier === t);
           const at = challenges.confirmedAt(c.id, t);
+          const st = challenges.statusOfTier(c.id, t);
+          const lvlText = c.levels.length ? `Nível ${t}${lvl?.target ? ` (alvo ${lvl.target})` : ''}` : 'Desafio';
           return (
-            <Checkbox key={t} isSelected={challenges.isConfirmed(c.id, t)} onChange={(v) => { const r = challenges.setConfirmed(c.id, t, v); if (!r.ok) ToastQueue.negative(r.error); }}>
-              {c.levels.length ? `Nível ${t}${lvl?.target ? ` (alvo ${lvl.target})` : ''} confirmado no HOME` : 'Confirmado no HOME'}{at ? ` — em ${at}` : ''}
+            <Checkbox key={t} isSelected={controlChecked(st, fillMode)} onChange={() => { const r = challenges.setTierStatus(c.id, t, nextStatus(st, fillMode)); if (!r.ok) ToastQueue.negative(r.error); }}>
+              {fillMode === 'registered' ? `${lvlText} confirmado no HOME` : `${lvlText} falta no HOME (pendente)`} — situação: {st === 'registered' ? 'registrado' : st === 'pending' ? 'pendente' : 'não avaliado'}{at && st === 'registered' ? ` (em ${at})` : ''}
             </Checkbox>
           );
         })}

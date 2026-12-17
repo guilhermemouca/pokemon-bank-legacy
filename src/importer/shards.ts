@@ -44,7 +44,8 @@ export function buildFiles(n: Normalized, sprites: ReturnType<typeof spriteRefs>
   for (const [gen, byPokemon] of [...n.learnsets].sort((a, b) => a[0] - b[0])) {
     put(`learnsets/g${gen}.json`, Object.fromEntries(byPokemon));
   }
-  put('moves.json', { columns: ['id', 'identifier', 'name', 'generationId'], rows: n.moves });
+  put('moves.json', { columns: ['id', 'identifier', 'name', 'generationId', 'typeId', 'classId', 'vgMask', 'methodMask'], rows: n.moves });
+  buildMoveLearn(n, put);
   put('abilities.json', { columns: ['id', 'identifier', 'name', 'generationId', 'mainSeries'], rows: n.abilities });
   put('locations.json', { locationColumns: ['id', 'identifier', 'name', 'regionId'], areaColumns: ['id', 'locationId', 'identifier'], locations: n.locations.locations, areas: n.locations.areas });
   put('sprites.json', sprites);
@@ -80,4 +81,49 @@ export function buildForms(n: Normalized) {
     if (rows.length) species[s.id] = { d, f: rows };
   }
   return { genderDifferences: n.genderDifferences, species };
+}
+
+/** Shard de movimentos: ids 1–9999 em blocos de 25 (`m00`…); ids ≥ 10000 (Shadow) em `m99`. */
+export const MOVE_BUCKET = 25;
+export const moveBucketFile = (moveId: number) => `movelearn/m${String(moveId >= 10000 ? 99 : Math.floor(moveId / MOVE_BUCKET)).padStart(2, '0')}.json`;
+
+/**
+ * Índice INVERTIDO da aprendizagem (movimento → grupo de versões → método → Pokémon), para o guia da Move Dex abrir UM shard por movimento.
+ * Level-up: `[pokemonId, nível]`; demais métodos: `pokemonId`. `pokemon.json` mapeia variedade → espécie. Aprender ≠ registrar ≠ transferir.
+ */
+function buildMoveLearn(n: Normalized, put: (path: string, value: unknown) => void) {
+  const byFile = new Map<string, Record<number, Record<string, Record<string, (number | [number, number])[]>>>>();
+  const used = new Set<number>();
+  const levelUp = n.core.learnMethods.find((m) => m.identifier === 'level-up')?.id;
+  for (const byPokemon of n.learnsets.values()) {
+    for (const [pokemon, vgs] of byPokemon) {
+      for (const [vg, methods] of Object.entries(vgs)) {
+        for (const [method, list] of Object.entries(methods)) {
+          for (const entry of list) {
+            const move = Array.isArray(entry) ? entry[0] : entry;
+            const file = moveBucketFile(move);
+            const bucket = byFile.get(file) ?? {};
+            const slot = ((bucket[move] ??= {})[vg] ??= {})[method] ??= [];
+            slot.push(Number(method) === levelUp && Array.isArray(entry) ? [pokemon, entry[1]] : pokemon);
+            byFile.set(file, bucket);
+            used.add(pokemon);
+          }
+        }
+      }
+    }
+  }
+  const sortKey = (x: number | [number, number]) => (Array.isArray(x) ? x[0] * 1000 + x[1] : x * 1000);
+  for (const [file, bucket] of [...byFile].sort()) {
+    for (const vgs of Object.values(bucket)) for (const ms of Object.values(vgs)) for (const l of Object.values(ms)) l.sort((a, b) => sortKey(a) - sortKey(b));
+    put(file, bucket);
+  }
+  const idents = new Map(n.index.map((r) => [r[0], r[1]]));
+  const rows: [number, number, string][] = [];
+  for (const id of [...used].sort((a, b) => a - b)) {
+    const sid = n.pokemonSpecies.get(id)!;
+    let ident = '';
+    for (const v of n.species.get(sid)?.varieties ?? []) if (v.id === id) ident = v.identifier;
+    rows.push([id, sid, ident || idents.get(sid)!]);
+  }
+  put('pokemon.json', { columns: ['pokemonId', 'speciesId', 'identifier'], rows });
 }

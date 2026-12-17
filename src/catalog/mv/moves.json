@@ -1,0 +1,870 @@
+{
+ "manifest": {
+  "schemaVersion": 1,
+  "catalogVersion": "mv-2026-12-17",
+  "consultedAt": "2026-12-17",
+  "coverageNote": "Seção Moves da fonte comunitária de Altissimo (2026-12-17): listas amostrais de espécies/níveis (não exaustivas) para rotas FRLG Switch e GO; seções por jogo (Sword/Shield, BDSP, Scarlet/Violet) e a planilha ShinkoNet NÃO foram transcritas. Registro no HOME não é confirmado por fonte oficial."
+ },
+ "registration": {
+  "general": {
+   "text": "A fonte comunitária afirma que a Move Dex do HOME permite registrar todos os movimentos já existentes nos jogos principais, mesmo os inobteníveis nos jogos de Switch. Nenhuma fonte oficial consultada confirma a lista; por isso só movimentos comuns com aprendizes nos dados entram no denominador confirmado.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Afirmação de fonte única, comunitária."
+   }
+  },
+  "changeMovesNote": {
+   "text": "Mudança de movimentos no HOME é limitada aos movimentos aprendíveis em Sword, Shield, BDSP, Legends: Arceus, Scarlet, Violet e Legends: Z-A; exclui certos movimentos.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:pokemon-home-features"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Texto oficial da página de recursos do HOME (nota de rodapé)."
+   }
+  }
+ },
+ "movesets": [
+  {
+   "id": "frlg-switch",
+   "label": "FireRed/LeafGreen (Switch)",
+   "mode": "replaced",
+   "text": "Ao transferir ao HOME o moveset original é substituído pelos quatro movimentos de level-up mais recentes no nível atual, conforme o moveset de Sword/Shield (se a espécie existir lá) ou de Ultra Sun/Ultra Moon.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "go",
+   "label": "Pokémon GO",
+   "mode": "replaced",
+   "text": "Ao transferir ao HOME o moveset de GO é substituído pelos quatro movimentos de level-up mais recentes no nível atual, conforme Sword/Shield (se a espécie existir lá) ou Ultra Sun/Ultra Moon.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "sword-shield",
+   "label": "Sword/Shield",
+   "mode": "preserved",
+   "text": "Único jogo de Switch em que o moveset do HOME é mantido; Pokémon vindos do 3DS via Bank mantêm os movimentos se a espécie for compatível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "id": "bdsp",
+   "label": "Brilliant Diamond/Shining Pearl",
+   "mode": "replaced-change-moves",
+   "text": "O moveset é substituído pelos quatro movimentos mais recentes por nível; \"Change Moves\" permite trocar por level-up/TM compatíveis e libera Egg moves registrados em outro jogo.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  }
+ ],
+ "sketch": {
+  "text": "Smeargle aprende Sketch e copia permanentemente o último movimento usado pelo alvo; o movimento copiado depende de estar disponível no jogo usado. Exceções (movimentos que Sketch não copia) não foram verificadas nesta versão.",
+  "evidence": {
+   "grade": "inferred",
+   "sources": [
+    "src:pokemondb-sketch"
+   ],
+   "verifiedAt": "2026-12-17",
+   "note": "Descrição do efeito (PokémonDB) + aprendizado de Sketch nos dados importados; condições específicas não verificadas."
+  }
+ },
+ "entries": [
+  {
+   "move": "flame-burst",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "slugma",
+     "minLevel": 27,
+     "maxLevel": 40
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "foresight",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "venonat",
+     "minLevel": 5,
+     "maxLevel": 16
+    },
+    {
+     "source": "frlg-switch",
+     "species": "yanma",
+     "minLevel": 5,
+     "maxLevel": 16
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "magnitude",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "geodude",
+     "minLevel": 12,
+     "maxLevel": 23
+    },
+    {
+     "source": "frlg-switch",
+     "species": "donphan",
+     "minLevel": 30
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "mud-sport",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "geodude",
+     "minLevel": 4,
+     "maxLevel": 15
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "natural-gift",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "phanpy",
+     "minLevel": 15,
+     "maxLevel": 32
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "odor-sleuth",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "phanpy",
+     "minLevel": 1,
+     "maxLevel": 5
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "punishment",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "mankey",
+     "minLevel": 29,
+     "maxLevel": 42
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "pursuit",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "beedrill",
+     "minLevel": 17,
+     "maxLevel": 28
+    },
+    {
+     "source": "frlg-switch",
+     "species": "rattata",
+     "minLevel": 13,
+     "maxLevel": 24
+    },
+    {
+     "source": "frlg-switch",
+     "species": "spearow",
+     "minLevel": 8,
+     "maxLevel": 21
+    },
+    {
+     "source": "frlg-switch",
+     "species": "mankey",
+     "minLevel": 12,
+     "maxLevel": 25
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "signal-beam",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "venonat",
+     "minLevel": 25,
+     "maxLevel": 40
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "snatch",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "deoxys",
+     "minLevel": 37,
+     "maxLevel": 54,
+     "formNote": "Somente Defense Forme"
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "spider-web",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "spinarak",
+     "minLevel": 29,
+     "maxLevel": 42
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "wake-up-slap",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "drowzee",
+     "minLevel": 29,
+     "maxLevel": 44
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "water-sport",
+   "bank": "alt-frlg-switch",
+   "routes": [
+    {
+     "source": "frlg-switch",
+     "species": "seel",
+     "minLevel": 7,
+     "maxLevel": 20
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "ion-deluge",
+   "bank": "alt-go",
+   "routes": [
+    {
+     "source": "go",
+     "species": "zebstrika",
+     "minLevel": 58
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "nightmare",
+   "bank": "alt-go",
+   "routes": [
+    {
+     "source": "go",
+     "species": "darkrai",
+     "minLevel": 38,
+     "maxLevel": 74
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "refresh",
+   "bank": "alt-go",
+   "routes": [
+    {
+     "source": "go",
+     "species": "jirachi",
+     "minLevel": 25,
+     "maxLevel": 44
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "rototiller",
+   "bank": "alt-go",
+   "routes": [
+    {
+     "source": "go",
+     "species": "bibarel",
+     "minLevel": 1,
+     "maxLevel": 8
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "steamroller",
+   "bank": "alt-go",
+   "routes": [
+    {
+     "source": "go",
+     "species": "golem",
+     "minLevel": 10,
+     "maxLevel": 21
+    }
+   ],
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Levantamento de R_N (Smogon) compilado por Altissimo; lista amostral, não exaustiva; documentado pela comunidade, não oficial. Moveset original NÃO é preservado na transferência."
+   }
+  },
+  {
+   "move": "assist",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "bestow",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "camouflage",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "captivate",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "chip-away",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "embargo",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "feint-attack",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "grass-whistle",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "heart-stamp",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "lucky-chant",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "me-first",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "mirror-shot",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "needle-arm",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "sky-uppercut",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "smelling-salts",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "synchronoise",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "trump-card",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "wring-out",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte cita uma rota HIPOTÉTICA por relançamentos de Ruby/Sapphire/Emerald; não existe hoje e NÃO é tratada como alternativa. Sem o Bank, indisponível.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17",
+    "note": "Seção \"might be obtainable if potential RSE transfers work the same way, but currently unobtainable without Bank\"."
+   }
+  },
+  {
+   "move": "frustration",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "move": "heal-order",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "move": "mat-block",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "move": "miracle-eye",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "move": "powder",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "move": "return",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "move": "secret-power",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "move": "sky-drop",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "move": "spotlight",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  },
+  {
+   "move": "telekinesis",
+   "bank": "bank-required",
+   "routes": [],
+   "note": "A fonte lista como indisponível sem o Bank (seção \"unobtainable without Bank or GO\"); nenhuma rota por FRLG Switch ou GO é documentada.",
+   "evidence": {
+    "grade": "documented",
+    "sources": [
+     "src:altissimo-bank-exclusives"
+    ],
+    "verifiedAt": "2026-12-17"
+   }
+  }
+ ]
+}
