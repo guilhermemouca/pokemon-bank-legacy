@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
@@ -21,7 +21,9 @@ import { loadPreferred } from '../../data/catalog';
 import { entryOrigin } from '../../domain/entry-origin';
 import { MARKS } from '../../domain/origin-marks';
 import { DEFAULT_FILTERS } from '../../app/context';
-import { PreferredContext } from './knowledge';
+import { PreferredContext, SelectionContext, type SelectionApi } from './knowledge';
+import { EMPTY_SELECTION, boxKeys, addKeys, applyPick, extendTo, replaceKeys, selectionOrder, toggleKey, type SelState } from '../../domain/selection';
+import { ToastQueue } from '@react-spectrum/s2/Toast';
 import { searchEntries, type BoxEntry } from '../../domain/boxes';
 import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState, normalizeText } from '../../data/origins-view';
 import type { GoalState } from '../../progress/schema';
@@ -33,6 +35,8 @@ const SECTION_FIXED = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: '
 const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' });
 const DetailPanel = lazy(() => import('./DetailPanel'));
 const ReviewPanel = lazy(() => import('./ReviewDialog'));
+const BulkBar = lazy(() => import('./BulkBar'));
+const isEditable = (t: EventTarget | null) => { const el = t as HTMLElement | null; if (el?.matches?.('input[type="checkbox"]')) return false; return !!el?.closest?.('input, textarea, select, [contenteditable="true"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="listbox"], [role="dialog"]'); };
 const markNames = Object.values(MARKS).map((m) => ({ id: m.id as string, name: m.id === 'none' ? m.name : `${m.short} · ${m.name}` }));
 const DESIRED_MARK_ITEMS = [{ id: 'all', name: 'Marca desejada: todas' }, ...markNames];
 const OBTAINED_MARK_ITEMS = [{ id: 'all', name: 'Marca obtida: todas' }, ...markNames];
@@ -93,6 +97,37 @@ export default function OriginLivingDex() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scope, store, version]);
 
+  const [selState, setSelState] = useState<SelState>(EMPTY_SELECTION);
+  const order = useMemo(() => (layout ? selectionOrder(layout) : []), [layout]);
+  const selApi = useMemo<SelectionApi>(() => ({
+    keys: selState.keys,
+    pick: (k, m) => setSelState((s) => applyPick(s, order, k, m)),
+    toggle: (k) => setSelState((s) => toggleKey(s, k)),
+    extend: (from, to) => setSelState((s) => extendTo(s, order, from, to)),
+    replace: (ks) => setSelState(replaceKeys(ks)),
+    add: (ks) => setSelState((s) => addKeys(s, ks)),
+    clear: () => setSelState(EMPTY_SELECTION),
+  }), [selState, order]);
+  const onShortcut = (ev: KeyboardEvent) => {
+    if (isEditable(ev.target)) return; // nunca em campos editáveis, comboboxes ou diálogos
+    const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
+    if (mod && k === 'z' && !ev.shiftKey) { ev.preventDefault(); const l = store.undo(); ToastQueue.info(l ? `Desfeito: ${l}` : 'Nada a desfazer.'); }
+    else if ((mod && k === 'y') || (mod && ev.shiftKey && k === 'z')) { ev.preventDefault(); const l = store.redo(); ToastQueue.info(l ? `Refeito: ${l}` : 'Nada a refazer.'); }
+    else if (mod && k === 'a' && layout) {
+      ev.preventDefault();
+      const boxes = view === 'boxes' ? layout.boxes.slice(prefs.box, prefs.box + prefs.boxCount).flatMap((b) => boxKeys(layout, b.index)) : flat.map((e) => e.key);
+      setSelState(replaceKeys(boxes));
+    }
+    else if (ev.key === 'Escape') { if (selState.keys.size > 0) setSelState(EMPTY_SELECTION); else if (selected) setSelected(null); }
+  };
+  // Atalhos globais só enquanto o módulo está montado (listener removido no desmonte); ignorados em campos editáveis.
+  const shortcutRef = useRef(onShortcut);
+  shortcutRef.current = onShortcut;
+  useEffect(() => {
+    const h = (ev: KeyboardEvent) => shortcutRef.current(ev);
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, []);
   const select = useCallback((k: string | null) => setSelected(k), []);
   const locate = useCallback((key: string) => { setPref('view', 'boxes'); setSelected(key); setFocusRequest((r) => ({ key, n: (r?.n ?? 0) + 1 })); }, [setPref]);
 
@@ -143,6 +178,7 @@ export default function OriginLivingDex() {
 
   return (
     <PreferredContext.Provider value={preferred}>
+    <SelectionContext.Provider value={selApi}>
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
         <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Origin Living Dex</h1>
@@ -163,6 +199,7 @@ export default function OriginLivingDex() {
           <DisclosurePanel>{searchBar}</DisclosurePanel>
         </Disclosure>
       ) : searchBar}
+      {selState.keys.size > 0 && <Suspense fallback={null}><BulkBar keys={selState.keys} layout={layout} onClear={() => setSelState(EMPTY_SELECTION)} /></Suspense>}
       {view === 'boxes' && filtering && <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12, paddingBottom: 4 })}>Filtros apenas esmaecem entradas nas caixas; as posições nunca mudam.</p>}
 
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
@@ -205,6 +242,7 @@ export default function OriginLivingDex() {
         )}
       </DialogContainer>
     </div>
+    </SelectionContext.Provider>
     </PreferredContext.Provider>
   );
 }

@@ -21,6 +21,9 @@ type Listener = () => void;
  * Objetivos da Origin Living Dex, por espécie. Memória é a fonte de leitura; toda alteração é validada
  * (`goalSchema`) e gravada em fila serial no IndexedDB. Sem IndexedDB, opera só em memória e avisa (`persistent`).
  */
+interface EditChange { id: string; before: Goal | undefined; after: Goal | undefined }
+interface EditAction { label: string; changes: EditChange[] }
+import type { BulkOp } from '../domain/bulk';
 export interface SpecimenDeclaration {
   obtainedOriginId?: string; obtainedMarkId?: string; obtainedDate?: string; obtainedNote?: string;
   otKind?: 'own' | 'third-party' | 'event-fixed' | 'unknown'; otName?: string; otProfileId?: string; otAccepted?: boolean;
@@ -64,13 +67,64 @@ export class ProgressStore {
   }
 
   // ---- escrita
+  // ---- histórico (desfazer/refazer): diferenças compactas por objetivo, limitado, só em memória
+  private undoStack: EditAction[] = [];
+  private redoStack: EditAction[] = [];
+  private recording: EditChange[] | null = null;
+  private replaying = false;
+  static readonly HISTORY_LIMIT = 100;
+  canUndo = () => this.undoStack.length > 0;
+  canRedo = () => this.redoStack.length > 0;
+  /** Rótulos da próxima ação a desfazer/refazer (para a interface). */
+  nextUndo = () => this.undoStack[this.undoStack.length - 1]?.label;
+  nextRedo = () => this.redoStack[this.redoStack.length - 1]?.label;
+  /** Agrupa tudo o que `fn` gravar numa ÚNICA ação reversível. */
+  batch<T>(label: string, fn: () => T): T {
+    if (this.recording) return fn();
+    this.recording = [];
+    try { return fn(); } finally {
+      const changes = this.recording; this.recording = null;
+      if (changes.length) this.record({ label, changes });
+    }
+  }
+  private record(a: EditAction) {
+    this.undoStack.push(a);
+    if (this.undoStack.length > ProgressStore.HISTORY_LIMIT) this.undoStack.shift();
+    this.redoStack = [];
+  }
+  private replay(a: EditAction, dir: 'undo' | 'redo') {
+    this.replaying = true;
+    try {
+      const list = dir === 'undo' ? [...a.changes].reverse() : a.changes;
+      for (const c of list) this.commit(c.id, dir === 'undo' ? c.before : c.after);
+    } finally { this.replaying = false; }
+  }
+  undo(): string | null {
+    const a = this.undoStack.pop();
+    if (!a) return null;
+    this.replay(a, 'undo'); this.redoStack.push(a); this.bump();
+    return a.label;
+  }
+  redo(): string | null {
+    const a = this.redoStack.pop();
+    if (!a) return null;
+    this.replay(a, 'redo'); this.undoStack.push(a); this.bump();
+    return a.label;
+  }
+
   private commit(identifier: string, goal: Goal | undefined): Result {
+    const before = this.goals.get(identifier);
     if (goal) {
       const v = validate(goalSchema, goal);
       if (!v.ok) return { ok: false, errors: v.issues.map((i) => `${i.path}: ${i.message}`) };
       this.goals.set(identifier, goal);
     } else {
       this.goals.delete(identifier);
+    }
+    if (!this.replaying) {
+      const change = { id: identifier, before, after: goal };
+      if (this.recording) this.recording.push(change);
+      else this.record({ label: 'Edição', changes: [change] });
     }
     this.bump(identifier);
     this.enqueue(async () => {
@@ -154,6 +208,22 @@ export class ProgressStore {
     return this.commit(identifier, ProgressStore.isEmpty(g as Goal) ? undefined : (g as Goal));
   }
 
+  /** Aplica uma operação em massa como UMA ação reversível. Devolve as chaves que falharam na validação (as demais foram aplicadas). */
+  applyBulk(op: BulkOp, keys: readonly string[], label: string): string[] {
+    const failed: string[] = [];
+    this.batch(label, () => {
+      for (const k of keys) {
+        const r = op.kind === 'state' ? this.setState(k, op.state)
+          : op.kind === 'transfer' ? this.setState(k, 'transferred', { transferGameId: op.gameId })
+          : op.kind === 'desired' ? this.selectOrigin(k, op.group ?? undefined)
+          : op.kind === 'obtained-origin' ? this.setSpecimen(k, { obtainedOriginId: op.origin })
+          : this.setSpecimen(k, { otKind: op.otKind, ...(op.otName ? { otName: op.otName } : {}) });
+        if (!r.ok) failed.push(k);
+      }
+    });
+    return failed;
+  }
+
   /** Recarrega após restauração de backup. */
-  reload = () => this.load();
+  reload = () => { this.undoStack = []; this.redoStack = []; return this.load(); };
 }

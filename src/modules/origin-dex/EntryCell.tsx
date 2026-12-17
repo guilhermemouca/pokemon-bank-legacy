@@ -16,6 +16,7 @@ import { isObtainedState } from '../../data/origins-view';
 import type { Sprites } from '../../data/catalog';
 import type { GoalState } from '../../progress/schema';
 import { FALLBACK_TEXT, Sprite, spriteSource } from './Sprite';
+import { useSelection } from './knowledge';
 
 /** Texto curto do estado do objetivo (sempre texto, nunca só cor). */
 export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido', registration_confirmed: 'Registrado' };
@@ -29,8 +30,9 @@ const cell = style({
     isMissing: 'gray-300',
     isHovered: 'gray-600',
     isSelected: 'accent-900',
+    isMulti: 'informative-900',
   },
-  backgroundColor: { default: 'transparent', isDone: 'positive-subtle', isSelected: 'accent-subtle' },
+  backgroundColor: { default: 'transparent', isDone: 'positive-subtle', isSelected: 'accent-subtle', isMulti: 'informative-subtle' },
   opacity: { default: 1, isDim: 0.5 },
   cursor: 'pointer', font: 'ui-sm', color: 'neutral', textAlign: 'center',
   outlineStyle: { default: 'none', isFocusVisible: 'solid' }, outlineWidth: 2, outlineOffset: 2, outlineColor: 'focus-ring',
@@ -59,6 +61,8 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const { store, methodPrefs } = useApp();
   const preferred = usePreferred();
   const goal = useGoal(entry.key);
+  const sel = useSelection();
+  const multi = sel.keys.has(entry.key);
   const state: GoalState = goal?.state ?? 'pending';
   const done = isObtainedState(state);
   const missing = state === 'pending';
@@ -81,18 +85,18 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}. ${done && o.obtainedMark ? `Marca obtida: ${MARKS[o.obtainedMark].name}` : `Marca desejada: ${MARKS[o.desiredMark].name}`}${fallback ? '. Sprite da espécie-base' : ''}`;
   const sz = compact ? 40 : 72;
   return (
-    <div role="gridcell" aria-selected={selected} className={style({ position: 'relative', minWidth: 0 })}>
+    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key); } }} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
         data-slot={slot}
         aria-label={label}
         excludeFromTabOrder={!active}
-        onPress={() => onSelect(entry.key)}
-        className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isDone: done, isMissing: missing, isDim: dim })}
+        onPress={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
+        className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isMulti: multi, isDone: done, isMissing: missing, isDim: dim })}
       >
         <span className={sprite({ isMissing: missing })}><Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} /></span>
         <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>
         <span className={status({ isDone: done && !differs, isWarn: differs })} aria-hidden="true">
-          {state === 'registration_confirmed' ? <CheckmarkCircle /> : done && !differs ? <Checkmark /> : differs ? <AlertTriangle /> : null}
+          {multi && !compact ? <span>Selecionado</span> : null}{state === 'registration_confirmed' ? <CheckmarkCircle /> : done && !differs ? <Checkmark /> : differs ? <AlertTriangle /> : null}
           {compact ? null : differs ? 'Origem difere' : SHORT[state]}
         </span>
       </AriaButton>

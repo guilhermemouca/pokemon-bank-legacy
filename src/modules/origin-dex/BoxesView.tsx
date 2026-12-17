@@ -13,6 +13,8 @@ import { boxProgress, locationText, primaryLocation, type Box, type BoxEntry, ty
 import { isObtainedState } from '../../data/origins-view';
 import type { Sprites } from '../../data/catalog';
 import { EntryCell } from './EntryCell';
+import { useSelection } from './knowledge';
+import { boxKeys, rangeKeys, selectionOrder } from '../../domain/selection';
 
 const REGION_ITEMS = [...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
 const CATEGORY_ITEMS: { id: Category; name: string }[] = [
@@ -56,6 +58,8 @@ const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderW
 
 export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, onSelect, results, query, focusRequest }: BoxesViewProps) {
   const { prefs, setPref, store } = useApp();
+  const sel = useSelection();
+  const order = useMemo(() => selectionOrder(layout), [layout]);
   const version = useProgressVersion();
   const [wrap, width] = useWidth<HTMLDivElement>();
   const total = layout.boxes.length;
@@ -97,7 +101,14 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
     if (!el) return;
     const slot = Number(el.dataset.slot);
     const col = slot % BOX_COLUMNS;
-    const move = (n: number | null) => { if (n !== null) { ev.preventDefault(); focusSlot(b.index, n); } };
+    const keyAt = (n: number) => b.slots[n]?.key ?? null;
+    const move = (n: number | null) => {
+      if (n === null) return;
+      ev.preventDefault(); focusSlot(b.index, n);
+      if (ev.shiftKey && ev.key.startsWith('Arrow')) { const f = keyAt(slot), t = keyAt(n); if (f && t) sel.extend(f, t); }
+    };
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index))); return; }
+    if (ev.key === 'Escape' && sel.keys.size > 0) { ev.preventDefault(); ev.stopPropagation(); sel.clear(); return; }
     if (ev.key === 'ArrowRight') move(col < BOX_COLUMNS - 1 ? slot + 1 : null);
     else if (ev.key === 'ArrowLeft') move(col > 0 ? slot - 1 : null);
     else if (ev.key === 'ArrowDown') move(slot + BOX_COLUMNS < BOX_COLUMNS * BOX_ROWS ? slot + BOX_COLUMNS : null);
@@ -126,6 +137,12 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
         <Picker aria-label="Categoria" selectedKey={box.category} onSelectionChange={(k) => go(first((b) => b.category === k && b.region === box.region) ?? first((b) => b.category === k) ?? current)} items={CATEGORY_ITEMS} styles={style({ width: 190 })}>
           {(c) => <PickerItem id={c.id}>{c.name}</PickerItem>}
         </Picker>
+        <ActionButton onPress={() => sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index)))}>{count > 1 ? `Selecionar ${count} caixas` : 'Selecionar caixa'}</ActionButton>
+        <ActionButton isDisabled={sel.keys.size === 0} onPress={() => {
+          const anchor = [...sel.keys].map((k) => order.indexOf(k)).filter((i) => i >= 0).sort((a, b) => a - b)[0];
+          const lastKey = boxKeys(layout, current + count - 1).at(-1);
+          if (anchor !== undefined && lastKey) sel.add(rangeKeys(order, order[anchor]!, lastKey));
+        }}>Selecionar intervalo até aqui</ActionButton>
         {fit > 1 && (
           <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(prefs.boxCount)} onSelectionChange={(k) => setPref('boxCount', Number(k) as 1 | 2 | 3)}>
             <SegmentedControlItem id="1">1</SegmentedControlItem>
@@ -175,7 +192,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
         ))}
       </div>
       <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 16, margin: 0, padding: 0, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-        <li>Borda tracejada e sprite claro: faltante</li>
+        <li>Sprite claro: faltante</li>
         <li>Fundo verde com ✓: obtido (declarado)</li>
         <li>⚠ Origem difere: obtida ≠ desejada</li>
         <li>Pontilhado vazio: posição reservada</li>

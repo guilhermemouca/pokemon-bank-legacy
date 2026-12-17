@@ -11,6 +11,7 @@ import { useApp } from '../app/context';
 import { loadManifest } from '../data/catalog';
 import MethodSettings from './MethodSettings';
 import TrainerSettings from './TrainerSettings';
+import ShortcutsReference from './ShortcutsReference';
 import { makeBackup, parseBackup, type Backup } from '../progress/backup';
 
 interface Storage { persisted: boolean | null; usage: number | null; quota: number | null }
@@ -104,6 +105,7 @@ export default function Settings() {
       </section>
       <MethodSettings />
       <TrainerSettings />
+      <ShortcutsReference />
       <section aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup do progresso</h2>
         <p className={style({ font: 'body-sm', margin: 0 })}>O arquivo contém só o seu progresso e preferências (não catálogo, cache ou imagens).</p>

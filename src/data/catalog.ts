@@ -115,6 +115,18 @@ export async function loadOrigins(identifier: string, speciesId: number): Promis
   return rows;
 }
 
+/** Origens candidatas (coluna `origin`) por espécie, abrindo cada shard UMA vez e sem reter o shard (validação de edição em massa). */
+export async function loadCandidateOrigins(items: readonly { identifier: string; id: number }[]): Promise<Map<string, string[]>> {
+  const byBucket = new Map<string, string[]>();
+  for (const it of items) byBucket.set(bucketOf(it.id), [...(byBucket.get(bucketOf(it.id)) ?? []), it.identifier]);
+  const out = new Map<string, string[]>();
+  for (const [bucket, idents] of byBucket) {
+    const shard = await fetchJson<OriginShard>(`origins/${bucket}.json`);
+    for (const ident of idents) out.set(ident, [...new Set((shard.species[ident] ?? []).map((r) => r[1]))]);
+  }
+  return out;
+}
+
 const speciesCache = new Lru<SpeciesDetail | null>(24);
 export async function loadSpeciesDetail(speciesId: number): Promise<SpeciesDetail | null> {
   const key = String(speciesId);

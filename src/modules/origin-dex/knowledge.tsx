@@ -24,3 +24,19 @@ export function MarkChip({ mark, kind, divergent }: { mark: MarkId; kind: 'desir
   const label = `${kind === 'desired' ? 'Marca desejada' : 'Marca obtida'}: ${m.name}${divergent ? ' (difere da desejada)' : ''}${m.evidence === 'unverified' ? ' — identificador textual, marca não verificada' : ''}`;
   return <span role="img" aria-label={label} title={label} className={chip({ isObtained: kind === 'obtained', isDivergent: !!divergent })}>{divergent ? '≠' : ''}{m.short}</span>;
 }
+
+/** Seleção múltipla (edição em massa), separada do foco de teclado e da entrada aberta no painel. */
+export interface SelectionApi {
+  keys: ReadonlySet<string>;
+  /** Clique com modificadores (Ctrl/Cmd alterna; Shift intervalo). */
+  pick: (key: string, mods: { ctrl: boolean; shift: boolean }) => void;
+  toggle: (key: string) => void;
+  /** Shift+setas: do ponto de origem ao novo ponto. */
+  extend: (from: string, to: string) => void;
+  replace: (keys: readonly string[]) => void;
+  add: (keys: readonly string[]) => void;
+  clear: () => void;
+}
+const NOOP_SEL: SelectionApi = { keys: new Set(), pick: () => undefined, toggle: () => undefined, extend: () => undefined, replace: () => undefined, add: () => undefined, clear: () => undefined };
+export const SelectionContext = createContext<SelectionApi>(NOOP_SEL);
+export const useSelection = () => useContext(SelectionContext);
