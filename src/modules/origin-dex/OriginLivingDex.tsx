@@ -33,8 +33,10 @@ const SECTION_FIXED = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: '
 const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' });
 const DetailPanel = lazy(() => import('./DetailPanel'));
 const ReviewPanel = lazy(() => import('./ReviewDialog'));
-const MARK_ITEMS = [{ id: 'all', name: 'Todas as marcas' }, ...Object.values(MARKS).map((m) => ({ id: m.id as string, name: `${m.short} · ${m.name}` }))];
-const REGION_ITEMS = [{ id: 'all', name: 'Todas as regiões' }, ...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
+const markNames = Object.values(MARKS).map((m) => ({ id: m.id as string, name: m.id === 'none' ? m.name : `${m.short} · ${m.name}` }));
+const DESIRED_MARK_ITEMS = [{ id: 'all', name: 'Marca desejada: todas' }, ...markNames];
+const OBTAINED_MARK_ITEMS = [{ id: 'all', name: 'Marca obtida: todas' }, ...markNames];
+const REGION_ITEMS = [{ id: 'all', name: 'Região: todas' }, ...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
 
 export default function OriginLivingDex() {
   const { store, prefs, setPref, methodPrefs } = useApp();
@@ -118,20 +120,20 @@ export default function OriginLivingDex() {
   <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
     <SearchField aria-label="Pesquisar por número ou nome" placeholder="Número ou nome" value={query} onChange={setQuery} styles={style({ width: 200, flexGrow: 1, maxWidth: 320 })} />
     <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => setFilter({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
-      items={[{ id: 'all', name: 'Todas as gerações' }, ...generations.map((g) => ({ id: String(g.id), name: `Geração ${g.id}` }))]}>
+      items={[{ id: 'all', name: 'Geração: todas' }, ...generations.map((g) => ({ id: String(g.id), name: `Geração ${g.id}` }))]}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
     <Picker aria-label="Filtrar por região" selectedKey={f.region ?? 'all'} onSelectionChange={(k) => setFilter({ region: k === 'all' ? null : String(k) })} styles={style({ width: 160 })} items={REGION_ITEMS}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
     <Picker aria-label="Filtrar por estado" selectedKey={f.state ?? 'all'} onSelectionChange={(k) => setFilter({ state: k === 'all' ? null : (k as GoalState) })} styles={style({ width: 190 })}
-      items={[{ id: 'all', name: 'Todos os estados' }, ...GOAL_STATE_ORDER.map((s) => ({ id: s, name: STATE_LABEL[s] }))]}>
+      items={[{ id: 'all', name: 'Estado: todos' }, ...GOAL_STATE_ORDER.map((s) => ({ id: s, name: STATE_LABEL[s] }))]}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
-    <Picker aria-label="Filtrar por marca desejada" selectedKey={f.desiredMark ?? 'all'} onSelectionChange={(k) => setFilter({ desiredMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={MARK_ITEMS}>
+    <Picker aria-label="Filtrar por marca desejada" selectedKey={f.desiredMark ?? 'all'} onSelectionChange={(k) => setFilter({ desiredMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={DESIRED_MARK_ITEMS}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
-    <Picker aria-label="Filtrar por marca obtida" selectedKey={f.obtainedMark ?? 'all'} onSelectionChange={(k) => setFilter({ obtainedMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={MARK_ITEMS}>
+    <Picker aria-label="Filtrar por marca obtida" selectedKey={f.obtainedMark ?? 'all'} onSelectionChange={(k) => setFilter({ obtainedMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={OBTAINED_MARK_ITEMS}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
     <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v })}>{view === 'boxes' ? 'Destacar faltantes' : 'Somente faltantes'}</Switch>

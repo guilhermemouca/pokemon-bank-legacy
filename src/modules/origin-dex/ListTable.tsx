@@ -61,7 +61,7 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
       <TableBody items={rows} dependencies={[version, names, preferred, methodPrefs.equivalences]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>{empty}</div>}>
         {(r) => (
           <Row id={r.id} textValue={r.entry.label}>
-            <Cell><Sprite sprites={sprites} ids={spriteIds} pokemonId={r.entry.pokemonId} fallbackId={r.entry.speciesId} size={40} /></Cell>
+            <Cell><Sprite sprites={sprites} ids={spriteIds} pokemonId={r.entry.pokemonId} fallbackId={r.entry.speciesId} size={40} female={r.entry.kind === 'female'} /></Cell>
             <Cell>{`#${String(r.entry.speciesId).padStart(4, '0')}`}</Cell>
             <Cell>{r.entry.kind === 'species' ? r.entry.label : r.entry.label.replace(/ \(.*\)$/, '')}</Cell>
             <Cell>{r.form}</Cell>

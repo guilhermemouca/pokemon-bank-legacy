@@ -94,8 +94,8 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
   const header = (
     <div className={style({ display: 'flex', gap: 12, alignItems: 'center' })}>
       <div className={col}>
-        <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} />
-        {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
+        <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} female={entry.kind === 'female'} />
+        {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female') !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
       </div>
       <div className={col}>
         <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={style({ font: 'body', color: 'neutral-subdued' })}>#{String(species.id).padStart(4, '0')}</span></h2>
@@ -184,7 +184,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
             {selInfo ? (
               <p className={pickedLine}>
                 <MarkChip mark={eo.desiredMark} kind="desired" /><strong>{selInfo.label}</strong>
-                {selected === preferred ? <span className={muted}>· preferencial (1ª do motor)</span> : preferred ? <span className={muted}>· preferencial: {label(preferred)}</span> : null}
+                {selected === preferred ? <span className={muted}>· preferencial</span> : preferred ? <span className={muted}>· preferencial: {label(preferred)}</span> : null}
               </p>
             ) : (
               <InlineAlert variant="notice"><Heading>Origem desejada não definida</Heading><Content>{inherits ? 'Escolha um grupo de origem.' : 'Esta forma não herda a origem preferencial da espécie-base (dados específicos ausentes). Escolha um grupo de origem para consultar o guia.'}</Content></InlineAlert>
@@ -196,7 +196,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
             <div className={style({ display: 'flex', gap: 4, alignItems: 'end' })}>
               <ActionButton aria-label="Grupo de origem anterior" isDisabled={gIdx <= 0} onPress={() => chooseGroup(options[gIdx - 1])}><ChevronLeft /></ActionButton>
               <Picker label="Grupo de origem" selectedKey={selected ?? null} placeholder="Escolher grupo" onSelectionChange={(k) => choose(String(k))} styles={style({ flexGrow: 1, minWidth: 0, maxWidth: 'full' })}
-                items={options.map((o) => ({ id: o.origin, name: `${MARKS[groupOf(o.origin).mark].short} · ${label(o.origin)}` }))}>
+                items={options.map((o) => ({ id: o.origin, name: groupOf(o.origin).mark === 'none' ? label(o.origin) : `${MARKS[groupOf(o.origin).mark].short} · ${label(o.origin)}` }))}>
                 {(g) => <PickerItem id={g.id}>{g.name}</PickerItem>}
               </Picker>
               <ActionButton aria-label="Próximo grupo de origem" isDisabled={gIdx >= options.length - 1} onPress={() => chooseGroup(options[gIdx + 1])}><ChevronRight /></ActionButton>

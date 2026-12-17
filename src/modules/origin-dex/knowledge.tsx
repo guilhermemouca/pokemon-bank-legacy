@@ -8,17 +8,19 @@ export const usePreferred = () => useContext(PreferredContext);
 
 const chip = style({
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', font: 'detail-sm', paddingX: 4, minWidth: 20, boxSizing: 'border-box', borderRadius: 'sm', borderWidth: 1,
-  borderStyle: { default: 'solid', isDesired: 'dashed' }, borderColor: { default: 'gray-500', isDivergent: 'orange-900' },
-  color: { default: 'neutral', isDivergent: 'orange-900' }, backgroundColor: { default: 'transparent', isDivergent: 'orange-subtle' }, whiteSpace: 'nowrap', flexShrink: 0,
+  borderStyle: 'solid', borderColor: { default: 'gray-500', isDivergent: 'orange-900' },
+  color: { default: 'neutral', isDivergent: 'orange-900' }, backgroundColor: { default: 'transparent', isObtained: 'gray-100', isDivergent: 'orange-subtle' }, whiteSpace: 'nowrap', flexShrink: 0,
 });
 
 /**
  * Origin Mark como identificador textual compacto (sem símbolo gráfico: não há recurso com procedência/licença verificadas e
- * não se inventa símbolo confundível com a marca oficial). Desejada = borda tracejada; obtida = sólida; divergência = "≠" + cor.
+ * não se inventa símbolo confundível com a marca oficial). Desejada = contorno; obtida = preenchida; divergência = "≠" + cor.
  * Nunca depende só de cor; nome acessível e tooltip nativo.
  */
 export function MarkChip({ mark, kind, divergent }: { mark: MarkId; kind: 'desired' | 'obtained'; divergent?: boolean }) {
   const m = MARKS[mark];
+  // Ausência legítima de marca não gera selo (o nome continua disponível em painel e tooltips de texto).
+  if (mark === 'none') return null;
   const label = `${kind === 'desired' ? 'Marca desejada' : 'Marca obtida'}: ${m.name}${divergent ? ' (difere da desejada)' : ''}${m.evidence === 'unverified' ? ' — identificador textual, marca não verificada' : ''}`;
-  return <span role="img" aria-label={label} title={label} className={chip({ isDesired: kind === 'desired', isDivergent: !!divergent })}>{divergent ? '≠' : ''}{m.short}</span>;
+  return <span role="img" aria-label={label} title={label} className={chip({ isObtained: kind === 'obtained', isDivergent: !!divergent })}>{divergent ? '≠' : ''}{m.short}</span>;
 }

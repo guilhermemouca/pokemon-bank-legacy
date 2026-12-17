@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { Meter } from '@react-spectrum/s2/Meter';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
@@ -48,6 +49,8 @@ function useWidth<T extends HTMLElement>() {
 const MIN_BOX_WIDTH = 440;
 const NAV = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' });
 const NAV_STICKY = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'base', paddingY: 4 });
+const boxHeader = style({ display: 'flex', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, borderRadius: 'default', backgroundColor: 'gray-100' });
+const boxNumber = style({ font: 'ui-sm', backgroundColor: 'accent', color: 'white', borderRadius: 'full', minWidth: 24, height: 24, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 });
 const RESERVED = style({ minHeight: 96, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 
@@ -146,9 +149,10 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
       <div ref={gridsRef} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
         {layout.boxes.slice(current, current + count).map((b) => (
           <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 4 })}>
-            <div className={style({ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, paddingX: 4 })}>
-              <h2 id={`h-${b.index}`} className={style({ font: 'heading-sm', margin: 0 })}>{b.name}</h2>
-              <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Caixa {b.index + 1} de {total} · {progress[b.index]!.done} de {progress[b.index]!.total} obtidos</span>
+            <div className={boxHeader}>
+              <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
+              <h2 id={`h-${b.index}`} className={style({ font: 'heading-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>{b.name}</h2>
+              <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total}`} styles={style({ width: 160, maxWidth: 'full' })} />
             </div>
             <div
               role="grid"

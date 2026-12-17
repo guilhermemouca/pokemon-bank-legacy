@@ -9,7 +9,7 @@ import { SearchField } from '@react-spectrum/s2/SearchField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { loadEncounters, loadLocations, type Bootstrap, type SpeciesEntry } from '../../data/catalog';
 import { AVAILABILITY_LABEL, BANK_LABEL, FACT_LABEL, NOTE_LABEL, encounterLines, originVersionIdentifier, prettify } from '../../data/origins-view';
-import { METHODS, methodById } from '../../catalog/acquisition-methods';
+import { methodById } from '../../catalog/acquisition-methods';
 import { CATEGORY_LABEL, CATEGORY_ORDER, bestChance, isWildLine, sortGuide, type GuideEntry } from '../../domain/guide';
 import { MARKS } from '../../domain/origin-marks';
 import type { GuideSort, MethodPrefs } from '../../progress/method-prefs';
@@ -95,10 +95,6 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
 
   return (
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12 })}>
-      <p className={muted}>
-        Todos os métodos cuja <strong>origem resultante</strong> satisfaz «{desiredLabel}», qualquer que seja o jogo ou serviço de início.
-        A chance é de <em>aparição</em> do encontro (não de captura com Poké Ball) e nunca é somada entre jogos, métodos, locais ou condições.
-      </p>
       {scope === 'female' && <InlineAlert variant="notice"><Heading>Sexo: dados da espécie</Heading><Content>Encontros da espécie-base valem para exemplares fêmeas, mas a proporção de sexo não foi verificada: percentuais não são exibidos.</Content></InlineAlert>}
       {variety && <p className={muted}>Somente encontros desta variedade (PokéAPI). Rotas de transferência são as da espécie e não foram verificadas para a forma.</p>}
       <div className={row}>
@@ -171,7 +167,10 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
           Ocultar não apaga nada.
         </p>
       )}
-      <p className={muted}>Catálogo estrutural: {METHODS.length} métodos/recursos (detalhes não verificados aparecem como tal).</p>
+      <p className={muted}>
+        Todos os métodos cuja <strong>origem resultante</strong> satisfaz «{desiredLabel}», qualquer que seja o jogo ou serviço de início.
+        A chance é de <em>aparição</em> do encontro (não de captura com Poké Ball) e nunca é somada entre jogos, métodos, locais ou condições.
+      </p>
     </div>
   );
 }

@@ -23,19 +23,19 @@ export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Pl
 const cell = style({
   position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
   paddingTop: 4, paddingX: 2, paddingBottom: 4, minWidth: 0, width: 'full', boxSizing: 'border-box',
-  borderRadius: 'default', borderWidth: 2, borderStyle: { default: 'solid', isMissing: 'dashed' },
+  borderRadius: 'default', borderWidth: 2, borderStyle: 'solid',
   borderColor: {
     default: 'transparent',
-    isMissing: 'gray-400',
+    isMissing: 'gray-300',
     isHovered: 'gray-600',
     isSelected: 'accent-900',
   },
   backgroundColor: { default: 'transparent', isDone: 'positive-subtle', isSelected: 'accent-subtle' },
-  opacity: { default: 1, isDim: 0.35 },
+  opacity: { default: 1, isDim: 0.5 },
   cursor: 'pointer', font: 'ui-sm', color: 'neutral', textAlign: 'center',
   outlineStyle: { default: 'none', isFocusVisible: 'solid' }, outlineWidth: 2, outlineOffset: 2, outlineColor: 'focus-ring',
 });
-const sprite = style({ opacity: { default: 1, isMissing: 0.4 }, display: 'flex' });
+const sprite = style({ opacity: { default: 1, isMissing: 0.7 }, display: 'flex' });
 const name = style({ font: 'ui-sm', maxWidth: 'full', truncate: true });
 const status = style({ font: 'detail-sm', color: { default: 'neutral-subdued', isDone: 'green-900', isWarn: 'orange-900' }, display: 'flex', alignItems: 'center', gap: 2, maxWidth: 'full' });
 const check = style({ position: 'absolute', insetEnd: 2, top: 2 });
@@ -66,7 +66,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const o = entryOrigin(goal, entry.kind === 'species' ? preferred?.[entry.key] ?? null : null, methodPrefs.equivalences);
   const differs = done && !!o.obtained && o.evaluation.verdict === 'different';
   const markDiverges = done && o.markStatus === 'divergent';
-  const fallback = entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true) !== 'own';
+  const fallback = entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female') !== 'own';
 
   const toggle = (on: boolean) => {
     if (on) {
@@ -89,7 +89,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         onPress={() => onSelect(entry.key)}
         className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isDone: done, isMissing: missing, isDim: dim })}
       >
-        <span className={sprite({ isMissing: missing })}><Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} /></span>
+        <span className={sprite({ isMissing: missing })}><Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} /></span>
         <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>
         <span className={status({ isDone: done && !differs, isWarn: differs })} aria-hidden="true">
           {state === 'registration_confirmed' ? <CheckmarkCircle /> : done && !differs ? <Checkmark /> : differs ? <AlertTriangle /> : null}
