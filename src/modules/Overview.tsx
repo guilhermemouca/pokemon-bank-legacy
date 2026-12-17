@@ -13,6 +13,7 @@ import { ROUTES, hrefFor } from '../app/routes';
 import { Loading } from '../app/App';
 import { BANK_DEADLINE, daysToBankEnd } from '../domain/special';
 import { PLANNER_TASKS_KEY, normalizeTasks, type PlannerTask } from '../progress/planner-store';
+import { getLastBackup, getReminderDays, reminderDue } from '../progress/backup-reminder';
 import type { RegistryStore } from '../progress/registry-store';
 
 /** Contagens declaradas de um módulo: só o que o usuário marcou (o total do catálogo é parcial, então não há percentual). */
@@ -53,6 +54,8 @@ export default function Overview() {
     return data.core.regions.find((r) => r.id === rid)?.name ?? '';
   };
   const days = daysToBankEnd(new Date().toISOString());
+  const hasData = stats.byState.pending! < data.species.length || stats.modules.some((m) => m.reg + m.pend > 0);
+  const backupDue = reminderDue(getLastBackup(), getReminderDays(), new Date(), hasData);
   const done = stats.byState.obtained! + stats.byState.transferred! + stats.byState.registration_confirmed!;
   return (
     <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 960 })}>
@@ -62,6 +65,7 @@ export default function Overview() {
           Cobertura de dados parcial (ex.: encontros de Scarlet/Violet e Legends: Z-A não constam da fonte). As contagens refletem só o que você marcou.
         </p>
       )}
+      {backupDue && <p role="note" className={style({ font: 'body-sm', margin: 0 })}>Faz tempo desde o último backup. <Link href="#/settings">Exportar um backup nas Configurações</Link> (o lembrete pode ser ajustado ou desativado lá).</p>}
       <section aria-labelledby="ov-bank" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
         <h2 id="ov-bank" className={style({ font: 'heading', margin: 0 })}>Encerramento do Pokémon Bank</h2>
         {days > 0 ? (

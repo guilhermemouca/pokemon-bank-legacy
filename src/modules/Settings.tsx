@@ -14,6 +14,8 @@ import OfflineSettings from './OfflineSettings';
 import TrainerSettings from './TrainerSettings';
 import ShortcutsReference from './ShortcutsReference';
 import { makeBackup, parseBackup, type Backup } from '../progress/backup';
+import { getLastBackup, getReminderDays, setLastBackup, setReminderDays, summarizeBackup } from '../progress/backup-reminder';
+import { NumberField } from '@react-spectrum/s2/NumberField';
 
 interface Storage { persisted: boolean | null; usage: number | null; quota: number | null }
 const mb = (n: number | null) => (n === null ? 'indisponível' : `${(n / 1048576).toFixed(1)} MB`);
@@ -25,6 +27,8 @@ export default function Settings() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const status = useRef<HTMLDivElement>(null);
+  const [lastBackup, setLast] = useState(getLastBackup());
+  const [remind, setRemind] = useState(getReminderDays());
 
   useEffect(() => {
     void (async () => {
@@ -54,6 +58,7 @@ export default function Settings() {
       a.download = `pokemon-bank-legacy-backup-${file.exportedAt.slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      setLastBackup(file.exportedAt); setLast(file.exportedAt);
       ToastQueue.positive(`Backup exportado (${snap.progress.goals.length} objetivos).`);
       setError(null);
     } catch (e) {
@@ -121,6 +126,8 @@ export default function Settings() {
       <section aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup do progresso</h2>
         <p className={style({ font: 'body-sm', margin: 0 })}>O arquivo contém só o seu progresso e preferências (não catálogo, cache ou imagens).</p>
+        <p className={style({ font: 'body-sm', margin: 0 })}>Último backup exportado neste dispositivo: <strong>{lastBackup ? new Date(lastBackup).toLocaleString('pt-BR') : 'nunca'}</strong>. O backup inclui todos os módulos, perfis de treinador, exemplares, tarefas do Planner, layouts de caixas e preferências.</p>
+        <NumberField label="Lembrar de fazer backup após (dias; 0 desativa)" minValue={0} maxValue={365} value={remind} onChange={(v) => { if (Number.isFinite(v)) { setRemind(v); setReminderDays(v); } }} styles={style({ width: 280 })} />
         <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
           <Button variant="accent" isDisabled={!db || busy} onPress={() => void exportBackup()}>Exportar backup</Button>
           <FileTrigger acceptedFileTypes={['application/json', '.json']} onSelect={(f) => void chooseFile(f)}>
@@ -153,8 +160,8 @@ export default function Settings() {
             onPrimaryAction={() => void restore()}
             onCancel={() => setPending(null)}
           >
-            O backup de {pending.exportedAt || 'data desconhecida'} tem {pending.goals} objetivo(s). Restaurar substitui todo o progresso atual neste navegador.
-            Exporte um backup antes se quiser guardar o estado atual.
+            {(() => { const x = summarizeBackup(pending.backup); return `Backup de ${x.exportedAt || 'data desconhecida'} (esquema v${x.schemaVersion}): ${x.goals} objetivo(s), ${x.specimens} exemplar(es), ${x.registrations} registro(s), ${x.ownedGames} jogo(s), ${x.personalActions} ação(ões) pessoal(is), ${x.plannerTasks} tarefa(s) do Planner, ${x.customBoxes} caixa(s) personalizada(s) e ${x.settings} configuração(ões). `; })()}
+            Restaurar substitui todo o progresso atual neste navegador (a operação é atômica: se falhar, nada muda). Exporte um backup antes se quiser guardar o estado atual.
           </AlertDialog>
         )}
       </DialogContainer>
