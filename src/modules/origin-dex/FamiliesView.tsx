@@ -22,7 +22,7 @@ export default function FamiliesView({families, visible, sprites, spriteIds, sel
   },[limit,ids]);
   if(!families.length) return <p style={{textAlign:'center'}}>{empty}</p>;
   return <div style={{padding:'4px 12px 24px'}}>
-    <p style={{fontSize:13,margin:'4px 0 12px'}}>Busque qualquer integrante para ver sua família. As quantidades incluem todos os destinos pendentes da mesma origem, mesmo com filtros. Capturar evoluções diretamente também conta.</p>
+    <p style={{fontSize:13,margin:'4px 0 12px'}}>Busque qualquer integrante. A contagem inclui todos os destinos pendentes por origem, mesmo com filtros. Você também pode capturar as evoluções diretamente.</p>
     {families.slice(0,limit).map(f=>{
       const done=f.members.filter(m=>m.done).length;
       const gens=[...new Set(f.members.map(m=>m.generation))].sort((a,b)=>a-b);

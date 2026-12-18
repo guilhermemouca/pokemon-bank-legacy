@@ -238,7 +238,7 @@ export default function OriginLivingDex() {
           </Switch>
         )}
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-          {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : view === 'families' ? `${familyView.families.length} famílias · ${flat.length} objetivos` : `${flat.length} de ${ordered.length} entradas`}
+          {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : view === 'families' ? `${familyView.families.length} ${familyView.families.length===1?'família':'famílias'} · ${flat.length} ${flat.length===1?'objetivo':'objetivos'}` : `${flat.length} de ${ordered.length} entradas`}
         </span>
         {view === 'boxes' && !editing && (
           <>
