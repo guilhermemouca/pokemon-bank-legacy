@@ -210,6 +210,9 @@ export function normalizeLayoutData(raw: unknown): LayoutData | null {
     if (typeof o.id !== 'string' || !o.id || ids.has(o.id) || !Array.isArray(o.slots)) return null;
     ids.add(o.id);
     const slots = pad(o.slots.map((s) => (typeof s === 'string' && s ? s : null)));
+    // Apenas caixas geradas que ainda contêm exclusivamente os antigos objetivos.
+    const legacy = (key: string | null) => !!key?.endsWith('gigantamax-factor');
+    if (/^box:galar-factor:[12]$/.test(o.id) && slots.some(legacy) && slots.every(k => !k || legacy(k))) continue;
     boxes.push({
       id: o.id, name: typeof o.name === 'string' && o.name.trim() ? o.name : 'Caixa', color: COLORS.has(o.color as string) ? (o.color as BoxColor) : 'none', pinned: o.pinned === true, slots,
       ...(typeof o.region === 'string' ? { region: o.region } : {}), ...(typeof o.category === 'string' ? { category: o.category as Category } : {}),

@@ -158,8 +158,20 @@ export class ProgressStore {
     };
   }
 
+  hasGigantamax(key: string): boolean {
+    const value = this.get(key)?.gigantamax;
+    if (value !== undefined) return value;
+    // Preserve both historical records for species with two former slots.
+    const variants = key === 'toxtricity' ? ['amped-', 'low-key-'] :
+      key === 'urshifu' ? ['single-strike-', 'rapid-strike-'] : [''];
+    return variants.some(v => ['obtained','transferred','registration_confirmed'].includes(this.stateOf(key + '/' + v + 'gigantamax-factor')));
+  }
+  setGigantamax(key: string, enabled: boolean) {
+    return this.commit(key, { ...this.base(key), gigantamax: enabled, updatedAt: this.now() });
+  }
+
   private static isEmpty(g: Goal) {
-    return g.state === 'pending' && !g.desiredOriginId && !g.obtainedOriginId && !g.shiny && !g.obtainedDate && !g.obtainedNote && !g.obtainedMarkId && !g.otKind && !g.otName && !g.otAccepted;
+    return g.gigantamax === undefined && g.state === 'pending' && !g.desiredOriginId && !g.obtainedOriginId && !g.shiny && !g.obtainedDate && !g.obtainedNote && !g.obtainedMarkId && !g.otKind && !g.otName && !g.otAccepted;
   }
 
   /** Origem selecionada (desejada). `undefined` volta à origem preferencial. Não toca estado nem origem obtida (RF-OLD-10). */

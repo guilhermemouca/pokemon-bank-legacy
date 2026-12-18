@@ -1,3 +1,5 @@
+import { groupOf } from '../../domain/origin-equivalence';
+import { GigantamaxToggle } from './GigantamaxToggle';
 import { memo } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
@@ -81,10 +83,10 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
       ToastQueue.info(`Estado atual: ${SHORT[state]}. Para desmarcar, altere o estado no painel de detalhes.`);
     }
   };
-  const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}. ${done && o.obtainedMark ? `Marca obtida: ${MARKS[o.obtainedMark].name}` : `Marca desejada: ${MARKS[o.desiredMark].name}`}${fallback ? '. Sprite da espécie-base' : ''}`;
+  const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}. ${`Origem desejada: ${o.desired ? groupOf(o.desired).label : MARKS[o.desiredMark].name}`}${fallback ? '. Sprite da espécie-base' : ''}`;
   const sz = compact ? 40 : 72;
   return (
-    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key); } }} className={style({ position: 'relative', minWidth: 0 })}>
+    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input,[data-gmax]')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key); } }} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
         data-dex-card=""
         aria-pressed={sel.quick ? multi : undefined}
@@ -102,7 +104,8 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         </span>
         {sel.quick && multi && <span aria-hidden="true" className={check}><CheckmarkCircle /></span>}
       </AriaButton>
-      <div className={markPos}>{done && o.obtainedMark ? <MarkChip origin={o.obtained} mark={o.obtainedMark} kind="obtained" divergent={differs || markDiverges} /> : <MarkChip origin={o.desired} mark={o.desiredMark} kind="desired" />}</div>
+      <div className={markPos}><MarkChip origin={o.desired} mark={o.desiredMark} kind="desired" divergent={differs || markDiverges} /></div>
+      {!sel.quick && entry.gigantamaxEligible && !entry.alias && <div style={{position:'absolute',top:27,right:2}}><GigantamaxToggle entry={entry} active={active}/></div>}
       {!sel.quick && <div className={check}>
         <Checkbox
           aria-label={`Marcar ${entry.label} como obtido`}

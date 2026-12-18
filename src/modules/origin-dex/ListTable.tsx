@@ -1,3 +1,4 @@
+import { GigantamaxToggle } from './GigantamaxToggle';
 import { ProgressIcon } from './ProgressIcon';
 import { useMemo } from 'react';
 import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
@@ -78,7 +79,7 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
             <Cell>{r.form}</Cell>
             <Cell><span className={style({ display: 'inline-flex', gap: 4, alignItems: 'center' })}><MarkChip origin={r.o.desired} mark={r.o.desiredMark} kind="desired" />{r.desired}</span></Cell>
             <Cell>{r.o.obtainedMark ? <span className={style({ display: 'inline-flex', gap: 4, alignItems: 'center' })}><MarkChip origin={r.o.obtained} mark={r.o.obtainedMark} kind="obtained" divergent={r.differs} />{r.obtained}</span> : r.obtained}</Cell>
-            <Cell><span><ProgressIcon state={r.progress} /> {r.state}</span></Cell>
+            <Cell><span><ProgressIcon state={r.progress} /> {r.state}</span> {r.entry.gigantamaxEligible && <GigantamaxToggle entry={r.entry}/>}</Cell>
             <Cell>{r.where}</Cell>
           </Row>
         )}

@@ -202,17 +202,27 @@ describe('Elegibilidade no HOME e formas por região de introdução (006-B)', (
 });
 
 describe('Origem de estreia e organização visual', () => {
-  it('cobre os 65 grupos físicos e as posições de referência', () => {
-    expect(layout.boxes).toHaveLength(65);
+  it('cobre os 63 grupos físicos e as posições de referência', () => {
+    expect(layout.boxes).toHaveLength(63);
     expect(layout.boxes[39]!.slots[1]?.key).toBe('greninja/battle-bond');
-    expect(layout.boxes[55]!.name).toBe('Gigantamax 1');
-    expect(layout.boxes[57]!.name).toBe('Hisui');
-    expect(layout.boxes[64]!.name).toBe('Paldea Regional');
+    expect(layout.boxes.some(b=>b.groupId==='galar-factor')).toBe(false);
+    const eligible = layout.boxes.flatMap(b => b.slots.filter(e=>e?.gigantamaxEligible));
+    expect(eligible).toHaveLength(32);
+    expect(eligible.every(e=>e?.kind==='species' && !e.alias)).toBe(true);
+    expect(layout.entries.get('venusaur')?.gigantamaxEligible).toBe(true);
+    expect(layout.boxes[55]!.name).toBe('Hisui');
+    expect(layout.boxes[62]!.name).toBe('Paldea Regional');
   });
-  it('não retrocede à geração de uma pré-evolução ou de outra espécie da família', () => {
-    const expected = { clodsire:'paldea','mime-jr':'sinnoh-gen4',happiny:'sinnoh-gen4',bonsly:'sinnoh-gen4','pikachu/female':'kanto-vc','deoxys/attack':'hoenn-gen3','wooper/paldea':'paldea','greninja/battle-bond':'alola','basculin/white-striped':'hisui',emolga:'unova-gen5' };
+  it('audita todas as linhagens com exceções por forma e bebês', () => {
+    const expected = { dipplin:'galar',hydrapple:'galar',archaludon:'galar',wyrdeer:'johto-vc',kleavor:'kanto-vc',ursaluna:'johto-vc','ursaluna/bloodmoon':'paldea','unown/exclamation':'kanto-gba','unown/question':'kanto-gba','typhlosion/hisui':'johto-vc','samurott/hisui':'unova-gen5','lilligant/hisui':'unova-gen5','braviary/hisui':'unova-gen5','sliggoo/hisui':'kalos','goodra/hisui':'kalos','avalugg/hisui':'kalos','decidueye/hisui':'alola','mr-rime':'sinnoh-gen4',clodsire:'paldea','mime-jr':'sinnoh-gen4',happiny:'sinnoh-gen4',bonsly:'sinnoh-gen4','pikachu/female':'kanto-vc','deoxys/attack':'hoenn-gen3','wooper/paldea':'paldea','greninja/battle-bond':'alola','basculin/white-striped':'hisui',emolga:'unova-gen5' };
     for (const [key, target] of Object.entries(expected)) expect(dexTarget(layout.entries.get(key)!)).toBe('group:' + target);
-    for (const [id, key, , generation, , , flags] of read('index.json').rows) {
+    const all = read('index.json').rows;
+    for (const [id, key, , , , , flags] of all) {
+      let root = all[id-1];
+      if (![862,863,864,865,867,902,903,904,980].includes(id)) {
+        while (root[4] && all[root[4]-1][3] <= root[3]) root = all[root[4]-1];
+      }
+      const generation = id === 866 ? 4 : root[3];
       const entry = layout.entries.get(key)!;
       if (id !== 808 && id !== 809) expect(groupOf(dexTarget(entry)).generation, key).toBe(generation);
       if (flags & 6) expect(ownOtNotes(entry, dexTarget(entry)).length, key).toBeGreaterThan(0);

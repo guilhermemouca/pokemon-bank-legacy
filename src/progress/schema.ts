@@ -27,6 +27,7 @@ export const goalSchema = obj({
   /** Origem efetivamente obtida/registrada (declarada pelo usuário ou derivada do exemplar). */
   obtainedOriginId: opt(originRef),
   state: GOAL_STATES,
+  gigantamax: opt(bool()),
   /** Como `obtainedOriginId` foi definida: 'auto' = preenchida pelo aplicativo ao marcar obtido; 'declared' = declarada pelo usuário. Ausente = dado legado (indistinguível, preservado). */
   obtainedOriginSource: opt(lit('auto', 'declared')),
   /** Origin Mark declarada do exemplar (id de MarkId); ausente = derivada da origem obtida. */

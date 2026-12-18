@@ -23,23 +23,26 @@ export function MarkChip({ mark, kind, divergent, origin }: { origin?: string | 
   // Ausência legítima de marca não gera selo (o nome continua disponível em painel e tooltips de texto).
   if (mark === 'none' && origin) {
     const g = groupOf(origin);
-    const name = ({ 'group:hoenn-gen3':'Hoenn III', 'group:sinnoh-gen4':'Sinnoh IV', 'group:unova-gen5':'Unova V' } as Record<string,string>)[g.id];
+    const name = ({ 'group:kanto-gba':'Kanto III', 'group:hoenn-gen3':'Hoenn III', 'group:sinnoh-gen4':'Sinnoh IV', 'group:unova-gen5':'Unova V' } as Record<string,string>)[g.id];
     if (name) return <span className={chip({ isObtained: kind === 'obtained', isDivergent: !!divergent })} title={g.label + ' · Sem marca oficial'} style={{fontSize:10, lineHeight:'16px'}}>{name}</span>;
   }
   if (mark === 'none' || (mark === 'unknown' && kind === 'desired')) return null;
   const label = `${kind === 'desired' ? 'Marca desejada' : 'Marca obtida'}: ${m.name}${divergent ? ' (difere da desejada)' : ''}${m.evidence === 'unverified' ? ' — mapeamento da marca não verificado em fonte oficial' : ''}`;
-  return <MarkGlyph key={mark} mark={mark} label={label} kind={kind} divergent={divergent} />;
+  const group = origin && mark === 'game-boy' ? groupOf(origin).id : '';
+  const prefix = group === 'group:kanto-vc' ? 'K' : group === 'group:johto-vc' ? 'J' : '';
+  return <MarkGlyph prefix={prefix} key={mark} mark={mark} label={prefix ? label + ' · ' + groupOf(group).label : label} kind={kind} divergent={divergent} />;
 }
 
 const icon = style({ size: 16, objectFit: 'contain', display: 'block' });
 /** Símbolo da marca (imagem sob demanda, `loading="lazy"`); sem imagem verificada ou em caso de falha, identificador textual. */
-function MarkGlyph({ mark, label, kind, divergent }: { mark: MarkId; label: string; kind: 'desired' | 'obtained'; divergent?: boolean }) {
+function MarkGlyph({ prefix, mark, label, kind, divergent }: { prefix: string; mark: MarkId; label: string; kind: 'desired' | 'obtained'; divergent?: boolean }) {
   const url = markIconUrl(mark);
   const [failed, setFailed] = useState(false);
   const short = MARKS[mark].short;
   return (
     <span role="img" aria-label={label} title={label} className={chip({ isObtained: kind === 'obtained', isDivergent: !!divergent })}>
       {divergent ? '≠' : ''}
+      {prefix && <strong style={{marginRight:2}}>{prefix}</strong>}
       {url && !failed ? <img style={mark === 'paldea' ? {backgroundColor:'#fff',borderRadius:3} : undefined} src={url} alt="" width={16} height={16} loading="lazy" decoding="async" onError={() => setFailed(true)} className={icon} /> : short}
     </span>
   );

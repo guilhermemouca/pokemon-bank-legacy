@@ -47,7 +47,13 @@ export function ownOtNotes(e: BoxEntry, target: string) {
   if (e.key === 'greninja/battle-bond') note = 'Demo de Sun e Moon → Sun ou Moon → Bank → HOME. OT fixo Ash, sem reprodução. A transformação em batalha não ocupa outra posição.';
   if (e.key === 'magearna/original') note = 'Presente de Pokémon HOME pela National Dex até Eternatus. Confira o OT no exemplar recebido.';
   if (e.key === 'urshifu/rapid-strike') note = 'Isle of Armor • conclua a Torre das Águas com Kubfu.';
-  if (e.key === 'melmetal/gigantamax-factor') note = 'Presente do HOME por enviar de GO. OT fixo.';
+  if (e.speciesId === 1011 || e.speciesId === 1019) note = 'Transfira Applin de Galar para Scarlet/Violet e use Syrupy Apple.' + (e.speciesId === 1019 ? ' Ensine Dragon Cheer a Dipplin e suba um nível.' : '');
+  if (e.speciesId === 1018) note = 'Transfira Duraludon de Galar para Scarlet/Violet e use Metal Alloy.';
+  if (e.key === 'wyrdeer') note = 'Em Legends: Arceus, use Psyshield Bash em estilo ágil 20 vezes com Stantler.';
+  if (e.key === 'kleavor') note = 'Em Legends: Arceus, use Black Augurite em Scyther.';
+  if (e.key === 'ursaluna') note = 'Em Legends: Arceus, use Peat Block em Ursaring na lua cheia.';
+  if (e.key === 'mr-mime/galar' || e.key === 'mr-rime') note = 'Leve Mime Jr. a Sword/Shield. Suba um nível com Mimic para evoluir em Mr. Mime de Galar.' + (e.key === 'mr-rime' ? ' Evolua a partir do nível 42.' : '');
+  if (e.formKey === 'hisui' && [157,503,549,628,705,706,713,724].includes(e.speciesId)) note = 'Leve a pré-evolução compatível a Legends: Arceus pelo HOME e evolua em Hisui.' + ([705,706].includes(e.speciesId) ? ' Comece com Goomy. Sliggoo de Kalos não serve.' : '');
   if (e.formKey === 'galar' && [144,145,146].includes(e.speciesId)) note = 'Crown Tundra • ative a cena em Dyna Tree Hill e persiga a ave em ' + ({144:'Crown Tundra',145:'Wild Area',146:'Isle of Armor'}[e.speciesId as 144|145|146]) + '.';
   if (e.key === 'zarude/dada') note = 'Dada Zarude • distribuição histórica com OT fixo. Não herda a pesquisa do Zarude comum.';
   if (e.key === 'enamorus/therian') note = 'Complete o pedido 94 em Hisui, depois use Reveal Glass para mudar a forma.';

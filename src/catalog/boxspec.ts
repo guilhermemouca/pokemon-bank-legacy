@@ -7,7 +7,7 @@
  * no HOME NÃO foi confirmada (Bulbapedia retornou HTTP 403 em 2026-12-16; ver docs/DATA_SOURCES.md): toda forma listada aqui
  * é uma escolha de planejamento `unverified`. Formas fora desta lista aparecem como "não classificadas", nunca como inexistentes.
  */
-export const LAYOUT_VERSION = 3;
+export const LAYOUT_VERSION = 4;
 export const BOX_SIZE = 30;
 export const BOX_COLUMNS = 6;
 export const BOX_ROWS = 5;

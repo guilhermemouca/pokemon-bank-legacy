@@ -1,4 +1,5 @@
-import { dexTarget, candidateFits } from '../../domain/dex-target';
+import { GigantamaxToggle } from './GigantamaxToggle';
+import { dexTarget, candidateFits, ancestorId, introductionGroup } from '../../domain/dex-target';
 import { ownOtNotes } from '../../domain/own-ot';
 import { ProgressIcon } from './ProgressIcon';
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
@@ -59,6 +60,8 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
   const { store, methodPrefs, profiles } = useApp();
   const key = entry.key;
   const preferred = dexTarget(entry);
+  const ancestor = bootstrap.species.find(s => s.id === ancestorId(entry));
+  const source = ancestor && (entry.kind === 'form' || entry.speciesId === 866) ? ancestor : species;
   const methods = ownOtNotes(entry, preferred);
   const goal = useGoal(key);
   useProgressVersion();
@@ -70,15 +73,19 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
   useEffect(() => {
     let alive = true;
     setLoad({ status: 'loading' });
-    Promise.all([loadOrigins(species.identifier, species.id), loadSpeciesDetail(species.id), loadSeed(), loadManifest().catch(() => null)]).then(
+    Promise.all([loadOrigins(source.identifier, source.id), loadSpeciesDetail(species.id), loadSeed(), loadManifest().catch(() => null)]).then(
       ([rows, detail, seed, manifest]) => {
-        const cands = decodeCandidates(rows).filter(c => candidateFits(entry, c.origin, c.pathId));
+        const candidates = decodeCandidates(rows).filter(c => candidateFits(entry, c.origin, c.pathId));
+        const cands = source.id === species.id ? candidates : candidates.map(c => ({
+          ...c, acquisition:'evolution', viaSpecies:c.viaSpecies ?? source.identifier,
+          grade: c.grade === 'unverified' || c.grade === 'conflicting' ? c.grade : 'inferred',
+        }));
         if (alive) setLoad({ status: 'ready', options: groupOptions(cands, o => groupOf(o).id), cands, detail, seed, manifest });
       },
       (e: Error) => alive && setLoad({ status: 'error', message: e.message }),
     );
     return () => { alive = false; };
-  }, [species.identifier, species.id, attempt, key]);
+  }, [source.identifier, source.id, species.id, attempt, key]);
 
   const names = useMemo(() => versionNameMap(bootstrap.core), [bootstrap.core]);
   // Escopo de herança: formas NÃO herdam encontros/origens da espécie-base sem regra aplicável (D-024).
@@ -119,6 +126,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
           </div>
         )}
         {locs.filter((l) => l !== primary).map((l) => <p key={l.boxId} className={muted}>Também aparece em {locationText(l)} (mesmo objetivo, sem duplicar progresso)</p>)}
+        {ancestor && <p className={muted}>Origem via {ancestor.name} · {groupOf(preferred).label}. Confira o jogo da evolução antes de transferir.</p>}
         {evolvesFrom && <p className={muted}>Evolui de {evolvesFrom.name}</p>}
       </div>
     </div>
@@ -148,8 +156,8 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
 
   const { options, cands, detail, seed, manifest } = load;
   const label = (o: string) => (o.startsWith('group:') ? groupById(o)?.label ?? o : originLabel(o, names));
-  const groups = [...new Set([preferred, ...methods.map(m => m.group), ...options.map(o => o.origin), ...(chosenGroup ? [chosenGroup] : [])])];
-  const storedOk = groups.includes(chosenGroup ?? '') && (chosenGroup === preferred || methods.some(m => m.group === chosenGroup) || options.some(o => o.origin === chosenGroup));
+  const groups = [...new Set([preferred, ...(ancestor ? [introductionGroup(entry)] : []), ...methods.map(m => m.group), ...options.map(o => o.origin), ...(chosenGroup ? [chosenGroup] : [])])];
+  const storedOk = groups.includes(chosenGroup ?? '') && (chosenGroup === preferred || (ancestor && chosenGroup === introductionGroup(entry)) || methods.some(m => m.group === chosenGroup) || options.some(o => o.origin === chosenGroup));
   const selected = guide.desired;
   const gIdx = groups.indexOf(selected ?? preferred);
   const option = options.find(o => o.origin === selected);
@@ -232,6 +240,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
         <h3 id="dp-state" className={h3}>Meu progresso · {STATE_LABEL[state]}</h3>
         <div style={{display:'flex', flexWrap:'wrap', gap:6}}>
           <ActionButton isDisabled={state === 'registration_confirmed'} onPress={() => changeState('registration_confirmed')}><ProgressIcon state="registration_confirmed"/><span>Registrar no HOME</span></ActionButton>
+          {entry.gigantamaxEligible && <GigantamaxToggle entry={entry} expanded />}
           <ActionButton isDisabled={isObtainedState(state)} onPress={() => changeState('obtained')}><ProgressIcon state="obtained"/><span>Registrar obtenção</span></ActionButton>
         </div>
         {!isObtainedState(state) && <span className={muted}>Registrar no HOME também marca como obtido.</span>}

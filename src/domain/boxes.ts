@@ -17,6 +17,7 @@ export interface BoxEntry {
   pokemonId: number;
   label: string;
   /** Mesma entrada (mesmo objetivo) de outra caixa: não cria objetivo nem progresso próprio. */
+  gigantamaxEligible?: boolean;
   alias: boolean;
 }
 export interface Box {
@@ -66,10 +67,10 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
   const placed = new Set<string>(); // `especie/forma` já posicionadas
   const groups: { id: string; name: string; region: RegionId | 'unknown'; category: Category; list: BoxEntry[] }[] = [];
 
-  const speciesEntry = (s: SpeciesRef): BoxEntry => ({ key: s.identifier, kind: 'species', speciesId: s.id, speciesIdentifier: s.identifier, formKey: '', pokemonId: s.id, label: s.name, alias: false });
+  const speciesEntry = (s: SpeciesRef): BoxEntry => ({ key: s.identifier, kind: 'species', gigantamaxEligible: forms.species[s.id]?.f.some(([k]) => k === 'gmax') ?? false, speciesId: s.id, speciesIdentifier: s.identifier, formKey: '', pokemonId: s.id, label: s.name, alias: false });
   const formEntry = (s: SpeciesRef, key: string, pokemonId: number): BoxEntry => ({ key: `${s.identifier}/${key}`, kind: 'form', speciesId: s.id, speciesIdentifier: s.identifier, formKey: key, pokemonId, label: `${s.name} (${pretty(key)})`, alias: false });
   const own = (e: BoxEntry) => { if (!entries.has(e.key)) entries.set(e.key, e); return e; };
-  const aliasOf = (e: BoxEntry): BoxEntry => ({ ...e, alias: true });
+  const aliasOf = (e: BoxEntry): BoxEntry => ({ ...e, gigantamaxEligible: false, alias: true });
   const push = (id: string, name: string, region: RegionId | 'unknown', category: Category, list: BoxEntry[]) => { if (list.length) groups.push({ id, name, region, category, list }); };
 
   const select = (identifier: string, info: FormsIndex['species'][string] | undefined, keys: KeySel): [string, number][] => {
@@ -144,22 +145,9 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
       }
     }
     push(`${r.id}-forms`, `${r.name} Regional`, r.id, 'regional', regional);
-    // As coleções vêm depois dos grupos regionais. Gigantamax indica o fator no exemplar normal.
+    // As coleções vêm depois dos grupos regionais. O fator Gigantamax fica no cartão da espécie.
     const collection = groups.findIndex(g => g.region === r.id && g.category === 'collection');
     if (collection >= 0) groups.push(...groups.splice(collection, 1));
-    if (r.id === 'galar') {
-      const factor: BoxEntry[] = [];
-      for (const s of [...species].sort((a,b) => a.id - b.id)) {
-        for (const [k, pid] of forms.species[s.id]?.f ?? []) {
-          if (!k.endsWith('gmax')) continue;
-          const variant = ({10219:'amped',10228:'low-key',10226:'single-strike',10227:'rapid-strike'} as Record<number,string>)[pid] ?? '';
-          const entry = formEntry(s, variant ? variant + '-gigantamax-factor' : 'gigantamax-factor', pid === 10227 ? 10191 : pid === 10228 ? 10184 : s.id);
-          entry.label = s.name + ' (Fator Gigantamax' + (variant ? ' · ' + pretty(variant) : '') + ')';
-          factor.push(own(entry));
-        }
-      }
-      push('galar-factor', 'Gigantamax', 'galar', 'collection', factor);
-    }
     // Ordem obrigatória: ... Alola, Unknown Origin (incl. Meltan/Melmetal), Galar, Hisui, Paldea.
     if (r.id === 'alola') {
       push('unknown-origin', 'Unknown Origin', 'unknown', 'unknown-origin',

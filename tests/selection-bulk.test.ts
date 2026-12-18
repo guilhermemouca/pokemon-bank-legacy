@@ -103,3 +103,23 @@ describe('Desfazer e refazer', () => {
     expect(n).toBe(ProgressStore.HISTORY_LIMIT);
   });
 });
+
+it('Gigantamax começa desligado, é independente de posse e preserva marcações anteriores', async () => {
+  const {s,db} = await mk();
+  expect(s.hasGigantamax('venusaur')).toBe(false);
+  expect(s.setGigantamax('venusaur',true).ok).toBe(true);
+  expect(s.stateOf('venusaur')).toBe('pending');
+  expect(s.hasGigantamax('venusaur')).toBe(true);
+  s.undo();
+  expect(s.hasGigantamax('venusaur')).toBe(false);
+  s.redo();
+  s.setState('urshifu/rapid-strike-gigantamax-factor','obtained');
+  expect(s.hasGigantamax('urshifu')).toBe(true);
+  s.setGigantamax('urshifu',false);
+  await s.flush();
+  const again = new ProgressStore(db, () => NOW);
+  await again.load();
+  expect(again.hasGigantamax('venusaur')).toBe(true);
+  expect(again.hasGigantamax('urshifu')).toBe(false);
+  expect(again.stateOf('urshifu/rapid-strike-gigantamax-factor')).toBe('obtained');
+});
