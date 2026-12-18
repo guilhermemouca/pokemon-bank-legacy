@@ -128,7 +128,10 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
         if (kind !== 'o' || isBlocked(classifyForm(s.identifier, k, kind)) || formRegionOf(s.identifier, k) !== r.id) continue;
         placed.add(`${s.identifier}/${k}`);
         const alt = groups.find(g => g.id === r.id + '-alternates');
-        if (alt && (s.identifier === 'ursaluna' || s.identifier === 'zygarde')) alt.list.push(own(formEntry(s,k,p)));
+        if (alt && s.identifier === 'ursaluna') {
+          const pos = alt.list.findIndex(e => e.speciesIdentifier === 'poltchageist');
+          alt.list.splice(pos < 0 ? alt.list.length : pos, 0, own(formEntry(s,k,p)));
+        } else if (alt && s.identifier === 'zygarde') alt.list.push(own(formEntry(s,k,p)));
         else regional.push(own(formEntry(s, k, p)));
       }
     }

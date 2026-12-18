@@ -40,7 +40,7 @@ function MarkGlyph({ mark, label, kind, divergent }: { mark: MarkId; label: stri
   return (
     <span role="img" aria-label={label} title={label} className={chip({ isObtained: kind === 'obtained', isDivergent: !!divergent })}>
       {divergent ? '≠' : ''}
-      {url && !failed ? <img src={url} alt="" width={16} height={16} loading="lazy" decoding="async" onError={() => setFailed(true)} className={icon} /> : short}
+      {url && !failed ? <img style={mark === 'paldea' ? {backgroundColor:'#fff',borderRadius:3} : undefined} src={url} alt="" width={16} height={16} loading="lazy" decoding="async" onError={() => setFailed(true)} className={icon} /> : short}
     </span>
   );
 }

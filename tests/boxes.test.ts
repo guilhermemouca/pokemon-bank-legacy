@@ -186,7 +186,7 @@ describe('Elegibilidade no HOME e formas por região de introdução (006-B)', (
     expect(loc.boxName).toMatch(/^Hisui Regional/);
     expect(layout.boxes[loc.boxIndex]!.groupId).toBe('hisui-forms');
     expect(boxesOf('unova-alternates').flatMap((b) => b.slots).some((e) => e?.key === 'basculin/white-striped')).toBe(false);
-    expect(primaryLocation(layout, 'ursaluna/bloodmoon')!.boxName).toMatch(/^Paldea Forms/);
+    expect(primaryLocation(layout, 'ursaluna/bloodmoon')!.boxName).toMatch(/^Paldea Alternates/);
   });
   it('nenhuma chave física aparece como objetivo duplicado; alias não conta duas vezes', () => {
     const seen = new Set<string>();
