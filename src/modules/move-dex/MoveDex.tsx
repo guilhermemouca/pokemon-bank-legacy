@@ -26,7 +26,7 @@ import { evidenceLabel } from '../../domain/evidence';
 import { normalizeText } from '../../domain/challenges';
 import { FillControls } from '../../ui/FillControls';
 import { METHOD_LABEL, STATUS_LABEL } from './labels';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../../app/toasts';
 import { setModuleFill } from '../../progress/fill-prefs';
 
 const MovePanel = lazy(() => import('./MovePanel'));

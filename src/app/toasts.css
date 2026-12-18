@@ -1,0 +1,27 @@
+@keyframes pbl-toast-remaining {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+[data-pbl-timed]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: .85;
+  pointer-events: none;
+  transform-origin: left;
+  animation: pbl-toast-remaining 5s linear forwards;
+}
+
+[role="region"]:is(:hover, :focus-within) [data-pbl-timed]::after,
+[data-pbl-timed]:is(:hover, :focus-within)::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pbl-timed]::after { animation-timing-function: steps(5, end); }
+}

@@ -4,7 +4,7 @@ import { Button } from '@react-spectrum/s2/Button';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { TextField } from '@react-spectrum/s2/TextField';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../../app/toasts';
 import { DialogContainer } from '@react-spectrum/s2/Dialog';
 import { AlertDialog } from '@react-spectrum/s2/AlertDialog';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };

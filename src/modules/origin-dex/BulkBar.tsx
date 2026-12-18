@@ -5,7 +5,7 @@ import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { TextField } from '@react-spectrum/s2/TextField';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../../app/context';
 import { useProgressVersion } from '../../app/hooks';

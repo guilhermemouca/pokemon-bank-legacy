@@ -8,5 +8,5 @@ export function LazyToastContainer() {
 }
 
 export function toastNegative(message: string): void {
-  void import('@react-spectrum/s2/Toast').then((m) => m.ToastQueue.negative(message));
+  void import('./toasts').then((m) => m.ToastQueue.negative(message));
 }

@@ -3,7 +3,7 @@ import { Badge } from '@react-spectrum/s2/Badge';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Link } from '@react-spectrum/s2/Link';
 import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import type { AbCatalog } from '../../catalog/ab';
 import type { Bootstrap } from '../../data/catalog';

@@ -10,7 +10,7 @@ import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
 import { useApp } from '../../app/context';

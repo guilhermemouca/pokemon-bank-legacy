@@ -1,0 +1,13 @@
+/* Shift+clique seleciona entradas sem iniciar uma seleção de texto nativa. */
+[data-dex-entries],
+[data-dex-entries] :is(button, [role="gridcell"], [role="row"], label, img) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-dex-entries] :is(input, textarea, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+[data-dex-entries] img {
+  -webkit-user-drag: none;
+}

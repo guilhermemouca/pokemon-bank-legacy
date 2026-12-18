@@ -6,7 +6,7 @@ import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import type { MvCatalog } from '../../catalog/mv';
 import { loadMoveLearn, loadPokemonTable, type Bootstrap, type loadSeed } from '../../data/catalog';

@@ -4,7 +4,7 @@ import { Button } from '@react-spectrum/s2/Button';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Link } from '@react-spectrum/s2/Link';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import type { SpEntry } from '../../catalog/sp';
 import sources from '../../catalog/seed/sources.json';
@@ -71,7 +71,7 @@ export default function SpecialPanel({ entry: e, bootstrap, now, mode }: Props) 
   const unlink = (sid: string) => {
     specialLinks.unlink(e.id, sid);
     if (specialLinks.isOrphanEntry(e.id) && special.statusOf(e.id) === 'registered') {
-      ToastQueue.info('Objetivo sem exemplares associados; a marcação foi mantida.', { actionLabel: 'Desfazer marcação', onAction: () => { special.set(e.id, 'unassessed'); }, timeout: 8000 });
+      ToastQueue.info('Objetivo sem exemplares associados; a marcação foi mantida.', { actionLabel: 'Desfazer marcação', onAction: () => { special.set(e.id, 'unassessed'); } });
     }
   };
 

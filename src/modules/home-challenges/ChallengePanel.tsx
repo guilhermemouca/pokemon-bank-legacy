@@ -5,7 +5,7 @@ import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { Link } from '@react-spectrum/s2/Link';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../../app/context';
 import { useChallengeVersion, useProgressVersion } from '../../app/hooks';

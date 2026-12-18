@@ -25,7 +25,8 @@ import { MARKS } from '../../domain/origin-marks';
 import { DEFAULT_FILTERS } from '../../app/context';
 import { PreferredContext, SelectionContext, type SelectionApi } from './knowledge';
 import { EMPTY_SELECTION, boxKeys, addKeys, applyPick, extendTo, replaceKeys, selectionOrder, toggleKey, type SelState } from '../../domain/selection';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import './entry-selection.css';
+import { ToastQueue } from '../../app/toasts';
 import { searchEntries, type BoxEntry } from '../../domain/boxes';
 import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState, normalizeText } from '../../data/origins-view';
 import type { GoalState } from '../../progress/schema';
@@ -233,7 +234,7 @@ export default function OriginLivingDex() {
       {view === 'boxes' && filtering && <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12, paddingBottom: 4 })}>Filtros apenas esmaecem entradas nas caixas; as posições nunca mudam.</p>}
 
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
-        <section aria-label="Entradas" className={view === 'list' ? SECTION_FIXED : SECTION_SCROLL}>
+        <section aria-label="Entradas" data-dex-entries="" className={view === 'list' ? SECTION_FIXED : SECTION_SCROLL}>
           {view === 'boxes' ? (
             editing && baseLayout && bl.setting.custom ? (
               <Suspense fallback={<Loading />}><BoxEditor base={baseLayout} data={bl.setting.custom} sprites={data.sprites} spriteIds={spriteIds} onChange={(d) => bl.setSetting({ ...bl.setting, active: 'custom', custom: d })} onClose={() => setEditing(false)} /></Suspense>

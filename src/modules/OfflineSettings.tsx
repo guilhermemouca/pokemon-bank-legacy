@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { ProgressBar } from '@react-spectrum/s2/ProgressBar';
 import { NumberField } from '@react-spectrum/s2/NumberField';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import {
   OFFLINE_GROUPS, clearGroup, clearOldCaches, clearSprites, downloadGroup, enforceLimit, fmtBytes, getLimitMb, promptInstall, setLimitMb, storageInfo, useGroupStatus, usePwa, type StorageInfo,

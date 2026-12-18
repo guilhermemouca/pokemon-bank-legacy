@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Checkmark from '@react-spectrum/s2/icons/Checkmark';
 import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';

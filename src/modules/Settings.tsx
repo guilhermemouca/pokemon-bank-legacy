@@ -3,7 +3,7 @@ import { Button } from '@react-spectrum/s2/Button';
 import { FileTrigger } from '@react-spectrum/s2/FileTrigger';
 import { DialogContainer } from '@react-spectrum/s2/Dialog';
 import { AlertDialog } from '@react-spectrum/s2/AlertDialog';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../app/toasts';
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { LabeledValue } from '@react-spectrum/s2/LabeledValue';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };

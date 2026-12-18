@@ -4,7 +4,7 @@ import { Button, ButtonGroup, Dialog, DialogContainer, Heading, Content } from '
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
 import { Switch } from '@react-spectrum/s2/Switch';
-import { ToastQueue } from '@react-spectrum/s2/Toast';
+import { ToastQueue } from '../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { fillProgress, invertSelection, planFill, planInitializeRegistered, type FillItem, type FillMode, type FillModuleId, type FillOp, type FillPlan } from '../domain/fill';
 import type { RegistryStore } from '../progress/registry-store';
