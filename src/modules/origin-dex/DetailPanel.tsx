@@ -183,7 +183,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
           <p className={small}>{method}</p>
           {group !== selected && <ActionButton size="S" onPress={() => choose(group)}>Usar esta origem</ActionButton>}
         </div>)}
-        <span className={muted}>Guia parcial em ordem histórica. Eventos e pesquisas podem exigir acesso anterior. A disponibilidade da transferência é avaliada à parte.</span>
+        <span className={muted}>Guia parcial de referência. Verifique as condições de OT e de forma antes da captura. Eventos e pesquisas podem exigir acesso anterior. A disponibilidade da transferência é avaliada à parte.</span>
       </section>}
       {speciesNote}
 

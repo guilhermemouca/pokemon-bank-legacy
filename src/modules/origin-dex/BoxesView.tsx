@@ -1,3 +1,4 @@
+import { ProgressIcon } from './ProgressIcon';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -193,7 +194,8 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
       </div>
       <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 16, margin: 0, padding: 0, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
         <li>Sprite claro: faltante</li>
-        <li>Fundo verde com ✓: obtido (declarado)</li>
+        <li><ProgressIcon state="obtained" /> Obtido</li>
+        <li><ProgressIcon state="registration_confirmed" /> No HOME</li>
         <li>⚠ Origem difere: obtida ≠ desejada</li>
         <li>Pontilhado vazio: posição reservada</li>
         <li>Caixas são um plano seu; não leem o HOME.</li>

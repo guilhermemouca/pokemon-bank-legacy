@@ -231,3 +231,11 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Capture Planner: tarefa manual e `hideDone` (prefs). Lotes/cancelamento da v0.3.1 já eliminam o limite silencioso; Web Worker não adotado (cálculo medido: 235 ms para 150 objetivos).
 - Visão geral: contagens por módulo sem percentual (catálogo parcial) e sem somar módulos sobrepostos. Backup: prévia detalhada, data do último backup e lembrete em localStorage (preferência do dispositivo, fora do backup).
 - Não consultado nesta tarefa (sem fonte estruturada acessível verificada, sem invenção): eventos de distribuição, Pokéwalker, Dream Radar, Ranger, Friend Safari, DexNav, SOS, Island Scan, Max/Tera Raid, Own Tempo Rockruff, Power Construct, As One, Battle Bond, Mew, Spinda. Permanecem como lacunas em COVERAGE.md.
+
+## D-040 — Origin OT Living Dex, v0.10.0
+
+- Layout clássico v3 com 65 caixas. Fator Gigantamax é um objetivo de exemplar sem forma de batalha armazenada. Greninja Battle Bond usa chave independente de Greninja e de Ash em batalha. Layouts personalizados seguem o fluxo de reconciliação existente.
+- A meta por estreia é calculada em dex-target.ts, independentemente da cobertura de encontros. preferred.json continua sendo índice de candidatos, sem autoridade para definir o alvo da Dex. Seleção manual tem precedência.
+- Registro direto no HOME usa registration_confirmed, que já inclui posse e transferência. Não preenche origem efetiva, rota ou OT ausentes.
+- Imagem de Paldea referenciada em PKHeX.WinForms/Resources/img/Markings/gen_sv.png (kwsch/PKHeX, 64cacb5). Hoenn III, Sinnoh IV e Unova V são rótulos internos.
+- own-ot.ts é guia editorial parcial, sem promover o nível de evidência das rotas. Referências comunitárias de consulta em 18/12/2026: Serebii, páginas Legendary Pokémon de Ruby/Sapphire, Diamond/Pearl, Black/White, X/Y, Sun/Moon, Sword/Shield, Legends: Arceus, Scarlet/Violet e Legends: Z-A, Eventdex, Old Sea Map, QR Scanner e missões de Mega Dimension. Métodos sem validação individual, acesso a eventos antigos e OT após GO exigem conferência do exemplar.

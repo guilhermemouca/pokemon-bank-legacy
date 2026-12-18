@@ -181,9 +181,9 @@ describe('Elegibilidade no HOME e formas por região de introdução (006-B)', (
     expect(layout.review.unknown.every((r) => r.home.status === 'unknown' && !placedKeys.has(`${r.speciesIdentifier}/${r.formKey}`))).toBe(true);
     expect(layout.unclassified.length).toBe(layout.review.unknown.length);
   });
-  it('White-Striped Basculin integra Hisui Regional (Hisui Forms), não Unova Alternates', () => {
+  it('White-Striped Basculin integra Hisui Regional, não Unova Alternates', () => {
     const loc = primaryLocation(layout, 'basculin/white-striped')!;
-    expect(loc.boxName).toMatch(/^Hisui Forms/);
+    expect(loc.boxName).toMatch(/^Hisui Regional/);
     expect(layout.boxes[loc.boxIndex]!.groupId).toBe('hisui-forms');
     expect(boxesOf('unova-alternates').flatMap((b) => b.slots).some((e) => e?.key === 'basculin/white-striped')).toBe(false);
     expect(primaryLocation(layout, 'ursaluna/bloodmoon')!.boxName).toMatch(/^Paldea Forms/);
