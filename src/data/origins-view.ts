@@ -106,7 +106,7 @@ export const NOTE_LABEL: Record<string, string> = {
 };
 export const breedingNoteLabel = (n: string): string | undefined => NOTE_LABEL[n] ?? (n.startsWith('breeding-requires-incense:') ? `Exige que um genitor segure ${n.slice(26)} (incenso; obtenção do item não verificada neste jogo).` : undefined);
 export const STATE_LABEL: Record<GoalState, string> = {
-  pending: 'Pendente', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido ao HOME', registration_confirmed: 'Registro confirmado',
+  pending: 'Pendente', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido ao HOME', registration_confirmed: 'Registrado no HOME',
 };
 export const GOAL_STATE_ORDER: GoalState[] = ['pending', 'planned', 'obtained', 'transferred', 'registration_confirmed'];
 /** Estados em que há obtenção declarada pelo usuário. */

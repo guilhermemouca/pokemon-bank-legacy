@@ -1,3 +1,4 @@
+import { ProgressIcon } from './ProgressIcon';
 import { useMemo } from 'react';
 import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
@@ -25,7 +26,7 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
     const g = store.get(e.key);
     const l = primaryLocation(layout, e.key);
     const state = g?.state ?? 'pending';
-    const o = entryOrigin(g, e.kind === 'species' ? preferred?.[e.key] ?? null : null, methodPrefs.equivalences);
+    const o = entryOrigin(g, preferred?.[e.key] ?? null, methodPrefs.equivalences);
     const differs = o.evaluation.verdict === 'different';
     return {
       id: e.key, entry: e,
@@ -33,7 +34,7 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
       o, differs,
       desired: o.desired ? `${groupOf(o.desired).label}${o.desiredSource === 'preferred' ? ' (preferencial)' : ''}` : 'Sem dado de origem',
       obtained: o.obtained ? `${originLabel(o.obtained, names)}${differs ? ' (difere da desejada)' : o.evaluation.via === 'custom-equivalence' ? ' (equivalência)' : ''}` : '—',
-      state: STATE_LABEL[state],
+      progress: state, state: STATE_LABEL[state],
       where: l ? locationText(l) : '—',
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,9 +76,9 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
             <Cell>{`#${String(r.entry.speciesId).padStart(4, '0')}`}</Cell>
             <Cell>{r.entry.kind === 'species' ? r.entry.label : r.entry.label.replace(/ \(.*\)$/, '')}</Cell>
             <Cell>{r.form}</Cell>
-            <Cell><span className={style({ display: 'inline-flex', gap: 4, alignItems: 'center' })}><MarkChip mark={r.o.desiredMark} kind="desired" />{r.desired}</span></Cell>
-            <Cell>{r.o.obtainedMark ? <span className={style({ display: 'inline-flex', gap: 4, alignItems: 'center' })}><MarkChip mark={r.o.obtainedMark} kind="obtained" divergent={r.differs} />{r.obtained}</span> : r.obtained}</Cell>
-            <Cell>{r.state}</Cell>
+            <Cell><span className={style({ display: 'inline-flex', gap: 4, alignItems: 'center' })}><MarkChip origin={r.o.desired} mark={r.o.desiredMark} kind="desired" />{r.desired}</span></Cell>
+            <Cell>{r.o.obtainedMark ? <span className={style({ display: 'inline-flex', gap: 4, alignItems: 'center' })}><MarkChip origin={r.o.obtained} mark={r.o.obtainedMark} kind="obtained" divergent={r.differs} />{r.obtained}</span> : r.obtained}</Cell>
+            <Cell><span><ProgressIcon state={r.progress} /> {r.state}</span></Cell>
             <Cell>{r.where}</Cell>
           </Row>
         )}

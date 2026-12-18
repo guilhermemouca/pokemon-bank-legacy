@@ -42,7 +42,8 @@ describe('Sprites de formas (PokeAPI/sprites, commit fixado)', () => {
 describe('Origin Marks: símbolos de referência', () => {
   it('só marcas com imagem verificada têm URL (commit fixado); as demais mantêm o fallback textual', () => {
     for (const m of ['game-boy', 'pentagon', 'clover', 'lets-go', 'galar', 'sinnoh', 'hisui', 'go'] as MarkId[]) expect(markIconUrl(m)).toContain(MARK_ICON_REVISION);
-    for (const m of ['paldea', 'lumiose', 'game-boy-advance', 'none', 'unknown'] as MarkId[]) expect(markIconUrl(m)).toBeNull();
+    expect(markIconUrl('paldea')).toMatch(/\/Markings\/gen_sv\.png$/);
+    for (const m of ['lumiose', 'game-boy-advance', 'none', 'unknown'] as MarkId[]) expect(markIconUrl(m)).toBeNull();
     expect(MARKS.none.short).toBe('—');
   });
 });

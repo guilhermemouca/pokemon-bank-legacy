@@ -44,6 +44,7 @@ export const ORIGIN_GROUPS: readonly OriginGroup[] = [
   G('hisui', 'Hisui', 'original', 8, 'Hisui', 'Nintendo Switch', 'hisui', ['legends-arceus']),
   G('paldea', 'Paldea', 'original', 9, 'Paldea', 'Nintendo Switch', 'paldea', ['scarlet', 'violet']),
   G('lumiose', 'Lumiose (Legends Z-A)', 'original', 9, 'Kalos', 'Nintendo Switch', 'lumiose', ['legends-za']),
+  G('home-gift', 'Presente do Pokémon HOME', 'service', null, null, 'HOME', 'unknown', []),
   G('go', 'Pokémon GO', 'service', null, null, 'Mobile', 'go', ['pokemon-go', 'go']),
 ];
 

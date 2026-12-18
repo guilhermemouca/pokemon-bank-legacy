@@ -3,8 +3,7 @@ import { markStatus, type MarkId, type MarkStatus } from './origin-marks';
 
 /**
  * Origem de um objetivo para exibição/filtro: desejada (escolhida ou preferencial), preferencial, obtida e as marcas de cada uma.
- * As três são independentes; mudar a desejada nunca desloca o Pokémon nem altera a obtida. Formas não herdam a origem preferencial
- * da espécie (dado específico ausente ⇒ marca desconhecida).
+ * As três são independentes; mudar a desejada nunca desloca o Pokémon nem altera a obtida. O alvo de cada entrada é calculado por dexTarget.
  */
 export interface EntryOrigin {
   desired: string | null;

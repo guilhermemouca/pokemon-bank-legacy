@@ -19,7 +19,7 @@ import { PRESET_LABEL, fromLayout, presetData, type PresetId } from '../../domai
 import { useProgressVersion } from '../../app/hooks';
 import { Loading } from '../../app/App';
 import { REGIONS } from '../../catalog/boxspec';
-import { loadPreferred } from '../../data/catalog';
+import { dexTarget } from '../../domain/dex-target';
 import { entryOrigin } from '../../domain/entry-origin';
 import { MARKS } from '../../domain/origin-marks';
 import { DEFAULT_FILTERS } from '../../app/context';
@@ -59,9 +59,7 @@ const REGION_ITEMS = [{ id: 'all', name: 'Região: todas' }, ...REGIONS.map((r) 
 
 export default function OriginLivingDex() {
   const { store, prefs, setPref, methodPrefs } = useApp();
-  const [preferred, setPreferred] = useState<Record<string, string | null> | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
-  useEffect(() => { let alive = true; loadPreferred().then((p) => alive && setPreferred(p), () => undefined); return () => { alive = false; }; }, []);
   const { data, error, retry } = useBootstrap();
   const { layout: baseLayout, error: layoutError } = useLayout(data);
   const bl = useBoxLayout(baseLayout);
@@ -87,6 +85,7 @@ export default function OriginLivingDex() {
     return m;
   }, [layout]);
   /** Entradas únicas (sem aliases) na ordem das caixas. */
+  const preferred = useMemo(() => layout ? Object.fromEntries([...layout.entries.values()].map(e => [e.key, dexTarget(e)])) : null, [layout]);
   const ordered = useMemo(() => (layout ? [...layout.entries.values()].sort((a, b) => layout.locations.get(a.key)![0]!.boxIndex - layout.locations.get(b.key)![0]!.boxIndex || layout.locations.get(a.key)![0]!.slot - layout.locations.get(b.key)![0]!.slot) : []), [layout]);
 
   const stateKey = f.state || f.onlyMissing || f.desiredMark || f.obtainedMark ? version : 0;
@@ -99,7 +98,7 @@ export default function OriginLivingDex() {
     if (f.state !== null && st !== f.state) return false;
     if (f.onlyMissing && isObtainedState(st)) return false;
     if (f.desiredMark || f.obtainedMark) {
-      const o = entryOrigin(store.get(e.key), e.kind === 'species' ? preferred?.[e.key] ?? null : null, methodPrefs.equivalences);
+      const o = entryOrigin(store.get(e.key), preferred?.[e.key] ?? null, methodPrefs.equivalences);
       if (f.desiredMark && o.desiredMark !== f.desiredMark) return false;
       if (f.obtainedMark && o.obtainedMark !== f.obtainedMark) return false;
     }

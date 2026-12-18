@@ -98,7 +98,7 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
       placed.add(`${s.identifier}/female`);
       fem.push(own({ key: `${s.identifier}/female`, kind: 'female', speciesId: s.id, speciesIdentifier: s.identifier, formKey: 'female', pokemonId: f?.[1] ?? s.id, label: `${s.name} (fêmea)`, alias: false }));
     }
-    push(`${r.id}-females`, `${r.name} Females`, r.id, 'females', fem);
+    if (r.generation <= 4) push(`${r.id}-females`, `${r.name} Females`, r.id, 'females', fem);
 
     for (const c of COLLECTIONS.filter((x) => x.region === r.id)) {
       const s = byIdent.get(c.species);
@@ -108,7 +108,17 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
       const def = info && info.d && (!Array.isArray(c.keys) || c.keys.includes(info.d)) ? [aliasOf(speciesEntry(s))] : [];
       push(`${r.id}-${c.id}`, c.name, r.id, 'collection', [...def, ...list]);
     }
-    push(`${r.id}-alternates`, `${r.name} Alternates`, r.id, 'alternates', alternatesOf(ALTERNATES[r.id]));
+    const extras = alternatesOf(ALTERNATES[r.id]);
+    if (r.generation > 4) extras.push(...fem);
+    if (r.id === 'hisui') {
+      const dex = groups.find(g => g.id === 'hisui-dex');
+      if (dex) dex.list.push(...extras.sort((a,b) => a.speciesId - b.speciesId));
+    } else {
+      // Ordenação nacional estável, mantendo a ordem curada das formas de cada espécie.
+      const special = (e: BoxEntry) => e.key === 'greninja/battle-bond' ? 9999 : e.speciesId === 676 ? 667 : e.speciesId;
+      extras.sort((a,b) => special(a) - special(b));
+      push(`${r.id}-alternates`, `${r.name} Alternates`, r.id, 'alternates', extras);
+    }
 
     const regional: BoxEntry[] = [];
     for (const [idStr, info] of Object.entries(forms.species).sort((a, b) => Number(a[0]) - Number(b[0]))) {
@@ -117,10 +127,36 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
       for (const [k, p, kind] of info.f) {
         if (kind !== 'o' || isBlocked(classifyForm(s.identifier, k, kind)) || formRegionOf(s.identifier, k) !== r.id) continue;
         placed.add(`${s.identifier}/${k}`);
-        regional.push(own(formEntry(s, k, p)));
+        const alt = groups.find(g => g.id === r.id + '-alternates');
+        if (alt && (s.identifier === 'ursaluna' || s.identifier === 'zygarde')) alt.list.push(own(formEntry(s,k,p)));
+        else regional.push(own(formEntry(s, k, p)));
       }
     }
-    push(`${r.id}-forms`, `${r.name} Forms`, r.id, 'regional', regional);
+    if (r.id === 'alola') {
+      const z = groups.find(g => g.id === 'alola-alternates')?.list;
+      const target = groups.find(g => g.id === 'kalos-alternates')?.list;
+      if (z && target) {
+        const at = z.findIndex(e => e.key === 'zygarde/10');
+        if (at >= 0) target.splice(target.length - 1, 0, ...z.splice(at,1));
+      }
+    }
+    push(`${r.id}-forms`, `${r.name} Regional`, r.id, 'regional', regional);
+    // As coleções vêm depois dos grupos regionais. Gigantamax indica o fator no exemplar normal.
+    const collection = groups.findIndex(g => g.region === r.id && g.category === 'collection');
+    if (collection >= 0) groups.push(...groups.splice(collection, 1));
+    if (r.id === 'galar') {
+      const factor: BoxEntry[] = [];
+      for (const s of [...species].sort((a,b) => a.id - b.id)) {
+        for (const [k, pid] of forms.species[s.id]?.f ?? []) {
+          if (!k.endsWith('gmax')) continue;
+          const variant = ({10219:'amped',10228:'low-key',10226:'single-strike',10227:'rapid-strike'} as Record<number,string>)[pid] ?? '';
+          const entry = formEntry(s, variant ? variant + '-gigantamax-factor' : 'gigantamax-factor', pid === 10227 ? 10191 : pid === 10228 ? 10184 : s.id);
+          entry.label = s.name + ' (Fator Gigantamax' + (variant ? ' · ' + pretty(variant) : '') + ')';
+          factor.push(own(entry));
+        }
+      }
+      push('galar-factor', 'Gigantamax', 'galar', 'collection', factor);
+    }
     // Ordem obrigatória: ... Alola, Unknown Origin (incl. Meltan/Melmetal), Galar, Hisui, Paldea.
     if (r.id === 'alola') {
       push('unknown-origin', 'Unknown Origin', 'unknown', 'unknown-origin',
@@ -152,7 +188,7 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
     for (let n = 0; n < count; n++) {
       const slots: (BoxEntry | null)[] = Array.from({ length: BOX_SIZE }, (_, i) => g.list[n * BOX_SIZE + i] ?? null);
       const index = boxes.length;
-      const numbered = g.category === 'dex' || count > 1;
+      const numbered = count > 1;
       const box: Box = { id: `box:${g.id}:${n + 1}`, name: numbered ? `${g.name} ${n + 1}` : g.name, groupId: g.id, groupName: g.name, region: g.region, category: g.category, index, slots };
       boxes.push(box);
       slots.forEach((e, slot) => {

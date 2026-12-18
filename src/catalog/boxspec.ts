@@ -7,7 +7,7 @@
  * no HOME NÃO foi confirmada (Bulbapedia retornou HTTP 403 em 2026-12-16; ver docs/DATA_SOURCES.md): toda forma listada aqui
  * é uma escolha de planejamento `unverified`. Formas fora desta lista aparecem como "não classificadas", nunca como inexistentes.
  */
-export const LAYOUT_VERSION = 2;
+export const LAYOUT_VERSION = 3;
 export const BOX_SIZE = 30;
 export const BOX_COLUMNS = 6;
 export const BOX_ROWS = 5;
@@ -63,16 +63,16 @@ export const ALTERNATES: Record<RegionId, readonly AlternateSpec[]> = {
     ALT('genesect', 'douse', 'shock', 'burn', 'chill'),
   ],
   kalos: [
-    ALL('furfrou'), ALT('flabebe', 'yellow', 'orange', 'blue', 'white'), ALT('floette', 'yellow', 'orange', 'blue', 'white'), ALT('florges', 'yellow', 'orange', 'blue', 'white'),
+    ALT('greninja', 'battle-bond'), ALL('furfrou'), ALT('flabebe', 'yellow', 'orange', 'blue', 'white'), ALT('floette', 'yellow', 'orange', 'blue', 'white'), ALT('florges', 'yellow', 'orange', 'blue', 'white'),
     ALT('pumpkaboo', 'small', 'large', 'super'), ALT('gourgeist', 'small', 'large', 'super'), ALT('hoopa', 'unbound'),
   ],
   alola: [
-    ALT('oricorio', 'pom-pom', 'pau', 'sensu'), ALT('lycanroc', 'midnight', 'dusk'), ALT('necrozma', 'dusk', 'dawn'), ALT('magearna', 'original'), ALL('silvally'),
+    ALT('minior', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet'), ALT('oricorio', 'pom-pom', 'pau', 'sensu'), ALT('lycanroc', 'midnight', 'dusk'), ALT('necrozma', 'dusk', 'dawn'), ALT('magearna', 'original'), ALL('silvally'),
   ],
   galar: [
     ALT('sinistea', 'antique'), ALT('polteageist', 'antique'), ALT('toxtricity', 'low-key'), ALT('urshifu', 'rapid-strike'), ALT('zarude', 'dada'), ALT('calyrex', 'ice', 'shadow'),
   ],
-  hisui: [],
+  hisui: [ALT('enamorus', 'therian')],
   paldea: [
     ALT('maushold', 'family-of-three'), ALT('squawkabilly', 'blue-plumage', 'yellow-plumage', 'white-plumage'), ALT('tatsugiri', 'droopy', 'stretchy'),
     ALT('dudunsparce', 'three-segment'), ALT('gimmighoul', 'roaming'), ALT('ogerpon', 'wellspring-mask', 'hearthflame-mask', 'cornerstone-mask'),

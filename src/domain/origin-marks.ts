@@ -3,7 +3,7 @@
  * da região de introdução, do jogo de captura nem do último jogo visitado. Rotas indiretas usam a origem RESULTANTE.
  *
  * Símbolos (Tarefa 016): 8 das marcas têm imagem no repositório msikma/pokesprite (`misc/origin-marks/home`, commit fixado; código MIT, imagens ©
- * Nintendo/Creatures/GAME FREAK — apenas REFERENCIADAS por URL, carregadas sob demanda e nunca redistribuídas, como os sprites). Paldea, Lumiose e
+ * Nintendo/Creatures/GAME FREAK — apenas REFERENCIADAS por URL, carregadas sob demanda e nunca redistribuídas, como os sprites). Lumiose e
  * Game Boy Advance não têm imagem verificada: mantêm o identificador textual (fallback discreto). Nada foi desenhado ou inventado.
  * Origin Marks da Bulbagarden Archives não foram consultadas (mesma política de Bulbapedia; imagens sem licença livre).
  *
@@ -46,4 +46,6 @@ export const markLabel = (m: MarkId) => `${MARKS[m].short} · ${MARKS[m].name}`;
 export const MARK_ICON_REVISION = 'c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e';
 const MARK_ICON_FILE: Partial<Record<MarkId, string>> = { 'game-boy': 'game-boy', pentagon: 'pentagon', clover: 'clover', 'lets-go': 'lets-go', galar: 'galar', sinnoh: 'sinnoh-gen8', hisui: 'hisui', go: 'go' };
 /** URL do símbolo (pokesprite, commit fixado) ou `null` quando não há imagem verificada. */
-export const markIconUrl = (m: MarkId): string | null => (MARK_ICON_FILE[m] ? `https://raw.githubusercontent.com/msikma/pokesprite/${MARK_ICON_REVISION}/misc/origin-marks/home/${MARK_ICON_FILE[m]}.png` : null);
+export const markIconUrl = (m: MarkId): string | null => m === 'paldea'
+  ? 'https://raw.githubusercontent.com/kwsch/PKHeX/64cacb530903be80f5048c866e042cd58bc814ba/PKHeX.WinForms/Resources/img/Markings/gen_sv.png'
+  : (MARK_ICON_FILE[m] ? `https://raw.githubusercontent.com/msikma/pokesprite/${MARK_ICON_REVISION}/misc/origin-marks/home/${MARK_ICON_FILE[m]}.png` : null);

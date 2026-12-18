@@ -3,7 +3,7 @@ import { Button as AriaButton } from 'react-aria-components';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Checkmark from '@react-spectrum/s2/icons/Checkmark';
+import { ProgressIcon } from './ProgressIcon';
 import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
 import AlertTriangle from '@react-spectrum/s2/icons/AlertTriangle';
 import { useApp } from '../../app/context';
@@ -19,7 +19,7 @@ import { FALLBACK_TEXT, Sprite, spriteSource } from './Sprite';
 import { useSelection } from './knowledge';
 
 /** Texto curto do estado do objetivo (sempre texto, nunca só cor). */
-export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido', registration_confirmed: 'Registrado' };
+export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido', registration_confirmed: 'No HOME' };
 
 const cell = style({
   position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
@@ -66,15 +66,14 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const state: GoalState = goal?.state ?? 'pending';
   const done = isObtainedState(state);
   const missing = state === 'pending';
-  // Formas não herdam a origem preferencial da espécie (dado específico ausente ⇒ marca desconhecida).
-  const o = entryOrigin(goal, entry.kind === 'species' ? preferred?.[entry.key] ?? null : null, methodPrefs.equivalences);
+  const o = entryOrigin(goal, preferred?.[entry.key] ?? null, methodPrefs.equivalences);
   const differs = done && !!o.obtained && o.evaluation.verdict === 'different';
   const markDiverges = done && o.markStatus === 'divergent';
   const fallback = entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own';
 
   const toggle = (on: boolean) => {
     if (on) {
-      const r = store.setState(entry.key, 'obtained', { ...(goal?.desiredOriginId ? { defaultObtainedOrigin: goal.desiredOriginId } : {}) });
+      const r = store.setState(entry.key, 'obtained');
       if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`);
     } else if (state === 'obtained' || state === 'planned') {
       store.setState(entry.key, 'pending');
@@ -98,12 +97,12 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         <span className={sprite({ isMissing: missing })}><Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} formKey={entry.formKey} /></span>
         <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>
         <span className={status({ isDone: done && !differs, isWarn: differs })} aria-hidden="true">
-          {multi && !compact && !sel.quick ? <span>Selecionado</span> : null}{state === 'registration_confirmed' ? <CheckmarkCircle /> : done && !differs ? <Checkmark /> : differs ? <AlertTriangle /> : null}
-          {compact ? null : differs ? 'Origem difere' : SHORT[state]}
+          {multi && !compact && !sel.quick ? <span>Selecionado</span> : null}<ProgressIcon state={state} />{differs && <AlertTriangle />}
+          {compact || done ? null : SHORT[state]}
         </span>
         {sel.quick && multi && <span aria-hidden="true" className={check}><CheckmarkCircle /></span>}
       </AriaButton>
-      <div className={markPos}>{done && o.obtainedMark ? <MarkChip mark={o.obtainedMark} kind="obtained" divergent={differs || markDiverges} /> : <MarkChip mark={o.desiredMark} kind="desired" />}</div>
+      <div className={markPos}>{done && o.obtainedMark ? <MarkChip origin={o.obtained} mark={o.obtainedMark} kind="obtained" divergent={differs || markDiverges} /> : <MarkChip origin={o.desired} mark={o.desiredMark} kind="desired" />}</div>
       {!sel.quick && <div className={check}>
         <Checkbox
           aria-label={`Marcar ${entry.label} como obtido`}

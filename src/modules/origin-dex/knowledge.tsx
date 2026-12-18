@@ -1,9 +1,10 @@
+import { groupOf } from '../../domain/origin-equivalence';
 import { createContext, useContext } from 'react';
 import { useState } from 'react';
 import { MARKS, markIconUrl, type MarkId } from '../../domain/origin-marks';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 
-/** Origem preferencial (rank 1 do motor) por espécie, do índice leve `preferred.json`; `null` até carregar. Formas não herdam. */
+/** Alvos da coleção por chave estável, incluindo formas e fêmeas. */
 export const PreferredContext = createContext<Readonly<Record<string, string | null>> | null>(null);
 export const usePreferred = () => useContext(PreferredContext);
 
@@ -17,12 +18,17 @@ const chip = style({
  * Origin Mark: símbolo (imagem de referência, ver `origin-marks.ts`) ou, sem imagem verificada, identificador textual compacto. Desejada = contorno; obtida = preenchida; divergência = "≠" + cor.
  * Nunca depende só de cor; nome acessível e tooltip nativo.
  */
-export function MarkChip({ mark, kind, divergent }: { mark: MarkId; kind: 'desired' | 'obtained'; divergent?: boolean }) {
+export function MarkChip({ mark, kind, divergent, origin }: { origin?: string | null; mark: MarkId; kind: 'desired' | 'obtained'; divergent?: boolean }) {
   const m = MARKS[mark];
   // Ausência legítima de marca não gera selo (o nome continua disponível em painel e tooltips de texto).
+  if (mark === 'none' && origin) {
+    const g = groupOf(origin);
+    const name = ({ 'group:hoenn-gen3':'Hoenn III', 'group:sinnoh-gen4':'Sinnoh IV', 'group:unova-gen5':'Unova V' } as Record<string,string>)[g.id];
+    if (name) return <span className={chip({ isObtained: kind === 'obtained', isDivergent: !!divergent })} title={g.label + ' · Sem marca oficial'} style={{fontSize:10, lineHeight:'16px'}}>{name}</span>;
+  }
   if (mark === 'none' || (mark === 'unknown' && kind === 'desired')) return null;
   const label = `${kind === 'desired' ? 'Marca desejada' : 'Marca obtida'}: ${m.name}${divergent ? ' (difere da desejada)' : ''}${m.evidence === 'unverified' ? ' — mapeamento da marca não verificado em fonte oficial' : ''}`;
-  return <MarkGlyph mark={mark} label={label} kind={kind} divergent={divergent} />;
+  return <MarkGlyph key={mark} mark={mark} label={label} kind={kind} divergent={divergent} />;
 }
 
 const icon = style({ size: 16, objectFit: 'contain', display: 'block' });

@@ -1,3 +1,6 @@
+import { dexTarget, candidateFits } from '../src/domain/dex-target';
+import { ownOtNotes } from '../src/domain/own-ot';
+import { groupOf } from '../src/domain/origin-equivalence';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BOX_SIZE, REGIONS, UNKNOWN_ORIGIN_SPECIES } from '../src/catalog/boxspec';
@@ -59,7 +62,7 @@ describe('Caixas: estrutura', () => {
       expect(generationOf.get(s.id), s.identifier).toBe(REGIONS.find((x) => x.id === r)!.generation);
     }
     expect(species).toHaveLength(1025);
-    const dex = layout.boxes.filter((b) => b.category === 'dex').flatMap((b) => b.slots.filter(Boolean));
+    const dex = layout.boxes.filter((b) => b.category === 'dex').flatMap((b) => b.slots.filter(e => e?.kind === 'species'));
     expect(dex.length + UNKNOWN_ORIGIN_SPECIES.length).toBe(1025);
     expect(new Set(dex.map((e) => e!.key)).size).toBe(dex.length);
   });
@@ -95,8 +98,8 @@ describe('Caixas: formas, variantes e sexo', () => {
   it('diferenças de sexo viram entradas independentes na caixa Females da região da espécie', () => {
     expect(keys('kanto-females')).toEqual(expect.arrayContaining(['pikachu/female', 'venusaur/female']));
     expect(keys('johto-females')).toContain('meganium/female');
-    expect(keys('kalos-females')).toContain('meowstic/female');
-    expect(keys('hisui-females')).toContain('basculegion/female');
+    expect(keys('kalos-alternates')).toContain('meowstic/female');
+    expect(keys('hisui-dex')).toContain('basculegion/female');
     expect(layout.entries.get('pikachu/female')!.key).not.toBe('pikachu');
   });
   it('Mega, Gigantamax e formas só de batalha nunca ocupam posição', () => {
@@ -130,7 +133,9 @@ describe('Caixas: estabilidade e lacunas', () => {
   });
   it('lacunas de dados: formas sem classificação são reportadas, nunca presumidas', () => {
     const un = layout.unclassified.map((u) => `${u.speciesIdentifier}/${u.formKey}`);
-    expect(un).toEqual(expect.arrayContaining(['greninja/battle-bond', 'floette/eternal']));
+    expect(un).toContain('floette/eternal');
+    expect(un).not.toContain('greninja/battle-bond');
+    expect(layout.entries.has('greninja/battle-bond')).toBe(true);
     for (const k of un) expect(layout.entries.has(k)).toBe(false);
     const missing = buildLayout(species, { genderDifferences: [], species: {} });
     expect(missing.boxes.some((b) => b.category === 'females')).toBe(false);
@@ -170,7 +175,9 @@ describe('Elegibilidade no HOME e formas por região de introdução (006-B)', (
   });
   it('formas de compatibilidade desconhecida ficam só na revisão (incluindo as não classificadas), com status unknown', () => {
     const un = layout.review.unknown.map((r) => `${r.speciesIdentifier}/${r.formKey}`);
-    expect(un).toEqual(expect.arrayContaining(['greninja/battle-bond', 'floette/eternal']));
+    expect(un).toContain('floette/eternal');
+    expect(un).not.toContain('greninja/battle-bond');
+    expect(layout.entries.has('greninja/battle-bond')).toBe(true);
     expect(layout.review.unknown.every((r) => r.home.status === 'unknown' && !placedKeys.has(`${r.speciesIdentifier}/${r.formKey}`))).toBe(true);
     expect(layout.unclassified.length).toBe(layout.review.unknown.length);
   });
@@ -191,5 +198,26 @@ describe('Elegibilidade no HOME e formas por região de introdução (006-B)', (
     expect([...again.locations].map(([k, l]) => `${k}@${l[0]!.boxId}:${l[0]!.slot}`)).toEqual([...layout.locations].map(([k, l]) => `${k}@${l[0]!.boxId}:${l[0]!.slot}`));
     // objetivo da v1 (Arceus Fire, antes na caixa) com progresso: órfão listado, não removido
     expect(orphanedKeys(layout, ['bulbasaur', 'arceus/fire', 'pichu/spiky-eared'])).toEqual(['arceus/fire', 'pichu/spiky-eared']);
+  });
+});
+
+describe('Origem de estreia e organização visual', () => {
+  it('cobre os 65 grupos físicos e as posições de referência', () => {
+    expect(layout.boxes).toHaveLength(65);
+    expect(layout.boxes[39]!.slots[1]?.key).toBe('greninja/battle-bond');
+    expect(layout.boxes[55]!.name).toBe('Gigantamax 1');
+    expect(layout.boxes[57]!.name).toBe('Hisui');
+    expect(layout.boxes[64]!.name).toBe('Paldea Regional');
+  });
+  it('não retrocede à geração de uma pré-evolução ou de outra espécie da família', () => {
+    const expected = { clodsire:'paldea','mime-jr':'sinnoh-gen4',happiny:'sinnoh-gen4',bonsly:'sinnoh-gen4','pikachu/female':'kanto-vc','deoxys/attack':'hoenn-gen3','wooper/paldea':'paldea','greninja/battle-bond':'alola','basculin/white-striped':'hisui',emolga:'unova-gen5' };
+    for (const [key, target] of Object.entries(expected)) expect(dexTarget(layout.entries.get(key)!)).toBe('group:' + target);
+    for (const [id, key, , generation, , , flags] of read('index.json').rows) {
+      const entry = layout.entries.get(key)!;
+      if (id !== 808 && id !== 809) expect(groupOf(dexTarget(entry)).generation, key).toBe(generation);
+      if (flags & 6) expect(ownOtNotes(entry, dexTarget(entry)).length, key).toBeGreaterThan(0);
+    }
+    expect(candidateFits(layout.entries.get('clodsire')!, 'game:gold-vc',null)).toBe(false);
+    expect(candidateFits(layout.entries.get('caterpie')!, 'game:red-vc',null)).toBe(true);
   });
 });
