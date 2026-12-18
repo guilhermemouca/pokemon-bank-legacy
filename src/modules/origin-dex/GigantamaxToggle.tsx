@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Button } from 'react-aria-components';
 import { useApp } from '../../app/context';
 import { useGoal } from '../../app/hooks';
 import { ToastQueue } from '../../app/toasts';
@@ -13,9 +12,10 @@ export function GigantamaxToggle({entry, active=true, expanded=false}: {entry:Bo
   if (!entry.gigantamaxEligible || entry.alias) return null;
   const on = store.hasGigantamax(entry.key);
   const label = 'Fator Gigantamax de ' + entry.label;
-  return <Button data-gmax="" aria-pressed={on} aria-label={label} excludeFromTabOrder={!active}
+  return <button type="button" data-gmax="" aria-pressed={on} aria-label={label} tabIndex={active?0:-1}
     title={label + (on ? ' · ativo' : ' · inativo')}
-    onPress={() => {
+    onClick={(event) => {
+      event.stopPropagation();
       const result = store.setGigantamax(entry.key, !on);
       if (!result.ok) ToastQueue.negative(result.errors.join('; '));
     }}
@@ -26,5 +26,5 @@ export function GigantamaxToggle({entry, active=true, expanded=false}: {entry:Bo
       style={{filter:on?'none':'grayscale(1)', opacity:on?1:0.65, imageRendering:'pixelated'}}
       src={'https://raw.githubusercontent.com/msikma/pokesprite/'+MARK_ICON_REVISION+'/misc/special-attribute/gigantamax-icon.png'} />}
     {expanded && ('Gigantamax · ' + (on?'ativo':'inativo'))}
-  </Button>;
+  </button>;
 }
