@@ -1,0 +1,97 @@
+import type { BoxEntry } from './boxes';
+import type { SpeciesEntry } from '../data/catalog';
+import { dexTarget } from './dex-target';
+import { groupOf } from './origin-equivalence';
+
+type Sex = 'male'|'female'|'any'|'none';
+export type Member = { entry: BoxEntry; sex: Sex; done:boolean; generation:number; depth:number; parent?:string };
+export type Plan = { base:BoxEntry; origin:string; members:Member[]; count:number; note:string };
+export type Family = { id:number; title:string; plans: Plan[]; members:Member[] };
+export type FamilyIndex = { families:Family[]; byKey:Map<string,Family>; counters:Map<string,Plan> };
+type Species = Pick<SpeciesEntry,'id'|'identifier'|'name'|'generationId'|'evolvesFromId'>;
+// Imported PokéAPI genderRate 0, 8 and -1 in breeding.json. Split forms take precedence.
+const male = new Set([32,33,34,106,107,128,236,237,313,381,414,475,538,539,627,628,641,642,645,859,860,861,916,1014,1015,1016]);
+const female = new Set([29,30,31,113,115,124,238,241,242,314,380,413,416,440,478,488,548,549,629,630,669,670,671,758,761,762,763,856,857,858,868,869,905,957,958,959,1017]);
+const none = new Set([81,82,100,101,120,121,132,137,144,145,146,150,151,201,233,243,244,245,249,250,251,292,337,338,343,344,374,375,376,377,378,379,382,383,384,385,386,436,437,462,474,479,480,481,482,483,484,486,487,489,490,491,492,493,494,599,600,601,615,622,623,638,639,640,643,644,646,647,648,649,703,716,717,718,719,720,721,772,773,774,781,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,854,855,870,880,881,882,883,888,889,890,893,894,895,896,897,898,924,925,984,985,986,987,988,989,990,991,992,993,994,995,999,1000,1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,1012,1013,1020,1021,1022,1023,1025]);
+const regional:Record<number,string> = {862:'galar',863:'galar',864:'galar',865:'galar',867:'galar',902:'white-striped',903:'hisui',904:'hisui',980:'paldea',866:'galar'};
+const shared:Record<string,string> = {
+  'raichu/alola':'pikachu','exeggutor/alola':'exeggcute','marowak/alola':'cubone',
+  'weezing/galar':'koffing','mr-mime/galar':'mime-jr','typhlosion/hisui':'quilava',
+  'samurott/hisui':'dewott','lilligant/hisui':'petilil','braviary/hisui':'rufflet',
+  'sliggoo/hisui':'goomy','avalugg/hisui':'bergmite','decidueye/hisui':'dartrix',
+  'dudunsparce/three-segment':'dunsparce','maushold/family-of-three':'tandemaus',
+  'lycanroc/midnight':'rockruff','urshifu/rapid-strike':'kubfu','toxtricity/low-key':'toxel',
+  'sinistcha/masterpiece':'poltchageist/artisan',
+};
+export const familyHints:Record<string,string> = {
+  wurmple:'A ramificação de Wurmple não é livre. Pode ser preciso capturar mais exemplares.',
+  nincada:'Ninjask e Shedinja podem vir da mesma evolução. Reserve espaço na equipe e uma Poké Bola.',
+  dunsparce:'A quantidade de segmentos varia. Pode ser preciso tentar mais vezes.',
+  tandemaus:'A família de três não é garantida. O total indica os destinos desejados.',
+  burmy:'Confira o manto antes de evoluir as fêmeas para Wormadam.',
+  toxel:'A natureza de Toxel determina a forma de Toxtricity.',
+  rockruff:'A forma Dusk exige Rockruff com Own Tempo.',
+  tyrogue:'Confira a relação entre Ataque e Defesa antes de evoluir.',
+};
+export function buildFamilies(species:Species[], entries:BoxEntry[], obtained:(key:string)=>boolean, desired:(key:string)=>string|undefined): FamilyIndex {
+  const byId = new Map(species.map(s=>[s.id,s]));
+  const lookup = new Map(entries.map(e=>[e.key,e]));
+  const result:FamilyIndex = {families:[], byKey:new Map(), counters:new Map()};
+  const roots = new Map<number,Family>();
+  const plans = new Map<string,Plan>();
+  for (const e of lookup.values()) {
+    const sp = byId.get(e.speciesId);
+    if (!sp) continue;
+    let root=sp, depth=0;
+    while(depth<10) {
+      const up=byId.get(root.evolvesFromId);
+      if (!up) break;
+      root=up; depth++;
+    }
+    const family = roots.get(root.id) ?? {id:root.id,title:root.name,plans:[],members:[]} as Family;
+    roots.set(root.id,family);
+    const target=groupOf(desired(e.key) ?? dexTarget(e));
+    let base = e.kind==='female' ? lookup.get(e.speciesIdentifier) ?? e : e;
+    const parent=byId.get(sp.evolvesFromId);
+    const sex:Sex = e.kind==='female' ? 'female' : e.kind==='species' && lookup.has(e.key+'/female') ? 'male'
+      : female.has(sp.id) ? 'female' : male.has(sp.id) ? 'male' : none.has(sp.id) ? 'none':'any';
+    const member:Member={entry:e,sex,done:obtained(e.key),generation:sp.generationId,depth,parent:e.key==='ursaluna/bloodmoon'||e.key==='greninja/battle-bond'||e.formKey.endsWith('-cap')?undefined:parent?.name};
+    // A later baby cannot be the source of an earlier-origin parent.
+    for (let i=0;i<10;i++) {
+      const p=byId.get(byId.get(base.speciesId)?.evolvesFromId ?? 0);
+      if (!p || (target.generation && p.generationId>target.generation && p.generationId>(byId.get(base.speciesId)?.generationId ?? 0))) break;
+      const suffix=regional[base.speciesId] ?? (base.formKey==='galar-standard'?'galar':base.formKey);
+      const key=shared[base.key] ?? p.identifier+(suffix?'/'+suffix:'');
+      const next=lookup.get(key);
+      if (!next || base.key==='ursaluna/bloodmoon' || base.key==='greninja/battle-bond') break;
+      base=next;
+    }
+    const id=base.key+'|'+target.id;
+    let plan=plans.get(id);
+    if(!plan) {
+      plan={base,origin:target.id,members:[],count:0,note:familyHints[base.speciesIdentifier] ?? ''};
+      plans.set(id,plan);family.plans.push(plan);
+    }
+    plan.members.push(member);
+    family.members.push(member);result.byKey.set(e.key,family);
+    if(!member.done) plan.count++;
+  }
+  const compare=(a:Member,b:Member)=>a.depth-b.depth || a.entry.speciesId-b.entry.speciesId || a.entry.key.localeCompare(b.entry.key);
+  for(const family of roots.values()) {
+    family.plans.sort((a,b)=>a.base.speciesId-b.base.speciesId || a.base.key.localeCompare(b.base.key));
+    family.members.sort(compare);
+    for(const p of family.plans) {
+      p.members.sort(compare);
+      if(p.count>1 && p.origin===groupOf(desired(p.base.key) ?? dexTarget(p.base)).id) result.counters.set(p.base.key,p);
+    }
+  }
+  result.families=[...roots.values()].sort((a,b)=>Math.min(...a.members.map(m=>m.entry.speciesId))-Math.min(...b.members.map(m=>m.entry.speciesId)));
+  return result;
+}
+export const sexLabel = {male:'♂',female:'♀',any:'qualquer',none:'sem gênero'};
+export function breakdown(p:Plan) {
+  return (['male','female','any','none'] as const).flatMap(s=>{
+    const n=p.members.filter(m=>!m.done && m.sex===s).length;
+    return n ? [n+' '+sexLabel[s]] : [];
+  }).join(' · ');
+}

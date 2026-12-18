@@ -1,3 +1,5 @@
+import { buildFamilies } from '../../domain/families';
+import { FamilyContext } from './family-context';
 import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -49,6 +51,7 @@ const SECTION_FIXED = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: '
 const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' });
 const BoxEditor = lazy(() => import('./BoxEditor'));
 const DetailPanel = lazy(() => import('./DetailPanel'));
+const FamiliesView = lazy(()=>import('./FamiliesView'));
 const ReviewPanel = lazy(() => import('./ReviewDialog'));
 const BulkBar = lazy(() => import('./BulkBar'));
 const isEditable = (t: EventTarget | null) => { const el = t as HTMLElement | null; if (el?.matches?.('input[type="checkbox"]')) return false; return !!el?.closest?.('input, textarea, select, [contenteditable="true"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="listbox"], [role="dialog"]'); };
@@ -107,8 +110,20 @@ export default function OriginLivingDex() {
   }, [f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
 
   const q = normalizeText(deferred);
-  const flat = useMemo(() => ordered.filter((e) => matches(e) && (!q || (/^#?\d+$/.test(q) ? e.speciesId === Number(q.replace('#', '')) : normalizeText(e.label).includes(q) || e.key.includes(q)))),
+  const matching = useMemo(() => ordered.filter((e) => matches(e) && (!q || (/^#?\d+$/.test(q) ? e.speciesId === Number(q.replace('#', '')) : normalizeText(e.label).includes(q) || e.key.includes(q)))),
     [ordered, matches, q]);
+  const familyIndex=useMemo(()=>buildFamilies(data?.species ?? [],ordered,
+    k=>isObtainedState(store.stateOf(k)), k=>store.get(k)?.desiredOriginId),[data,ordered,store,version]);
+  const familyView=useMemo(()=>{
+    if(view!=='families') return {families:[],visible:new Set<string>(),flat:matching};
+    const hits=new Set(familyIndex.families.filter(fam=>!q || fam.members.some(({entry:e})=>
+      /^#?\d+$/.test(q) ? e.speciesId===Number(q.replace('#','')) : normalizeText(e.label).includes(q) || e.key.includes(q))));
+    const visible=new Set(ordered.filter(matches).map(e=>e.key));
+    const families=[...hits].filter(fam=>fam.members.some(m=>visible.has(m.entry.key)));
+    const flat=families.flatMap(fam=>fam.plans.flatMap(p=>p.members.map(m=>m.entry).filter(e=>visible.has(e.key))));
+    return {families,flat,visible};
+  },[view,matching,familyIndex,q,ordered,matches]);
+  const flat=familyView.flat;
   const results = useMemo(() => (layout && view === 'boxes' ? searchEntries(layout, deferred, normalizeText) : []), [layout, view, deferred]);
   const scope = view === 'boxes' ? ordered : flat;
   const doneInView = useMemo(() => scope.reduce((n, e) => n + (isObtainedState(store.stateOf(e.key)) ? 1 : 0), 0),
@@ -116,7 +131,7 @@ export default function OriginLivingDex() {
     [scope, store, version]);
 
   const [selState, setSelState] = useState<SelState>(EMPTY_SELECTION);
-  const order = useMemo(() => (layout ? selectionOrder(layout) : []), [layout]);
+  const order = useMemo(() => view==='families' ? flat.map(e=>e.key) : (layout ? selectionOrder(layout) : []), [layout,view,flat]);
   const selApi = useMemo<SelectionApi>(() => ({
     quick, keys: selState.keys,
     pick: (k, m) => setSelState((s) => applyPick(s, order, k, m)),
@@ -180,7 +195,7 @@ export default function OriginLivingDex() {
 
   const searchBar = (
   <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
-    <SearchField aria-label="Pesquisar por número ou nome" placeholder="Número ou nome" value={query} onChange={setQuery} styles={style({ width: 200, flexGrow: 1, maxWidth: 320 })} />
+    <SearchField aria-label="Pesquisar por número ou nome" placeholder={view==='families'?'Qualquer integrante ou nº':'Número ou nome'} value={query} onChange={setQuery} styles={style({ width: 200, flexGrow: 1, maxWidth: 320 })} />
     <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => setFilter({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
       items={[{ id: 'all', name: 'Geração: todas' }, ...generations.map((g) => ({ id: String(g.id), name: `Geração ${g.id}` }))]}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
@@ -199,18 +214,21 @@ export default function OriginLivingDex() {
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
     <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v })}>{view === 'boxes' ? 'Destacar faltantes' : 'Somente faltantes'}</Switch>
+    {view==='boxes' && <Switch isSelected={prefs.familyCounters!==false} onChange={v=>setPref('familyCounters',v)}>Contadores de família</Switch>}
     {filtering && <ActionButton isQuiet onPress={() => setPref('filters', DEFAULT_FILTERS)}>Limpar filtros</ActionButton>}
   </div>
   );
 
   return (
+    <FamilyContext.Provider value={familyIndex}>
     <PreferredContext.Provider value={preferred}>
     <SelectionContext.Provider value={selApi}>
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
         <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Origin Living Dex</h1>
-        <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'grid' | 'list')}>
+        <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
           <SegmentedControlItem id="boxes">Boxes</SegmentedControlItem>
+          <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
           <SegmentedControlItem id="grid">Grid</SegmentedControlItem>
           <SegmentedControlItem id="list">List</SegmentedControlItem>
         </SegmentedControl>
@@ -220,7 +238,7 @@ export default function OriginLivingDex() {
           </Switch>
         )}
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-          {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : `${flat.length} de ${ordered.length} entradas`}
+          {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : view === 'families' ? `${familyView.families.length} famílias · ${flat.length} objetivos` : `${flat.length} de ${ordered.length} entradas`}
         </span>
         {view === 'boxes' && !editing && (
           <>
@@ -268,6 +286,8 @@ export default function OriginLivingDex() {
             editing && baseLayout && bl.setting.custom ? (
               <Suspense fallback={<Loading />}><BoxEditor base={baseLayout} data={bl.setting.custom} sprites={data.sprites} spriteIds={spriteIds} onChange={(d) => bl.setSetting({ ...bl.setting, active: 'custom', custom: d })} onClose={() => setEditing(false)} /></Suspense>
             ) : <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={matches} selectedKey={selected} onSelect={select} results={results} query={deferred} focusRequest={focusRequest} />
+          ) : view === 'families' ? (
+            <Suspense fallback={<Loading />}><FamiliesView families={familyView.families} visible={familyView.visible} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText}/></Suspense>
           ) : view === 'grid' ? (
             <GridView entries={flat} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
           ) : (
@@ -306,5 +326,6 @@ export default function OriginLivingDex() {
     </div>
     </SelectionContext.Provider>
     </PreferredContext.Provider>
+    </FamilyContext.Provider>
   );
 }

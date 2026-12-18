@@ -1,3 +1,5 @@
+import { useFamily } from './family-context';
+import { breakdown } from '../../domain/families';
 import { groupOf } from '../../domain/origin-equivalence';
 import { GigantamaxToggle } from './GigantamaxToggle';
 import { memo } from 'react';
@@ -60,7 +62,9 @@ export interface CellProps {
 
 /** Um objetivo numa célula compacta. Só re-renderiza quando o objetivo DESTA célula (ou as props) muda. */
 export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, selected, dim, compact, slot, active, onSelect }: CellProps) {
-  const { store, methodPrefs } = useApp();
+  const { store, methodPrefs, prefs } = useApp();
+  const plan=useFamily()?.counters.get(entry.key);
+  const summary=plan && !entry.alias && prefs.view==='boxes' && prefs.familyCounters!==false ? plan.count+' destinos pendentes · '+breakdown(plan) : '';
   const preferred = usePreferred();
   const goal = useGoal(entry.key);
   const sel = useSelection();
@@ -86,12 +90,12 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}. ${`Origem desejada: ${o.desired ? groupOf(o.desired).label : MARKS[o.desiredMark].name}`}${fallback ? '. Sprite da espécie-base' : ''}`;
   const sz = compact ? 40 : 72;
   return (
-    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input,[data-gmax]')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key); } }} className={style({ position: 'relative', minWidth: 0 })}>
+    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input,[data-gmax]')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key); } }} title={summary || undefined} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
         data-dex-card=""
         aria-pressed={sel.quick ? multi : undefined}
         data-slot={slot}
-        aria-label={label}
+        aria-label={summary ? label+'. '+summary : label}
         excludeFromTabOrder={!active}
         onPress={(e) => { if (sel.quick && !e.shiftKey) sel.toggle(entry.key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
         className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isMulti: multi, isDone: done, isMissing: missing, isDim: dim })}
@@ -104,6 +108,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         </span>
         {sel.quick && multi && <span aria-hidden="true" className={check}><CheckmarkCircle /></span>}
       </AriaButton>
+      {summary && plan && <span title={summary} aria-hidden="true" style={{position:'absolute',pointerEvents:'none',top:26,left:3,fontSize:11,fontWeight:700,borderRadius:8,padding:'1px 4px',lineHeight:'15px',background:'#244b93',color:'white'}}>×{plan.count}</span>}
       <div className={markPos}><MarkChip origin={o.desired} mark={o.desiredMark} kind="desired" divergent={differs || markDiverges} /></div>
       {!sel.quick && entry.gigantamaxEligible && !entry.alias && <div style={{position:'absolute',top:27,right:2}}><GigantamaxToggle entry={entry} active={active}/></div>}
       {!sel.quick && <div className={check}>

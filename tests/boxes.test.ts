@@ -1,3 +1,4 @@
+import {buildFamilies,breakdown} from '../src/domain/families';
 import { dexTarget, candidateFits } from '../src/domain/dex-target';
 import { ownOtNotes } from '../src/domain/own-ot';
 import { groupOf } from '../src/domain/origin-equivalence';
@@ -229,5 +230,34 @@ describe('Origem de estreia e organização visual', () => {
     }
     expect(candidateFits(layout.entries.get('clodsire')!, 'game:gold-vc',null)).toBe(false);
     expect(candidateFits(layout.entries.get('caterpie')!, 'game:red-vc',null)).toBe(true);
+  });
+});
+
+describe('Famílias · planejamento nacional',()=>{
+  const all=read('index.json').rows.map(([id,identifier,name,generationId,evolvesFromId]:[number,string,string,number,number])=>({id,identifier,name,generationId,evolvesFromId}));
+  const indexFor=(done='',custom='')=>buildFamilies(all,[...layout.entries.values()],k=>k===done,k=>k===custom?'group:hisui':undefined);
+  const ix=indexFor();
+  it('cobre todas as caixas sem duplicar aliases e mantém as nove gerações',()=>{
+    expect(ix.byKey.size).toBe(layout.entries.size);
+    const members=ix.families.flatMap(f=>f.plans.flatMap(p=>p.members));
+    expect(members).toHaveLength(layout.entries.size);
+    expect(new Set(members.map(m=>m.generation)).size).toBe(9);
+    expect(ix.byKey.get('bellossom')).toBe(ix.byKey.get('oddish'));
+  });
+  it('separa machos, fêmeas e destinos livres e desconta apenas o objetivo obtido',()=>{
+    expect(breakdown(ix.counters.get('scyther')!)).toBe('2 ♂ · 2 ♀ · 1 qualquer');
+    expect(breakdown(indexFor('scizor/female').counters.get('scyther')!)).toBe('2 ♂ · 1 ♀ · 1 qualquer');
+    expect(indexFor('','kleavor').counters.get('scyther')?.count).toBe(4);
+    expect(breakdown(ix.counters.get('combee')!)).toBe('1 ♂ · 2 ♀');
+    expect(breakdown(ix.counters.get('ralts')!)).toBe('1 ♂ · 3 qualquer');
+    expect(breakdown(ix.counters.get('snorunt')!)).toBe('1 ♀ · 2 qualquer');
+  });
+  it('atravessa vários estágios e separa origens incompatíveis e formas',()=>{
+    expect(ix.counters.get('applin')?.count).toBe(5);
+    expect(ix.counters.get('porygon')?.count).toBe(3);
+    expect(ix.counters.get('wooper/paldea')?.count).toBe(2);
+    expect(ix.counters.get('wooper')?.count).toBe(4);
+    expect(ix.counters.get('basculin/white-striped')?.count).toBe(3);
+    expect(ix.counters.get('teddiursa')?.members.map(m=>m.entry.key)).not.toContain('ursaluna/bloodmoon');
   });
 });

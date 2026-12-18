@@ -1,3 +1,4 @@
+import { FamilySummary } from './family-context';
 import { GigantamaxToggle } from './GigantamaxToggle';
 import { dexTarget, candidateFits, ancestorId, introductionGroup } from '../../domain/dex-target';
 import { ownOtNotes } from '../../domain/own-ot';
@@ -184,6 +185,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
   return (
     <div className={style({ padding: 16, paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 16 })}>
       {header}
+      <FamilySummary id={entry.key} onSelect={onSelect}/>
       {methods.length > 0 && <section className={col} aria-label="Como obter">
         <h3 className={h3}>{entry.key === 'greninja/battle-bond' ? 'Battle Bond · OT fixo' : 'Como obter · prioridade ao seu OT'}</h3>
         {methods.map(({group,method},i) => <div key={i} style={{borderInlineStart:'3px solid currentColor',paddingInlineStart:10}}>
