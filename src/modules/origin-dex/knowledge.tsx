@@ -41,6 +41,7 @@ function MarkGlyph({ mark, label, kind, divergent }: { mark: MarkId; label: stri
 
 /** Seleção múltipla (edição em massa), separada do foco de teclado e da entrada aberta no painel. */
 export interface SelectionApi {
+  quick: boolean;
   keys: ReadonlySet<string>;
   /** Clique com modificadores (Ctrl/Cmd alterna; Shift intervalo). */
   pick: (key: string, mods: { ctrl: boolean; shift: boolean }) => void;
@@ -51,6 +52,6 @@ export interface SelectionApi {
   add: (keys: readonly string[]) => void;
   clear: () => void;
 }
-const NOOP_SEL: SelectionApi = { keys: new Set(), pick: () => undefined, toggle: () => undefined, extend: () => undefined, replace: () => undefined, add: () => undefined, clear: () => undefined };
+const NOOP_SEL: SelectionApi = { quick: false, keys: new Set(), pick: () => undefined, toggle: () => undefined, extend: () => undefined, replace: () => undefined, add: () => undefined, clear: () => undefined };
 export const SelectionContext = createContext<SelectionApi>(NOOP_SEL);
 export const useSelection = () => useContext(SelectionContext);

@@ -87,21 +87,24 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   return (
     <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key); } }} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
+        data-dex-card=""
+        aria-pressed={sel.quick ? multi : undefined}
         data-slot={slot}
         aria-label={label}
         excludeFromTabOrder={!active}
-        onPress={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
+        onPress={(e) => { if (sel.quick && !e.shiftKey) sel.toggle(entry.key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
         className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isMulti: multi, isDone: done, isMissing: missing, isDim: dim })}
       >
         <span className={sprite({ isMissing: missing })}><Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} formKey={entry.formKey} /></span>
         <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>
         <span className={status({ isDone: done && !differs, isWarn: differs })} aria-hidden="true">
-          {multi && !compact ? <span>Selecionado</span> : null}{state === 'registration_confirmed' ? <CheckmarkCircle /> : done && !differs ? <Checkmark /> : differs ? <AlertTriangle /> : null}
+          {multi && !compact && !sel.quick ? <span>Selecionado</span> : null}{state === 'registration_confirmed' ? <CheckmarkCircle /> : done && !differs ? <Checkmark /> : differs ? <AlertTriangle /> : null}
           {compact ? null : differs ? 'Origem difere' : SHORT[state]}
         </span>
+        {sel.quick && multi && <span aria-hidden="true" className={check}><CheckmarkCircle /></span>}
       </AriaButton>
       <div className={markPos}>{done && o.obtainedMark ? <MarkChip mark={o.obtainedMark} kind="obtained" divergent={differs || markDiverges} /> : <MarkChip mark={o.desiredMark} kind="desired" />}</div>
-      <div className={check}>
+      {!sel.quick && <div className={check}>
         <Checkbox
           aria-label={`Marcar ${entry.label} como obtido`}
           isSelected={done}
@@ -109,7 +112,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
           excludeFromTabOrder={!active}
           size="S"
         />
-      </div>
+      </div>}
     </div>
   );
 });

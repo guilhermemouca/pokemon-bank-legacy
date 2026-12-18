@@ -34,6 +34,17 @@ import { BoxesView } from './BoxesView';
 import { GridView } from './GridView';
 import { ListTable } from './ListTable';
 
+// O evento nativo selectstart também cobre a seleção por arraste no navegador.
+function guardSelection(section: HTMLElement | null) {
+  if (!section) return;
+  const guard = (e: Event) => {
+    if (e.target instanceof Element && e.target.closest('[role="gridcell"], [data-dex-card]') &&
+        !e.target.closest('input, textarea, [contenteditable="true"]')) e.preventDefault();
+  };
+  section.addEventListener('selectstart', guard);
+  return () => section.removeEventListener('selectstart', guard);
+}
+
 const SECTION_FIXED = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' });
 const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' });
 const BoxEditor = lazy(() => import('./BoxEditor'));
@@ -60,6 +71,7 @@ export default function OriginLivingDex() {
   const narrow = useMediaQuery('(max-width: 767px)');
   const version = useProgressVersion();
   const [query, setQuery] = useState('');
+  const [quick, setQuick] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [focusRequest, setFocusRequest] = useState<{ key: string; n: number } | null>(null);
   const deferred = useDeferredValue(query);
@@ -107,14 +119,14 @@ export default function OriginLivingDex() {
   const [selState, setSelState] = useState<SelState>(EMPTY_SELECTION);
   const order = useMemo(() => (layout ? selectionOrder(layout) : []), [layout]);
   const selApi = useMemo<SelectionApi>(() => ({
-    keys: selState.keys,
+    quick, keys: selState.keys,
     pick: (k, m) => setSelState((s) => applyPick(s, order, k, m)),
     toggle: (k) => setSelState((s) => toggleKey(s, k)),
     extend: (from, to) => setSelState((s) => extendTo(s, order, from, to)),
     replace: (ks) => setSelState(replaceKeys(ks)),
     add: (ks) => setSelState((s) => addKeys(s, ks)),
     clear: () => setSelState(EMPTY_SELECTION),
-  }), [selState, order]);
+  }), [selState, order, quick]);
   const onShortcut = (ev: KeyboardEvent) => {
     if (isEditable(ev.target)) return; // nunca em campos editáveis, comboboxes ou diálogos
     const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
@@ -125,7 +137,7 @@ export default function OriginLivingDex() {
       const boxes = view === 'boxes' ? layout.boxes.slice(prefs.box, prefs.box + prefs.boxCount).flatMap((b) => boxKeys(layout, b.index)) : flat.map((e) => e.key);
       setSelState(replaceKeys(boxes));
     }
-    else if (ev.key === 'Escape') { if (selState.keys.size > 0) setSelState(EMPTY_SELECTION); else if (selected) setSelected(null); }
+    else if (ev.key === 'Escape') { if (selState.keys.size > 0) setSelState(EMPTY_SELECTION); else if (quick) setQuick(false); else if (selected) setSelected(null); }
   };
   // Atalhos globais só enquanto o módulo está montado (listener removido no desmonte); ignorados em campos editáveis.
   const shortcutRef = useRef(onShortcut);
@@ -135,7 +147,7 @@ export default function OriginLivingDex() {
     document.addEventListener('keydown', h);
     return () => document.removeEventListener('keydown', h);
   }, []);
-  const select = useCallback((k: string | null) => setSelected(k), []);
+  const select = useCallback((k: string | null) => { if (!quick) setSelected(k); }, [quick]);
   const locate = useCallback((key: string) => { setPref('view', 'boxes'); setSelected(key); setFocusRequest((r) => ({ key, n: (r?.n ?? 0) + 1 })); }, [setPref]);
 
   // Ligação vinda de outros módulos (ex.: HOME Challenges): `#/origin-living-dex?open=<chave>` abre a entrada uma única vez.
@@ -160,7 +172,7 @@ export default function OriginLivingDex() {
   }
   if (!data || !layout) return <Loading />;
 
-  const entry = selected ? layout.entries.get(selected) ?? null : null;
+  const entry = !quick && selected ? layout.entries.get(selected) ?? null : null;
   const species = entry ? speciesById.get(entry.speciesId) ?? null : null;
   const hasPanel = !!(entry && species);
   const generations = data.core.generations;
@@ -203,6 +215,11 @@ export default function OriginLivingDex() {
           <SegmentedControlItem id="grid">Grid</SegmentedControlItem>
           <SegmentedControlItem id="list">List</SegmentedControlItem>
         </SegmentedControl>
+        {!(editing && view === 'boxes') && (
+          <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>
+            Seleção rápida
+          </Switch>
+        )}
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
           {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : `${flat.length} de ${ordered.length} entradas`}
         </span>
@@ -217,6 +234,7 @@ export default function OriginLivingDex() {
                 const from = bl.setting.active === 'custom' ? 'classic' : bl.setting.active;
                 bl.setSetting({ ...bl.setting, active: 'custom', custom: { ...presetData(from, baseLayout), basedOn: from } });
               }
+              setQuick(false);
               setEditing(true);
             }}>Editar caixas</ActionButton>
           </>
@@ -234,7 +252,19 @@ export default function OriginLivingDex() {
       {view === 'boxes' && filtering && <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12, paddingBottom: 4 })}>Filtros apenas esmaecem entradas nas caixas; as posições nunca mudam.</p>}
 
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
-        <section aria-label="Entradas" data-dex-entries="" className={view === 'list' ? SECTION_FIXED : SECTION_SCROLL}>
+        <section aria-label="Entradas" data-dex-entries=""
+          ref={guardSelection}
+          onMouseDownCapture={(ev) => {
+            if (ev.button !== 0 || !(ev.target instanceof Element)) return;
+            const card = ev.target.closest<HTMLElement>('[data-dex-card]');
+            if (!card) return;
+            // Shift+clique pode estender uma seleção anterior, mesmo com user-select:none.
+            ev.preventDefault();
+            const range = card.ownerDocument.getSelection();
+            if (range && !range.isCollapsed) range.removeAllRanges();
+            card.focus({ preventScroll: true });
+          }}
+          className={view === 'list' ? SECTION_FIXED : SECTION_SCROLL}>
           {view === 'boxes' ? (
             editing && baseLayout && bl.setting.custom ? (
               <Suspense fallback={<Loading />}><BoxEditor base={baseLayout} data={bl.setting.custom} sprites={data.sprites} spriteIds={spriteIds} onChange={(d) => bl.setSetting({ ...bl.setting, active: 'custom', custom: d })} onClose={() => setEditing(false)} /></Suspense>

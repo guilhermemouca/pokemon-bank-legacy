@@ -44,18 +44,18 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
       density="compact"
       overflowMode="truncate"
       selectionMode="multiple"
-      selectionStyle="highlight"
+      selectionStyle={sel.quick ? "checkbox" : "highlight"}
       selectedKeys={sel.keys.size > 0 ? new Set(sel.keys) : selectedKey ? new Set([selectedKey]) : new Set()}
       onSelectionChange={(k) => {
         // 0–1 linha = abrir no painel (como nas outras visões); 2+ = seleção múltipla da edição em massa (chaves estáveis, independentes do filtro).
         const keys = k === 'all' ? entries.map((e) => e.key) : ([...k] as string[]);
         // Sem painel lateral (tela estreita) o painel é um diálogo modal: abri-lo ao selecionar impediria estender a seleção; então só a ação da linha
         // (Enter, duplo clique/toque) o abre e qualquer seleção alimenta a edição em massa.
-        if (!inlinePanel || keys.length >= 2) { if (keys.length) sel.replace(keys); else sel.clear(); return; }
+        if (sel.quick || !inlinePanel || keys.length >= 2) { if (keys.length) sel.replace(keys); else sel.clear(); return; }
         sel.clear();
         onSelect(keys[0] ?? null);
       }}
-      onAction={(k) => onSelect(String(k))}
+      onAction={sel.quick ? undefined : (k) => onSelect(String(k))}
       styles={style({ width: 'full', height: 'full' })}
     >
       <TableHeader>

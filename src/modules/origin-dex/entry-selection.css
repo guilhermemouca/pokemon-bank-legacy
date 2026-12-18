@@ -11,3 +11,13 @@
 [data-dex-entries] img {
   -webkit-user-drag: none;
 }
+
+/* Ícones, textos e sprites fazem parte de um só alvo de clique. */
+[data-dex-card] {
+  -webkit-touch-callout: none;
+}
+[data-dex-card] * {
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
