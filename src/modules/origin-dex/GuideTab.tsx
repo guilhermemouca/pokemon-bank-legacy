@@ -1,3 +1,5 @@
+import { CaptureLocations } from './CaptureLocations';
+import { canRank, type Spot } from '../../domain/rank-spots';
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Badge } from '@react-spectrum/s2/Badge';
@@ -69,30 +71,41 @@ interface Props {
   prefs: MethodPrefs; label: (o: string) => string; selectedIndex: number; onSelect: (i: number) => void; desiredLabel: string;
 }
 
-/** Chance máxima comparável de cada início, só quando a ordenação por chance (ou o escopo de variedade) precisa dos encontros. */
+/** Uma leitura por geração, compartilhada pelo ranking e pelos detalhes por jogo. */
 function useEncounterInfo(entries: GuideEntry[], species: SpeciesEntry, pokemonId: number, core: Bootstrap['core'], enabled: boolean, onlyPokemon: boolean) {
-  const [info, setInfo] = useState<{ chance: Map<string, number | null>; present: Set<string> } | null>(null);
+  const [info, setInfo] = useState<{ chance: Map<string, number | null>; present: Set<string>; spots: Spot[]; source: GuideEntry[]; failed: boolean } | null>(null);
   useEffect(() => {
     if (!enabled) { setInfo(null); return; }
     let alive = true;
     void (async () => {
+      const spots: Spot[] = [];
+      const loaded = new Map<number,Awaited<ReturnType<typeof loadEncounters>>>();
+      let failed = false;
       const loc = await loadLocations();
       const chance = new Map<string, number | null>(), present = new Set<string>();
       for (const e of entries) {
+        if (!alive) return;
+        if (e.acquisition !== 'encounter' && !canRank(e)) continue;
         const ident = originVersionIdentifier(e.start);
         const v = ident ? core.versions.find((x) => x.identifier === ident) : undefined;
         const gen = v ? core.versionGroups.find((g) => g.id === v.versionGroupId)?.generationId : undefined;
         const sid = e.acquisition === 'evolution' && e.viaSpecies ? undefined : species.id;
         if (!v || !gen || sid === undefined) { chance.set(e.id, null); continue; }
-        const lines = encounterLines(await loadEncounters(sid, gen), v.id, core, loc).filter((l) => !onlyPokemon || l.pokemonId === pokemonId);
+        let rows = loaded.get(gen);
+        if (!rows) {
+          try { rows = await loadEncounters(sid, gen); loaded.set(gen,rows); }
+          catch { failed = true; continue; }
+        }
+        const lines = encounterLines(rows, v.id, core, loc).filter(l => l.pokemonId === pokemonId);
+        if (canRank(e)) for (const line of lines) if (isWildLine(line.method)) spots.push({entry:e,line});
         if (lines.length) present.add(e.id);
         chance.set(e.id, bestChance(lines.map((l) => ({ wild: isWildLine(l.method), chance: l.chance }))));
       }
-      if (alive) setInfo({ chance, present });
-    })().catch(() => alive && setInfo({ chance: new Map(), present: new Set() }));
+      if (alive) setInfo({ chance, present, spots, source:entries, failed });
+    })().catch(() => alive && setInfo({ chance: new Map(), present: new Set(), spots:[], source:entries, failed:true }));
     return () => { alive = false; };
   }, [entries, species.id, pokemonId, core, enabled, onlyPokemon]);
-  return info;
+  return info?.source === entries ? info : null;
 }
 
 export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap, prefs, label, selectedIndex, onSelect, desiredLabel }: Props) {
@@ -103,7 +116,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
   const [text, setText] = useState('');
   const [open, setOpen] = useState<Set<string>>(new Set());
   const variety = scope === 'variety';
-  const info = useEncounterInfo(entries, species, pokemonId, core, sort === 'chance' || variety, variety);
+  const info = useEncounterInfo(entries, species, pokemonId, core, scope !== 'gap', variety);
 
   const base = useMemo(() => (variety ? entries.filter((e) => e.acquisition === 'encounter' && info?.present.has(e.id)) : entries), [entries, variety, info]);
   const filtered = useMemo(() => base.filter((e) => (game === 'all' || e.start === game) && (cat === 'all' || e.category === cat)), [base, game, cat]);
@@ -132,6 +145,10 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12 })}>
       {scope === 'female' && <InlineAlert variant="notice"><Heading>Sexo: dados da espécie</Heading><Content>Encontros da espécie-base valem para exemplares fêmeas, mas a proporção de sexo não foi verificada: percentuais não são exibidos.</Content></InlineAlert>}
       {variety && <p className={muted}>Somente encontros desta variedade (PokéAPI). Rotas de transferência são as da espécie e não foram verificadas para a forma.</p>}
+      {!info && <p className={muted} role="status">Comparando locais de captura…</p>}
+      {info?.failed && <p role="alert" className={muted}>Não foi possível carregar todos os encontros. Confira a conexão e reabra o painel.</p>}
+      {!!info?.spots.length && <CaptureLocations key={species.identifier+desiredLabel} spots={info.spots} label={label} target={desiredLabel} hideChance={scope==='female'} showRoute={e=>onSelect(idx(e))}/>}
+      <h4 className={style({font:'title-sm',margin:0})}>Métodos e rotas por jogo</h4>
       <div className={row}>
         <Picker aria-label="Ordenar o guia" selectedKey={sort} onSelectionChange={(k) => setSort(k as GuideSort)} styles={style({ width: 200 })} items={SORT_ITEMS}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
         <Picker aria-label="Filtrar por jogo" selectedKey={game} onSelectionChange={(k) => setGame(String(k))} styles={style({ width: 160 })} items={gameItems}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
@@ -168,7 +185,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
                     <dl className={style({ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 12, rowGap: 4, font: 'body-sm' })}>
                       <dt className={style({ fontWeight: 'bold' })}>Origem resultante</dt>
                       <dd className={style({ margin: 0, display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' })}>
-                        {e.receivers.map((r) => label(r)).join(' / ')} <MarkChip mark={e.mark} kind="obtained" /> {e.mark !== 'none' && <span className={muted}>{mk.name}</span>}
+                        {e.receivers.map((r) => label(r)).join(' / ')} <MarkChip origin={e.origin} mark={e.mark} kind="obtained" /> {e.mark !== 'none' && <span className={muted}>{mk.name}</span>}
                       </dd>
                       <dt className={style({ fontWeight: 'bold' })}>Rota</dt>
                       <dd className={style({ margin: 0 })}>{[label(e.start), ...defs.map((d) => d.name), 'Pokémon Bank', 'Pokémon HOME'].join(' → ')}{e.hops.length === 0 ? ' (sem regra de transferência conhecida: lacuna)' : ''}</dd>
