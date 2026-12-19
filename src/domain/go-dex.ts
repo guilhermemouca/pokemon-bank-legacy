@@ -167,13 +167,34 @@ export function buildEntries(appSpecies: readonly { id: number; name: string }[]
   return [...m.values()].sort((a, b) => a.dex - b.dex);
 }
 
-export interface ReleaseInfo { status: GoRelease; overridden: boolean; reason: string }
+/**
+ * Espécies que o Pokémon GO não deixa transferir ao HOME (Serebii, 2026-12-19; docs/DATA_SOURCES.md). Só bloqueios da espécie inteira:
+ * Zygarde entra porque todas as formas do GO (10%, 50%, Complete) são bloqueadas. Bloqueios de forma ou do exemplar ficam em `GO_HOME_NOTES`.
+ */
+export const GO_HOME_BLOCKED: Readonly<Record<number, string>> = {
+  327: 'Spinda não pode ser transferido do GO para o HOME',
+  718: 'Nenhuma forma de Zygarde (10%, 50%, Complete) pode ser transferida do GO para o HOME',
+  890: 'Eternatus não pode ser transferido do GO para o HOME',
+};
+export const isHomeBlocked = (dex: number) => dex in GO_HOME_BLOCKED;
+/** Observações (não bloqueiam a espécie): formas ou exemplares que não transferem e formas que mudam ao transferir. */
+export const GO_HOME_NOTES: readonly string[] = [
+  'Formas bloqueadas (a espécie normal transfere): Mewtwo Armored; Dialga e Palkia Origin Forme; Kyurem Black e White; Necrozma Dusk Mane e Dawn Wings; Zacian Crowned Sword; Zamazenta Crowned Shield.',
+  'Exemplares bloqueados: Mega Evoluídos, Shadow, capazes de Gigantamax, capturados em Safari Ball do GO e com Hyper Training.',
+  'Mudam de forma ao transferir: Castform (Sunny/Rainy/Snowy → Normal), Cherrim Sunshine → Overcast, Giratina Origin → Altered, Darmanitan Zen → Standard (inclui Galar), Keldeo Resolute → Ordinary, Meloetta Pirouette → Aria, Genesect (Drives → Normal).',
+];
+
+export interface ReleaseInfo { status: GoRelease; overridden: boolean; reason: string; /** transferência GO → HOME bloqueada para a espécie inteira */ blocked?: boolean }
 /**
  * Lançado = pvpoke indica lançada; ou (ícone no Game Master E presente no pogoapi) → released; só um dos dois → likely (hipótese, mostrado como lançado);
  * Mítico só com ícone (fora do pogoapi) → unreleased; visto em reide/ovo/evento → released; nenhum → unreleased. Sem a segunda fonte, o ícone sozinho vale released.
  * A correção do usuário sempre prevalece.
  */
 export function releaseOf(dex: number, cache: GoCache, state: GoState): ReleaseInfo {
+  const r = releaseBase(dex, cache, state);
+  return isHomeBlocked(dex) ? { ...r, blocked: true } : r;
+}
+function releaseBase(dex: number, cache: GoCache, state: GoState): ReleaseInfo {
   const o = state.overrides[String(dex)];
   if (o) return { status: o, overridden: true, reason: 'Corrigido por você' };
   if (state.seen[String(dex)] || cache.active.includes(dex)) return { status: 'released', overridden: false, reason: 'Já apareceu no jogo (reide, ovo ou evento)' };
@@ -188,7 +209,8 @@ export function releaseOf(dex: number, cache: GoCache, state: GoState): ReleaseI
   if (api?.a || second) return { status: 'likely', overridden: false, reason: api?.a ? 'Só o Game Master indica lançamento (pogoapi.net pode estar defasado)' : 'Só o pogoapi.net indica lançamento' };
   return { status: 'unreleased', overridden: false, reason: 'Nenhuma fonte indica lançamento' };
 }
-export const isAvailable = (r: ReleaseInfo) => r.status !== 'unreleased';
+/** Disponível para enviar ao HOME: lançado (ou provável) e não bloqueado pelo GO. */
+export const isAvailable = (r: ReleaseInfo) => r.status !== 'unreleased' && !r.blocked;
 
 /** Ciclo do editor de lançamento: automático → lançado → não lançado → automático. */
 export function nextOverride(cur: GoOverride | undefined): GoOverride | undefined {
@@ -225,7 +247,7 @@ export function planGoBulk(state: GoState, cache: GoCache, op: GoBulkOp, dexes: 
     if (op.kind === "sent") {
       if (op.on) {
         if (sent.has(d)) continue;
-        if (releaseOf(d, cache, state).status === "unreleased") { skipped++; continue; }
+        if (!isAvailable(releaseOf(d, cache, state))) { skipped++; continue; }
         sent.add(d); changed++;
       } else if (sent.delete(d)) changed++;
     } else {

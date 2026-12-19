@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_CACHE, EMPTY_STATE, distillPvpoke, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
+  EMPTY_CACHE, EMPTY_STATE, GO_HOME_BLOCKED, distillPvpoke, isAvailable, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
   type GoCache,
 } from '../src/domain/go-dex';
 
@@ -35,6 +35,18 @@ describe('go-dex: destilação', () => {
     expect(releaseOf(774, c, EMPTY_STATE)).toMatchObject({ status: 'released', reason: 'Lançada segundo o pvpoke' });
     expect(releaseOf(900, c, EMPTY_STATE).status).toBe('unreleased');
     expect(releaseOf(774, { ...c, released3: null }, EMPTY_STATE).status).toBe('unreleased');
+  });
+  it('espécies bloqueadas na transferência GO→HOME não ficam disponíveis nem podem ser marcadas', () => {
+    expect(Object.keys(GO_HOME_BLOCKED).map(Number)).toEqual([327, 718, 890]);
+    const c = cacheWith({ released2: Array.from({ length: 100 }, (_, i) => i + 1) });
+    const open = { ...c, species: [...c.species, { d: 327, n: 'Spinda', a: true }], released2: [...(c.released2 ?? []), 327] };
+    const r = releaseOf(327, open, EMPTY_STATE);
+    expect(r).toMatchObject({ status: 'released', blocked: true });
+    expect(isAvailable(r)).toBe(false);
+    expect(isAvailable(releaseOf(1, open, EMPTY_STATE))).toBe(true);
+    expect(planGoBulk(EMPTY_STATE, open, { kind: 'sent', on: true }, [327, 1])).toMatchObject({ changed: 1, skipped: 1 });
+    const sent = { ...EMPTY_STATE, sent: [327] };
+    expect(planGoBulk(sent, open, { kind: 'sent', on: false }, [327]).changed).toBe(1);
   });
   it('rejeita respostas inválidas ou pequenas', () => {
     expect(() => distillPokedex({})).toThrow();

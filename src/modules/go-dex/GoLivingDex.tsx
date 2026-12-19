@@ -24,7 +24,7 @@ import { SelectionContext, useSelection, type SelectionApi } from '../origin-dex
 import { EMPTY_SELECTION, addKeys, applyPick, extendTo, rangeKeys, replaceKeys, toggleKey, type SelState } from '../../domain/selection';
 import type { Sprites } from '../../data/catalog';
 import {
-  GO_BOX_SIZE, buildEntries, chunkBoxes, goProgress, nextSlot, planGoBulk, releaseOf, type GoBulkOp, type GoEntry, type ReleaseInfo, type SeenMap,
+  GO_BOX_SIZE, GO_HOME_BLOCKED, GO_HOME_NOTES, buildEntries, chunkBoxes, goProgress, isAvailable, nextSlot, planGoBulk, releaseOf, type GoBulkOp, type GoEntry, type ReleaseInfo, type SeenMap,
 } from '../../domain/go-dex';
 import { useGoData } from './useGoData';
 
@@ -67,9 +67,10 @@ const GoCell = memo(function GoCell({ entry, idx, info, sent, live, seen, select
   const sel = useSelection();
   const key = String(entry.dex);
   const multi = sel.keys.has(key);
-  const unavailable = info.status === 'unreleased';
-  const label = `${entry.name}, número ${entry.dex}. ${sent ? 'No HOME. ' : 'Falta. '}${unavailable ? 'Não lançado no GO. ' : info.status === 'likely' ? 'Provavelmente lançado. ' : ''}${info.overridden ? 'Lançamento corrigido por você. ' : ''}${seen ? `Visto por último em ${shortDate(seen.last)}.` : ''}`;
-  const text = sent ? '✓ HOME' : unavailable ? 'não lançado' : live ? 'em jogo' : seen ? shortDate(seen.last) : info.status === 'likely' ? 'provável' : 'Falta';
+  const blocked = !!info.blocked;
+  const unavailable = info.status === 'unreleased' || blocked;
+  const label = `${entry.name}, número ${entry.dex}. ${sent ? 'No HOME. ' : 'Falta. '}${blocked ? 'Bloqueado: o GO não transfere esta espécie ao HOME. ' : unavailable ? 'Não lançado no GO. ' : info.status === 'likely' ? 'Provavelmente lançado. ' : ''}${info.overridden ? 'Lançamento corrigido por você. ' : ''}${seen ? `Visto por último em ${shortDate(seen.last)}.` : ''}`;
+  const text = sent ? '✓ HOME' : blocked ? 'bloqueado' : unavailable ? 'não lançado' : live ? 'em jogo' : seen ? shortDate(seen.last) : info.status === 'likely' ? 'provável' : 'Falta';
   return (
     <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(key); } }} title={seen ? `Visto por último (${SRC[seen.src]}) em ${shortDate(seen.last)}` : undefined} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
@@ -96,7 +97,7 @@ const GoCell = memo(function GoCell({ entry, idx, info, sent, live, seen, select
 
 type Layout = 'boxes' | 'grid' | 'list';
 const STEP = 120;
-const RELEASE_TEXT = (r: ReleaseInfo) => `${r.status === 'unreleased' ? 'Não lançado' : r.status === 'likely' ? 'Provável' : 'Lançado'}${r.overridden ? ' (corrigido)' : ''}`;
+const RELEASE_TEXT = (r: ReleaseInfo) => r.blocked ? 'Bloqueado no GO→HOME' : `${r.status === 'unreleased' ? 'Não lançado' : r.status === 'likely' ? 'Provável' : 'Lançado'}${r.overridden ? ' (corrigido)' : ''}`;
 
 /** Grade contínua com renderização progressiva (como a GridView da Origin Living Dex): não monta centenas de células de uma vez. */
 function GoGrid({ items, resetKey, children, empty }: { items: readonly GoEntry[]; resetKey: string; children: (e: GoEntry, i: number) => ReactNode; empty: string }) {
@@ -197,7 +198,7 @@ export default function GoLivingDex() {
   const matches = useCallback((e: GoEntry) => {
     if (q && !e.name.toLowerCase().includes(q) && String(e.dex) !== q.replace(/^#/, '').replace(/^0+/, '')) return false;
     const r = info.get(e.dex)!;
-    if (view === 'missing') return r.status !== 'unreleased' && !sent.has(e.dex);
+    if (view === 'missing') return isAvailable(r) && !sent.has(e.dex);
     if (view === 'sent') return sent.has(e.dex);
     if (view === 'unreleased') return r.status === 'unreleased';
     return true;
@@ -371,7 +372,7 @@ export default function GoLivingDex() {
           {shown.map((b, bi) => {
             const bIndex = current + bi;
             const done = b.filter((e) => sent.has(e.dex)).length;
-            const avail = b.filter((e) => info.get(e.dex)!.status !== 'unreleased').length;
+            const avail = b.filter((e) => isAvailable(info.get(e.dex)!)).length;
             return (
               <section key={bIndex} aria-labelledby={`go-h-${bIndex}`} className={style({ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 })}>
                 <div className={boxHeader}>
@@ -388,9 +389,17 @@ export default function GoLivingDex() {
           })}
         </section>}
         <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 16, margin: 0, padding: 0, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-          <li>Cinza: ainda não lançado no GO</li><li>✓ No HOME: já enviado</li><li>Contorno laranja: lançamento corrigido por você</li><li>Ctrl/Cmd+clique alterna · Shift+clique seleciona intervalo · Ctrl/Cmd+A seleciona tudo o que está visível · Ctrl/Cmd+Z desfaz</li>
+          <li>Cinza: ainda não lançado no GO ou bloqueado na transferência para o HOME</li><li>✓ No HOME: já enviado</li><li>Contorno laranja: lançamento corrigido por você</li><li>Ctrl/Cmd+clique alterna · Shift+clique seleciona intervalo · Ctrl/Cmd+A seleciona tudo o que está visível · Ctrl/Cmd+Z desfaz</li>
         </ul>
 
+        <Disclosure>
+          <DisclosureTitle>Bloqueios na transferência do GO para o HOME ({Object.keys(GO_HOME_BLOCKED).length} espécies)</DisclosureTitle>
+          <DisclosurePanel>
+            <p className={style({ margin: 0, font: 'body-sm' })}><strong>Espécie inteira bloqueada</strong> (não pode ser marcada como enviada nem entra na contagem de disponíveis): {Object.keys(GO_HOME_BLOCKED).map((d) => `${names.get(Number(d)) ?? '#' + d} (#${pad(Number(d))})`).join(', ')}.</p>
+            <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{GO_HOME_NOTES.map((n) => <li key={n}>{n}</li>)}</ul>
+            <p className={style({ margin: 0, font: 'detail-sm', color: 'neutral-subdued' })}>Fonte: Serebii (consultada em 19/12/2026); a transferência é só de ida. Espécies novas do GO podem não estar cobertas.</p>
+          </DisclosurePanel>
+        </Disclosure>
         <Disclosure>
           <DisclosureTitle>Em jogo agora e em breve ({nowList.length} agora · {upcoming.length} em breve)</DisclosureTitle>
           <DisclosurePanel>
