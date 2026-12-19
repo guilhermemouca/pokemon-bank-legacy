@@ -278,3 +278,6 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Espécie não lançada no GO é **disponível** se alguma pré-evolução (`evolvesFromId` do catálogo, qualquer profundidade) está lançada e não bloqueada: envia-se a forma inicial e evolui-se em outro jogo. `ReleaseInfo.viaEvolution` guarda a pré-evolução; `status` continua `unreleased` (o fato de lançamento não muda), mas `isAvailable` passa a ser verdadeiro. Rótulo «evolui fora do GO»; entra em «Faltam», nas contagens e na marcação (em massa também).
 - Correção manual «não lançado» prevalece; espécie bloqueada nunca é liberada. Com os dados de 2026-12-19 vale para Archaludon (← Duraludon), Farigiraf (← Girafarig) e Basculegion (← Basculin).
 - Limitação: o catálogo não distingue forma da pré-evolução. Basculegion evolui da forma Basculin-White-Striped; se ela não existir no GO, a exceção não vale e o ajuste manual é necessário. Não verificado nesta sessão.
+
+## Aviso "Nova versão: atualizar"
+- O Service Worker é registrado como `sw.js?v=<version do package.json>`; sem mudar a versão a URL não muda e o navegador não detecta atualização (o aviso não aparece, embora a navegação já traga o JS novo). **Toda publicação com mudança de código deve incrementar `version` em package.json** (0.14.1: mobile, Drive, GO).
