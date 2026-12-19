@@ -23,11 +23,13 @@ export interface GoCache {
   species: GoApiSpecies[];
   /** `null` = segunda fonte indisponível (não é o mesmo que lista vazia). */
   released2: number[] | null;
+  /** pvpoke (`released` por espécie; mantido ativamente). `null` = indisponível. */
+  released3: number[] | null;
   /** Espécies em reides, ovos ou eventos neste momento / nos próximos eventos. */
   active: number[];
   upcoming: Upcoming[];
 }
-export const EMPTY_CACHE: GoCache = { version: 1, catalogAt: null, sightingsAt: null, species: [], released2: null, active: [], upcoming: [] };
+export const EMPTY_CACHE: GoCache = { version: 1, catalogAt: null, sightingsAt: null, species: [], released2: null, released3: null, active: [], upcoming: [] };
 
 export type SeenMap = Record<string, { last: string; src: SeenSource }>;
 export interface GoState { version: 1; sent: number[]; overrides: Record<string, GoOverride>; seen: SeenMap }
@@ -55,7 +57,8 @@ export function normalizeCache(raw: unknown): GoCache {
   const upcoming = Array.isArray(raw.upcoming) ? raw.upcoming.filter((u): u is Upcoming => isObj(u) && Number.isInteger(u.dex) && typeof u.date === 'string' && typeof u.event === 'string') : [];
   return {
     version: 1, catalogAt: typeof raw.catalogAt === 'string' ? raw.catalogAt : null, sightingsAt: typeof raw.sightingsAt === 'string' ? raw.sightingsAt : null,
-    species, released2: raw.released2 === null ? null : Array.isArray(raw.released2) ? nums(raw.released2) : null, active: nums(raw.active), upcoming,
+    species, released2: raw.released2 === null ? null : Array.isArray(raw.released2) ? nums(raw.released2) : null,
+    released3: Array.isArray(raw.released3) ? nums(raw.released3) : null, active: nums(raw.active), upcoming,
   };
 }
 
@@ -85,6 +88,15 @@ export function distillReleased(raw: unknown): number[] {
   const ids = Object.values(raw).map((v) => (isObj(v) ? v.id : null)).filter((n): n is number => Number.isInteger(n));
   if (ids.length < 100) throw new Error('Resposta do pogoapi.net com poucas espécies; ignorada.');
   return [...new Set(ids)].sort((a, b) => a - b);
+}
+
+/** pvpoke `gamemaster/pokemon.json`: lista de formas com `dex` e `released`; a espécie conta se qualquer forma estiver lançada. */
+export function distillPvpoke(raw: unknown): number[] {
+  if (!Array.isArray(raw) || raw.length < 500) throw new Error('Resposta inesperada do pvpoke (lista pequena ou inválida).');
+  const ids = new Set<number>();
+  for (const e of raw) if (isObj(e) && Number.isInteger(e.dex) && e.released === true) ids.add(e.dex as number);
+  if (ids.size < 100) throw new Error('Resposta do pvpoke com poucas espécies lançadas; ignorada.');
+  return [...ids].sort((a, b) => a - b);
 }
 
 /** Número nacional a partir da URL de um ícone (`pm58.fHISUIAN.icon.png`, `pokemon_icon_252_00.png`). */
@@ -157,7 +169,7 @@ export function buildEntries(appSpecies: readonly { id: number; name: string }[]
 
 export interface ReleaseInfo { status: GoRelease; overridden: boolean; reason: string }
 /**
- * Lançado = (ícone no Game Master E presente no pogoapi) → released; só um dos dois → likely (hipótese, mostrado como lançado);
+ * Lançado = pvpoke indica lançada; ou (ícone no Game Master E presente no pogoapi) → released; só um dos dois → likely (hipótese, mostrado como lançado);
  * Mítico só com ícone (fora do pogoapi) → unreleased; visto em reide/ovo/evento → released; nenhum → unreleased. Sem a segunda fonte, o ícone sozinho vale released.
  * A correção do usuário sempre prevalece.
  */
@@ -165,6 +177,8 @@ export function releaseOf(dex: number, cache: GoCache, state: GoState): ReleaseI
   const o = state.overrides[String(dex)];
   if (o) return { status: o, overridden: true, reason: 'Corrigido por você' };
   if (state.seen[String(dex)] || cache.active.includes(dex)) return { status: 'released', overridden: false, reason: 'Já apareceu no jogo (reide, ovo ou evento)' };
+  // pvpoke marca explicitamente `released` e é atualizado com frequência: confirma sozinho (inclui espécies sem ícone no Game Master, como Minior).
+  if (cache.released3?.includes(dex)) return { status: 'released', overridden: false, reason: 'Lançada segundo o pvpoke' };
   const api = cache.species.find((s) => s.d === dex);
   const second = cache.released2 === null ? null : cache.released2.includes(dex);
   if (second === null) return api?.a ? { status: 'released', overridden: false, reason: 'Ícone no Game Master (segunda fonte indisponível)' } : { status: 'unreleased', overridden: false, reason: api ? 'Sem ícone no Game Master' : 'Fora do Game Master' };

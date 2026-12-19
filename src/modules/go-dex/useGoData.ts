@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/context';
 import {
-  EMPTY_CACHE, EMPTY_STATE, GO_STATE_KEY, distillReleased, isDue, mergeSeen, normalizeCache, normalizeState, sightingsFrom,
+  EMPTY_CACHE, EMPTY_STATE, GO_STATE_KEY, distillPvpoke, distillReleased, isDue, mergeSeen, normalizeCache, normalizeState, sightingsFrom,
   type GoCache, type GoState,
 } from '../../domain/go-dex';
 
 export const GO_SOURCES = {
   pokedex: 'https://pokemon-go-api.github.io/pokemon-go-api/api/pokedex.json',
   released: 'https://pogoapi.net/api/v1/released_pokemon.json',
+  pvpoke: 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster/pokemon.json',
   raids: 'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/raids.min.json',
   eggs: 'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/eggs.min.json',
   events: 'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json',
@@ -97,8 +98,9 @@ export function useGoData() {
     const ctl = new AbortController(); abort.current = ctl;
     const cur = readCache();
     const needCatalog = force || cur.species.length === 0 || !cur.species.some((x) => x.m) || isDue(cur.catalogAt); // cache sem marca de Mítico = formato antigo: baixa de novo
+    const needThird = needCatalog || cur.released3 === null; // pvpoke novo no cache ou indisponível: tenta só ele (arquivo pequeno)
     const needSight = force || isDue(cur.sightingsAt);
-    if (!needCatalog && !needSight) return;
+    if (!needCatalog && !needSight && !needThird) return;
     if (!navigator.onLine) { setProblems(['Sem conexão: usando os dados em cache.']); return; }
     setBusy(true);
     const errs: string[] = [];
@@ -106,6 +108,9 @@ export function useGoData() {
     const now = new Date().toISOString();
     const s = ctl.signal;
     const tasks: Promise<void>[] = [];
+    if (needThird) {
+      tasks.push(getJson(GO_SOURCES.pvpoke, s).then((j) => { next.released3 = distillPvpoke(j); }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`pvpoke: ${e.message}`); }));
+    }
     if (needCatalog) {
       tasks.push(fetchPokedex(s).then((sp) => { next.species = sp; next.catalogAt = now; }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`Game Master (pokemon-go-api): ${e.message}`); }));
       tasks.push(getJson(GO_SOURCES.released, s).then((j) => { next.released2 = distillReleased(j); }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`pogoapi.net: ${e.message}`); }));

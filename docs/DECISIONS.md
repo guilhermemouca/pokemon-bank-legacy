@@ -264,3 +264,8 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Dados reais (2026-12-19): o Game Master (pokemon-go-api) traz ícone de Arceus, Phione, Manaphy e Zeraora sem que o pogoapi.net os liste; nos demais Míticos as duas fontes concordam. O ícone sozinho passava como "provável" (disponível).
 - Decisão: Mítico (`pokemonClass` MYTHIC, guardado como `m` no cache) com ícone e fora do pogoapi.net → `unreleased`. Aparição em reide/ovo/evento ou correção manual continuam prevalecendo. Cache sem nenhuma marca `m` é baixado de novo.
 - Limitação aberta: as fontes também omitem espécies já lançadas (sem ícone e fora do pogoapi.net, p. ex. Magearna; Basculegion #902 nem consta no Game Master). Ficam como "não lançado" até aparecerem em evento ou serem corrigidas por espécie. Não há fonte estruturada gratuita adicional verificada.
+
+## GO Living Dex: pvpoke como fonte principal de lançamento
+- O pogoapi.net está defasado (omite Minior, Mimikyu, Toxel, Pyukumuku, Blipbug e ~20 outras já lançadas). O gamemaster do pvpoke (MIT, atualizado em 09/12/2026) traz `released` explícito e cobre as 1025 espécies; comparado com as demais fontes em 2026-12-19: +23 espécies lançadas e Arceus/Phione/Manaphy corretamente fora.
+- Decisão: pvpoke indica lançada → `released` (cache `released3`, baixado junto do catálogo ou sozinho se faltar). A regra anterior (ícone + pogoapi; Mítico só com ícone = não lançado) continua para o que o pvpoke marca como não lançado (Ditto, Shedinja, Spewpa, Cosmog, Cosmoem). Aparição e correção manual prevalecem. Sem a fonte, volta ao comportamento anterior.
+- Custo: +1,4 MB por dia (JSON bruto, sem dependência nova); só os números nacionais lançados ficam no cache.

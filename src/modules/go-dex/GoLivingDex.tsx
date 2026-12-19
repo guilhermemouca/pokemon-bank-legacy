@@ -405,7 +405,7 @@ export default function GoLivingDex() {
           <DisclosureTitle>Fontes e limitações</DisclosureTitle>
           <DisclosurePanel>
             <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
-              <li>Espécies e ícones: pokemon-go-api (Game Master). Segunda fonte: pogoapi.net (pode estar defasada: «provável» = só uma fonte indica lançamento). Reides, ovos e eventos: ScrapedDuck (LeekDuck).</li>
+              <li>Espécies e ícones: pokemon-go-api (Game Master). Lançamento: pvpoke (gamemaster, MIT) e pogoapi.net (defasada); «provável» = só uma fonte indica lançamento. Reides, ovos e eventos: ScrapedDuck (LeekDuck).</li>
               <li>Atualização diária a partir das 10h01 (horário local), feita quando você abre a página ou volta a ela depois desse horário; «Atualizar agora» força. Como há uma leitura por dia, uma aparição curta entre duas leituras pode não ser registrada.</li>
               <li>«Visto por último» só existe desde a primeira vez que este aplicativo observou o Pokémon; nenhuma fonte pública guarda o histórico. Fica salvo no seu progresso (entra nos backups).</li>
               <li>Lançado/não lançado é inferido; sua correção sempre prevalece. O cache das fontes fica só neste dispositivo.</li>

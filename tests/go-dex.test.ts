@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_CACHE, EMPTY_STATE, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
+  EMPTY_CACHE, EMPTY_STATE, distillPvpoke, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
   type GoCache,
 } from '../src/domain/go-dex';
 
@@ -24,6 +24,17 @@ describe('go-dex: destilação', () => {
     expect(releaseOf(50, c, EMPTY_STATE).status).toBe('released');
     expect(releaseOf(493, { ...c, active: [493] }, EMPTY_STATE).status).toBe('released');
     expect(releaseOf(493, c, { ...EMPTY_STATE, overrides: { '493': 'released' } }).status).toBe('released');
+  });
+  it('pvpoke: espécie lançada sem ícone nem pogoapi (Minior) conta; forma não lançada não anula outra lançada', () => {
+    const pv = [...Array.from({ length: 500 }, (_, i) => ({ dex: i + 1, released: true })), { dex: 900, released: false }, { dex: 774, released: true }, { dex: 774, released: false }];
+    const ids = distillPvpoke(pv);
+    expect(ids).toContain(774);
+    expect(ids).not.toContain(900);
+    expect(() => distillPvpoke([{ dex: 1, released: true }])).toThrow();
+    const c = cacheWith({ released2: [1], released3: ids });
+    expect(releaseOf(774, c, EMPTY_STATE)).toMatchObject({ status: 'released', reason: 'Lançada segundo o pvpoke' });
+    expect(releaseOf(900, c, EMPTY_STATE).status).toBe('unreleased');
+    expect(releaseOf(774, { ...c, released3: null }, EMPTY_STATE).status).toBe('unreleased');
   });
   it('rejeita respostas inválidas ou pequenas', () => {
     expect(() => distillPokedex({})).toThrow();
