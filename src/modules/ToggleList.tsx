@@ -6,7 +6,7 @@ import './toggle-list.css';
 type Entry = { id: string; name: string; keys: string[]; group?: string; extra?: string };
 type Props = {
   label: string; entries: Entry[]; store: RegistryStore; missing: boolean;
-  selected: Set<string>; select: (ids: Set<string>) => void; details: (id: string) => void;
+  selected: ReadonlySet<string>; select: (ids: Set<string>) => void; details: (id: string) => void;
 };
 export function ToggleList({label, entries, store, missing, selected, select, details}: Props) {
   const target = missing ? 'pending' : 'registered';
