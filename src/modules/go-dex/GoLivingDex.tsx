@@ -120,13 +120,17 @@ export default function GoLivingDex() {
 
   const selApi = useMemo<SelectionApi>(() => ({
     quick, keys: selState.keys,
-    pick: (k, m) => setSelState((s) => applyPick(s, order, k, m)),
+    // O item aberto por clique simples é o ponto de partida: Shift+clique faz intervalo a partir dele; Ctrl/Cmd+clique o inclui.
+    pick: (k, m) => setSelState((s) => {
+      const base = s.keys.size === 0 && selected && selected !== k ? (m.shift ? { keys: new Set<string>(), anchor: selected } : { keys: new Set([selected]), anchor: selected }) : s;
+      return applyPick(base, order, k, m);
+    }),
     toggle: (k) => setSelState((s) => toggleKey(s, k)),
     extend: (from, to) => setSelState((s) => extendTo(s, order, from, to)),
     replace: (ks) => setSelState(replaceKeys(ks)),
     add: (ks) => setSelState((s) => addKeys(s, ks)),
     clear: () => setSelState(EMPTY_SELECTION),
-  }), [selState, order, quick]);
+  }), [selState, order, quick, selected]);
 
   const total = boxes.length;
   const current = Math.min(box, Math.max(total - 1, 0));
@@ -251,31 +255,7 @@ export default function GoLivingDex() {
           <ActionButton isDisabled={!go.canRedo} onPress={() => { const l = go.redo(); if (l) ToastQueue.info(`Refeito: ${l}`); }}>Refazer</ActionButton>
         </div>
 
-        {nSel > 0 && (
-          <div role="toolbar" aria-label="Edição em massa" className={bulkRow}>
-            <strong role="status" aria-live="polite">{nSel} selecionado(s)</strong>
-            <ActionButton size="S" onPress={() => runBulk('Marcar no HOME', { kind: 'sent', on: true }, bulkKeys())}>Marcar no HOME</ActionButton>
-            <ActionButton size="S" onPress={() => runBulk('Desmarcar do HOME', { kind: 'sent', on: false }, bulkKeys())}>Desmarcar do HOME</ActionButton>
-            <ActionButton size="S" onPress={() => runBulk('Definir como lançado', { kind: 'release', value: 'released' }, bulkKeys())}>Lançado</ActionButton>
-            <ActionButton size="S" onPress={() => runBulk('Definir como não lançado', { kind: 'release', value: 'unreleased' }, bulkKeys())}>Não lançado</ActionButton>
-            <ActionButton size="S" onPress={() => runBulk('Lançamento automático', { kind: 'release', value: null }, bulkKeys())}>Lançamento automático</ActionButton>
-            <ActionButton size="S" onPress={() => setSelState(EMPTY_SELECTION)}>Limpar seleção</ActionButton>
-          </div>
-        )}
         {filtering && <p className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>Filtros apenas esmaecem as espécies; as posições nunca mudam.</p>}
-
-        {selEntry && (
-          <section aria-label={`Detalhes de ${selEntry.name}`} className={bulkRow}>
-            <strong>#{pad(selEntry.dex)} {selEntry.name}</strong>
-            <span>{info.get(selEntry.dex)!.reason}.</span>
-            {state.seen[String(selEntry.dex)] && <span>Visto por último ({SRC[state.seen[String(selEntry.dex)]!.src]}) em {shortDate(state.seen[String(selEntry.dex)]!.last)}.</span>}
-            {upNext && <span>Em breve: {upNext.event} ({shortDate(upNext.date)}).</span>}
-            <ActionButton size="S" onPress={() => runBulk(sent.has(selEntry.dex) ? 'Desmarcar do HOME' : 'Marcar no HOME', { kind: 'sent', on: !sent.has(selEntry.dex) }, [selEntry.dex])}>{sent.has(selEntry.dex) ? 'Desmarcar do HOME' : 'Marcar no HOME'}</ActionButton>
-            <ActionButton size="S" onPress={() => runBulk('Definir como lançado', { kind: 'release', value: 'released' }, [selEntry.dex])}>Lançado</ActionButton>
-            <ActionButton size="S" onPress={() => runBulk('Definir como não lançado', { kind: 'release', value: 'unreleased' }, [selEntry.dex])}>Não lançado</ActionButton>
-            <ActionButton size="S" isDisabled={!info.get(selEntry.dex)!.overridden} onPress={() => runBulk('Lançamento automático', { kind: 'release', value: null }, [selEntry.dex])}>Automático</ActionButton>
-          </section>
-        )}
 
         <section aria-label="Caixas" ref={gridsRef} data-go-entries=""
           onMouseDownCapture={(ev) => { if (ev.button === 0 && ev.shiftKey) ev.preventDefault(); }}
@@ -329,6 +309,34 @@ export default function GoLivingDex() {
             </ul>
           </DisclosurePanel>
         </Disclosure>
+        {(nSel > 0 || selEntry) && (
+          <div className={style({ position: 'sticky', bottom: 0, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 4, paddingY: 4, backgroundColor: 'base' })}>
+        {nSel > 0 && (
+          <div role="toolbar" aria-label="Edição em massa" className={bulkRow}>
+            <strong role="status" aria-live="polite">{nSel} selecionado(s)</strong>
+            <ActionButton size="S" onPress={() => runBulk('Marcar no HOME', { kind: 'sent', on: true }, bulkKeys())}>Marcar no HOME</ActionButton>
+            <ActionButton size="S" onPress={() => runBulk('Desmarcar do HOME', { kind: 'sent', on: false }, bulkKeys())}>Desmarcar do HOME</ActionButton>
+            <ActionButton size="S" onPress={() => runBulk('Definir como lançado', { kind: 'release', value: 'released' }, bulkKeys())}>Lançado</ActionButton>
+            <ActionButton size="S" onPress={() => runBulk('Definir como não lançado', { kind: 'release', value: 'unreleased' }, bulkKeys())}>Não lançado</ActionButton>
+            <ActionButton size="S" onPress={() => runBulk('Lançamento automático', { kind: 'release', value: null }, bulkKeys())}>Lançamento automático</ActionButton>
+            <ActionButton size="S" onPress={() => setSelState(EMPTY_SELECTION)}>Limpar seleção</ActionButton>
+          </div>
+        )}
+        {selEntry && (
+          <section aria-label={`Detalhes de ${selEntry.name}`} className={bulkRow}>
+            <strong>#{pad(selEntry.dex)} {selEntry.name}</strong>
+            <span>{info.get(selEntry.dex)!.reason}.</span>
+            {state.seen[String(selEntry.dex)] && <span>Visto por último ({SRC[state.seen[String(selEntry.dex)]!.src]}) em {shortDate(state.seen[String(selEntry.dex)]!.last)}.</span>}
+            {upNext && <span>Em breve: {upNext.event} ({shortDate(upNext.date)}).</span>}
+            <ActionButton size="S" onPress={() => runBulk(sent.has(selEntry.dex) ? 'Desmarcar do HOME' : 'Marcar no HOME', { kind: 'sent', on: !sent.has(selEntry.dex) }, [selEntry.dex])}>{sent.has(selEntry.dex) ? 'Desmarcar do HOME' : 'Marcar no HOME'}</ActionButton>
+            <ActionButton size="S" onPress={() => runBulk('Definir como lançado', { kind: 'release', value: 'released' }, [selEntry.dex])}>Lançado</ActionButton>
+            <ActionButton size="S" onPress={() => runBulk('Definir como não lançado', { kind: 'release', value: 'unreleased' }, [selEntry.dex])}>Não lançado</ActionButton>
+            <ActionButton size="S" isDisabled={!info.get(selEntry.dex)!.overridden} onPress={() => runBulk('Lançamento automático', { kind: 'release', value: null }, [selEntry.dex])}>Automático</ActionButton>
+          </section>
+        )}
+
+          </div>
+        )}
       </div>
     </SelectionContext.Provider>
   );
