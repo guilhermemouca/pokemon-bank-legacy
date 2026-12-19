@@ -1,6 +1,6 @@
 import type { AppCtx } from '../app/context';
 import { makeBackup, type Backup } from '../progress/backup';
-import { authorize, Drive, heads, type Version } from './api';
+import { authorize, Drive, heads, loadGoogle, type Version } from './api';
 import { checked,merge,signature } from './merge';
 import { useSyncExternalStore } from 'react';
 
@@ -70,6 +70,16 @@ export async function login(id:string,opts:{silent?:boolean;ctx?:AppCtx}={}){
     if(opts.silent) publish({busy:false,alert:false,message:'Reconectar'});
     else error(e);
   }
+}
+/** Reconexão automática (sem janela) para a conta lembrada com sincronização ativa. Roda em qualquer página, ao abrir o app e ao voltar a ele,
+ *  para que o aparelho puxe as alterações do Drive sem precisar abrir as Configurações. Falha silenciosa → status "Reconectar". */
+let reconnecting=false;
+export async function autoConnect(ctx:AppCtx){
+  if(reconnecting||api||state.busy||!ctx.db||ctx.dbProblem||!clientId()||!savedAccount()?.enabled||!navigator.onLine) return;
+  reconnecting=true;
+  try{ await loadGoogle(); if(!api) await login(clientId(),{silent:true,ctx}); }
+  catch{ /* sem rede ou script bloqueado: tenta de novo no próximo retorno ao app */ }
+  finally{ reconnecting=false; }
 }
 export function enable(ctx:AppCtx){
   if(!api||state.busy) return;
@@ -165,7 +175,11 @@ export function watch(ctx:()=>AppCtx){
   const edit=()=>{dirty++;if(state.enabled && !state.conflicts?.length){publish({message:navigator.onLine?'Alterações pendentes':'Offline · salvo neste dispositivo'});schedule(10000);}};
   const online=()=>schedule(500);
   const offline=()=>{if(state.enabled)publish({message:'Offline · salvo neste dispositivo'});};
-  const focus=()=>{if(document.visibilityState==='visible')schedule(2000);};
+  const focus=()=>{
+    if(document.visibilityState==='visible'){ if(api) schedule(2000); else void autoConnect(ctx()); }
+    // Celular: ao sair do app, envia já as alterações pendentes (em vez de esperar os 10 s, que o sistema pode cortar).
+    else if(state.enabled && state.message==='Alterações pendentes' && !state.busy && !state.conflicts?.length){ clearTimeout(timer); void sync(ctx()); }
+  };
   window.addEventListener('pbl-progress-written',edit);
   window.addEventListener('online',online);
   window.addEventListener('offline',offline);

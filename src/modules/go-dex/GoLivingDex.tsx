@@ -1,3 +1,4 @@
+import { useMediaQuery } from '../../app/routes';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -177,10 +178,12 @@ export default function GoLivingDex() {
   const go = useGoData();
   const { state, cache } = go;
   const [query, setQuery] = useState('');
-  const [view, setView] = useState<View>('all');
-  const [layout, setLayout] = useState<Layout>('boxes');
+  const [view, setView] = useState<View>('missing');
+  const [layout, setLayout] = useState<Layout>('grid');
   const [box, setBox] = useState(0);
-  const [count, setCount] = useState<1 | 2 | 3>(2);
+  const narrow = useMediaQuery('(max-width: 767px)');
+  const [wideCount, setCount] = useState<1 | 2 | 3>(2);
+  const count = narrow ? 1 : wideCount; // celular: uma caixa por vez (a grade de 6 colunas não cabe em duas)
   const [active, setActive] = useState(0);
   const [quick, setQuick] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -358,8 +361,8 @@ export default function GoLivingDex() {
             const lastKey = visibleKeys().at(-1);
             if (anchor !== undefined && lastKey) setSelState((s) => addKeys(s, rangeKeys(order, order[anchor]!, lastKey)));
           }}>Selecionar intervalo até aqui</ActionButton>
-          {layout === 'boxes' && (
-          <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(count)} onSelectionChange={(k) => setCount(Number(k) as 1 | 2 | 3)}>
+          {layout === 'boxes' && !narrow && (
+          <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(wideCount)} onSelectionChange={(k) => setCount(Number(k) as 1 | 2 | 3)}>
             <SegmentedControlItem id="1">1</SegmentedControlItem><SegmentedControlItem id="2">2</SegmentedControlItem><SegmentedControlItem id="3">3</SegmentedControlItem>
           </SegmentedControl>)}
           <ActionButton isDisabled={!go.canUndo} onPress={() => { const l = go.undo(); if (l) ToastQueue.info(`Desfeito: ${l}`); }}>Desfazer</ActionButton>
