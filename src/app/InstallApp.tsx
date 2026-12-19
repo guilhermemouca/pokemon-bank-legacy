@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { promptInstall, usePwa } from './pwa';
@@ -9,7 +9,7 @@ function firefoxInstructions(agent: string) {
   }
   if (!/Firefox\//i.test(agent)) return null;
   if (/Android/i.test(agent)) {
-    return 'Abra o menu ⋮ do próprio Firefox e toque em Instalar. No painel da tela inicial, toque em Adicionar automaticamente ou arraste o ícone para a posição desejada.';
+    return 'Na barra de endereço do Firefox, toque em ⋮ e escolha Instalar ou Adicionar à tela inicial. No painel da tela inicial, toque em Adicionar automaticamente ou arraste o ícone para a posição desejada.';
   }
   if (/Windows/i.test(agent)) {
     return 'No Firefox para Windows, clique no ícone de aplicativos web na barra de endereço. Confirme a fixação na barra de tarefas. Se o ícone não aparecer, confira se o Firefox está atualizado.';
@@ -33,6 +33,10 @@ export function InstallApp() {
   const firefox = firefoxInstructions(navigator.userAgent);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const notice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (message) notice.current?.scrollIntoView({ block: 'nearest' });
+  }, [message]);
   if (pwa.standalone) return null;
 
   async function install() {
@@ -49,9 +53,12 @@ export function InstallApp() {
   }
 
   return <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}>
-    <Button variant="secondary" isDisabled={busy} onPress={() => void install()}>
+    {message ? <div ref={notice} className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, backgroundColor: 'layer-2', borderRadius: 'lg', maxWidth: 360 })}>
+      <strong>Instalação do app</strong>
+      <span role="status" className={style({ font: 'body-sm' })}>{message}</span>
+      <Button variant="secondary" onPress={() => setMessage('')}>Entendi</Button>
+    </div> : <Button variant="secondary" isDisabled={busy} onPress={() => void install()}>
       {firefox && !pwa.installable ? 'Como instalar no Firefox' : 'Instalar o app'}
-    </Button>
-    {message && <span role="status" className={style({ font: 'body-sm', maxWidth: 360 })}>{message}</span>}
+    </Button>}
   </div>;
 }

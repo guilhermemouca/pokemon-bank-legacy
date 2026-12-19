@@ -121,7 +121,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       gridTemplateColumns: { default: ['minmax(0, 1fr)'], md: ['auto', 'minmax(0, 1fr)'] },
       gridTemplateRows: { default: ['minmax(0, 1fr)', 'auto'], md: ['auto', 'minmax(0, 1fr)'] },
     })}>
-      <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 4, sm: 16 }, minHeight: 48, backgroundColor: 'layer-1' })}>
+      <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 4, sm: 16 }, minHeight: 48, paddingBottom: { default: '[env(safe-area-inset-bottom, 0px)]', md: 0 }, backgroundColor: 'layer-1' })}>
         {dexBar ? <div ref={setToolbar} className={style({ flexGrow: 1, minWidth: 0 })} /> : <>
         {!narrow && <img src={import.meta.env.BASE_URL + 'icons/icon-192.png?v=2'} alt="" width="28" height="28" />}
         <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>Pokémon Bank Legacy</span>
@@ -135,7 +135,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
           <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
             <ActionButton isQuiet aria-label="Abrir menu de navegação"><MenuHamburger /></ActionButton>
             <Popover placement="top end" size="S" aria-label="Navegação" styles={style({ width: 288 })}>
-              <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', height: '[calc(100dvh - 84px)]' })}>
+              <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', height: '[calc(var(--app-height) - 84px - env(safe-area-inset-bottom, 0px))]' })}>
                 <div className={style({ minHeight: 0, overflowY: 'auto', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 12, padding: 4 })}>
                   {navigation}
                   <InstallApp />

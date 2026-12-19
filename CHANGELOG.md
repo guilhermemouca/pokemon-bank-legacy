@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.25.2
+
+- Celular · A navegação inferior acompanha a altura visível quando as barras do navegador ou o teclado aparecem.
+- Instalação · O menu mostra as instruções do Firefox no lugar do botão e rola até elas.
+
 ## v0.25.1
 
 - Visão geral · Próximas capturas ocupa o lugar do trio fixo. Escolha a geração, percorra os faltantes de três em três e abra cada ficha pela ilustração. Os planejados aparecem primeiro.

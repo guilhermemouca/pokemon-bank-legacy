@@ -87,10 +87,31 @@ function usePersisted<T>(db: ProgressDb | null, key: string, initial: T, what: s
 
 export function App() {
   const [b, setB] = useState<Boot | null>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const root = document.documentElement;
+    function syncHeight() {
+      // O teclado e as barras do navegador podem reduzir a área visível sem redimensionar o layout.
+      if (viewport?.scale === 1 && viewport.height > 0) {
+        root.style.setProperty('--visible-height', viewport.height + 'px');
+      } else {
+        root.style.removeProperty('--visible-height');
+      }
+    }
+    syncHeight();
+    viewport.addEventListener('resize', syncHeight);
+    window.addEventListener('pageshow', syncHeight);
+    return () => {
+      viewport.removeEventListener('resize', syncHeight);
+      window.removeEventListener('pageshow', syncHeight);
+      root.style.removeProperty('--visible-height');
+    };
+  }, []);
   useEffect(() => { void boot().then(setB); }, []);
   if (!b) {
     return (
-      <Provider background="base" locale="pt-BR" styles={style({ height: 'screen', display: 'flex', alignItems: 'center', justifyContent: 'center' })}>
+      <Provider background="base" locale="pt-BR" styles={style({ height: 'full', display: 'flex', alignItems: 'center', justifyContent: 'center' })}>
         <ProgressCircle isIndeterminate aria-label="Carregando aplicativo" />
       </Provider>
     );
@@ -136,7 +157,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
 
   return (
     <AppContext.Provider value={ctx}>
-      <Provider background="base" locale="pt-BR" colorScheme={prefs.theme === 'auto' ? undefined : prefs.theme} styles={style({ height: 'screen', overflow: 'hidden', color: 'neutral', font: 'body' })}>
+      <Provider background="base" locale="pt-BR" colorScheme={prefs.theme === 'auto' ? undefined : prefs.theme} styles={style({ height: 'full', overflow: 'hidden', color: 'neutral', font: 'body' })}>
         <LazyToastContainer />
         <Shell route={route}>
           {b.dbProblem && (

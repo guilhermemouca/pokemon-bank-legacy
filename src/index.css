@@ -1,2 +1,5 @@
-/* Único CSS global: remove a margem padrão do body (o restante vem do Spectrum 2 via style macro). */
+/* Altura compartilhada pela janela do app e pelos menus em portais. */
 html, body, #root { margin: 0; height: 100%; }
+:root { --app-height: min(100dvh, var(--visible-height, 100dvh)); }
+#root { height: var(--visible-height, 100%); }
+@supports (height: 100dvh) { #root { height: var(--app-height); } }
