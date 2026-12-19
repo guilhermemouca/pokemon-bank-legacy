@@ -343,24 +343,24 @@ export default function GoLivingDex() {
         <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
           <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Pokémon GO Living Dex</h1>
           <SegmentedControl aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(k as Layout)}>
-            <SegmentedControlItem id="boxes">Boxes</SegmentedControlItem>
+            <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
             <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
             <SegmentedControlItem id="list">Lista</SegmentedControlItem>
           </SegmentedControl>
           <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>Seleção rápida</Switch>
           <Meter size="S" label="No HOME / lançados" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${progress.sent} de ${progress.available} (${progress.total - progress.available} não lançados)`} styles={style({ width: 280, maxWidth: 'full' })} />
-          <Button variant="secondary" size="S" isPending={go.busy} onPress={() => void go.refresh(true)}><Refresh /> Atualizar agora</Button>
-          <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()}>Copiar busca do GO ({progress.missing} faltantes)</Button>
+          <Button variant="secondary" size="S" isPending={go.busy} onPress={() => void go.refresh(true)}><Refresh /> Atualizar dados</Button>
+          <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()}>Copiar busca dos faltantes ({progress.missing})</Button>
         </div>
         <p className={style({ margin: 0, font: 'body-sm' }) + ' ' + MUTED}>
-          Uma espécie por vaga (sem sexo nem formas), caixas de 30. Dados do Pokémon GO atualizam uma vez por dia, a partir das 10h01 (ao abrir esta página depois desse horário). Última: {fmtDateTime(cache.catalogAt)} · próxima: {fmtDateTime(nextSlot(new Date()))}.
+          {cache.catalogAt ? `Dados atualizados em ${fmtDateTime(cache.catalogAt)}.` : 'Dados ainda não atualizados.'}
         </p>
 
         {go.problems.length > 0 && (
-          <InlineAlert variant="notice"><AlertHeading>Algumas fontes não responderam</AlertHeading><AlertContent><ul className={style({ margin: 0, paddingStart: 20 })}>{go.problems.map((p) => <li key={p}>{p}</li>)}</ul>Os últimos dados em cache continuam em uso; nova tentativa ao reabrir a página ou em «Atualizar agora».</AlertContent></InlineAlert>
+          <InlineAlert variant="notice"><AlertHeading>Algumas fontes não responderam</AlertHeading><AlertContent><ul className={style({ margin: 0, paddingStart: 20 })}>{go.problems.map((p) => <li key={p}>{p}</li>)}</ul>Usando os últimos dados salvos. Para tentar novamente, escolha «Atualizar dados».</AlertContent></InlineAlert>
         )}
         {cache.species.length === 0 && !go.busy && (
-          <InlineAlert variant="notice"><AlertHeading>Sem dados do Pokémon GO</AlertHeading><AlertContent>Ainda não foi possível baixar o Game Master. Todas as espécies aparecem como não lançadas; use «Atualizar agora» com conexão ou corrija manualmente (selecione e use «Lançado»).</AlertContent></InlineAlert>
+          <InlineAlert variant="notice"><AlertHeading>Sem dados do Pokémon GO</AlertHeading><AlertContent>As espécies aparecem como não lançadas. Use «Atualizar dados» com conexão ou selecione as espécies e escolha «Lançado» para corrigir manualmente.</AlertContent></InlineAlert>
         )}
         {go.saveError && <div role="alert" className={style({ color: 'negative', font: 'body-sm' })}>Não foi possível salvar: {go.saveError}</div>}
 
@@ -395,6 +395,25 @@ export default function GoLivingDex() {
         {layout === 'boxes' && filtering && <p className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>Filtros apenas esmaecem as espécies; as posições nunca mudam.</p>}
         {layout !== 'boxes' && <p role="status" className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>{flat.length} de {entries.length} espécies{view === 'missing' ? ' (só as que faltam)' : ''}.</p>}
 
+        <Disclosure>
+          <DisclosureTitle>Faltantes em jogo ({nowList.length} agora · {upcoming.length} em breve)</DisclosureTitle>
+          <DisclosurePanel>
+            <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
+              <Switch isSelected={notifyOn} onChange={() => void toggleNotify()}>Notificar sobre faltantes em jogo</Switch>
+            </div>
+            <p className={style({ margin: 0, font: 'detail-sm' }) + ' ' + MUTED}>Os avisos exigem o app aberto. Selecione um Pokémon para ver como obtê-lo.</p>
+            <p className={style({ margin: 0, font: 'body-sm' })}><strong>Agora</strong> (reides, ovos e eventos na última atualização):</p>
+            <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
+              {nowList.length === 0 ? <span className={style({ font: 'body-sm' })}>nenhum faltante em jogo</span> : nowList.map((d) => <ActionButton key={d} size="S" onPress={() => openObtain(d)}>{`${names.get(d) ?? '#' + d} #${pad(d)}`}</ActionButton>)}
+            </div>
+            <p className={style({ margin: 0, font: 'body-sm', marginTop: 8 })}><strong>Em breve</strong>:</p>
+            {upcoming.length === 0 ? <p className={style({ margin: 0, font: 'body-sm' })}>nenhum faltante em eventos futuros listados</p> : (
+              <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm', listStyleType: 'none' })}>
+                {upcoming.map((u) => <li key={`${u.dex}-${u.via ?? ''}-${u.event}`}><ActionButton isQuiet size="S" onPress={() => openObtain(u.dex)}>{`${names.get(u.dex) ?? '#' + u.dex} — ${shortDate(u.date)} (${u.event}${u.via ? `; via ${names.get(u.via) ?? '#' + u.via}` : ''})`}</ActionButton></li>)}
+              </ul>
+            )}
+          </DisclosurePanel>
+        </Disclosure>
         {selDex !== null && <ObtainPanel dex={selDex} name={names.get(selDex) ?? `#${selDex}`} info={info.get(selDex)!} cache={cache} evo={evo} names={names} onClose={() => setSelected(null)} />}
         {layout === 'list' && <GoList rows={flat} info={info} sent={sent} seen={state.seen} live={activeSet} pos={pos} sprites={data.sprites} spriteIds={spriteIds} empty="Nenhuma espécie corresponde à busca e ao filtro." />}
         {layout === 'grid' && (
@@ -429,25 +448,6 @@ export default function GoLivingDex() {
         </ul>
 
         <Disclosure>
-          <DisclosureTitle>Em jogo agora e em breve — só faltantes ({nowList.length} agora · {upcoming.length} em breve)</DisclosureTitle>
-          <DisclosurePanel>
-            <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
-              <Switch isSelected={notifyOn} onChange={() => void toggleNotify()}>Notificar quando um faltante estiver em jogo ou chegar novo</Switch>
-            </div>
-            <p className={style({ margin: 0, font: 'detail-sm' }) + ' ' + MUTED}>Clique numa espécie para ver como obtê-la. Os avisos são gerados quando o app é aberto ou na atualização diária (a partir das 10h01); sem servidor, não há aviso com o app fechado.</p>
-            <p className={style({ margin: 0, font: 'body-sm' })}><strong>Agora</strong> (reides, ovos e eventos na última atualização):</p>
-            <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
-              {nowList.length === 0 ? <span className={style({ font: 'body-sm' })}>nenhum faltante em jogo</span> : nowList.map((d) => <ActionButton key={d} size="S" onPress={() => openObtain(d)}>{`${names.get(d) ?? '#' + d} #${pad(d)}`}</ActionButton>)}
-            </div>
-            <p className={style({ margin: 0, font: 'body-sm', marginTop: 8 })}><strong>Em breve</strong>:</p>
-            {upcoming.length === 0 ? <p className={style({ margin: 0, font: 'body-sm' })}>nenhum faltante em eventos futuros listados</p> : (
-              <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm', listStyleType: 'none' })}>
-                {upcoming.map((u) => <li key={`${u.dex}-${u.via ?? ''}-${u.event}`}><ActionButton isQuiet size="S" onPress={() => openObtain(u.dex)}>{`${names.get(u.dex) ?? '#' + u.dex} — ${shortDate(u.date)} (${u.event}${u.via ? `; via ${names.get(u.via) ?? '#' + u.via}` : ''})`}</ActionButton></li>)}
-              </ul>
-            )}
-          </DisclosurePanel>
-        </Disclosure>
-        <Disclosure>
           <DisclosureTitle>Bloqueios na transferência do GO para o HOME ({Object.keys(GO_HOME_BLOCKED).length} espécies)</DisclosureTitle>
           <DisclosurePanel>
             <p className={style({ margin: 0, font: 'body-sm' })}><strong>Espécie inteira bloqueada</strong> (não pode ser marcada como enviada nem entra na contagem de disponíveis): {Object.keys(GO_HOME_BLOCKED).map((d) => `${names.get(Number(d)) ?? '#' + d} (#${pad(Number(d))})`).join(', ')}.</p>
@@ -460,7 +460,8 @@ export default function GoLivingDex() {
           <DisclosurePanel>
             <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
               <li>Espécies e ícones: pokemon-go-api (Game Master). Lançamento: pvpoke (gamemaster, MIT) e pogoapi.net (defasada); «provável» = só uma fonte indica lançamento. Reides, ovos e eventos: ScrapedDuck (LeekDuck).</li>
-              <li>Atualização diária a partir das 10h01 (horário local), feita quando você abre a página ou volta a ela depois desse horário; «Atualizar agora» força. Como há uma leitura por dia, uma aparição curta entre duas leituras pode não ser registrada.</li>
+              <li>Uma espécie por vaga, sem distinção de sexo ou forma, em caixas de 30.</li>
+              <li>Os dados são atualizados ao abrir ou voltar a esta página após as 10h01 (horário local). Próxima leitura diária: {fmtDateTime(nextSlot(new Date()))}. Aparições entre duas leituras podem passar sem registro.</li>
               <li>«Visto por último» só existe desde a primeira vez que este aplicativo observou o Pokémon; nenhuma fonte pública guarda o histórico. Fica salvo no seu progresso (entra nos backups).</li>
               <li>Lançado/não lançado é inferido; sua correção sempre prevalece. O cache das fontes fica só neste dispositivo.</li>
             </ul>

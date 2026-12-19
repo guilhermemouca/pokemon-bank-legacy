@@ -1,5 +1,5 @@
 import DriveSettings from '../drive/DriveSettings';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { FileTrigger } from '@react-spectrum/s2/FileTrigger';
 import { DialogContainer } from '@react-spectrum/s2/Dialog';
@@ -7,8 +7,12 @@ import { AlertDialog } from '@react-spectrum/s2/AlertDialog';
 import { ToastQueue } from '../app/toasts';
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { LabeledValue } from '@react-spectrum/s2/LabeledValue';
+import { Link } from '@react-spectrum/s2/Link';
+import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
+import ThemePicker from '../app/ThemePicker';
+import { useMediaQuery } from '../app/routes';
 import { loadManifest } from '../data/catalog';
 import MethodSettings from './MethodSettings';
 import OfflineSettings from './OfflineSettings';
@@ -22,12 +26,12 @@ interface Storage { persisted: boolean | null; usage: number | null; quota: numb
 const mb = (n: number | null) => (n === null ? 'indisponível' : `${(n / 1048576).toFixed(1)} MB`);
 
 export default function Settings() {
-  const { db, store, challenges, moveDex, abilityDex, special, specialLinks, dbProblem } = useApp();
+  const { db, store, challenges, moveDex, abilityDex, special, specialLinks, dbProblem, prefs, setPref } = useApp();
+  const narrow = useMediaQuery('(max-width: 767px)');
   const [storage, setStorage] = useState<Storage>({ persisted: null, usage: null, quota: null });
   const [pending, setPending] = useState<{ backup: Backup; goals: number; exportedAt: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const status = useRef<HTMLDivElement>(null);
   const [lastBackup, setLast] = useState(getLastBackup());
   const [remind, setRemind] = useState(getReminderDays());
 
@@ -107,45 +111,50 @@ export default function Settings() {
   }
 
   return (
-    <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 })} ref={status}>
-      <h1 className={style({ font: 'heading-lg', margin: 0 })}>Configurações</h1>
+    <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 })}>
+      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, justifyContent: 'space-between' })}>
+        <h1 className={style({ font: 'heading-lg', margin: 0 })}>Configurações</h1>
+        {narrow && <ThemePicker value={prefs.theme} onChange={(theme) => setPref('theme', theme)} />}
+      </div>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
-      <DriveSettings/>
-      <section aria-labelledby="st-store" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-        <h2 id="st-store" className={style({ font: 'heading', margin: 0 })}>Armazenamento</h2>
-        <LabeledValue label="Progresso pessoal (IndexedDB pbl-progress)" value={db ? 'Ativo — salvo neste navegador' : `Indisponível${dbProblem ? `: ${dbProblem}` : ''}`} />
-        <LabeledValue label="Persistência do navegador" value={storage.persisted === null ? 'Não informada pelo navegador' : storage.persisted ? 'Concedida' : 'Não concedida (o navegador pode apagar dados em pouco espaço)'} />
-        <LabeledValue label="Uso estimado desta origem / cota" value={`${mb(storage.usage)} / ${mb(storage.quota)} (estimativa aproximada)`} />
-        {storage.persisted === false && <div><Button variant="secondary" onPress={() => void requestPersist()}>Solicitar armazenamento persistente</Button></div>}
-        <p className={style({ font: 'body-sm', margin: 0 })}>
-          O progresso fica apenas neste navegador e dispositivo. Atualizar o catálogo ou limpar cache não o apaga; limpar os dados do site no navegador apaga.
-        </p>
-      </section>
-      <OfflineSettings />
-      <MethodSettings />
-      <TrainerSettings />
-      <ShortcutsReference />
       <section aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup do progresso</h2>
-        <p className={style({ font: 'body-sm', margin: 0 })}>O arquivo contém só o seu progresso e preferências (não catálogo, cache ou imagens).</p>
-        <p className={style({ font: 'body-sm', margin: 0 })}>Último backup exportado neste dispositivo: <strong>{lastBackup ? new Date(lastBackup).toLocaleString('pt-BR') : 'nunca'}</strong>. O backup inclui todos os módulos, perfis de treinador, exemplares, tarefas do Planner, layouts de caixas e preferências.</p>
-        <NumberField label="Lembrar de fazer backup após (dias; 0 desativa)" minValue={0} maxValue={365} value={remind} onChange={(v) => { if (Number.isFinite(v)) { setRemind(v); setReminderDays(v); } }} styles={style({ width: 280 })} />
+        <p className={style({ font: 'body-sm', margin: 0 })}>Último backup neste dispositivo: <strong>{lastBackup ? new Date(lastBackup).toLocaleString('pt-BR') : 'nunca'}</strong>.</p>
         <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
           <Button variant="accent" isDisabled={!db || busy} onPress={() => void exportBackup()}>Exportar backup</Button>
           <FileTrigger acceptedFileTypes={['application/json', '.json']} onSelect={(f) => void chooseFile(f)}>
             <Button variant="secondary" isDisabled={!db || busy}>Restaurar de arquivo…</Button>
           </FileTrigger>
         </div>
+        <NumberField label="Lembrete de backup (dias, 0 desativa)" minValue={0} maxValue={365} value={remind} onChange={(v) => { if (Number.isFinite(v)) { setRemind(v); setReminderDays(v); } }} styles={style({ width: 280, maxWidth: 'full' })} />
+        <Disclosure>
+          <DisclosureTitle>O que o backup inclui?</DisclosureTitle>
+          <DisclosurePanel>
+            <p className={style({ font: 'body-sm', margin: 0 })}>O arquivo inclui progresso e preferências de todos os módulos, além de perfis, exemplares, tarefas e layouts de caixas. Para levar esses dados a outro dispositivo ou endereço do site, exporte aqui e restaure o arquivo no destino.</p>
+          </DisclosurePanel>
+        </Disclosure>
       </section>
-      <section aria-labelledby="st-backup-help" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-        <h2 id="st-backup-help" className={style({ font: 'heading', margin: 0 })}>Backups e outros endereços</h2>
+      <DriveSettings/>
+      <section aria-labelledby="st-store" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+        <h2 id="st-store" className={style({ font: 'heading', margin: 0 })}>Armazenamento</h2>
+        <LabeledValue label="Progresso pessoal" value={db ? 'Salvo neste navegador' : `Indisponível${dbProblem ? `: ${dbProblem}` : ''}`} />
+        <LabeledValue label="Persistência do navegador" value={storage.persisted === null ? 'Não informada pelo navegador' : storage.persisted ? 'Concedida' : 'Não concedida (o navegador pode apagar dados em pouco espaço)'} />
+        <LabeledValue label="Espaço usado / limite do navegador" value={`${mb(storage.usage)} / ${mb(storage.quota)}`} />
+        {storage.persisted === false && <div><Button variant="secondary" onPress={() => void requestPersist()}>Solicitar armazenamento persistente</Button></div>}
         <p className={style({ font: 'body-sm', margin: 0 })}>
-          Exporte um backup periodicamente (por exemplo, após cada sessão longa) e guarde o arquivo fora do navegador. Cada endereço (por exemplo, localhost e a versão publicada) tem armazenamento próprio e separado:
-          para levar o progresso de um para o outro, exporte aqui e use “Restaurar de arquivo…” no outro endereço.
+          Limpar os dados do site no navegador apaga o progresso local. Atualizar o catálogo ou limpar o cache preserva esses dados.
         </p>
       </section>
+      <OfflineSettings />
+      <MethodSettings />
+      <TrainerSettings />
+      <Disclosure>
+        <DisclosureTitle>Atalhos de teclado</DisclosureTitle>
+        <DisclosurePanel><ShortcutsReference /></DisclosurePanel>
+      </Disclosure>
       <section aria-labelledby="st-about" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
         <h2 id="st-about" className={style({ font: 'heading', margin: 0 })}>Sobre</h2>
+        <Link href="#/changelog">Histórico de versões</Link>
         <p className={style({ font: 'body-sm', margin: 0 })}>
           Pokémon Bank Legacy v{__APP_VERSION__} (beta). Ferramenta não oficial e sem fins comerciais, sem afiliação com Nintendo, Game Freak ou The Pokémon Company; Pokémon e nomes relacionados são marcas dos respectivos titulares.
           Dados derivados da PokéAPI (BSD-3-Clause). Sprites do repositório PokeAPI/sprites são carregados diretamente do GitHub, sem redistribuição neste site.

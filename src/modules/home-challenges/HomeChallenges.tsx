@@ -4,6 +4,7 @@ import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from '
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
@@ -105,7 +106,7 @@ export default function HomeChallenges() {
   if (!cat || !seed || !data || !contexts) return <Loading />;
 
   const patch = (p: Partial<HcFilters>) => setF((x) => ({ ...x, ...p }));
-  const filtering = JSON.stringify({ ...f, query: '' }) !== JSON.stringify(NO_FILTERS);
+  const filtering = JSON.stringify({ ...f, query: '' }) !== JSON.stringify(NO_FILTERS) || onlyMissing;
   const gameList = [...new Set(cat.challenges.flatMap((c) => gamesOf(c.requirement)))].sort();
   const gens = [...new Set(gameList.map((g) => seed.games.get(g)?.generation).filter((g): g is number => g !== undefined))].sort((a, b) => a - b);
   const current = selected ? cat.challenges.find((c) => c.id === selected) ?? null : null;
@@ -127,7 +128,6 @@ export default function HomeChallenges() {
         items={all('Conclusão: todas', ['pending', 'partial', 'completed'] as Completion[], COMPLETION_LABEL)}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por dependência do Bank" selectedKey={f.continuity ?? 'all'} onSelectionChange={(k) => patch({ continuity: k === 'all' ? null : (k as Continuity) })} styles={style({ width: 280 })}
         items={all('Bank: todas as situações', ['direct-bank-action', 'existing-specimens', 'independent', 'unknown'] as Continuity[], CONTINUITY_LABEL)}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
-      {(filtering || f.query) && <ActionButton isQuiet onPress={() => setF(NO_FILTERS)}>Limpar filtros</ActionButton>}
     </div>
   );
 
@@ -139,9 +139,10 @@ export default function HomeChallenges() {
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {cat.challenges.length} desafios · {inView.done}/{inView.total} níveis confirmados na seleção</span>
         <Meter size="S" label="Concluídos (confirmados no HOME)" value={totals.done} minValue={0} maxValue={Math.max(totals.total, 1)} valueLabel={`${totals.done} de ${totals.total} níveis`} styles={style({ width: 280, maxWidth: 'full' })} />
       </div>
-      <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',padding:'8px 12px'}}>
+      <div role="search" aria-label="Buscar desafios" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingX: 12, paddingY: 8 })}>
         <SearchField aria-label="Pesquisar desafios" placeholder="Desafio, Pokémon ou texto" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 220, flexGrow: 1, maxWidth: 340 })} />
-        <ActionButton isQuiet onPress={() => setFillPrefs(p => setModuleFill(p, 'home-challenges', {onlyMissing: !onlyMissing}))}>{onlyMissing ? '✓ Somente faltantes' : 'Somente faltantes'}</ActionButton>
+        <ToggleButton isQuiet isSelected={onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing }))}>Somente faltantes</ToggleButton>
+        {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_FILTERS); setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
         <ActionButton isQuiet isDisabled={!challenges.registry.canUndo()} onPress={() => { challenges.registry.undo(); }}>Desfazer</ActionButton>
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
@@ -149,7 +150,7 @@ export default function HomeChallenges() {
         <summary style={{cursor:'pointer'}}>Filtros {filtering ? '(ativos) ' : ''}e edição em massa</summary>
         {searchBar}
         <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={selectedTiers} onSelect={(keys) => setMulti(new Set([...keys].map((k) => k.slice(0, k.lastIndexOf('#')))))} noun="níveis" selectable />
-        <p>Ctrl ou ⌘ + clique seleciona vários itens. Cada botão alterna todos os níveis. Use os detalhes para alterar um nível.</p>
+        <p className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Ctrl/⌘ + clique seleciona vários desafios. Abra os detalhes para alternar um nível.</p>
         <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
         <DisclosureTitle>Progresso por categoria</DisclosureTitle>
         <DisclosurePanel>

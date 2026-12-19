@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type RouteId = 'overview' | 'origin-living-dex' | 'home-challenges' | 'move-dex' | 'ability-dex' | 'special-pokemon' | 'go-living-dex' | 'capture-planner' | 'settings';
+export type RouteId = 'overview' | 'origin-living-dex' | 'home-challenges' | 'move-dex' | 'ability-dex' | 'special-pokemon' | 'go-living-dex' | 'capture-planner' | 'settings' | 'changelog';
 
 export interface RouteDef { id: RouteId; path: string; title: string; implemented: boolean }
 
-/** Cinco módulos (PRODUCT.md §1) + visão geral + configurações. Só a Origin Living Dex é funcional nesta etapa. */
 export const ROUTES: RouteDef[] = [
   { id: 'overview', path: '/', title: 'Visão geral', implemented: true },
   { id: 'origin-living-dex', path: '/origin-living-dex', title: 'Origin Living Dex', implemented: true },
@@ -15,6 +14,7 @@ export const ROUTES: RouteDef[] = [
   { id: 'go-living-dex', path: '/go-living-dex', title: 'Pokémon GO Living Dex', implemented: true },
   { id: 'capture-planner', path: '/capture-planner', title: 'Capture Planner', implemented: true },
   { id: 'settings', path: '/settings', title: 'Configurações', implemented: true },
+  { id: 'changelog', path: '/changelog', title: 'Histórico de versões', implemented: true },
 ];
 
 /** Roteamento por hash (D-010): não depende de fallback 404 nem do caminho base do GitHub Pages. */

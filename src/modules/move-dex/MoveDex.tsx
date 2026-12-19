@@ -3,6 +3,7 @@ import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSync
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
@@ -130,7 +131,6 @@ export default function MoveDex() {
         items={all('Registro: todos', Object.entries(STATUS_LABEL).map(([id, n]) => ({ id, name: n })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Ordenar por" selectedKey={f.sort} onSelectionChange={(k) => patch({ sort: String(k) as MoveSort })} styles={style({ width: 190 })}
         items={[{ id: 'urgency', name: 'Ordem: urgência' }, { id: 'number', name: 'Ordem: número' }, { id: 'name', name: 'Ordem: nome' }]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
-      {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_MOVE_FILTERS); setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
     </div>
   );
 
@@ -149,9 +149,10 @@ export default function MoveDex() {
         </span>
         <Meter size="S" label="Registrados (confirmados no HOME, elegíveis)" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
       </div>
-      <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',padding:'8px 12px'}}>
+      <div role="search" aria-label="Buscar movimentos" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingX: 12, paddingY: 8 })}>
         <SearchField aria-label="Pesquisar por movimento ou Pokémon" placeholder="Movimento ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
-        <ActionButton isQuiet onPress={() => setFillPrefs(p => setModuleFill(p, 'move-dex', {onlyMissing: !prefs.onlyMissing}))}>{prefs.onlyMissing ? '✓ Somente faltantes' : 'Somente faltantes'}</ActionButton>
+        <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing }))}>Somente faltantes</ToggleButton>
+        {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_MOVE_FILTERS); setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
         <ActionButton isQuiet isDisabled={!moveDex.canUndo()} onPress={() => { moveDex.undo(); }}>Desfazer</ActionButton>
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
@@ -159,7 +160,7 @@ export default function MoveDex() {
         <summary style={{cursor:'pointer'}}>Filtros {filtering ? '(ativos) ' : ''}e edição em massa</summary>
         {searchBar}
         {fillBar}
-        <p>Ctrl ou ⌘ + clique seleciona vários itens. Itens fora da contagem continuam disponíveis para consulta.</p>
+        <p className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Ctrl/⌘ + clique seleciona vários movimentos.</p>
         <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
         <DisclosureTitle>Progresso por categoria</DisclosureTitle>
         <DisclosurePanel>

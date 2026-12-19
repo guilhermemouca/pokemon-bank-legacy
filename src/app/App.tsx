@@ -25,6 +25,7 @@ const GoLivingDex = lazy(() => import('../modules/go-dex/GoLivingDex'));
 const HomeChallenges = lazy(() => import('../modules/home-challenges/HomeChallenges'));
 const CapturePlanner = lazy(() => import('../modules/planner/CapturePlanner'));
 const Settings = lazy(() => import('../modules/Settings'));
+const Changelog = lazy(() => import('../modules/Changelog'));
 const ComingSoon = lazy(() => import('../modules/ComingSoon'));
 
 interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; moveDex: RegistryStore; abilityDex: RegistryStore; special: RegistryStore; specialLinks: SpecialLinks; specialPrefs: SpecialPrefs; fillPrefs: FillPrefs; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
@@ -152,6 +153,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
               : route.id === 'home-challenges' ? <HomeChallenges />
               : route.id === 'capture-planner' ? <CapturePlanner />
               : route.id === 'settings' ? <Settings />
+              : route.id === 'changelog' ? <Changelog />
               : <ComingSoon route={ROUTES.find((r) => r.id === route.id)!} />}
           </Suspense>
         </Shell>

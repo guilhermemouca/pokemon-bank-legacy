@@ -2,12 +2,12 @@
 
 Aplicação web pessoal para planejar, obter e gerenciar coleções Pokémon HOME, priorizando oportunidades afetadas pelo encerramento do Pokémon Bank.
 
-**Versão:** v0.9.0 (beta) · **Endereço público:** https://guilhermemouca.github.io/pokemon-bank-legacy/ · **Repositório:** https://github.com/guilhermemouca/pokemon-bank-legacy
+**Beta** · [Site](https://guilhermemouca.github.io/pokemon-bank-legacy/) · [Histórico de versões](CHANGELOG.md)
 
 Ferramenta **não oficial**, sem afiliação com Nintendo, Game Freak ou The Pokémon Company.
 
-## Funcionalidades (v0.9.0)
-Origin OT Living Dex · HOME Challenges · Move Dex · Ability Dex · Special Pokémon (categorias, QR de registro, associação de exemplares) · Capture Planner (cruza os cinco módulos; lista pessoal de tarefas) · Configurações (método, treinador, atalhos, backup). O Pokémon Radio está desativado (ver `docs/RADIO.md`). **Editor de caixas** (presets Classic, Optimized, National Dex Order e Custom; exportação/importação de layouts), **visão geral** com contagem regressiva do Bank e **PWA** instalável com uso offline seletivo (Configurações → Uso offline).
+## Funcionalidades
+Origin OT Living Dex · HOME Challenges · Move Dex · Ability Dex · Special Pokémon · Pokémon GO Living Dex · Capture Planner · Configurações (métodos, treinador, backup e sincronização opcional com Google Drive). Editor de caixas, visão geral com prazo do Bank e PWA com uso offline seletivo. O Pokémon Radio está desativado (ver `docs/RADIO.md`).
 
 ## Execução local
 Requer Node 22 ou superior (CI usa 24).
@@ -19,7 +19,7 @@ npm run typecheck && npm test && npm run build
 Build para subdiretório: `PBL_BASE=/pokemon-bank-legacy/ npm run build`. Navegação por hash (`#/...`), sem fallback 404.
 
 ## Privacidade e armazenamento
-Sem backend, contas, analytics ou telemetria. O Pokémon Radio está desativado: nenhuma requisição ao YouTube/Google é feita. O progresso fica só no IndexedDB do navegador (`pbl-progress`, schemaVersion 3), separado por endereço: **localhost e a versão publicada não compartilham dados**. Limpar os dados do site apaga o progresso; atualizações do aplicativo não. Os sprites são pedidos diretamente ao GitHub (raw.githubusercontent.com), que recebe o IP do navegador.
+O site não tem backend próprio nem telemetria. O progresso local fica no IndexedDB (`pbl-progress`, schemaVersion 3), separado por endereço. Conectar o Google Drive permite a sincronização opcional. Limpar os dados do site apaga o progresso local. Os sprites são carregados diretamente do GitHub (`raw.githubusercontent.com`), que recebe o IP do navegador.
 
 ## Backups
 Configurações → **Exportar backup** gera um JSON só com progresso e preferências. Para migrar do ambiente local para o publicado: exporte em localhost e use **Restaurar de arquivo…** no endereço público. O backup inclui layouts de caixas, tarefas do Planner e preferências; a prévia mostra o conteúdo antes de restaurar. Há lembrete configurável. Faça backups periódicos e guarde o arquivo fora do navegador.

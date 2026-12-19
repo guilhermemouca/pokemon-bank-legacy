@@ -282,6 +282,11 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 ## Aviso "Nova versão: atualizar"
 - O Service Worker é registrado como `sw.js?v=<version do package.json>`; sem mudar a versão a URL não muda e o navegador não detecta atualização (o aviso não aparece, embora a navegação já traga o JS novo). **Toda publicação com mudança de código deve incrementar `version` em package.json** (0.14.1: mobile, Drive, GO).
 
+## Histórico de versões e revisão de interface (v0.16.0)
+
+- Ao incrementar a versão em `package.json`, adicione no topo de `CHANGELOG.md` uma seção `## vX.Y.Z` com uma mudança visível por `- item`. A página `#/changelog` usa o mesmo arquivo, carregado sob demanda. A suíte verifica a correspondência da primeira entrada com a versão do aplicativo.
+- O menu no celular usa o diálogo modal do Spectrum 2 e deixa o tema em Configurações. Backup e oportunidades do GO aparecem antes das seções longas que antes os precediam.
+
 ## GO Living Dex: «Em jogo agora e em breve» só com faltantes, «como obter» e notificações
 - A seção lista apenas espécies disponíveis e ainda não enviadas ao HOME (`missingDexes`). Clicar numa espécie (aqui ou na grade/boxes) abre `ObtainPanel`: aparições atuais (`GoCache.sources`: nível da reide, tipo de ovo ou evento, do ScrapedDuck/LeekDuck), eventos futuros e, se evolui, o custo (pokemon-go-api `pokedex/id/{pré-evolução}.json` → `evolutions`, consultado sob demanda e deduplicado). Nenhuma API consultada informa aparições selvagens, pesquisas ou trocas: o painel diz isso em vez de inferir. `GoCache` ganhou `sources` (cache do dispositivo; ausente = relê as fontes).
 - Notificações (opt-in, Notification API; `showNotification` pelo Service Worker quando existir): avisam faltante em jogo agora, faltante em evento futuro e espécie nova no jogo. Avaliadas ao abrir o app/atualização diária, sem polling nem servidor; **não avisam com o app fechado**. Memória de avisos em `localStorage` (`pbl-go-notify`, `pbl-go-notify-mem`), fora dos dados pessoais; a 1ª avaliação cria a linha de base de «novos no jogo» sem avisá-los.
