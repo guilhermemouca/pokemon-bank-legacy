@@ -335,3 +335,4 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - v0.21.3: o painel navega na ordem dos resultados, separada da ordem de seleção em massa. Se o objetivo aberto sair do recorte ao registrar progresso, a ordem anterior mantém a posição de referência. No celular, busca, visualização, filtros e ações de caixa ficam em uma barra fora da área rolável da coleção.
 
 - v0.22.0: Faltantes por área usa os encontros selvagens do recorte por edição e variedade. Agrupa condições sem somar chances e sem confirmar sexo, forma ou origem.
+- v0.22.1: a vista Por área compartilha os filtros e a navegação da Dex e mantém a edição e a busca ao abrir detalhes. O progresso filtra cada objetivo por chave, sem recarregar encontros. A contagem deduplica variedades visíveis por pokemonId.

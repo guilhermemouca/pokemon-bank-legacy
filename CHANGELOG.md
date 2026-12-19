@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.22.1
+
+- Origin Living Dex · Escolha a nova vista Por área, selecione uma edição e filtre por Pokémon, método ou horário e use Só esta área para concentrar a busca. A contagem considera cada variedade visível uma vez.
+- Abra o objetivo pelo nome, registre o progresso e volte à mesma busca. Com Somente faltantes ativo, a lista remove os obtidos de todas as áreas e mantém as outras formas e sexos pendentes.
+
 ## v0.22.0
 
 - Origin Living Dex · Em Filtros, abra Faltantes por área e escolha uma edição. Busque locais e veja métodos e condições dos encontros, começando pelas áreas com mais alvos distintos.

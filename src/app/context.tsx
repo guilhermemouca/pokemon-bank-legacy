@@ -10,7 +10,7 @@ import type { SpecialLinks } from '../progress/special-links';
 import type { SpecialPrefs } from '../progress/special-prefs';
 
 export type ThemePref = 'auto' | 'light' | 'dark';
-export type ViewPref = 'boxes' | 'families' | 'grid' | 'list';
+export type ViewPref = 'boxes' | 'families' | 'grid' | 'list' | 'areas';
 /** Filtros persistidos da Origin Living Dex (a busca textual não persiste). */
 export interface DexFilters { generation: number | null; region: string | null; state: string | null; onlyMissing: boolean; desiredMark: string | null; obtainedMark: string | null }
 export interface Prefs {

@@ -71,7 +71,7 @@ const REGION_ITEMS = [{ id: 'all', name: 'Região: todas' }, ...REGIONS.map((r) 
 
 export default function OriginLivingDex() {
   const { store, prefs, setPref, methodPrefs } = useApp();
-  const [areaTargets, setAreaTargets] = useState<BoxEntry[] | null>(null);
+  const [areaResults, setAreaResults] = useState<BoxEntry[]>([]);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [missingList, setMissingList] = useState<string | null>(null);
   const { data, error, retry } = useBootstrap();
@@ -171,7 +171,7 @@ export default function OriginLivingDex() {
     const flat=families.flatMap(fam=>fam.plans.flatMap(p=>p.members.map(m=>m.entry).filter(e=>visible.has(e.key))));
     return {families,flat,visible};
   },[view,matching,familyIndex,search,deferred,visible]);
-  const flat=familyView.flat;
+  const flat = view === 'areas' ? areaResults : familyView.flat;
   const detailOrder = useMemo(() => [...new Set(flat.map((entry) => entry.key))], [flat]);
   const neighbors = detailNeighbors(detailOrder, selected, previousDetailOrder.current, (key) => !isObtainedState(store.stateOf(key)));
   useLayoutEffect(() => {
@@ -183,7 +183,7 @@ export default function OriginLivingDex() {
     [scope, store, version]);
 
   const [selState, setSelState] = useState<SelState>(EMPTY_SELECTION);
-  const order = useMemo(() => view==='families' ? flat.map(e=>e.key) : (layout ? selectionOrder(layout) : []), [layout,view,flat]);
+  const order = useMemo(() => view==='families' || view === 'areas' ? flat.map(e=>e.key) : (layout ? selectionOrder(layout) : []), [layout,view,flat]);
   const selApi = useMemo<SelectionApi>(() => ({
     quick, keys: selState.keys,
     pick: (k, m) => setSelState((s) => applyPick(s, order, k, m)),
@@ -386,9 +386,6 @@ export default function OriginLivingDex() {
               <Switch isSelected={prefs.familyCounters !== false} onChange={(v) => setPref('familyCounters', v)}>Contadores de família</Switch>
             </>}
             <ActionButton size="S" onPress={() => setReviewOpen(true)}>{`Revisão de formas (${layout.review.excluded.length + layout.review.unknown.length})`}</ActionButton>
-            <ActionButton size="S" isDisabled={!hasMissing} onPress={() => {
-              setAreaTargets(exportScope.filter(target => !isObtainedState(store.stateOf(target.key))));
-            }}>Faltantes por área</ActionButton>
             <ActionButton size="S" isDisabled={!hasMissing} onPress={showMissingList}>Preparar lista de faltantes</ActionButton>
           </div>
         </div>
@@ -435,11 +432,12 @@ export default function OriginLivingDex() {
       )}
       {editing && view === 'boxes' && (
         <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 4 })}>
-        <SegmentedControl aria-label="Modo de visualização" isJustified={narrow} styles={style({ width: { default: 'full', sm: 'auto' } })} selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
+        <SegmentedControl aria-label="Modo de visualização" isJustified={narrow} styles={style({ width: { default: 'full', sm: 'auto' } })} selectedKey={view} onSelectionChange={(k) => setPref('view', k as typeof prefs.view)}>
           <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
           <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
           <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
           <SegmentedControlItem id="list">Lista</SegmentedControlItem>
+              <SegmentedControlItem id="areas">Por área</SegmentedControlItem>
         </SegmentedControl>
         </div>
       )}
@@ -447,11 +445,12 @@ export default function OriginLivingDex() {
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingX: { default: 8, sm: 12 }, paddingY: 4 })}>
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: { default: 8, sm: 16 }, rowGap: 8 })}>
             <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
-            <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
+            <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as typeof prefs.view)}>
               <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
               <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
               <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
               <SegmentedControlItem id="list">Lista</SegmentedControlItem>
+              <SegmentedControlItem id="areas">Por área</SegmentedControlItem>
             </SegmentedControl>
             {quickSwitch}
             </div>
@@ -493,6 +492,12 @@ export default function OriginLivingDex() {
                 nextBoxLabel={search.active || advancedFiltering ? 'Próxima caixa com resultados' : 'Próxima caixa com faltantes'}
                 mobileActions={mobileBoxActions} selectedKey={selected} onSelect={select} focusRequest={focusRequest} onFocusHandled={finishBoxFocus} />
             </>
+          ) : view === 'areas' ? (
+            <Suspense fallback={<Loading />}>
+              <AreaPanel core={data.core} catalog={ordered} targets={matching} onResults={setAreaResults}
+                onSelect={key => quick ? selApi.pick(key, { shift: false, ctrl: true }) : select(key)}
+                selectedKeys={quick ? selState.keys : new Set(selected ? [selected] : [])} />
+            </Suspense>
           ) : view === 'families' ? (
             <Suspense fallback={<Loading />}><FamiliesView families={familyView.families} visible={familyView.visible} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText}/></Suspense>
           ) : view === 'grid' ? (
@@ -515,7 +520,7 @@ export default function OriginLivingDex() {
         <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'end', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, flexShrink: 0, backgroundColor: 'layer-1' })}>
           {!focusMode && <>
             <Picker aria-label="Modo de visualização" size="M" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 106 })}>
-              <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem>
+              <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem><PickerItem id="areas">Por área</PickerItem>
             </Picker>
             <DialogTrigger isOpen={mobileSearchOpen} onOpenChange={setMobileSearchOpen}>
               <ActionButton aria-label={query ? `Buscar Pokémon. Busca atual: ${query}` : 'Buscar Pokémon'}><Search /></ActionButton>
@@ -547,16 +552,6 @@ export default function OriginLivingDex() {
           )}
         </DialogContainer>
       )}
-      <DialogContainer onDismiss={() => setAreaTargets(null)}>
-        {areaTargets && <Dialog isDismissible size="L">
-          <Heading>Faltantes por área</Heading>
-          <DialogContent>
-            <Suspense fallback={<Loading />}>
-              <AreaPanel core={data.core} targets={areaTargets} />
-            </Suspense>
-          </DialogContent>
-        </Dialog>}
-      </DialogContainer>
       <DialogContainer onDismiss={() => setReviewOpen(false)}>
         {reviewOpen && (
           <Dialog isDismissible size="XL">
