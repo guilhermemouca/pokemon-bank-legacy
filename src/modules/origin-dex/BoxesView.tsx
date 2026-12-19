@@ -4,6 +4,7 @@ import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Badge } from '@react-spectrum/s2/Badge';
+import { Menu, MenuItem, MenuTrigger } from '@react-spectrum/s2/Menu';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
@@ -67,12 +68,13 @@ function useParentHeight(ref: React.RefObject<HTMLElement | null>) {
 
 const MIN_BOX_WIDTH = 440;
 /** Altura fixa estimada (navegação, cabeçalho da caixa, legenda, espaçamentos) e de uma linha sem o sprite. */
-const CHROME_HEIGHT = 190;
-const ROW_EXTRA = 50;
+const CHROME_HEIGHT = 225;
+const ROW_EXTRA = 58;
 const NAV = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' });
 const NAV_STICKY = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'base', paddingY: 4, borderBottomWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' });
-const boxHeader = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4, paddingX: 8, paddingY: 4, borderRadius: 'lg', backgroundColor: { default: 'gray-100', isCurrent: 'accent-subtle' } });
+const boxHeader = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4, paddingX: 8, paddingY: 4, borderRadius: 'xl', borderWidth: 2, borderStyle: 'solid', backgroundColor: 'layer-2', borderColor: { default: 'transparent', isCurrent: 'accent-900' } });
 const boxNumber = style({ font: 'ui-sm', backgroundColor: 'accent', color: 'white', borderRadius: 'full', minWidth: 24, height: 24, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 });
+const LEGEND_ITEM = style({ display: 'inline-flex', alignItems: 'center', gap: 4, paddingX: 8, paddingY: 2, borderRadius: 'full', backgroundColor: 'layer-1' });
 const RESERVED = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 
@@ -193,12 +195,21 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         <Picker aria-label="Categoria" size="S" selectedKey={box.category} onSelectionChange={(k) => go(first((b) => b.category === k && b.region === box.region) ?? first((b) => b.category === k) ?? current)} items={CATEGORY_ITEMS} styles={style({ width: 180 })}>
           {(c) => <PickerItem id={c.id}>{c.name}</PickerItem>}
         </Picker>
-        <ActionButton size="S" onPress={() => sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index)))}>{count > 1 ? `Selecionar ${count} caixas` : 'Selecionar caixa'}</ActionButton>
-        {sel.keys.size > 0 && <ActionButton size="S" onPress={() => {
-          const anchor = [...sel.keys].map((k) => order.indexOf(k)).filter((i) => i >= 0).sort((a, b) => a - b)[0];
-          const lastKey = boxKeys(layout, current + count - 1).at(-1);
-          if (anchor !== undefined && lastKey) sel.add(rangeKeys(order, order[anchor]!, lastKey));
-        }}>Selecionar intervalo até aqui</ActionButton>}
+        <MenuTrigger>
+          <ActionButton size="S">Seleção</ActionButton>
+          <Menu aria-label="Ações de seleção" onAction={(id) => {
+            if (id === 'box') sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index)));
+            else if (id === 'range') {
+              const anchor = [...sel.keys].map((k) => order.indexOf(k)).filter((i) => i >= 0).sort((x, y) => x - y)[0];
+              const lastKey = boxKeys(layout, current + count - 1).at(-1);
+              if (anchor !== undefined && lastKey) sel.add(rangeKeys(order, order[anchor]!, lastKey));
+            } else sel.clear();
+          }}>
+            <MenuItem id="box">{count > 1 ? `Selecionar ${count} caixas` : 'Selecionar caixa'}</MenuItem>
+            {sel.keys.size > 0 ? <MenuItem id="range">Selecionar intervalo até aqui</MenuItem> : null}
+            {sel.keys.size > 0 ? <MenuItem id="clear">Limpar seleção ({sel.keys.size})</MenuItem> : null}
+          </Menu>
+        </MenuTrigger>
         {fit > 1 && (
           <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(prefs.boxCount)} onSelectionChange={(k) => setPref('boxCount', Number(k) as Prefs['boxCount'])}>
             <SegmentedControlItem id="0">Auto</SegmentedControlItem>
@@ -246,13 +257,13 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           );
         })}
       </div>
-      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', columnGap: 16, rowGap: 4, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-        <li>Sprite claro: faltante</li>
-        <li><ProgressIcon state="obtained" /> Obtido</li>
-        <li><ProgressIcon state="registration_confirmed" /> No HOME</li>
-        <li>⚠ Origem difere: obtida ≠ desejada</li>
-        <li>Pontilhado: posição reservada</li>
-        <li>Plano seu; não lê o HOME.</li>
+      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
+        <li className={LEGEND_ITEM}>Sprite claro: faltante</li>
+        <li className={LEGEND_ITEM}><ProgressIcon state="obtained" /> Obtido</li>
+        <li className={LEGEND_ITEM}><ProgressIcon state="registration_confirmed" /> No HOME</li>
+        <li className={LEGEND_ITEM}>⚠ Origem difere: obtida ≠ desejada</li>
+        <li className={LEGEND_ITEM}>Pontilhado: posição reservada</li>
+        <li className={LEGEND_ITEM}>Plano seu; não lê o HOME.</li>
       </ul>
     </div>
   );

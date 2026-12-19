@@ -324,3 +324,10 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - O tamanho do sprite nas Caixas é derivado da altura da área rolável (ResizeObserver no contêiner, degraus 72/56/48/40/32 px) para que as 5 linhas da caixa caibam sem rolagem. A estimativa de altura fixa (`CHROME_HEIGHT`) é aproximada; abaixo de 32 px a área volta a rolar.
 - Ocultar controles é preferência de dispositivo em `localStorage` (`pbl-dex-focus`), fora dos dados pessoais. A tecla `/` é documentada em Atalhos e ignorada em campos editáveis (D-15).
 - A troca de entrada pelo painel (`[`, `]`, setas, Próx. faltante) só move as caixas quando a seleção muda, para não anular a navegação manual por caixa.
+
+## Linguagem visual da Origin Living Dex (v0.21.0)
+
+- Superfícies em camadas com tokens do Spectrum (`layer-1`, `layer-2`, `base`) e cantos `xl`; estado obtido tem borda `green-700` além do texto e do ícone (D-02: nunca só cor). Destaque da caixa atual por contorno, não por preenchimento, para manter o contraste.
+- As ações de seleção em massa ficam em `MenuTrigger`/`Menu` do S2. As ações de progresso do painel ficam no cartão do cabeçalho; «Ajustar etapa» e a criação de tarefa permanecem em «Meu progresso».
+- `ROW_EXTRA` e `CHROME_HEIGHT` (BoxesView) acompanham o espaço do desenho da célula; revisar quando o desenho mudar.
+

@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v0.21.0
+
+- Origin Living Dex · Interface: as células das caixas foram redesenhadas, com cantos mais suaves, fundo próprio, borda verde nos objetivos obtidos e sprite sobre um disco claro.
+- Origin Living Dex · Interface: o cabeçalho da caixa ganhou superfície própria, e a caixa que contém a entrada aberta recebe contorno de destaque em vez de preenchimento.
+- Origin Living Dex · Interface: as ações de seleção ficam num menu Seleção (caixa, intervalo e limpar com contagem), o que libera a barra de navegação das caixas.
+- Origin Living Dex · Interface: a legenda virou uma linha de pílulas.
+- Origin Living Dex · Detalhes: o cabeçalho do Pokémon virou um cartão com sprite em destaque, etapa atual e as ações de progresso (Planejar, Registrar obtenção, Registrar no HOME) logo ali, sem rolar.
+- Origin Living Dex · Detalhes: o painel lateral tem borda e cantos mais suaves, alinhados ao restante.
+- Origin Living Dex · Interface: o ajuste do tamanho dos sprites passou a contar o espaço extra do novo desenho, e a caixa continua cabendo sem rolar.
+
 ## v0.20.0
 
 - Origin Living Dex · Interface: o topo ficou mais compacto. Título, contagem e progresso (com porcentagem) ficam na mesma linha, e visualização, busca e filtros dividem a faixa seguinte.

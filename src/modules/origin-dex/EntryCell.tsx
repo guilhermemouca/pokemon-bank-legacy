@@ -28,20 +28,21 @@ export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Pl
 const cell = style({
   position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
   paddingTop: 4, paddingX: 2, paddingBottom: 4, minWidth: 0, width: 'full', boxSizing: 'border-box',
-  borderRadius: 'lg', borderWidth: 2, borderStyle: 'solid',
+  borderRadius: 'xl', borderWidth: 2, borderStyle: 'solid',
   borderColor: {
     default: 'transparent',
-    isMissing: 'gray-300',
+    isMissing: 'gray-200',
+    isDone: 'green-700',
     isHovered: 'gray-600',
     isSelected: 'accent-900',
     isMulti: 'informative-900',
   },
-  backgroundColor: { default: 'base', isDone: 'positive-subtle', isSelected: 'accent-subtle', isMulti: 'informative-subtle' },
+  backgroundColor: { default: 'layer-2', isDone: 'positive-subtle', isSelected: 'accent-subtle', isMulti: 'informative-subtle' },
   opacity: { default: 1, isDim: 0.5 },
   cursor: 'pointer', font: 'ui-sm', color: 'neutral', textAlign: 'center',
   outlineStyle: { default: 'none', isFocusVisible: 'solid' }, outlineWidth: 2, outlineOffset: 2, outlineColor: 'focus-ring',
 });
-const sprite = style({ opacity: { default: 1, isMissing: 0.7 }, display: 'flex' });
+const sprite = style({ opacity: { default: 1, isMissing: 0.75 }, display: 'flex', padding: 4, borderRadius: 'full', backgroundColor: { default: 'transparent', isDone: 'base' } });
 const name = style({ font: 'ui-sm', maxWidth: 'full', truncate: true });
 const status = style({ font: 'detail-sm', color: { default: 'neutral-subdued', isDone: 'green-900', isWarn: 'orange-900' }, display: 'flex', alignItems: 'center', gap: 2, maxWidth: 'full' });
 const countBadge = style({ position: 'absolute', pointerEvents: 'none', insetStart: 2, top: 28, font: 'detail-sm', fontWeight: 'bold', borderRadius: 'full', paddingX: 4, backgroundColor: 'informative', color: 'white' });

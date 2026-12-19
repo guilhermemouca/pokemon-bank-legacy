@@ -445,7 +445,7 @@ export default function OriginLivingDex() {
           )}
         </section>
         {wide && hasPanel && (
-          <aside ref={asideRef} aria-label="Detalhes da entrada selecionada" className={style({ width: { default: 400, '2xl': 460 }, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
+          <aside ref={asideRef} aria-label="Detalhes da entrada selecionada" className={style({ width: { default: 400, '2xl': 460 }, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'xl', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
             <div className={style({ display: 'flex', alignItems: 'center', gap: 4, padding: 4, position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'layer-1' })}>
               <ActionButton isQuiet aria-label="Entrada anterior" aria-keyshortcuts="[" isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
               <ActionButton isQuiet aria-label="Próxima entrada" aria-keyshortcuts="]" isDisabled={!neighbors.next} onPress={() => neighbors.next && select(neighbors.next)}><ChevronRight /></ActionButton>

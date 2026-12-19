@@ -120,9 +120,10 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   };
 
   const header = (
+    <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderRadius: 'xl', backgroundColor: 'layer-2', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
     <div className={style({ display: 'flex', gap: 12, alignItems: 'center', flexWrap: { default: 'wrap', sm: 'nowrap' } })}>
       <div className={col}>
-        <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 56 : 96} female={entry.kind === 'female'} formKey={entry.formKey} />
+        <div className={style({ padding: 8, borderRadius: 'full', backgroundColor: 'base' })}><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 56 : 96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
         {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
       </div>
       <div className={col}>
@@ -149,18 +150,19 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
         {evolvesFrom && <p className={muted}>Evolui de {evolvesFrom}</p>}
       </div>
     </div>
+      <div className={row} role="group" aria-label="Registrar progresso">
+        {state === 'pending' && <ActionButton size="S" onPress={() => changeState('planned')}>Planejar obtenção</ActionButton>}
+        <ActionButton size="S" isDisabled={isObtainedState(state)} onPress={() => changeState('obtained')}><ProgressIcon state="obtained"/><span>Registrar obtenção</span></ActionButton>
+        <ActionButton size="S" isDisabled={state === 'registration_confirmed'} onPress={() => changeState('registration_confirmed')}><ProgressIcon state="registration_confirmed"/><span>Registrar no HOME</span></ActionButton>
+        {entry.gigantamaxEligible && <GigantamaxToggle entry={entry} expanded />}
+      </div>
+    </div>
   );
   const progress = (
     <section aria-labelledby="dp-state" className={col}>
       <div className={row}>
         <h3 id="dp-state" className={h3}>Meu progresso</h3>
         <span role="status" className={small}>{STATE_LABEL[state]}</span>
-      </div>
-      <div className={row}>
-        {state === 'pending' && <ActionButton onPress={() => changeState('planned')}>Planejar obtenção</ActionButton>}
-        <ActionButton isDisabled={isObtainedState(state)} onPress={() => changeState('obtained')}><ProgressIcon state="obtained"/><span>Registrar obtenção</span></ActionButton>
-        <ActionButton isDisabled={state === 'registration_confirmed'} onPress={() => changeState('registration_confirmed')}><ProgressIcon state="registration_confirmed"/><span>Registrar no HOME</span></ActionButton>
-        {entry.gigantamaxEligible && <GigantamaxToggle entry={entry} expanded />}
       </div>
       {!isObtainedState(state) && <p className={muted}>Registrar no HOME também registra a obtenção.</p>}
       <Picker label="Ajustar etapa" selectedKey={state} onSelectionChange={(k) => changeState(k as GoalState)} items={[...GOAL_STATE_ORDER].reverse().map((s) => ({ id: s, name: STATE_LABEL[s] }))}>
