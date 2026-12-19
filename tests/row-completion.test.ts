@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { toggleCompletion } from '../src/modules/rowCompletion';
+import { toggleCompletion } from '../src/progress/row-completion';
 import { RegistryStore, HC_CONFIG, MOVE_DEX_CONFIG, ABILITY_DEX_CONFIG } from '../src/progress/registry-store';
 
 for (const config of [MOVE_DEX_CONFIG, ABILITY_DEX_CONFIG]) {
