@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -18,6 +18,7 @@ import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
 import { ToastQueue } from '../../app/toasts';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
+import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
 import { Sprite } from '../origin-dex/Sprite';
 import { SelectionContext, useSelection, type SelectionApi } from '../origin-dex/knowledge';
 import { EMPTY_SELECTION, addKeys, applyPick, extendTo, rangeKeys, replaceKeys, toggleKey, type SelState } from '../../domain/selection';
@@ -70,7 +71,7 @@ const GoCell = memo(function GoCell({ entry, idx, info, sent, live, seen, select
   const label = `${entry.name}, número ${entry.dex}. ${sent ? 'No HOME. ' : 'Falta. '}${unavailable ? 'Não lançado no GO. ' : info.status === 'likely' ? 'Provavelmente lançado. ' : ''}${info.overridden ? 'Lançamento corrigido por você. ' : ''}${seen ? `Visto por último em ${shortDate(seen.last)}.` : ''}`;
   const text = sent ? '✓ HOME' : unavailable ? 'não lançado' : live ? 'em jogo' : seen ? shortDate(seen.last) : info.status === 'likely' ? 'provável' : 'Falta';
   return (
-    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(key); } }} title={`${info.reason}${seen ? ` · visto por último (${SRC[seen.src]}) em ${shortDate(seen.last)}` : ''}`} className={style({ position: 'relative', minWidth: 0 })}>
+    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(key); } }} title={seen ? `Visto por último (${SRC[seen.src]}) em ${shortDate(seen.last)}` : undefined} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
         data-go-card="" data-i={idx} aria-pressed={sel.quick ? multi : undefined} aria-label={label} excludeFromTabOrder={!active}
         onPress={(e) => { if (sel.quick && !e.shiftKey) sel.toggle(key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(key); }}
@@ -93,6 +94,81 @@ const GoCell = memo(function GoCell({ entry, idx, info, sent, live, seen, select
   );
 });
 
+type Layout = 'boxes' | 'grid' | 'list';
+const STEP = 120;
+const RELEASE_TEXT = (r: ReleaseInfo) => `${r.status === 'unreleased' ? 'Não lançado' : r.status === 'likely' ? 'Provável' : 'Lançado'}${r.overridden ? ' (corrigido)' : ''}`;
+
+/** Grade contínua com renderização progressiva (como a GridView da Origin Living Dex): não monta centenas de células de uma vez. */
+function GoGrid({ items, children, empty }: { items: readonly GoEntry[]; children: (e: GoEntry, i: number) => ReactNode; empty: string }) {
+  const [shown, setShown] = useState(STEP);
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => setShown(STEP), [items]);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || shown >= items.length) return;
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) setShown((n) => n + STEP); }, { rootMargin: '600px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown, items.length]);
+  if (items.length === 0) return <p className={style({ padding: 24, textAlign: 'center', margin: 0 })}>{empty}</p>;
+  return (
+    <div role="grid" data-go-grid="" aria-label={`Grade de espécies (${items.length})`} className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 4, padding: 4 })}>
+      {items.slice(0, shown).map((e, i) => children(e, i))}
+      {shown < items.length && <div ref={sentinel} aria-hidden="true" className={style({ gridColumn: '1 / -1', height: 8 })} />}
+    </div>
+  );
+}
+
+/** Lista (TableView do Spectrum 2, virtualizada); a seleção alimenta a mesma edição em massa. */
+function GoList({ rows, info, sent, seen, live, pos, sprites, spriteIds, empty }: {
+  rows: readonly GoEntry[]; info: ReadonlyMap<number, ReleaseInfo>; sent: ReadonlySet<number>; seen: SeenMap; live: ReadonlySet<number>; pos: ReadonlyMap<number, number>;
+  sprites: Sprites; spriteIds: ReadonlySet<number>; empty: string;
+}) {
+  const sel = useSelection();
+  const items = useMemo(() => rows.map((e) => {
+    const s = seen[String(e.dex)];
+    const i = pos.get(e.dex) ?? 0;
+    return {
+      id: String(e.dex), e, release: RELEASE_TEXT(info.get(e.dex)!), home: sent.has(e.dex) ? 'No HOME' : 'Falta',
+      seen: live.has(e.dex) ? 'Em jogo agora' : s ? `${shortDate(s.last)} (${SRC[s.src]})` : '—',
+      where: `Caixa ${Math.floor(i / GO_BOX_SIZE) + 1} · vaga ${(i % GO_BOX_SIZE) + 1}`,
+    };
+  }), [rows, info, sent, seen, live, pos]);
+  return (
+    <div className={style({ height: 560, maxHeight: 'screen', minWidth: 0 })}>
+      <TableView
+        aria-label="Lista de espécies do Pokémon GO" density="compact" overflowMode="truncate" selectionMode="multiple" selectionStyle={sel.quick ? 'checkbox' : 'highlight'}
+        selectedKeys={new Set(sel.keys)}
+        onSelectionChange={(k) => { const keys = k === 'all' ? items.map((i) => i.id) : ([...k] as string[]); if (keys.length) sel.replace(keys); else sel.clear(); }}
+        styles={style({ width: 'full', height: 'full' })}
+      >
+        <TableHeader>
+          <Column id="sprite" width={76} minWidth={76}>Sprite</Column>
+          <Column id="no" width={88} minWidth={80}>Nº</Column>
+          <Column id="name" isRowHeader width={170} minWidth={120}>Nome</Column>
+          <Column id="home" width={120} minWidth={96}>No HOME</Column>
+          <Column id="release" width={150} minWidth={110}>Lançamento no GO</Column>
+          <Column id="seen" width={170} minWidth={120}>Visto por último</Column>
+          <Column id="where" width={170} minWidth={120}>Posição</Column>
+        </TableHeader>
+        <TableBody items={items} dependencies={[items]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>{empty}</div>}>
+          {(r) => (
+            <Row id={r.id} textValue={r.e.name}>
+              <Cell><Sprite sprites={sprites} ids={spriteIds} pokemonId={r.e.dex} size={40} /></Cell>
+              <Cell>{`#${pad(r.e.dex)}`}</Cell>
+              <Cell>{r.e.name}</Cell>
+              <Cell>{r.home}</Cell>
+              <Cell>{r.release}</Cell>
+              <Cell>{r.seen}</Cell>
+              <Cell>{r.where}</Cell>
+            </Row>
+          )}
+        </TableBody>
+      </TableView>
+    </div>
+  );
+}
+
 /** Living Dex dos Pokémon do GO enviados ao HOME: uma espécie por vaga (sem sexo/formas), caixas de 30, lançamentos vindos de APIs. */
 export default function GoLivingDex() {
   const { data, error: dataError } = useBootstrap();
@@ -100,6 +176,7 @@ export default function GoLivingDex() {
   const { state, cache } = go;
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('all');
+  const [layout, setLayout] = useState<Layout>('boxes');
   const [box, setBox] = useState(0);
   const [count, setCount] = useState<1 | 2 | 3>(2);
   const [active, setActive] = useState(0);
@@ -115,7 +192,20 @@ export default function GoLivingDex() {
   const progress = useMemo(() => goProgress(entries, cache, state), [entries, cache, state]);
   const boxes = useMemo(() => chunkBoxes(entries), [entries]);
   const names = useMemo(() => new Map(entries.map((e) => [e.dex, e.name])), [entries]);
-  const order = useMemo(() => entries.map((e) => String(e.dex)), [entries]);
+  const q = query.trim().toLowerCase();
+  const matches = useCallback((e: GoEntry) => {
+    if (q && !e.name.toLowerCase().includes(q) && String(e.dex) !== q.replace(/^#/, '').replace(/^0+/, '')) return false;
+    const r = info.get(e.dex)!;
+    if (view === 'missing') return r.status !== 'unreleased' && !sent.has(e.dex);
+    if (view === 'sent') return sent.has(e.dex);
+    if (view === 'unreleased') return r.status === 'unreleased';
+    return true;
+  }, [q, view, info, sent]);
+  /** Grade e lista removem o que não passa no filtro (as caixas só esmaecem, para manter as posições). */
+  const flat = useMemo(() => (layout === 'boxes' ? entries : entries.filter(matches)), [layout, entries, matches]);
+  const order = useMemo(() => flat.map((e) => String(e.dex)), [flat]);
+  const pos = useMemo(() => new Map(entries.map((e, i) => [e.dex, i])), [entries]);
+  const changeLayout = (l: Layout) => { setLayout(l); setActive(0); if (l !== 'boxes' && view === 'all') setView('missing'); };
   const activeSet = useMemo(() => new Set(cache.active), [cache.active]);
 
   const selApi = useMemo<SelectionApi>(() => ({
@@ -134,7 +224,7 @@ export default function GoLivingDex() {
 
   const total = boxes.length;
   const current = Math.min(box, Math.max(total - 1, 0));
-  const visibleKeys = useCallback(() => boxes.slice(current, current + count).flat().map((e) => String(e.dex)), [boxes, current, count]);
+  const visibleKeys = useCallback(() => (layout === 'boxes' ? boxes.slice(current, current + count).flat() : flat).map((e) => String(e.dex)), [layout, boxes, current, count, flat]);
 
   const runBulk = useCallback((label: string, op: GoBulkOp, dexes: readonly number[]) => {
     const r = planGoBulk(go.state, go.cache, op, dexes);
@@ -165,15 +255,6 @@ export default function GoLivingDex() {
   if (dataError) return <div role="alert" className={style({ padding: 16 })}>Não foi possível carregar o catálogo: {dataError}</div>;
   if (!data || !go.ready || total === 0) return <Loading />;
 
-  const q = query.trim().toLowerCase();
-  const matches = (e: GoEntry) => {
-    if (q && !e.name.toLowerCase().includes(q) && String(e.dex) !== q.replace(/^#/, '').replace(/^0+/, '')) return false;
-    const r = info.get(e.dex)!;
-    if (view === 'missing') return r.status !== 'unreleased' && !sent.has(e.dex);
-    if (view === 'sent') return sent.has(e.dex);
-    if (view === 'unreleased') return r.status === 'unreleased';
-    return true;
-  };
   const filtering = q !== '' || view !== 'all';
   const shown = boxes.slice(current, current + count);
 
@@ -185,27 +266,36 @@ export default function GoLivingDex() {
   const onKey = (ev: ReactKeyboardEvent<HTMLElement>) => {
     const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-go-card]');
     if (!el) return;
-    const i = Number(el.dataset.i), last = entries.length - 1;
+    const nav = layout === 'boxes' ? entries : flat;
+    const i = Number(el.dataset.i), last = nav.length - 1;
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); ev.stopPropagation(); setSelState(replaceKeys(visibleKeys())); return; }
+    // Na grade contínua o número de colunas depende da largura: lido do próprio CSS.
+    const cols = layout === 'boxes' ? COLS : Math.max(1, getComputedStyle(el.closest('[data-go-grid]') ?? document.body).gridTemplateColumns.split(' ').length);
+    const page = layout === 'boxes' ? GO_BOX_SIZE : cols * 4;
     let to: number | null = null;
     if (ev.key === 'ArrowRight') to = i + 1;
     else if (ev.key === 'ArrowLeft') to = i - 1;
-    else if (ev.key === 'ArrowDown') to = i + COLS;
-    else if (ev.key === 'ArrowUp') to = i - COLS;
-    else if (ev.key === 'Home') to = ev.ctrlKey ? Math.floor(i / GO_BOX_SIZE) * GO_BOX_SIZE : i - (i % COLS);
-    else if (ev.key === 'End') to = Math.min(ev.ctrlKey ? Math.floor(i / GO_BOX_SIZE) * GO_BOX_SIZE + GO_BOX_SIZE - 1 : i - (i % COLS) + COLS - 1, last);
-    else if (ev.key === 'PageDown') to = Math.min(i + GO_BOX_SIZE, last);
-    else if (ev.key === 'PageUp') to = Math.max(i - GO_BOX_SIZE, 0);
+    else if (ev.key === 'ArrowDown') to = i + cols;
+    else if (ev.key === 'ArrowUp') to = i - cols;
+    else if (ev.key === 'Home') to = ev.ctrlKey ? (layout === 'boxes' ? Math.floor(i / GO_BOX_SIZE) * GO_BOX_SIZE : 0) : i - (i % cols);
+    else if (ev.key === 'End') to = Math.min(ev.ctrlKey ? (layout === 'boxes' ? Math.floor(i / GO_BOX_SIZE) * GO_BOX_SIZE + GO_BOX_SIZE - 1 : last) : i - (i % cols) + cols - 1, last);
+    else if (ev.key === 'PageDown') to = Math.min(i + page, last);
+    else if (ev.key === 'PageUp') to = Math.max(i - page, 0);
     if (to === null || to < 0 || to > last || to === i) return;
     ev.preventDefault();
-    const tb = Math.floor(to / GO_BOX_SIZE);
-    if (tb < current || tb >= current + count) goBox(tb < current ? tb : tb - count + 1);
-    if (ev.shiftKey && ev.key.startsWith('Arrow')) selApi.extend(String(entries[i]!.dex), String(entries[to]!.dex));
+    if (layout === 'boxes') {
+      const tb = Math.floor(to / GO_BOX_SIZE);
+      if (tb < current || tb >= current + count) goBox(tb < current ? tb : tb - count + 1);
+    }
+    if (ev.shiftKey && ev.key.startsWith('Arrow')) selApi.extend(String(nav[i]!.dex), String(nav[to]!.dex));
     focusIdx(to);
   };
 
-  const selEntry = selected && !quick ? entries.find((e) => String(e.dex) === selected) ?? null : null;
-  const upNext = selEntry ? cache.upcoming.find((u) => u.dex === selEntry.dex) : undefined;
+  const renderCell = (e: GoEntry, idx: number) => {
+    const key = String(e.dex);
+    return <GoCell key={e.dex} entry={e} idx={idx} info={info.get(e.dex)!} sent={sent.has(e.dex)} live={activeSet.has(e.dex)} seen={state.seen[key]} selected={selected === key} dim={layout === 'boxes' && filtering && !matches(e)} active={active === idx}
+      sprites={data.sprites} spriteIds={spriteIds} onSelect={(k) => { setActive(idx); if (!quick) setSelected(k); }} onToggleSent={onToggleSent} />;
+  };
   const nowList = cache.active.map((d) => names.get(d) ?? `#${d}`);
   const upcoming = cache.upcoming.slice(0, 40);
   const boxItems = boxes.map((b, i) => ({ id: String(i), name: `Caixa ${i + 1} — #${pad(b[0]!.dex)}–#${pad(b.at(-1)!.dex)}` }));
@@ -216,6 +306,11 @@ export default function GoLivingDex() {
       <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, minWidth: 0 })}>
         <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
           <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Pokémon GO Living Dex</h1>
+          <SegmentedControl aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(k as Layout)}>
+            <SegmentedControlItem id="boxes">Boxes</SegmentedControlItem>
+            <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
+            <SegmentedControlItem id="list">Lista</SegmentedControlItem>
+          </SegmentedControl>
           <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>Seleção rápida</Switch>
           <Meter size="S" label="No HOME / lançados" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${progress.sent} de ${progress.available} (${progress.total - progress.available} não lançados)`} styles={style({ width: 280, maxWidth: 'full' })} />
           <Button variant="secondary" size="S" isPending={go.busy} onPress={() => void go.refresh(true)}><Refresh /> Atualizar agora</Button>
@@ -238,26 +333,38 @@ export default function GoLivingDex() {
           {filtering && <ActionButton isQuiet onPress={() => { setQuery(''); setView('all'); }}>Limpar filtros</ActionButton>}
         </div>
 
-        <div role="group" aria-label="Navegação entre caixas" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
+        <div role="group" aria-label={layout === 'boxes' ? 'Navegação entre caixas' : 'Ações da lista'} className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
+          {layout === 'boxes' ? (<>
           <ActionButton aria-label="Caixa anterior" isDisabled={current <= 0} onPress={() => goBox(current - 1)}><ChevronLeft /></ActionButton>
           <Picker aria-label="Ir para a caixa" selectedKey={String(current)} onSelectionChange={(k) => goBox(Number(k))} items={boxItems} styles={style({ width: 240, maxWidth: 'full' })}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
           <ActionButton aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => goBox(current + 1)}><ChevronRight /></ActionButton>
           <ActionButton onPress={() => setSelState(replaceKeys(visibleKeys()))}>{shown.length > 1 ? `Selecionar ${shown.length} caixas` : 'Selecionar caixa'}</ActionButton>
+          </>) : (
+          <ActionButton isDisabled={flat.length === 0} onPress={() => setSelState(replaceKeys(visibleKeys()))}>{`Selecionar todos os listados (${flat.length})`}</ActionButton>
+          )}
           <ActionButton isDisabled={nSel === 0} onPress={() => {
             const anchor = [...selState.keys].map((k) => order.indexOf(k)).filter((i) => i >= 0).sort((a, b) => a - b)[0];
             const lastKey = visibleKeys().at(-1);
             if (anchor !== undefined && lastKey) setSelState((s) => addKeys(s, rangeKeys(order, order[anchor]!, lastKey)));
           }}>Selecionar intervalo até aqui</ActionButton>
+          {layout === 'boxes' && (
           <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(count)} onSelectionChange={(k) => setCount(Number(k) as 1 | 2 | 3)}>
             <SegmentedControlItem id="1">1</SegmentedControlItem><SegmentedControlItem id="2">2</SegmentedControlItem><SegmentedControlItem id="3">3</SegmentedControlItem>
-          </SegmentedControl>
+          </SegmentedControl>)}
           <ActionButton isDisabled={!go.canUndo} onPress={() => { const l = go.undo(); if (l) ToastQueue.info(`Desfeito: ${l}`); }}>Desfazer</ActionButton>
           <ActionButton isDisabled={!go.canRedo} onPress={() => { const l = go.redo(); if (l) ToastQueue.info(`Refeito: ${l}`); }}>Refazer</ActionButton>
         </div>
 
-        {filtering && <p className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>Filtros apenas esmaecem as espécies; as posições nunca mudam.</p>}
+        {layout === 'boxes' && filtering && <p className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>Filtros apenas esmaecem as espécies; as posições nunca mudam.</p>}
+        {layout !== 'boxes' && <p role="status" className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>{flat.length} de {entries.length} espécies{view === 'missing' ? ' (só as que faltam)' : ''}.</p>}
 
-        <section aria-label="Caixas" ref={gridsRef} data-go-entries=""
+        {layout === 'list' && <GoList rows={flat} info={info} sent={sent} seen={state.seen} live={activeSet} pos={pos} sprites={data.sprites} spriteIds={spriteIds} empty="Nenhuma espécie corresponde à busca e ao filtro." />}
+        {layout === 'grid' && (
+          <div ref={gridsRef} onKeyDown={onKey} onMouseDownCapture={(ev) => { if (ev.button === 0 && ev.shiftKey) ev.preventDefault(); }} style={{ userSelect: 'none' }}>
+            <GoGrid items={flat} empty="Nenhuma espécie corresponde à busca e ao filtro.">{(e, i) => renderCell(e, i)}</GoGrid>
+          </div>
+        )}
+        {layout === 'boxes' && <section aria-label="Caixas" ref={gridsRef} data-go-entries=""
           onMouseDownCapture={(ev) => { if (ev.button === 0 && ev.shiftKey) ev.preventDefault(); }}
           style={{ display: 'grid', gap: 12, gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`, userSelect: 'none' }}>
           {shown.map((b, bi) => {
@@ -273,19 +380,14 @@ export default function GoLivingDex() {
                 </div>
                 <div role="grid" aria-label={`Caixa ${bIndex + 1}: ${COLS} colunas por ${ROWS} linhas, ${b.length} espécies`} onKeyDown={onKey}
                   className={style({ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 'lg', backgroundColor: 'layer-1' })}>
-                  {b.map((e, si) => {
-                    const idx = bIndex * GO_BOX_SIZE + si;
-                    const key = String(e.dex);
-                    return <GoCell key={e.dex} entry={e} idx={idx} info={info.get(e.dex)!} sent={sent.has(e.dex)} live={activeSet.has(e.dex)} seen={state.seen[key]} selected={selected === key} dim={filtering && !matches(e)} active={active === idx}
-                      sprites={data.sprites} spriteIds={spriteIds} onSelect={(k) => { setActive(idx); if (!quick) setSelected(k); }} onToggleSent={onToggleSent} />;
-                  })}
+                  {b.map((e, si) => renderCell(e, bIndex * GO_BOX_SIZE + si))}
                 </div>
               </section>
             );
           })}
-        </section>
+        </section>}
         <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 16, margin: 0, padding: 0, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-          <li>Cinza: ainda não lançado no GO</li><li>✓ No HOME: já enviado</li><li>Contorno laranja: lançamento corrigido por você</li><li>Ctrl/Cmd+clique alterna · Shift+clique seleciona intervalo · Ctrl/Cmd+A seleciona as caixas visíveis · Ctrl/Cmd+Z desfaz</li>
+          <li>Cinza: ainda não lançado no GO</li><li>✓ No HOME: já enviado</li><li>Contorno laranja: lançamento corrigido por você</li><li>Ctrl/Cmd+clique alterna · Shift+clique seleciona intervalo · Ctrl/Cmd+A seleciona tudo o que está visível · Ctrl/Cmd+Z desfaz</li>
         </ul>
 
         <Disclosure>
@@ -309,7 +411,7 @@ export default function GoLivingDex() {
             </ul>
           </DisclosurePanel>
         </Disclosure>
-        {(nSel > 0 || selEntry) && (
+        {nSel > 0 && (
           <div className={style({ position: 'sticky', bottom: 0, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 4, paddingY: 4, backgroundColor: 'base' })}>
         {nSel > 0 && (
           <div role="toolbar" aria-label="Edição em massa" className={bulkRow}>
@@ -322,19 +424,6 @@ export default function GoLivingDex() {
             <ActionButton size="S" onPress={() => setSelState(EMPTY_SELECTION)}>Limpar seleção</ActionButton>
           </div>
         )}
-        {selEntry && (
-          <section aria-label={`Detalhes de ${selEntry.name}`} className={bulkRow}>
-            <strong>#{pad(selEntry.dex)} {selEntry.name}</strong>
-            <span>{info.get(selEntry.dex)!.reason}.</span>
-            {state.seen[String(selEntry.dex)] && <span>Visto por último ({SRC[state.seen[String(selEntry.dex)]!.src]}) em {shortDate(state.seen[String(selEntry.dex)]!.last)}.</span>}
-            {upNext && <span>Em breve: {upNext.event} ({shortDate(upNext.date)}).</span>}
-            <ActionButton size="S" onPress={() => runBulk(sent.has(selEntry.dex) ? 'Desmarcar do HOME' : 'Marcar no HOME', { kind: 'sent', on: !sent.has(selEntry.dex) }, [selEntry.dex])}>{sent.has(selEntry.dex) ? 'Desmarcar do HOME' : 'Marcar no HOME'}</ActionButton>
-            <ActionButton size="S" onPress={() => runBulk('Definir como lançado', { kind: 'release', value: 'released' }, [selEntry.dex])}>Lançado</ActionButton>
-            <ActionButton size="S" onPress={() => runBulk('Definir como não lançado', { kind: 'release', value: 'unreleased' }, [selEntry.dex])}>Não lançado</ActionButton>
-            <ActionButton size="S" isDisabled={!info.get(selEntry.dex)!.overridden} onPress={() => runBulk('Lançamento automático', { kind: 'release', value: null }, [selEntry.dex])}>Automático</ActionButton>
-          </section>
-        )}
-
           </div>
         )}
       </div>
