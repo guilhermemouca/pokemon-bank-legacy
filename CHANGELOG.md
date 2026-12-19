@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.22.0
+
+- Origin Living Dex · Em Filtros, abra Faltantes por área e escolha uma edição. Busque locais e veja métodos e condições dos encontros, começando pelas áreas com mais alvos distintos.
+
 ## v0.21.3
 
 - Origin Living Dex · Anterior, Próxima e Próx. faltante percorrem os resultados ativos. Ao marcar um item que sai do filtro, ainda é possível continuar a partir da posição anterior.

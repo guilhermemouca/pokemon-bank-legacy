@@ -60,6 +60,7 @@ const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 
 const BoxEditor = lazy(() => import('./BoxEditor'));
 const DetailPanel = lazy(() => import('./DetailPanel'));
 const FamiliesView = lazy(()=>import('./FamiliesView'));
+const AreaPanel = lazy(() => import('./AreaPanel'));
 const ReviewPanel = lazy(() => import('./ReviewDialog'));
 const BulkBar = lazy(() => import('./BulkBar'));
 const isEditable = (t: EventTarget | null) => { const el = t as HTMLElement | null; if (el?.matches?.('input[type="checkbox"]')) return false; return !!el?.closest?.('input, textarea, select, [contenteditable="true"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="listbox"], [role="dialog"]'); };
@@ -70,6 +71,7 @@ const REGION_ITEMS = [{ id: 'all', name: 'Região: todas' }, ...REGIONS.map((r) 
 
 export default function OriginLivingDex() {
   const { store, prefs, setPref, methodPrefs } = useApp();
+  const [areaTargets, setAreaTargets] = useState<BoxEntry[] | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [missingList, setMissingList] = useState<string | null>(null);
   const { data, error, retry } = useBootstrap();
@@ -384,6 +386,9 @@ export default function OriginLivingDex() {
               <Switch isSelected={prefs.familyCounters !== false} onChange={(v) => setPref('familyCounters', v)}>Contadores de família</Switch>
             </>}
             <ActionButton size="S" onPress={() => setReviewOpen(true)}>{`Revisão de formas (${layout.review.excluded.length + layout.review.unknown.length})`}</ActionButton>
+            <ActionButton size="S" isDisabled={!hasMissing} onPress={() => {
+              setAreaTargets(exportScope.filter(target => !isObtainedState(store.stateOf(target.key))));
+            }}>Faltantes por área</ActionButton>
             <ActionButton size="S" isDisabled={!hasMissing} onPress={showMissingList}>Preparar lista de faltantes</ActionButton>
           </div>
         </div>
@@ -542,6 +547,16 @@ export default function OriginLivingDex() {
           )}
         </DialogContainer>
       )}
+      <DialogContainer onDismiss={() => setAreaTargets(null)}>
+        {areaTargets && <Dialog isDismissible size="L">
+          <Heading>Faltantes por área</Heading>
+          <DialogContent>
+            <Suspense fallback={<Loading />}>
+              <AreaPanel core={data.core} targets={areaTargets} />
+            </Suspense>
+          </DialogContent>
+        </Dialog>}
+      </DialogContainer>
       <DialogContainer onDismiss={() => setReviewOpen(false)}>
         {reviewOpen && (
           <Dialog isDismissible size="XL">
