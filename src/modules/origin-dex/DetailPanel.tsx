@@ -1,4 +1,4 @@
-import { FamilySummary } from './family-context';
+import { FamilySummary, useFamily } from './family-context';
 import { GigantamaxToggle } from './GigantamaxToggle';
 import { dexTarget, candidateFits, ancestorId, introductionGroup } from '../../domain/dex-target';
 import { ownOtNotes } from '../../domain/own-ot';
@@ -103,7 +103,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
   const spriteIds = useMemo(() => new Set(bootstrap.sprites.defaultFront), [bootstrap.sprites]);
   const locs = layout.locations.get(key) ?? [];
   const primary = locs.find((l) => !l.alias) ?? locs[0];
-  const evolvesFrom = species.evolvesFromId ? bootstrap.species.find((s) => s.id === species.evolvesFromId) : undefined;
+  const evolvesFrom = useFamily()?.byKey.get(key)?.members.find(m=>m.entry.key===key)?.parent;
   const siblings = [...layout.entries.values()].filter((e) => e.speciesId === species.id && e.key !== key);
 
   const header = (
@@ -128,7 +128,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
         )}
         {locs.filter((l) => l !== primary).map((l) => <p key={l.boxId} className={muted}>Também aparece em {locationText(l)} (mesmo objetivo, sem duplicar progresso)</p>)}
         {ancestor && <p className={muted}>Origem via {ancestor.name} · {groupOf(preferred).label}. Confira o jogo da evolução antes de transferir.</p>}
-        {evolvesFrom && <p className={muted}>Evolui de {evolvesFrom.name}</p>}
+        {evolvesFrom && <p className={muted}>Evolui de {evolvesFrom}</p>}
       </div>
     </div>
   );

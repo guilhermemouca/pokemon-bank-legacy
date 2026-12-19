@@ -252,10 +252,28 @@ describe('Famílias · planejamento nacional',()=>{
     expect(breakdown(ix.counters.get('ralts')!)).toBe('1 ♂ · 3 qualquer');
     expect(breakdown(ix.counters.get('snorunt')!)).toBe('1 ♀ · 2 qualquer');
   });
+  it('mantém pares regionais independentes mesmo com origem manual idêntica',()=>{
+    for(const data of [ix, indexFor('','growlithe')]){
+      expect(data.byKey.get('growlithe')?.members.map(m=>m.entry.key)).toEqual(['growlithe','arcanine']);
+      expect(data.byKey.get('arcanine/hisui')?.members.map(m=>m.entry.key)).toEqual(['growlithe/hisui','arcanine/hisui']);
+      expect(data.byKey.get('arcanine/hisui')?.members.every(m=>m.generation===8)).toBe(true);
+      expect(data.counters.has('growlithe')).toBe(false);
+      expect(data.counters.has('growlithe/hisui')).toBe(false);
+    }
+  });
+  it('distingue raízes regionais de pré-evoluções realmente compartilhadas',()=>{
+    for(const [a,b,c] of [['meowth','meowth/galar','perrserker'],['wooper','wooper/paldea','clodsire'],['sneasel','sneasel/hisui','sneasler'],['zigzagoon','zigzagoon/galar','obstagoon'],['basculin','basculin/white-striped','basculegion'],['darumaka','darumaka/galar','darmanitan/galar-standard']] as const){
+      expect(ix.byKey.get(a)).not.toBe(ix.byKey.get(b));
+      expect(ix.byKey.get(b)).toBe(ix.byKey.get(c));
+    }
+    expect(ix.byKey.get('cyndaquil')).toBe(ix.byKey.get('typhlosion/hisui'));
+    expect(ix.byKey.get('goomy')).toBe(ix.byKey.get('goodra/hisui'));
+    expect(ix.byKey.get('meowth/alola')).not.toBe(ix.byKey.get('meowth/galar'));
+  });
   it('atravessa vários estágios e separa origens incompatíveis e formas',()=>{
     expect(ix.counters.get('applin')?.count).toBe(5);
     expect(ix.counters.get('porygon')?.count).toBe(3);
-    expect(ix.counters.get('wooper/paldea')?.count).toBe(2);
+    expect(ix.byKey.get('wooper/paldea')?.plans[0]?.count).toBe(2);
     expect(ix.counters.get('wooper')?.count).toBe(4);
     expect(ix.counters.get('basculin/white-striped')?.count).toBe(3);
     expect(ix.counters.get('teddiursa')?.members.map(m=>m.entry.key)).not.toContain('ursaluna/bloodmoon');

@@ -1,4 +1,4 @@
-import { buildFamilies } from '../../domain/families';
+import { buildFamilies, familyGeneration } from '../../domain/families';
 import { FamilyContext } from './family-context';
 import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -95,7 +95,7 @@ export default function OriginLivingDex() {
   /** Filtros de geração/região/estado/faltantes. Em Boxes só esmaecem; em Grade/Lista removem. Nunca alteram posições. */
   const matches = useCallback((e: BoxEntry) => {
     const sp = speciesById.get(e.speciesId);
-    if (f.generation !== null && sp?.generationId !== f.generation) return false;
+    if (f.generation !== null && (view==='families' && sp ? familyGeneration(e,sp.generationId) : sp?.generationId) !== f.generation) return false;
     if (f.region !== null && regionOfKey.get(e.key) !== f.region) return false;
     const st = store.stateOf(e.key);
     if (f.state !== null && st !== f.state) return false;
@@ -107,7 +107,7 @@ export default function OriginLivingDex() {
     }
     return true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
+  }, [view, f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
 
   const q = normalizeText(deferred);
   const matching = useMemo(() => ordered.filter((e) => matches(e) && (!q || (/^#?\d+$/.test(q) ? e.speciesId === Number(q.replace('#', '')) : normalizeText(e.label).includes(q) || e.key.includes(q)))),
@@ -116,7 +116,7 @@ export default function OriginLivingDex() {
     k=>isObtainedState(store.stateOf(k)), k=>store.get(k)?.desiredOriginId),[data,ordered,store,version]);
   const familyView=useMemo(()=>{
     if(view!=='families') return {families:[],visible:new Set<string>(),flat:matching};
-    const hits=new Set(familyIndex.families.filter(fam=>!q || fam.members.some(({entry:e})=>
+    const hits=new Set(familyIndex.families.filter(fam=>!q || normalizeText(fam.title).includes(q) || fam.members.some(({entry:e})=>
       /^#?\d+$/.test(q) ? e.speciesId===Number(q.replace('#','')) : normalizeText(e.label).includes(q) || e.key.includes(q))));
     const visible=new Set(ordered.filter(matches).map(e=>e.key));
     const families=[...hits].filter(fam=>fam.members.some(m=>visible.has(m.entry.key)));

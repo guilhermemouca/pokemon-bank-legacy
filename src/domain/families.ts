@@ -1,4 +1,5 @@
-import type { BoxEntry } from './boxes';
+import { formRegionOf, REGIONS, regionalOf } from '../catalog/boxspec';
+import {regionOfSpecies, type BoxEntry} from './boxes';
 import type { SpeciesEntry } from '../data/catalog';
 import { dexTarget } from './dex-target';
 import { groupOf } from './origin-equivalence';
@@ -6,7 +7,7 @@ import { groupOf } from './origin-equivalence';
 type Sex = 'male'|'female'|'any'|'none';
 export type Member = { entry: BoxEntry; sex: Sex; done:boolean; generation:number; depth:number; parent?:string };
 export type Plan = { base:BoxEntry; origin:string; members:Member[]; count:number; note:string };
-export type Family = { id:number; title:string; plans: Plan[]; members:Member[] };
+export type Family = { id:string; title:string; plans: Plan[]; members:Member[] };
 export type FamilyIndex = { families:Family[]; byKey:Map<string,Family>; counters:Map<string,Plan> };
 type Species = Pick<SpeciesEntry,'id'|'identifier'|'name'|'generationId'|'evolvesFromId'>;
 // Imported PokéAPI genderRate 0, 8 and -1 in breeding.json. Split forms take precedence.
@@ -33,37 +34,54 @@ export const familyHints:Record<string,string> = {
   rockruff:'A forma Dusk exige Rockruff com Own Tempo.',
   tyrogue:'Confira a relação entre Ataque e Defesa antes de evoluir.',
 };
+export function familyGeneration(e:BoxEntry, fallback:number) {
+  const region=formRegionOf(e.speciesIdentifier,e.formKey);
+  return REGIONS.find(r=>r.id===region)?.generation ?? fallback;
+}
 export function buildFamilies(species:Species[], entries:BoxEntry[], obtained:(key:string)=>boolean, desired:(key:string)=>string|undefined): FamilyIndex {
   const byId = new Map(species.map(s=>[s.id,s]));
   const lookup = new Map(entries.map(e=>[e.key,e]));
   const result:FamilyIndex = {families:[], byKey:new Map(), counters:new Map()};
-  const roots = new Map<number,Family>();
+  const roots = new Map<string,Family>();
+  const splitSpecies = new Set(entries.filter(e=>regionalOf(e.formKey)).map(e=>e.speciesId));
+  const generation=(e:BoxEntry)=>familyGeneration(e,byId.get(e.speciesId)!.generationId);
+  // The displayed family and its capture plan must follow the same form-specific edges.
+  const previous = (node:BoxEntry) => {
+    if (node.key==='ursaluna/bloodmoon' || node.key==='greninja/battle-bond' || node.formKey.endsWith('-cap')) return;
+    const parent=byId.get(byId.get(node.speciesId)?.evolvesFromId ?? 0);
+    if (!parent) return;
+    const suffix=regional[node.speciesId] ?? (node.formKey==='galar-standard'?'galar':node.formKey);
+    return lookup.get(shared[node.key] ?? parent.identifier+(suffix?'/'+suffix:''));
+  };
   const plans = new Map<string,Plan>();
   for (const e of lookup.values()) {
     const sp = byId.get(e.speciesId);
     if (!sp) continue;
-    let root=sp, depth=0;
-    while(depth<10) {
-      const up=byId.get(root.evolvesFromId);
-      if (!up) break;
-      root=up; depth++;
-    }
-    const family = roots.get(root.id) ?? {id:root.id,title:root.name,plans:[],members:[]} as Family;
-    roots.set(root.id,family);
     const target=groupOf(desired(e.key) ?? dexTarget(e));
     let base = e.kind==='female' ? lookup.get(e.speciesIdentifier) ?? e : e;
-    const parent=byId.get(sp.evolvesFromId);
+    const parent=previous(base);
+    let root=base, depth=0;
+    while(depth<10) {
+      const up=previous(root);
+      if(!up) break;
+      root=up; depth++;
+    }
+    // Do not split purely cosmetic collections (e.g. the Unown alphabet).
+    const separate=regionalOf(root.formKey) || root.key==='basculin/white-striped' ||
+      root.key==='ursaluna/bloodmoon' || root.key==='greninja/battle-bond' || root.formKey.endsWith('-cap');
+    const familyKey=separate ? root.key : root.speciesIdentifier;
+    const region=REGIONS.find(r=>r.id===regionOfSpecies(root.speciesId));
+    const title=separate ? root.label : byId.get(root.speciesId)!.name+
+      (splitSpecies.has(root.speciesId) && region ? ' ('+region.name+')' : '');
+    const family:Family=roots.get(familyKey) ?? {id:familyKey,title,plans:[],members:[]};
+    roots.set(familyKey,family);
     const sex:Sex = e.kind==='female' ? 'female' : e.kind==='species' && lookup.has(e.key+'/female') ? 'male'
       : female.has(sp.id) ? 'female' : male.has(sp.id) ? 'male' : none.has(sp.id) ? 'none':'any';
-    const member:Member={entry:e,sex,done:obtained(e.key),generation:sp.generationId,depth,parent:e.key==='ursaluna/bloodmoon'||e.key==='greninja/battle-bond'||e.formKey.endsWith('-cap')?undefined:parent?.name};
+    const member:Member={entry:e,sex,done:obtained(e.key),generation:generation(e),depth,parent:parent?.label};
     // A later baby cannot be the source of an earlier-origin parent.
     for (let i=0;i<10;i++) {
-      const p=byId.get(byId.get(base.speciesId)?.evolvesFromId ?? 0);
-      if (!p || (target.generation && p.generationId>target.generation && p.generationId>(byId.get(base.speciesId)?.generationId ?? 0))) break;
-      const suffix=regional[base.speciesId] ?? (base.formKey==='galar-standard'?'galar':base.formKey);
-      const key=shared[base.key] ?? p.identifier+(suffix?'/'+suffix:'');
-      const next=lookup.get(key);
-      if (!next || base.key==='ursaluna/bloodmoon' || base.key==='greninja/battle-bond') break;
+      const next=previous(base);
+      if (!next || (target.generation && generation(next)>target.generation && generation(next)>generation(base))) break;
       base=next;
     }
     const id=base.key+'|'+target.id;
@@ -82,7 +100,10 @@ export function buildFamilies(species:Species[], entries:BoxEntry[], obtained:(k
     family.members.sort(compare);
     for(const p of family.plans) {
       p.members.sort(compare);
-      if(p.count>1 && p.origin===groupOf(desired(p.base.key) ?? dexTarget(p.base)).id) result.counters.set(p.base.key,p);
+      const simplePair=splitSpecies.has(p.base.speciesId) && family.members.length===2 &&
+        family.members.every(m=>m.generation===generation(p.base)) &&
+        family.members.some(m=>m.entry.speciesId!==p.base.speciesId);
+      if(!simplePair && p.count>1 && p.origin===groupOf(desired(p.base.key) ?? dexTarget(p.base)).id) result.counters.set(p.base.key,p);
     }
   }
   result.families=[...roots.values()].sort((a,b)=>Math.min(...a.members.map(m=>m.entry.speciesId))-Math.min(...b.members.map(m=>m.entry.speciesId)));
