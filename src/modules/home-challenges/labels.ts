@@ -1,6 +1,6 @@
 import type { Completion, Continuity, Lifecycle } from '../../domain/challenges';
 
-export const SECTION_LABEL: Record<string, string> = { pokemon: 'Pokémon', trade: 'Troca', others: 'Outros', legacy: 'Legacy' };
+export const SECTION_LABEL: Record<string, string> = { pokemon: 'Pokémon', trade: 'Trade', others: 'Others', legacy: 'Legacy' };
 export const CATEGORY_LABEL: Record<string, string> = {
   'bank-action': 'Ação no Bank', 'transporter-origin': 'Via Poké Transporter', 'register-origin': 'Registrar de um jogo', 'register-set': 'Registrar conjunto',
   'deposit-origin': 'Depositar de um jogo', 'dex-completion': 'Completar Pokédex', 'collection-count': 'Coleção / contagem', 'transfer-action': 'Transferência entre jogos', other: 'Outros',

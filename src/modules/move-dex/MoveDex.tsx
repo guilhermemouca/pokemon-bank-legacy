@@ -1,4 +1,4 @@
-import { useRowCompletion } from '../rowCompletion';
+import { ToggleList } from '../ToggleList';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -9,7 +9,6 @@ import { Button } from '@react-spectrum/s2/Button';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
-import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
 import { useApp } from '../../app/context';
@@ -38,7 +37,7 @@ const pick = (id: string | number | null) => (id === 'all' || id === null ? null
 const MAX_NAME_MATCHES = 3;
 
 export default function MoveDex() {
-  const completion = useRowCompletion();
+
   const { moveDex, methodPrefs, store, fillPrefs, setFillPrefs } = useApp();
   const { data, error: dataError } = useBootstrap();
   const version = useSyncExternalStore(moveDex.subscribe, moveDex.getVersion);
@@ -105,12 +104,10 @@ export default function MoveDex() {
   const vgLabel = (id: number) => { const g = data.core.versionGroups.find((x) => x.id === id); return g ? data.core.versions.filter((v) => v.versionGroupId === id).map((v) => v.name ?? v.identifier).join(' / ') || g.identifier : String(id); };
   const keys = list.map((v) => v.key);
   const mode = prefs.mode;
-  const statusOf = (k: string) => moveDex.statusOf(k);
-  const toggle = (v: MoveView) => { const r = moveDex.set(v.key, nextStatus(statusOf(v.key), mode)); if (!r.ok) ToastQueue.negative(r.error); };
 
   const searchBar = (
     <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
-      <SearchField aria-label="Pesquisar por movimento ou Pokémon" placeholder="Movimento ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
+      
       <Picker aria-label="Filtrar por tipo" selectedKey={f.type === null ? 'all' : String(f.type)} onSelectionChange={(k) => patch({ type: pick(k) === null ? null : Number(k) })} styles={style({ width: 140 })}
         items={all('Tipo: todos', Object.entries(TYPE_NAME).filter(([id]) => views.some((v) => v.row.typeId === Number(id))).map(([id, n]) => ({ id, name: n })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por categoria" selectedKey={f.cls === null ? 'all' : String(f.cls)} onSelectionChange={(k) => patch({ cls: pick(k) === null ? null : Number(k) })} styles={style({ width: 160 })}
@@ -143,7 +140,6 @@ export default function MoveDex() {
       <MovePanel key={current.key} view={current} bootstrap={data} cat={cat} seed={seed} methodPrefs={methodPrefs} store={store} moveDex={moveDex} mode={mode} />
     </Suspense>
   );
-  const rows = list.map((v) => ({ id: v.key, v }));
   return (
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
@@ -153,12 +149,18 @@ export default function MoveDex() {
         </span>
         <Meter size="S" label="Registrados (confirmados no HOME, elegíveis)" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
       </div>
-      {wide ? <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12 })} role="note">
-        Catálogo parcial ({cat.manifest.catalogVersion}). O denominador conta só os {progress.eligible} movimentos comuns cobertos pela regra geral <strong>documentada pela comunidade</strong> (não oficial); {unverified} movimentos (Z-Moves, Max Moves, Shadow, exclusivos, sem aprendizes e Struggle) ficam fora dele, mas consultáveis. Registro é declaração sua: o aplicativo não lê o HOME. {cat.manifest.coverageNote}
-      </p> : <Disclosure styles={style({ marginX: 12, marginTop: 4 })}><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel><p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12 })} role="note">
-        Catálogo parcial ({cat.manifest.catalogVersion}). O denominador conta só os {progress.eligible} movimentos comuns cobertos pela regra geral <strong>documentada pela comunidade</strong> (não oficial); {unverified} movimentos (Z-Moves, Max Moves, Shadow, exclusivos, sem aprendizes e Struggle) ficam fora dele, mas consultáveis. Registro é declaração sua: o aplicativo não lê o HOME. {cat.manifest.coverageNote}
-      </p></DisclosurePanel></Disclosure>}
-      <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
+      <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',padding:'8px 12px'}}>
+        <SearchField aria-label="Pesquisar por movimento ou Pokémon" placeholder="Movimento ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
+        <ActionButton isQuiet onPress={() => setFillPrefs(p => setModuleFill(p, 'move-dex', {onlyMissing: !prefs.onlyMissing}))}>{prefs.onlyMissing ? '✓ Somente faltantes' : 'Somente faltantes'}</ActionButton>
+        <ActionButton isQuiet isDisabled={!moveDex.canUndo()} onPress={() => { moveDex.undo(); }}>Desfazer</ActionButton>
+        {mode === 'missing' && <strong>Marcando faltantes</strong>}
+      </div>
+      <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto'}}>
+        <summary style={{cursor:'pointer'}}>Filtros {filtering ? '(ativos) ' : ''}e edição em massa</summary>
+        {searchBar}
+        {fillBar}
+        <p>Ctrl ou ⌘ + clique seleciona vários itens. Itens fora da contagem continuam disponíveis para consulta.</p>
+        <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
         <DisclosureTitle>Progresso por categoria</DisclosureTitle>
         <DisclosurePanel>
           <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
@@ -168,41 +170,12 @@ export default function MoveDex() {
           </div>
         </DisclosurePanel>
       </Disclosure>
-      {wide ? <div className={style({ paddingX: 12, paddingY: 4 })}>{fillBar}</div> : <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>Preenchimento e marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>}
-      {!wide ? <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
+        <p>{cat.manifest.coverageNote}</p>
+      </details>
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
-        <section {...completion.handlers(moveDex, id => keys.includes(id) ? [id] : [])} aria-label="Checklist de movimentos" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>
-          <TableView aria-label="Checklist da Move Dex" density="compact" overflowMode="truncate" selectionMode="multiple"
-            selectedKeys={selected} onSelectionChange={(k) => setSelected(k === 'all' ? new Set(keys) : new Set([...k].map(String)))}
-            styles={style({ width: 'full', height: 'full' })}>
-            <TableHeader>
-              <Column id="name" isRowHeader width={190} minWidth={140}>Movimento</Column>
-              <Column id="mark" width={110} minWidth={90}>{controlLabel(mode)}</Column>
-              <Column id="type" width={90} minWidth={70}>Tipo</Column>
-              <Column id="cat" width={90} minWidth={70}>Categoria</Column>
-              <Column id="gen" width={60} minWidth={50}>Ger.</Column>
-              <Column id="elig" width={190} minWidth={120}>Elegibilidade</Column>
-              <Column id="bank" width={280} minWidth={150}>Bank / disponibilidade</Column>
-              <Column id="ev" width={110} minWidth={90}>Evidência</Column>
-              <Column id="status" width={110} minWidth={90}>Registro</Column>
-            </TableHeader>
-            <TableBody items={rows} dependencies={[version, mode]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>Nenhum movimento corresponde à busca e aos filtros.</div>}>
-              {({ v }) => (
-                <Row data-completion-id={v.key} id={v.key} textValue={v.row.name}>
-                  <Cell><ActionButton isQuiet size="S" onPress={e => completion.openGuide(() => setOpen(v.key), e.pointerType === 'mouse')} aria-label={`Abrir guia de ${v.row.name}`}>{v.row.name}</ActionButton></Cell>
-                  <Cell><Checkbox aria-label={`${controlLabel(mode)}: ${v.row.name}`} isSelected={controlChecked(statusOf(v.key), mode)} onChange={() => toggle(v)} /></Cell>
-                  <Cell>{TYPE_NAME[v.row.typeId] ?? v.row.typeId}</Cell>
-                  <Cell>{CLASS_NAME[v.row.classId] ?? v.row.classId}</Cell>
-                  <Cell>{v.row.generationId}</Cell>
-                  <Cell>{ELIGIBILITY_LABEL[v.eligibility]}</Cell>
-                  <Cell>{BANK_CLASS_LABEL[v.bank]}</Cell>
-                  <Cell>{evidenceLabel(v.grade)}</Cell>
-                  <Cell>{STATUS_LABEL[statusOf(v.key)]}</Cell>
-                </Row>
-              )}
-            </TableBody>
-          </TableView>
-        </section>
+        <ToggleList label="Move Dex" store={moveDex} missing={mode === 'missing'}
+          selected={selected} select={setSelected} details={setOpen}
+          entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção do movimento" className={style({ width: 480, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             <div className={style({ display: 'flex', justifyContent: 'end', padding: 4 })}><ActionButton isQuiet aria-label="Fechar guia" onPress={() => setOpen(null)}><Close /></ActionButton></div>

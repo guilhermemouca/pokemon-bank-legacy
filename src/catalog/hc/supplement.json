@@ -1,0 +1,1816 @@
+[
+  {
+    "id": "challenge:deposit-10-pokemon-bashful-nature",
+    "label": "Deposit 10 Pokémon · Bashful Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-bold-nature",
+    "label": "Deposit 10 Pokémon · Bold Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-brave-nature",
+    "label": "Deposit 10 Pokémon · Brave Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-calm-nature",
+    "label": "Deposit 10 Pokémon · Calm Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-careful-nature",
+    "label": "Deposit 10 Pokémon · Careful Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-docile-nature",
+    "label": "Deposit 10 Pokémon · Docile Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-gentle-nature",
+    "label": "Deposit 10 Pokémon · Gentle Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-hardy-nature",
+    "label": "Deposit 10 Pokémon · Hardy Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-hasty-nature",
+    "label": "Deposit 10 Pokémon · Hasty Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-jolly-nature",
+    "label": "Deposit 10 Pokémon · Jolly Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-lax-nature",
+    "label": "Deposit 10 Pokémon · Lax Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-lonely-nature",
+    "label": "Deposit 10 Pokémon · Lonely Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-mild-nature",
+    "label": "Deposit 10 Pokémon · Mild Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-modest-nature",
+    "label": "Deposit 10 Pokémon · Modest Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-naive-nature",
+    "label": "Deposit 10 Pokémon · Naive Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-naughty-nature",
+    "label": "Deposit 10 Pokémon · Naughty Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-quiet-nature",
+    "label": "Deposit 10 Pokémon · Quiet Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-quirky-nature",
+    "label": "Deposit 10 Pokémon · Quirky Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-rash-nature",
+    "label": "Deposit 10 Pokémon · Rash Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-relaxed-nature",
+    "label": "Deposit 10 Pokémon · Relaxed Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-sassy-nature",
+    "label": "Deposit 10 Pokémon · Sassy Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-serious-nature",
+    "label": "Deposit 10 Pokémon · Serious Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-timid-nature",
+    "label": "Deposit 10 Pokémon · Timid Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-adamant-nature",
+    "label": "Deposit 10 Pokémon · Adamant Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-10-pokemon-impish-nature",
+    "label": "Deposit 10 Pokémon · Impish Nature",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-pokemon-beast-ball",
+    "label": "Deposit Pokémon · Beast Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-cherish-ball",
+    "label": "Deposit Pokémon · Cherish Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      1,
+      5,
+      10
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-dive-ball",
+    "label": "Deposit Pokémon · Dive Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-dream-ball",
+    "label": "Deposit Pokémon · Dream Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-dusk-ball",
+    "label": "Deposit Pokémon · Dusk Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-fast-ball",
+    "label": "Deposit Pokémon · Fast Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-feather-ball-hisui",
+    "label": "Deposit Pokémon · Feather Ball (Hisui)",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-friend-ball",
+    "label": "Deposit Pokémon · Friend Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-gigaton-ball-hisui",
+    "label": "Deposit Pokémon · Gigaton Ball (Hisui)",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-great-ball-hisui",
+    "label": "Deposit Pokémon · Great Ball (Hisui)",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-great-ball",
+    "label": "Deposit Pokémon · Great Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-heal-ball",
+    "label": "Deposit Pokémon · Heal Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-heavy-ball-hisui",
+    "label": "Deposit Pokémon · Heavy Ball (Hisui)",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-heavy-ball",
+    "label": "Deposit Pokémon · Heavy Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-jet-ball-hisui",
+    "label": "Deposit Pokémon · Jet Ball (Hisui)",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-leaden-ball-hisui",
+    "label": "Deposit Pokémon · Leaden Ball (Hisui)",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-level-ball",
+    "label": "Deposit Pokémon · Level Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-love-ball",
+    "label": "Deposit Pokémon · Love Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-lure-ball",
+    "label": "Deposit Pokémon · Lure Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-luxury-ball",
+    "label": "Deposit Pokémon · Luxury Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-master-ball",
+    "label": "Deposit Pokémon · Master Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      1,
+      5,
+      10
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-moon-ball",
+    "label": "Deposit Pokémon · Moon Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-nest-ball",
+    "label": "Deposit Pokémon · Nest Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-net-ball",
+    "label": "Deposit Pokémon · Net Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-poke-ball-hisui",
+    "label": "Deposit Pokémon · Poké Ball (Hisui)",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-poke-ball",
+    "label": "Deposit Pokémon · Poké Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-premier-ball",
+    "label": "Deposit Pokémon · Premier Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-quick-ball",
+    "label": "Deposit Pokémon · Quick Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-repeat-ball",
+    "label": "Deposit Pokémon · Repeat Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-safari-ball",
+    "label": "Deposit Pokémon · Safari Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-sport-ball",
+    "label": "Deposit Pokémon · Sport Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-timer-ball",
+    "label": "Deposit Pokémon · Timer Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-ultra-ball-hisui",
+    "label": "Deposit Pokémon · Ultra Ball (Hisui)",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-ultra-ball",
+    "label": "Deposit Pokémon · Ultra Ball",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-wing-ball-hisui",
+    "label": "Deposit Pokémon · Wing Ball (Hisui)",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      30
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-max-beauty",
+    "label": "Deposit Pokémon · Max Beauty",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      1,
+      5,
+      10
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-max-cleverness",
+    "label": "Deposit Pokémon · Max Cleverness",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      1,
+      5,
+      10
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-max-coolness",
+    "label": "Deposit Pokémon · Max Coolness",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      1,
+      5,
+      10
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-max-cuteness",
+    "label": "Deposit Pokémon · Max Cuteness",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      1,
+      5,
+      10
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-max-toughness",
+    "label": "Deposit Pokémon · Max Toughness",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      1,
+      5,
+      10
+    ]
+  },
+  {
+    "id": "challenge:deposit-pokemon-max-sheen",
+    "label": "Deposit Pokémon · Max Sheen",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      1,
+      5,
+      10
+    ]
+  },
+  {
+    "id": "challenge:complete-the-blueberry-pokedex-scarlet-violet",
+    "label": "Complete the Blueberry Pokédex · Scarlet / Violet",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-crown-tundra-pokedex-sword-shield",
+    "label": "Complete the Crown Tundra Pokédex · Sword / Shield",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-galar-pokedex-sword-shield",
+    "label": "Complete the Galar Pokédex · Sword / Shield",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-hisui-pokedex-legends-arceus",
+    "label": "Complete the Hisui Pokédex · Legends: Arceus",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-hyperspace-pokedex-legends-z-a",
+    "label": "Complete the Hyperspace Pokédex · Legends: Z-A",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-isle-of-armor-pokedex-sword-shield",
+    "label": "Complete the Isle of Armor Pokédex · Sword / Shield",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-kanto-pokedex-let-s-go-pikachu-eevee",
+    "label": "Complete the Kanto Pokédex · Let’s Go, Pikachu! / Eevee!",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-kitakami-pokedex-scarlet-violet",
+    "label": "Complete the Kitakami Pokédex · Scarlet / Violet",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-lumiose-pokedex-legends-z-a",
+    "label": "Complete the Lumiose Pokédex · Legends: Z-A",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-mega-evolution-pokedex-legends-z-a",
+    "label": "Complete the Mega Evolution Pokédex · Legends: Z-A",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-paldea-pokedex-scarlet-violet",
+    "label": "Complete the Paldea Pokédex · Scarlet / Violet",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:complete-the-sinnoh-pokedex-brilliant-diamond-shining-pearl",
+    "label": "Complete the Sinnoh Pokédex · Brilliant Diamond / Shining Pearl",
+    "section": "pokemon",
+    "category": "dex-completion",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-the-alola-first-partner-pokemon",
+    "label": "Register the Alola first-partner Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-the-galar-first-partner-pokemon",
+    "label": "Register the Galar first-partner Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-the-hoenn-first-partner-pokemon",
+    "label": "Register the Hoenn first-partner Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-the-johto-first-partner-pokemon",
+    "label": "Register the Johto first-partner Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-the-kalos-first-partner-pokemon",
+    "label": "Register the Kalos first-partner Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-the-kanto-first-partner-pokemon",
+    "label": "Register the Kanto first-partner Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-the-sinnoh-first-partner-pokemon",
+    "label": "Register the Sinnoh first-partner Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-the-unova-first-partner-pokemon",
+    "label": "Register the Unova first-partner Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-deerling-sawsbuck-spring-form",
+    "label": "Register Deerling & Sawsbuck · Spring Form",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-deerling-sawsbuck-summer-form",
+    "label": "Register Deerling & Sawsbuck · Summer Form",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-deerling-sawsbuck-autumn-form",
+    "label": "Register Deerling & Sawsbuck · Autumn Form",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-deerling-sawsbuck-winter-form",
+    "label": "Register Deerling & Sawsbuck · Winter Form",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-bug-type-pokemon",
+    "label": "Register Bug-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      25,
+      60
+    ]
+  },
+  {
+    "id": "challenge:register-dark-type-pokemon",
+    "label": "Register Dark-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      20,
+      50
+    ]
+  },
+  {
+    "id": "challenge:register-dragon-type-pokemon",
+    "label": "Register Dragon-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      40
+    ]
+  },
+  {
+    "id": "challenge:register-electric-type-pokemon",
+    "label": "Register Electric-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      20,
+      50
+    ]
+  },
+  {
+    "id": "challenge:register-fairy-type-pokemon",
+    "label": "Register Fairy-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      40
+    ]
+  },
+  {
+    "id": "challenge:register-fighting-type-pokemon",
+    "label": "Register Fighting-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      20,
+      50
+    ]
+  },
+  {
+    "id": "challenge:register-fire-type-pokemon",
+    "label": "Register Fire-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      20,
+      50
+    ]
+  },
+  {
+    "id": "challenge:register-flying-type-pokemon",
+    "label": "Register Flying-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      25,
+      60
+    ]
+  },
+  {
+    "id": "challenge:register-ghost-type-pokemon",
+    "label": "Register Ghost-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      40
+    ]
+  },
+  {
+    "id": "challenge:register-grass-type-pokemon",
+    "label": "Register Grass-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      30,
+      80
+    ]
+  },
+  {
+    "id": "challenge:register-ground-type-pokemon",
+    "label": "Register Ground-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      20,
+      50
+    ]
+  },
+  {
+    "id": "challenge:register-ice-type-pokemon",
+    "label": "Register Ice-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      15,
+      40
+    ]
+  },
+  {
+    "id": "challenge:register-normal-type-pokemon",
+    "label": "Register Normal-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      30,
+      90
+    ]
+  },
+  {
+    "id": "challenge:register-poison-type-pokemon",
+    "label": "Register Poison-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      20,
+      50
+    ]
+  },
+  {
+    "id": "challenge:register-psychic-type-pokemon",
+    "label": "Register Psychic-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      30,
+      70
+    ]
+  },
+  {
+    "id": "challenge:register-rock-type-pokemon",
+    "label": "Register Rock-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      20,
+      50
+    ]
+  },
+  {
+    "id": "challenge:register-steel-type-pokemon",
+    "label": "Register Steel-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      20,
+      50
+    ]
+  },
+  {
+    "id": "challenge:register-water-type-pokemon",
+    "label": "Register Water-type Pokémon",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      5,
+      40,
+      110
+    ]
+  },
+  {
+    "id": "challenge:trade-arcanine-hisuian-arcanine",
+    "label": "Trade · Arcanine ↔ Hisuian Arcanine",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-armarouge-ceruledge",
+    "label": "Trade · Armarouge ↔ Ceruledge",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-avalugg-hisuian-avalugg",
+    "label": "Trade · Avalugg ↔ Hisuian Avalugg",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-braviary-hisuian-braviary",
+    "label": "Trade · Braviary ↔ Hisuian Braviary",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-corsola-galarian-corsola",
+    "label": "Trade · Corsola ↔ Galarian Corsola",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-cranidos-shieldon",
+    "label": "Trade · Cranidos ↔ Shieldon",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-darmanitan-galarian-darmanitan",
+    "label": "Trade · Darmanitan ↔ Galarian Darmanitan",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-dugtrio-wugtrio",
+    "label": "Trade · Dugtrio ↔ Wugtrio",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-electivire-magmortar",
+    "label": "Trade · Electivire ↔ Magmortar",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-electrode-hisuian-electrode",
+    "label": "Trade · Electrode ↔ Hisuian Electrode",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-farfetch-d-galarian-farfetch-d",
+    "label": "Trade · Farfetch'd ↔ Galarian Farfetch'd",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-gardevoir-gallade",
+    "label": "Trade · Gardevoir ↔ Gallade",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-glalie-froslass",
+    "label": "Trade · Glalie ↔ Froslass",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-goodra-hisuian-goodra",
+    "label": "Trade · Goodra ↔ Hisuian Goodra",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-great-tusk-iron-treads",
+    "label": "Trade · Great Tusk ↔ Iron Treads",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-hitmonlee-hitmonchan",
+    "label": "Trade · Hitmonlee ↔ Hitmonchan",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-koraidon-miraidon",
+    "label": "Trade · Koraidon ↔ Miraidon",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-latias-latios",
+    "label": "Trade · Latias ↔ Latios",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-lilligant-hisuian-lilligant",
+    "label": "Trade · Lilligant ↔ Hisuian Lilligant",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-linoone-galarian-linoone",
+    "label": "Trade · Linoone ↔ Galarian Linoone",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-lunatone-solrock",
+    "label": "Trade · Lunatone ↔ Solrock",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-male-basculegion-female-basculegion",
+    "label": "Trade · male Basculegion ↔ female Basculegion",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-male-meowstic-female-meowstic",
+    "label": "Trade · male Meowstic ↔ female Meowstic",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-meowth-galarian-meowth",
+    "label": "Trade · Meowth ↔ Galarian Meowth",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-mr-mime-galarian-mr-mime",
+    "label": "Trade · Mr. Mime ↔ Galarian Mr. Mime",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-nidoqueen-nidoking",
+    "label": "Trade · Nidoqueen ↔ Nidoking",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-nidorino-gengar",
+    "label": "Trade · Nidorino ↔ Gengar",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-pikachu-mimikyu",
+    "label": "Trade · Pikachu ↔ Mimikyu",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-pinsir-heracross",
+    "label": "Trade · Pinsir ↔ Heracross",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-plusle-minun",
+    "label": "Trade · Plusle ↔ Minun",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-polteageist-sinistcha",
+    "label": "Trade · Polteageist ↔ Sinistcha",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-quagsire-clodsire",
+    "label": "Trade · Quagsire ↔ Clodsire",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-qwilfish-hisuian-qwilfish",
+    "label": "Trade · Qwilfish ↔ Hisuian Qwilfish",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-rapidash-galarian-rapidash",
+    "label": "Trade · Rapidash ↔ Galarian Rapidash",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-roaring-moon-iron-valiant",
+    "label": "Trade · Roaring Moon ↔ Iron Valiant",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-scizor-kleavor",
+    "label": "Trade · Scizor ↔ Kleavor",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-slither-wing-iron-moth",
+    "label": "Trade · Slither Wing ↔ Iron Moth",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-slowking-galarian-slowking",
+    "label": "Trade · Slowking ↔ Galarian Slowking",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-staryu-luvdisc",
+    "label": "Trade · Staryu ↔ Luvdisc",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-stunfisk-galarian-stunfisk",
+    "label": "Trade · Stunfisk ↔ Galarian Stunfisk",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-tentacruel-toedscruel",
+    "label": "Trade · Tentacruel ↔ Toedscruel",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-the-same-pokemon",
+    "label": "Trade · the same Pokémon",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-throh-sawk",
+    "label": "Trade · Throh ↔ Sawk",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-voltorb-foongus",
+    "label": "Trade · Voltorb ↔ Foongus",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-vulpix-alolan-vulpix",
+    "label": "Trade · Vulpix ↔ Alolan Vulpix",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-weavile-sneasler",
+    "label": "Trade · Weavile ↔ Sneasler",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-weezing-galarian-weezing",
+    "label": "Trade · Weezing ↔ Galarian Weezing",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-west-sea-gastrodon-east-sea-gastrodon",
+    "label": "Trade · West Sea Gastrodon ↔ East Sea Gastrodon",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-yamask-galarian-yamask",
+    "label": "Trade · Yamask ↔ Galarian Yamask",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-zangoose-seviper",
+    "label": "Trade · Zangoose ↔ Seviper",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:trade-zoroark-hisuian-zoroark",
+    "label": "Trade · Zoroark ↔ Hisuian Zoroark",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-30-ditto",
+    "label": "Deposit 30 Ditto",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-30-pikachu",
+    "label": "Deposit 30 Pikachu",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-a-mightiest-mark-pokemon",
+    "label": "Deposit a Mightiest Mark Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-roaming-form-gimmighoul-pokemon-go",
+    "label": "Deposit Roaming Form Gimmighoul · Pokémon GO",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:deposit-pokemon-jumbo-mark-mini-mark",
+    "label": "Deposit Pokémon · Jumbo Mark & Mini Mark",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-both-dudunsparce-forms",
+    "label": "Register Both Dudunsparce forms",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-both-maushold-forms",
+    "label": "Register Both Maushold forms",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-20-fossil-pokemon-species",
+    "label": "Register 20 fossil Pokémon species",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-all-3-paldean-tauros-breeds",
+    "label": "Register All 3 Paldean Tauros breeds",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-all-3-tatsugiri-forms",
+    "label": "Register All 3 Tatsugiri forms",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-all-4-squawkabilly-colors",
+    "label": "Register All 4 Squawkabilly colors",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-all-4-treasures-of-ruin",
+    "label": "Register All 4 Treasures of Ruin",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-5-ultra-beast-species",
+    "label": "Register 5 Ultra Beast species",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-alpha-pokemon",
+    "label": "Register Alpha Pokémon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-applin-its-four-evolutions",
+    "label": "Register Applin & its four evolutions",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-arceus-legends-arceus",
+    "label": "Register Arceus · Legends: Arceus",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-darkrai-legends-z-a",
+    "label": "Register Darkrai · Legends: Z-A",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-eevee-let-s-go-pikachu-eevee",
+    "label": "Register Eevee · Let’s Go, Pikachu! / Eevee!",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-eternal-flower-floette-legends-z-a",
+    "label": "Register Eternal Flower Floette · Legends: Z-A",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-galarian-articuno-zapdos-moltres",
+    "label": "Register Galarian Articuno, Zapdos & Moltres",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-hisuian-decidueye-typhlosion-samurott",
+    "label": "Register Hisuian Decidueye, Typhlosion & Samurott",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-iron-bundle-iron-hands-iron-jugulis-iron-thorns",
+    "label": "Register Iron Bundle, Iron Hands, Iron Jugulis & Iron Thorns",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-iron-leaves-iron-boulder-iron-crown",
+    "label": "Register Iron Leaves, Iron Boulder & Iron Crown",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-ogerpon",
+    "label": "Register Ogerpon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-okidogi-munkidori-fezandipiti",
+    "label": "Register Okidogi, Munkidori & Fezandipiti",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-pecharunt",
+    "label": "Register Pecharunt",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-pikachu-let-s-go-pikachu-eevee",
+    "label": "Register Pikachu · Let’s Go, Pikachu! / Eevee!",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-pikachu-in-a-cap",
+    "label": "Register Pikachu in a cap",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-a-pokemon-with-the-twinkling-star-ribbon",
+    "label": "Register A Pokémon with the Twinkling Star Ribbon",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-a-pokemon-with-maximum-effort-levels",
+    "label": "Register A Pokémon with maximum effort levels",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-scream-tail-brute-bonnet-flutter-mane-sandy-shocks",
+    "label": "Register Scream Tail, Brute Bonnet, Flutter Mane & Sandy Shocks",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-shiny-genesect",
+    "label": "Register Shiny Genesect",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-shiny-metagross",
+    "label": "Register Shiny Metagross",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-terapagos",
+    "label": "Register Terapagos",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-alola-s-guardian-deities",
+    "label": "Register Alola’s guardian deities",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-ursaluna-bloodmoon-ursaluna",
+    "label": "Register Ursaluna & Bloodmoon Ursaluna",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-walking-wake-gouging-fire-raging-bolt",
+    "label": "Register Walking Wake, Gouging Fire & Raging Bolt",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-zacian-sword-shield",
+    "label": "Register Zacian · Sword / Shield",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-zamazenta-sword-shield",
+    "label": "Register Zamazenta · Sword / Shield",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-zygarde-legends-z-a",
+    "label": "Register Zygarde · Legends: Z-A",
+    "section": "pokemon",
+    "category": "register-set",
+    "targets": []
+  },
+  {
+    "id": "challenge:host-a-20-person-trade-room",
+    "label": "Host a 20-person trade room",
+    "section": "trade",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:change-your-profile-icon-10-times",
+    "label": "Change your profile icon 10 times",
+    "section": "others",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:accumulate-100-home-points",
+    "label": "Accumulate 100 HOME Points",
+    "section": "others",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:use-voice-recognition",
+    "label": "Use voice recognition",
+    "section": "others",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:withdraw-butterfree",
+    "label": "Withdraw Butterfree",
+    "section": "others",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:wonder-box-deposit-10-pokemon-at-once",
+    "label": "Wonder Box · Deposit 10 Pokémon at once",
+    "section": "legacy",
+    "category": "other",
+    "targets": []
+  },
+  {
+    "id": "challenge:register-abilities",
+    "label": "Register Abilities",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      10,
+      70,
+      200
+    ]
+  },
+  {
+    "id": "challenge:register-physical-moves",
+    "label": "Register physical moves",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      10,
+      80,
+      220
+    ]
+  },
+  {
+    "id": "challenge:register-special-moves",
+    "label": "Register special moves",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      10,
+      50,
+      140
+    ]
+  },
+  {
+    "id": "challenge:register-status-moves",
+    "label": "Register status moves",
+    "section": "pokemon",
+    "category": "collection-count",
+    "targets": [
+      10,
+      45,
+      200
+    ]
+  },
+  {
+    "id": "challenge:host-room-trades",
+    "label": "Host Room Trades",
+    "section": "trade",
+    "category": "collection-count",
+    "targets": [
+      1,
+      5,
+      20
+    ]
+  },
+  {
+    "id": "challenge:trade-room-trade",
+    "label": "Trade · Room Trade",
+    "section": "trade",
+    "category": "collection-count",
+    "targets": [
+      5,
+      25,
+      50
+    ]
+  },
+  {
+    "id": "challenge:trade-gts",
+    "label": "Trade · GTS",
+    "section": "trade",
+    "category": "collection-count",
+    "targets": [
+      5,
+      25,
+      50
+    ]
+  },
+  {
+    "id": "challenge:trade-wonder-box",
+    "label": "Trade · Wonder Box",
+    "section": "trade",
+    "category": "collection-count",
+    "targets": [
+      5,
+      25,
+      50
+    ]
+  },
+  {
+    "id": "challenge:read-the-news",
+    "label": "Read the news",
+    "section": "others",
+    "category": "collection-count",
+    "targets": [
+      1,
+      10,
+      30
+    ]
+  },
+  {
+    "id": "challenge:create-labels",
+    "label": "Create labels",
+    "section": "others",
+    "category": "collection-count",
+    "targets": [
+      1,
+      3,
+      10
+    ]
+  },
+  {
+    "id": "challenge:collect-stickers",
+    "label": "Collect stickers",
+    "section": "others",
+    "category": "collection-count",
+    "targets": [
+      10,
+      50,
+      100
+    ]
+  },
+  {
+    "id": "challenge:claim-mystery-gifts",
+    "label": "Claim Mystery Gifts",
+    "section": "others",
+    "category": "collection-count",
+    "targets": [
+      1,
+      3,
+      5
+    ]
+  },
+  {
+    "id": "challenge:days-since-joining-pokemon-home",
+    "label": "Days since joining Pokémon HOME",
+    "section": "others",
+    "category": "collection-count",
+    "targets": [
+      10,
+      30,
+      60
+    ]
+  }
+]

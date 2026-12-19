@@ -57,4 +57,4 @@ export function parseHcCatalog(raw: unknown): HcCatalog {
 
 /** Importação dinâmica: o catálogo vira chunk próprio e só é baixado com o módulo. */
 let shared: Promise<HcCatalog> | null = null;
-export const loadHcCatalog = (): Promise<HcCatalog> => (shared ??= import('./hc/challenges.json').then((m) => parseHcCatalog(m.default)).catch((e) => { shared = null; throw e; }));
+export const loadHcCatalog = (): Promise<HcCatalog> => (shared ??= import('./hc/full').then((m) => parseHcCatalog(m.fullCatalog)).catch((e) => { shared = null; throw e; }));

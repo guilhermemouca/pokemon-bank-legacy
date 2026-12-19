@@ -1,4 +1,5 @@
-import { useRowCompletion } from '../rowCompletion';
+import { setModuleFill } from '../../progress/fill-prefs';
+import { ToggleList } from '../ToggleList';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -8,7 +9,6 @@ import { Button } from '@react-spectrum/s2/Button';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
-import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
 import { useApp } from '../../app/context';
@@ -33,8 +33,9 @@ type Seed = Awaited<ReturnType<typeof loadSeed>>;
 const all = <T extends string>(label: string, ids: readonly T[], names: Record<string, string>) => [{ id: 'all', name: label }, ...ids.map((i) => ({ id: i as string, name: names[i] ?? i }))];
 
 export default function HomeChallenges() {
-  const completion = useRowCompletion();
-  const { store, challenges, methodPrefs, fillPrefs } = useApp();
+
+  const { store, challenges, methodPrefs, fillPrefs, setFillPrefs } = useApp();
+  const mode = fillPrefs.modules['home-challenges'].mode;
   const onlyMissing = fillPrefs.modules['home-challenges'].onlyMissing;
   const { data, error: dataError } = useBootstrap();
   const dexVersion = useProgressVersion();
@@ -108,17 +109,10 @@ export default function HomeChallenges() {
   const gameList = [...new Set(cat.challenges.flatMap((c) => gamesOf(c.requirement)))].sort();
   const gens = [...new Set(gameList.map((g) => seed.games.get(g)?.generation).filter((g): g is number => g !== undefined))].sort((a, b) => a - b);
   const current = selected ? cat.challenges.find((c) => c.id === selected) ?? null : null;
-  const rowOf = (c: HcCatalog['challenges'][number]) => {
-    const ev = evaluateChallenge(c, contexts);
-    const done = completionOf(c, confirmedOf(c.id));
-    const b = bankOf(c);
-    return { id: c.id, c, label: c.label, category: CATEGORY_LABEL[c.category] ?? c.category, life: LIFECYCLE_LABEL[lifecycleOf(c)], req: ev.progress.total ? `${ev.progress.done}/${ev.progress.total}` : '—', bank: CONTINUITY_LABEL[b.continuity], done: `${COMPLETION_LABEL[done]}${tiersOf(c).length > 1 ? ` (${[...confirmedOf(c.id)].length}/${tiersOf(c).length})` : ''}` };
-  };
-  const rows = list.map(rowOf);
 
   const searchBar = (
     <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
-      <SearchField aria-label="Pesquisar desafios" placeholder="Desafio, Pokémon ou texto" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 220, flexGrow: 1, maxWidth: 340 })} />
+      
       <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
         items={[{ id: 'all', name: 'Geração: todas' }, ...gens.map((g) => ({ id: String(g), name: `Geração ${g}` }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo" selectedKey={f.game ?? 'all'} onSelectionChange={(k) => patch({ game: k === 'all' ? null : String(k) })} styles={style({ width: 190 })}
@@ -145,10 +139,18 @@ export default function HomeChallenges() {
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {cat.challenges.length} desafios · {inView.done}/{inView.total} níveis confirmados na seleção</span>
         <Meter size="S" label="Concluídos (confirmados no HOME)" value={totals.done} minValue={0} maxValue={Math.max(totals.total, 1)} valueLabel={`${totals.done} de ${totals.total} níveis`} styles={style({ width: 280, maxWidth: 'full' })} />
       </div>
-      <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12 })} role="note">
-        Catálogo parcial (v{cat.manifest.catalogVersion}, {cat.challenges.length} desafios): {cat.manifest.coverageNote} Possuir um Pokémon, satisfazer o requisito e concluir a conquista são coisas distintas; só você confirma a conclusão, depois de vê-la no HOME.
-      </p>
-      <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
+      <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',padding:'8px 12px'}}>
+        <SearchField aria-label="Pesquisar desafios" placeholder="Desafio, Pokémon ou texto" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 220, flexGrow: 1, maxWidth: 340 })} />
+        <ActionButton isQuiet onPress={() => setFillPrefs(p => setModuleFill(p, 'home-challenges', {onlyMissing: !onlyMissing}))}>{onlyMissing ? '✓ Somente faltantes' : 'Somente faltantes'}</ActionButton>
+        <ActionButton isQuiet isDisabled={!challenges.registry.canUndo()} onPress={() => { challenges.registry.undo(); }}>Desfazer</ActionButton>
+        {mode === 'missing' && <strong>Marcando faltantes</strong>}
+      </div>
+      <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto'}}>
+        <summary style={{cursor:'pointer'}}>Filtros {filtering ? '(ativos) ' : ''}e edição em massa</summary>
+        {searchBar}
+        <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={selectedTiers} onSelect={(keys) => setMulti(new Set([...keys].map((k) => k.slice(0, k.lastIndexOf('#')))))} noun="níveis" selectable />
+        <p>Ctrl ou ⌘ + clique seleciona vários itens. Cada botão alterna todos os níveis. Use os detalhes para alterar um nível.</p>
+        <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
         <DisclosureTitle>Progresso por categoria</DisclosureTitle>
         <DisclosurePanel>
           <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
@@ -158,43 +160,14 @@ export default function HomeChallenges() {
           </div>
         </DisclosurePanel>
       </Disclosure>
-      <div className={style({ paddingX: 12, paddingY: 4 })}>
-        <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={selectedTiers} onSelect={(keys) => setMulti(new Set([...keys].map((k) => k.slice(0, k.lastIndexOf('#')))))} noun="níveis" selectable />
-      </div>
-      {narrow ? <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
+        <p lang="en">{cat.manifest.coverageNote}</p>
+      </details>
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
-        <section {...completion.handlers(challenges.registry, id => {
-          const row = rows.find(r => r.id === id);
-          return row ? tiersOf(row.c).map(t => hcKey(id, t)) : [];
-        })} aria-label="Lista de desafios" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>
-          <TableView aria-label="Checklist de HOME Challenges" density="compact" overflowMode="truncate" selectionMode="multiple" selectionStyle="highlight"
-            selectedKeys={multi.size > 0 ? multi : selected ? new Set([selected]) : new Set()}
-            onSelectionChange={(k) => {
-              // 0–1 linha = abre o painel; 2+ = seleção múltipla (todos os níveis de cada desafio entram no escopo "Selecionados" da marcação em massa)
-              const keys = k === 'all' ? rows.map((r) => r.id) : ([...k] as string[]);
-              if (!wide || keys.length >= 2) { setMulti(new Set(keys)); return; } // sem painel lateral o painel é modal: só a ação da linha o abre
-              setMulti(new Set());
-              completion.openGuide(() => setSelected(keys[0] ?? null));
-            }}
-            onAction={(k) => { setMulti(new Set()); setSelected(String(k)); }}
-            styles={style({ width: 'full', height: 'full' })}>
-            <TableHeader>
-              <Column id="label" isRowHeader width={300} minWidth={180}>Desafio</Column>
-              <Column id="category" width={190} minWidth={120}>Categoria</Column>
-              <Column id="life" width={120} minWidth={96}>Situação</Column>
-              <Column id="req" width={110} minWidth={90}>Requisitos</Column>
-              <Column id="bank" width={270} minWidth={150}>Bank</Column>
-              <Column id="done" width={190} minWidth={130}>Conclusão</Column>
-            </TableHeader>
-            <TableBody items={rows} dependencies={[dexVersion, hcVersion, wide]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>Nenhum desafio corresponde à busca e aos filtros.</div>}>
-              {(r) => (
-                <Row data-completion-id={r.id} id={r.id} textValue={r.label}>
-                  <Cell>{wide ? r.label : <ActionButton isQuiet size="S" onPress={e => completion.openGuide(() => setSelected(r.id), e.pointerType === 'mouse')}>{r.label}</ActionButton>}</Cell><Cell>{r.category}</Cell><Cell>{r.life}</Cell><Cell>{r.req}</Cell><Cell>{r.bank}</Cell><Cell>{r.done}</Cell>
-                </Row>
-              )}
-            </TableBody>
-          </TableView>
-        </section>
+        <ToggleList label="HOME Challenges" store={challenges.registry} missing={mode === 'missing'}
+          selected={multi} select={setMulti} details={setSelected}
+          entries={list.map(c => ({ id:c.id, name:c.label, group:SECTION_LABEL[c.section] ?? c.section,
+            extra:lifecycleOf(c) === 'unverified' ? 'Unverified' : c.levels.map(l => l.target).filter(Boolean).join(' / '),
+            keys:tiersOf(c).map(t => hcKey(c.id,t)) }))} />
         {wide && current && (
           <aside aria-label="Detalhes do desafio selecionado" className={style({ width: 440, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             <div className={style({ display: 'flex', justifyContent: 'end', padding: 4 })}><ActionButton isQuiet aria-label="Fechar detalhes" onPress={() => setSelected(null)}><Close /></ActionButton></div>
