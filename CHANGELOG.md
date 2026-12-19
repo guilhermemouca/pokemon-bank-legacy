@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v0.21.1
+
+- Origin Living Dex · Interface: os cantos voltaram ao raio padrão do Spectrum, iguais aos dos chips de marca e ícones, nas células, caixas, legenda e painel.
+- Origin Living Dex · Interface: os títulos das caixas ficaram menores.
+- Origin Living Dex · Interface: Filtros e opções abre num popover ao lado da busca, sem ocupar uma linha inteira. Os sprites das caixas ganharam o espaço liberado.
+
 ## v0.21.0
 
 - Origin Living Dex · Interface: as células das caixas foram redesenhadas, com cantos mais suaves, fundo próprio, borda verde nos objetivos obtidos e sprite sobre um disco claro.

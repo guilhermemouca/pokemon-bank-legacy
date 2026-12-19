@@ -330,4 +330,4 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Superfícies em camadas com tokens do Spectrum (`layer-1`, `layer-2`, `base`) e cantos `xl`; estado obtido tem borda `green-700` além do texto e do ícone (D-02: nunca só cor). Destaque da caixa atual por contorno, não por preenchimento, para manter o contraste.
 - As ações de seleção em massa ficam em `MenuTrigger`/`Menu` do S2. As ações de progresso do painel ficam no cartão do cabeçalho; «Ajustar etapa» e a criação de tarefa permanecem em «Meu progresso».
 - `ROW_EXTRA` e `CHROME_HEIGHT` (BoxesView) acompanham o espaço do desenho da célula; revisar quando o desenho mudar.
-
+- v0.21.1: cantos voltam a `default`/`lg` (consistência com os chips de marca); Filtros e opções passou de `Disclosure` para `DialogTrigger` + `Popover` S2, poupando uma linha vertical. `CHROME_HEIGHT` reduzido para 190.

@@ -9,10 +9,10 @@ import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/Segme
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { Meter } from '@react-spectrum/s2/Meter';
-import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
+import { Popover } from '@react-spectrum/s2/Popover';
+import { DialogContainer, DialogTrigger, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { Button } from '@react-spectrum/s2/Button';
-import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
@@ -371,22 +371,11 @@ export default function OriginLivingDex() {
               {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
             </Picker>
             {(query || filtering) && <ActionButton isQuiet onPress={() => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>Limpar busca e filtros</ActionButton>}
-          </div>
-          </div>
-          {advancedFiltering && <div role="group" aria-label="Filtros ativos" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
-            {filterTags.map((tag, i) => tag && <ActionButton key={i} size="S" aria-label={`Remover filtro: ${tag.label}`} onPress={() => { setFilter(tag.clear); searchField.current?.focus(); }}>
-              <Close /><span>{tag.label}</span>
-            </ActionButton>)}
-          </div>}
-          {hiddenByFilters && <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
-            <span>Há resultados fora dos filtros.</span><ActionButton isQuiet onPress={() => { setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>Buscar em todos</ActionButton>
-          </div>}
-        </div>
-      )}
-      {!(editing && view === 'boxes') && <Disclosure defaultExpanded={advancedFiltering} styles={style({ marginX: 12, maxWidth: 'full' })}>
-        <DisclosureTitle>Filtros avançados e opções da coleção</DisclosureTitle>
-        <DisclosurePanel>
-          {searchBar}
+            <DialogTrigger>
+              <ActionButton>{advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</ActionButton>
+              <Popover size="L">
+                <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 })}>
+                  {searchBar}
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 4 })}>
           {view === 'boxes' && <>
             <Picker aria-label="Layout das caixas" size="S" selectedKey={bl.setting.active} onSelectionChange={(k) => bl.setSetting({ ...bl.setting, active: String(k) as PresetId })} styles={style({ width: 250, maxWidth: 'full' })}>
@@ -406,8 +395,21 @@ export default function OriginLivingDex() {
           <ActionButton size="S" onPress={() => setReviewOpen(true)}>{`Revisão de formas (${layout.review.excluded.length + layout.review.unknown.length})`}</ActionButton>
           <ActionButton size="S" isDisabled={!hasMissing} onPress={showMissingList}>Preparar lista de faltantes</ActionButton>
           </div>
-        </DisclosurePanel>
-      </Disclosure>}
+                </div>
+              </Popover>
+            </DialogTrigger>
+          </div>
+          </div>
+          {advancedFiltering && <div role="group" aria-label="Filtros ativos" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
+            {filterTags.map((tag, i) => tag && <ActionButton key={i} size="S" aria-label={`Remover filtro: ${tag.label}`} onPress={() => { setFilter(tag.clear); searchField.current?.focus(); }}>
+              <Close /><span>{tag.label}</span>
+            </ActionButton>)}
+          </div>}
+          {hiddenByFilters && <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
+            <span>Há resultados fora dos filtros.</span><ActionButton isQuiet onPress={() => { setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>Buscar em todos</ActionButton>
+          </div>}
+        </div>
+      )}
       </>}
       {selState.keys.size > 0 && <Suspense fallback={null}><BulkBar keys={selState.keys} layout={layout} onClear={() => setSelState(EMPTY_SELECTION)} /></Suspense>}
 
@@ -445,7 +447,7 @@ export default function OriginLivingDex() {
           )}
         </section>
         {wide && hasPanel && (
-          <aside ref={asideRef} aria-label="Detalhes da entrada selecionada" className={style({ width: { default: 400, '2xl': 460 }, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'xl', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
+          <aside ref={asideRef} aria-label="Detalhes da entrada selecionada" className={style({ width: { default: 400, '2xl': 460 }, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
             <div className={style({ display: 'flex', alignItems: 'center', gap: 4, padding: 4, position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'layer-1' })}>
               <ActionButton isQuiet aria-label="Entrada anterior" aria-keyshortcuts="[" isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
               <ActionButton isQuiet aria-label="Próxima entrada" aria-keyshortcuts="]" isDisabled={!neighbors.next} onPress={() => neighbors.next && select(neighbors.next)}><ChevronRight /></ActionButton>

@@ -120,7 +120,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   };
 
   const header = (
-    <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderRadius: 'xl', backgroundColor: 'layer-2', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
+    <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderRadius: 'lg', backgroundColor: 'layer-2', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
     <div className={style({ display: 'flex', gap: 12, alignItems: 'center', flexWrap: { default: 'wrap', sm: 'nowrap' } })}>
       <div className={col}>
         <div className={style({ padding: 8, borderRadius: 'full', backgroundColor: 'base' })}><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 56 : 96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>

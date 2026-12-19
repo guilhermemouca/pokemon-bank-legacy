@@ -68,13 +68,13 @@ function useParentHeight(ref: React.RefObject<HTMLElement | null>) {
 
 const MIN_BOX_WIDTH = 440;
 /** Altura fixa estimada (navegação, cabeçalho da caixa, legenda, espaçamentos) e de uma linha sem o sprite. */
-const CHROME_HEIGHT = 225;
+const CHROME_HEIGHT = 190;
 const ROW_EXTRA = 58;
 const NAV = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' });
 const NAV_STICKY = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'base', paddingY: 4, borderBottomWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' });
-const boxHeader = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4, paddingX: 8, paddingY: 4, borderRadius: 'xl', borderWidth: 2, borderStyle: 'solid', backgroundColor: 'layer-2', borderColor: { default: 'transparent', isCurrent: 'accent-900' } });
-const boxNumber = style({ font: 'ui-sm', backgroundColor: 'accent', color: 'white', borderRadius: 'full', minWidth: 24, height: 24, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 });
-const LEGEND_ITEM = style({ display: 'inline-flex', alignItems: 'center', gap: 4, paddingX: 8, paddingY: 2, borderRadius: 'full', backgroundColor: 'layer-1' });
+const boxHeader = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4, paddingX: 8, paddingY: 4, borderRadius: 'default', borderWidth: 2, borderStyle: 'solid', backgroundColor: 'layer-2', borderColor: { default: 'transparent', isCurrent: 'accent-900' } });
+const boxNumber = style({ font: 'detail-sm', backgroundColor: 'accent', color: 'white', borderRadius: 'full', minWidth: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 });
+const LEGEND_ITEM = style({ display: 'inline-flex', alignItems: 'center', gap: 4, paddingX: 8, paddingY: 2, borderRadius: 'default', backgroundColor: 'layer-1' });
 const RESERVED = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 
@@ -226,7 +226,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
             <div className={boxHeader({ isCurrent: selectedBox === b.index })}>
               <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
-              <h2 id={`h-${b.index}`} className={style({ font: 'heading-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>{b.name}</h2>
+              <h2 id={`h-${b.index}`} className={style({ font: 'title-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>{b.name}</h2>
               {progress[b.index]!.total > 0 && progress[b.index]!.done === progress[b.index]!.total && <Badge variant="positive" fillStyle="subtle">Completa</Badge>}
               <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />
             </div>
@@ -241,7 +241,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
                 setActive((a) => a[b.index] === slot ? a : { ...a, [b.index]: slot });
               }}
               onKeyDown={onKey(b)}
-              className={style({ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 4, padding: 8, borderRadius: 'xl', backgroundColor: 'layer-1', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}
+              className={style({ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 4, padding: 8, borderRadius: 'lg', backgroundColor: 'layer-1', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}
             >
               {b.slots.map((e, slot) => {
                 const rc = { row: Math.floor(slot / BOX_COLUMNS), col: slot % BOX_COLUMNS };
