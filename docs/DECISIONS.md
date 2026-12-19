@@ -259,3 +259,8 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Problema: o token OAuth (1 h, sem refresh token em página estática) vive só na memória; ao reabrir o site ou expirar, exigia seletor de conta e dois cliques.
 - Decisão: lembrar **apenas** o e-mail da conta e se a sincronização estava ativa (`localStorage['pbl-drive-account-v1']`; nunca o token). Ao abrir Configurações, carrega o Google Identity e tenta `prompt: 'none'` com `login_hint`; a expiração de 1 h também é renovada em silêncio. Se o Google exigir interação (sessão fechada, cookies de terceiros bloqueados), cai em "Reconectar" com um clique, sem seletor de conta. "Desconectar" esquece a conta.
 - Limitação: a renovação silenciosa depende do navegador permitir o fluxo sem interação; não foi testada contra o Google real nesta sessão.
+
+## GO Living Dex: Míticos só com ícone
+- Dados reais (2026-12-19): o Game Master (pokemon-go-api) traz ícone de Arceus, Phione, Manaphy e Zeraora sem que o pogoapi.net os liste; nos demais Míticos as duas fontes concordam. O ícone sozinho passava como "provável" (disponível).
+- Decisão: Mítico (`pokemonClass` MYTHIC, guardado como `m` no cache) com ícone e fora do pogoapi.net → `unreleased`. Aparição em reide/ovo/evento ou correção manual continuam prevalecendo. Cache sem nenhuma marca `m` é baixado de novo.
+- Limitação aberta: as fontes também omitem espécies já lançadas (sem ícone e fora do pogoapi.net, p. ex. Magearna; Basculegion #902 nem consta no Game Master). Ficam como "não lançado" até aparecerem em evento ou serem corrigidas por espécie. Não há fonte estruturada gratuita adicional verificada.

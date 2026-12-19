@@ -96,7 +96,7 @@ export function useGoData() {
     abort.current?.abort();
     const ctl = new AbortController(); abort.current = ctl;
     const cur = readCache();
-    const needCatalog = force || cur.species.length === 0 || isDue(cur.catalogAt);
+    const needCatalog = force || cur.species.length === 0 || !cur.species.some((x) => x.m) || isDue(cur.catalogAt); // cache sem marca de Mítico = formato antigo: baixa de novo
     const needSight = force || isDue(cur.sightingsAt);
     if (!needCatalog && !needSight) return;
     if (!navigator.onLine) { setProblems(['Sem conexão: usando os dados em cache.']); return; }

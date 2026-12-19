@@ -16,6 +16,15 @@ describe('go-dex: destilação', () => {
     expect(s.find((x) => x.d === 500)).toEqual({ d: 500, n: 'Novo', a: false });
     expect(s.filter((x) => x.d === 7)).toHaveLength(1);
   });
+  it('Mítico só com ícone (fora do pogoapi) não conta como lançado; aparição ou correção prevalecem', () => {
+    const myth = (n: number) => ({ ...gm(n, true, `M${n}`), pokemonClass: 'POKEMON_CLASS_MYTHIC' });
+    const c = cacheWith({ species: distillPokedex([...pokedex, myth(493), myth(50)]), released2: [50, ...Array.from({ length: 99 }, (_, i) => i + 1)] });
+    expect(c.species.find((x) => x.d === 493)).toMatchObject({ a: true, m: true });
+    expect(releaseOf(493, c, EMPTY_STATE).status).toBe('unreleased');
+    expect(releaseOf(50, c, EMPTY_STATE).status).toBe('released');
+    expect(releaseOf(493, { ...c, active: [493] }, EMPTY_STATE).status).toBe('released');
+    expect(releaseOf(493, c, { ...EMPTY_STATE, overrides: { '493': 'released' } }).status).toBe('released');
+  });
   it('rejeita respostas inválidas ou pequenas', () => {
     expect(() => distillPokedex({})).toThrow();
     expect(() => distillPokedex([gm(1, true)])).toThrow();

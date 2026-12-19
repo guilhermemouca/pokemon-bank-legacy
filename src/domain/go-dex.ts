@@ -12,8 +12,8 @@ export type GoRelease = 'released' | 'likely' | 'unreleased';
 export type GoOverride = 'released' | 'unreleased';
 export type SeenSource = 'raid' | 'egg' | 'event';
 
-/** Espécie vista pela API: `a` = há ícone no Game Master. */
-export interface GoApiSpecies { d: number; n: string; a: boolean }
+/** Espécie vista pela API: `a` = há ícone no Game Master; `m` = classe Mítico (só presente quando verdadeiro). */
+export interface GoApiSpecies { d: number; n: string; a: boolean; m?: true }
 export interface Upcoming { dex: number; date: string; event: string }
 export interface GoCache {
   version: 1;
@@ -50,7 +50,7 @@ export function normalizeState(raw: unknown): GoState {
 
 export function normalizeCache(raw: unknown): GoCache {
   if (!isObj(raw) || raw.version !== 1 || !Array.isArray(raw.species)) return EMPTY_CACHE;
-  const species = raw.species.filter((s): s is GoApiSpecies => isObj(s) && Number.isInteger(s.d) && typeof s.n === 'string' && typeof s.a === 'boolean');
+  const species = raw.species.filter((s): s is GoApiSpecies => isObj(s) && Number.isInteger(s.d) && typeof s.n === 'string' && typeof s.a === 'boolean' && (s.m === undefined || s.m === true));
   const nums = (x: unknown) => (Array.isArray(x) ? x.filter((n): n is number => Number.isInteger(n)) : []);
   const upcoming = Array.isArray(raw.upcoming) ? raw.upcoming.filter((u): u is Upcoming => isObj(u) && Number.isInteger(u.dex) && typeof u.date === 'string' && typeof u.event === 'string') : [];
   return {
@@ -70,9 +70,10 @@ export function distillPokedex(raw: unknown): GoApiSpecies[] {
     const d = e.dexNr as number;
     const name = typeof e.names.English === 'string' ? e.names.English : `#${d}`;
     const a = isObj(e.assets) && typeof e.assets.image === 'string';
+    const m = e.pokemonClass === 'POKEMON_CLASS_MYTHIC';
     const cur = by.get(d);
-    if (!cur) by.set(d, { d, n: name, a });
-    else if (a) cur.a = true;
+    if (!cur) by.set(d, m ? { d, n: name, a, m: true } : { d, n: name, a });
+    else { if (a) cur.a = true; if (m) cur.m = true; }
   }
   if (by.size < 100) throw new Error('Resposta do pokemon-go-api com poucas espécies; ignorada.');
   return [...by.values()].sort((x, y) => x.d - y.d);
@@ -157,7 +158,7 @@ export function buildEntries(appSpecies: readonly { id: number; name: string }[]
 export interface ReleaseInfo { status: GoRelease; overridden: boolean; reason: string }
 /**
  * Lançado = (ícone no Game Master E presente no pogoapi) → released; só um dos dois → likely (hipótese, mostrado como lançado);
- * visto em reide/ovo/evento → released; nenhum → unreleased. Sem a segunda fonte, o ícone sozinho vale released.
+ * Mítico só com ícone (fora do pogoapi) → unreleased; visto em reide/ovo/evento → released; nenhum → unreleased. Sem a segunda fonte, o ícone sozinho vale released.
  * A correção do usuário sempre prevalece.
  */
 export function releaseOf(dex: number, cache: GoCache, state: GoState): ReleaseInfo {
@@ -168,6 +169,8 @@ export function releaseOf(dex: number, cache: GoCache, state: GoState): ReleaseI
   const second = cache.released2 === null ? null : cache.released2.includes(dex);
   if (second === null) return api?.a ? { status: 'released', overridden: false, reason: 'Ícone no Game Master (segunda fonte indisponível)' } : { status: 'unreleased', overridden: false, reason: api ? 'Sem ícone no Game Master' : 'Fora do Game Master' };
   if (api?.a && second) return { status: 'released', overridden: false, reason: 'Ícone no Game Master e lista do pogoapi.net' };
+  // O Game Master traz ícones de Míticos antes do lançamento (Arceus, Phione, Manaphy…); sozinho, não confirma. Aparição em reide/ovo/evento ou correção manual prevalecem.
+  if (api?.a && api.m && !second) return { status: 'unreleased', overridden: false, reason: 'Mítico com ícone no Game Master, sem confirmação de lançamento (pogoapi.net não lista)' };
   if (api?.a || second) return { status: 'likely', overridden: false, reason: api?.a ? 'Só o Game Master indica lançamento (pogoapi.net pode estar defasado)' : 'Só o pogoapi.net indica lançamento' };
   return { status: 'unreleased', overridden: false, reason: 'Nenhuma fonte indica lançamento' };
 }
