@@ -50,7 +50,6 @@ function useWidth<T extends HTMLElement>() {
 }
 
 const MIN_BOX_WIDTH = 440;
-const BOX_CAP = style({ maxWidth: 760 });
 const NAV = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' });
 const NAV_STICKY = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'base', paddingY: 4 });
 const boxHeader = style({ display: 'flex', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, borderRadius: 'default', backgroundColor: 'gray-100' });
@@ -168,7 +167,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
 
       <div ref={gridsRef} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
         {layout.boxes.slice(current, current + count).map((b) => (
-          <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }) + (auto ? '' : ' ' + BOX_CAP)}>
+          <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
             <div className={boxHeader}>
               <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
               <h2 id={`h-${b.index}`} className={style({ font: 'heading-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>{b.name}</h2>
