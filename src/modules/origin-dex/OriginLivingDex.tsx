@@ -139,6 +139,7 @@ export default function OriginLivingDex() {
   /** Filtros de geração/região/estado/faltantes. Em Boxes só esmaecem; em Grade/Lista removem. Nunca alteram posições. */
   const matches = useCallback((e: BoxEntry) => {
     const sp = speciesById.get(e.speciesId);
+    if (f.speciesOnly && e.kind !== 'species') return false;
     if (f.generation !== null && (view==='families' && sp ? familyGeneration(e,sp.generationId) : sp?.generationId) !== f.generation) return false;
     if (f.region !== null && regionOfKey.get(e.key) !== f.region) return false;
     const st = store.stateOf(e.key);
@@ -151,7 +152,7 @@ export default function OriginLivingDex() {
     }
     return true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
+  }, [view, f.speciesOnly, f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
 
   const searchIndex = useMemo(() => indexBoxEntries(ordered), [ordered]);
   const search = useMemo(() => searchDex(searchIndex, deferred), [searchIndex, deferred]);
@@ -263,7 +264,17 @@ export default function OriginLivingDex() {
   useEffect(() => {
     if (!layout || deepLinked.current) return;
     deepLinked.current = true;
-    const key = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('open');
+    const params = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+    const generation = Number(params.get('generation'));
+    const onlyMissing = params.get('missing') === 'all';
+    if (onlyMissing || generation > 0) {
+      setPref('filters', { ...DEFAULT_FILTERS, generation: generation || null, onlyMissing, speciesOnly: true });
+      setPref('view', 'grid');
+      setFocusMode(false);
+      window.history.replaceState(null, '', '#/origin-living-dex');
+      return;
+    }
+    const key = params.get('open');
     if (key) {
       if (layout.entries.has(key)) {
         setPref('view', 'boxes');
@@ -275,7 +286,7 @@ export default function OriginLivingDex() {
       }
       window.history.replaceState(null, '', '#/origin-living-dex');
     }
-  }, [layout, setPref, focusInBox]);
+  }, [layout, setPref, focusInBox, setFocusMode]);
 
   useEffect(() => { asideRef.current?.scrollTo({ top: 0 }); }, [selected]);
 
@@ -297,10 +308,11 @@ export default function OriginLivingDex() {
   const hasPanel = !!(entry && species);
   const generations = data.core.generations;
   const emptyText = 'Nenhuma entrada corresponde à busca e aos filtros.';
-  const advancedFiltering = f.generation !== null || f.region !== null || f.state !== null || f.desiredMark !== null || f.obtainedMark !== null;
+  const advancedFiltering = !!f.speciesOnly || f.generation !== null || f.region !== null || f.state !== null || f.desiredMark !== null || f.obtainedMark !== null;
   const filtering = advancedFiltering || f.onlyMissing;
   const hiddenByFilters = search.active && matching.length === 0 && search.hits.length > 0;
   const filterTags = [
+    f.speciesOnly && { label: 'Uma por espécie', clear: { speciesOnly: false } },
     f.generation !== null && { label: `Geração ${f.generation}`, clear: { generation: null } },
     f.region && { label: REGION_ITEMS.find((item) => item.id === f.region)?.name ?? f.region, clear: { region: null } },
     f.state && { label: STATE_LABEL[f.state as GoalState] ?? f.state, clear: { state: null } },
@@ -374,6 +386,7 @@ export default function OriginLivingDex() {
             {(query || filtering) && <ActionButton isQuiet onPress={clearCriteria}>Limpar busca e filtros</ActionButton>}
           </>}
           {searchBar}
+          <Switch isSelected={!!f.speciesOnly} onChange={speciesOnly => setFilter({ speciesOnly })}>Uma entrada por espécie</Switch>
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 4 })}>
             {view === 'boxes' && <>
               <Picker aria-label="Layout das caixas" size="S" selectedKey={bl.setting.active} onSelectionChange={(k) => bl.setSetting({ ...bl.setting, active: String(k) as PresetId })} styles={style({ width: 250, maxWidth: 'full' })}>

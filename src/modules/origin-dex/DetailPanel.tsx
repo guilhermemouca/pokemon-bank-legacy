@@ -296,7 +296,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
       {isObtainedState(state) && (
         <section aria-labelledby="dp-specimen" className={col}>
           <h3 id="dp-specimen" className={h3}>Exemplar obtido</h3>
-          <SpecimenForm goal={goal} desired={selected} profiles={profiles.profiles} eq={methodPrefs.equivalences} onChange={(d) => apply(store.setSpecimen(key, d))} />
+          <SpecimenForm goal={goal} desired={selected} profiles={profiles} eq={methodPrefs.equivalences} onChange={(d) => apply(store.setSpecimen(key, d))} />
           {ev?.verdict === 'different' && (
             <InlineAlert variant="notice"><Heading>Origem obtida difere da desejada</Heading><Content>O exemplar fica registrado como obtido ({obtained ? label(obtained) : ''}), mas o objetivo de origem ({selInfo?.label}) <strong>não</strong> está cumprido. Marca desejada: {MARKS[eo.desiredMark].name}; obtida: {eo.obtainedMark ? MARKS[eo.obtainedMark].name : '—'}.</Content></InlineAlert>
           )}

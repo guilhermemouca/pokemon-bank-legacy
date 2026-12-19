@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type RouteId = 'overview' | 'origin-living-dex' | 'home-challenges' | 'move-dex' | 'ability-dex' | 'special-pokemon' | 'go-living-dex' | 'capture-planner' | 'settings' | 'changelog';
+export type RouteId = 'overview' | 'profile' | 'origin-living-dex' | 'home-challenges' | 'move-dex' | 'ability-dex' | 'special-pokemon' | 'go-living-dex' | 'capture-planner' | 'settings' | 'changelog';
 
 export interface RouteDef { id: RouteId; path: string; title: string; implemented: boolean }
 
 export const ROUTES: RouteDef[] = [
   { id: 'overview', path: '/', title: 'Visão geral', implemented: true },
+  { id: 'profile', path: '/profile', title: 'Perfil', implemented: true },
   { id: 'origin-living-dex', path: '/origin-living-dex', title: 'Origin Living Dex', implemented: true },
   { id: 'home-challenges', path: '/home-challenges', title: 'HOME Challenges', implemented: true },
   { id: 'move-dex', path: '/move-dex', title: 'Move Dex', implemented: true },

@@ -16,14 +16,14 @@ import { keysToApply, planBulk, type BulkOp, type BulkTarget } from '../../domai
 import type { BoxLayout } from '../../domain/boxes';
 import { ORIGIN_GROUPS, groupOf } from '../../domain/origin-equivalence';
 import { OT_KIND_LABEL, type OtKind } from '../../domain/ot';
+import { gameOptions } from '../../progress/trainer-profiles';
 import { ALL_ORIGIN_ITEMS } from './SpecimenForm';
 
 type Kind = 'home' | 'obtained' | 'transfer' | 'pending' | 'desired' | 'obtained-origin' | 'ot';
 const TITLE: Record<Kind, string> = { home: 'Registrar no HOME', obtained: 'Registrar obtenção', transfer: 'Detalhar transferência', pending: 'Definir como pendente', desired: 'Alterar origem desejada', 'obtained-origin': 'Registrar origem obtida', ot: 'Registrar OT' };
 const row = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, borderRadius: 'default', backgroundColor: 'informative-subtle' });
 const col = style({ display: 'flex', flexDirection: 'column', gap: 12 });
-const toGame = (m: string) => `game:${m.endsWith(':vc') ? `${m.slice(0, -3)}-vc` : m}`;
-const GAME_ITEMS = ORIGIN_GROUPS.flatMap((g) => g.members.filter((m) => !m.includes(' ')).map((m) => ({ id: toGame(m), name: `${g.label} — ${m}` })));
+const GAME_ITEMS = gameOptions;
 
 /** Barra contextual da edição em massa. Cada aplicação é uma única ação reversível (Ctrl/Cmd+Z). */
 export default function BulkBar({ keys, layout, onClear }: { keys: ReadonlySet<string>; layout: BoxLayout; onClear: () => void }) {
@@ -95,7 +95,7 @@ function BulkDialog({ kind, keys, layout, onDone }: { kind: Kind; keys: Readonly
           {kind === 'home' && <p>Inclui a obtenção automaticamente. Jogo, OT e rota permanecem como você informou.</p>}
           {kind === 'transfer' && <Picker label="Jogo de origem da transferência" selectedKey={game || null} onSelectionChange={(k) => setGame(String(k))} items={GAME_ITEMS}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>}
           {kind === 'desired' && <Picker label="Origem desejada (grupo)" selectedKey={group} onSelectionChange={(k) => setGroup(String(k))} items={ORIGIN_GROUPS.map((g) => ({ id: g.id, name: g.label }))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>}
-          {kind === 'obtained-origin' && <Picker label="Origem efetivamente obtida" selectedKey={origin} onSelectionChange={(k) => { const id = String(k); setOrigin(id.startsWith('group:') ? id : toGame(id)); }} items={ALL_ORIGIN_ITEMS}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>}
+          {kind === 'obtained-origin' && <Picker label="Origem efetivamente obtida" selectedKey={origin} onSelectionChange={(k) => { const id = String(k); setOrigin(id); }} items={ALL_ORIGIN_ITEMS}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>}
           {kind === 'ot' && (
             <>
               <Picker label="Original Trainer" selectedKey={ot} onSelectionChange={(k) => setOt(String(k) as OtKind)} items={(Object.keys(OT_KIND_LABEL) as OtKind[]).map((k) => ({ id: k, name: OT_KIND_LABEL[k] }))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>

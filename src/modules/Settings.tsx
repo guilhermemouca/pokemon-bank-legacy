@@ -16,7 +16,6 @@ import { useMediaQuery } from '../app/routes';
 import { loadManifest } from '../data/catalog';
 import MethodSettings from './MethodSettings';
 import OfflineSettings from './OfflineSettings';
-import TrainerSettings from './TrainerSettings';
 import ShortcutsReference from './ShortcutsReference';
 import { makeBackup, parseBackup, type Backup } from '../progress/backup';
 import { getLastBackup, getReminderDays, setLastBackup, setReminderDays, summarizeBackup } from '../progress/backup-reminder';
@@ -147,7 +146,7 @@ export default function Settings() {
       </section>
       <OfflineSettings />
       <MethodSettings />
-      <TrainerSettings />
+      <Link href="#/profile">Perfil e treinadores por jogo</Link>
       <Disclosure>
         <DisclosureTitle>Atalhos de teclado</DisclosureTitle>
         <DisclosurePanel><ShortcutsReference /></DisclosurePanel>

@@ -107,3 +107,7 @@ Fonte: https://www.serebii.net/pokemongo/pokemonhometransfer.shtml (página edit
 ## Horários de encontros por área
 
 Gerações II e IV, consulta em 2026-12-19. [52Poké](https://wiki.52poke.com/wiki/时间) e [Bisafans](https://www.bisafans.de/lexikon-neu/behalten/067.php). Manhã às 04h, dia às 10h, noite às 18h na II e 20h na IV. Em Omega Ruby e Alpha Sapphire, as faixas explícitas vêm dos identificadores de condição da PokéAPI. O relógio do dispositivo aproxima o relógio do jogo.
+
+## Retratos e ilustrações da visão geral
+
+[Pokémon Showdown](https://play.pokemonshowdown.com/sprites/trainers/) para sprites de treinadores, consultado em 2026-12-19. Ilustrações dos iniciais via PokeAPI/sprites, revisão usada pelo catálogo. Referências externas, sem redistribuir os arquivos. Os retratos ilustram protagonistas e dependem da cobertura de edição e gênero. Na ausência de imagem, usa-se o avatar pessoal ou o ícone do app.

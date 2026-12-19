@@ -1,6 +1,11 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
-import { SideNavPanel, SideNav, SideNavItem, SideNavItemContent, SideNavItemLink, Text } from '@react-spectrum/s2/SideNavPanel';
+import { IconContext } from '@react-spectrum/s2/Icon';
+import { Avatar } from '@react-spectrum/s2/Avatar';
+import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
+import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
+import { BANK_DEADLINE, daysToBankEnd } from '../domain/special';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import User from '@react-spectrum/s2/icons/User';
 import Home from '@react-spectrum/s2/icons/Home';
 import Apps from '@react-spectrum/s2/icons/Apps';
 import Layers from '@react-spectrum/s2/icons/Layers';
@@ -23,15 +28,50 @@ import MenuHamburger from '@react-spectrum/s2/icons/MenuHamburger';
 import { ROUTES, hrefFor, useMediaQuery, type RouteDef, type RouteId } from './routes';
 
 const ICON: Record<RouteId, typeof Home> = {
-  overview: Home, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings, changelog: FileText,
+  overview: Home, profile: User, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings, changelog: FileText,
 };
+
+const navItem = style({
+  display: 'flex', alignItems: 'center', gap: 12, borderRadius: 'lg', paddingX: 12,
+  minHeight: { default: 40, md: 48 }, boxSizing: 'border-box', width: 'full',
+  color: { default: 'neutral', isCurrent: 'accent' },
+  backgroundColor: { default: 'transparent', ':hover': 'gray-100', isCurrent: 'accent-subtle' },
+  font: 'body-lg',
+});
+
+function BankCountdown() {
+  const [days, setDays] = useState(() => daysToBankEnd(new Date().toISOString()));
+  useEffect(() => {
+    let timer: number;
+    function refresh() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const now = new Date();
+      const remaining = daysToBankEnd(now.toISOString());
+      setDays(remaining);
+      if (remaining > 0) {
+        const next = Date.parse(BANK_DEADLINE) - (remaining - 1) * 86400000;
+        timer = window.setTimeout(refresh, next - now.getTime() + 50);
+      }
+    }
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  return <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+    {days > 0 ? 'Bank fecha em ' + days + (days === 1 ? ' dia' : ' dias') : 'Bank encerrado'}
+  </span>;
+}
 
 const DriveStatus=lazy(()=>import('../drive/DriveStatus'));
 const ThemePicker = lazy(() => import('./ThemePicker'));
 
 /** Estrutura de aplicação: barra superior compacta, navegação lateral retrátil e área de trabalho (o painel contextual pertence ao módulo). */
 export function Shell({ route, children }: { route: RouteDef; children: ReactNode }) {
-  const { prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
+  const { profiles, prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
   const pwa = usePwa();
   const update = async () => { await Promise.all([store.flush(), challenges.flush(), moveDex.flush(), abilityDex.flush(), special.flush()]).catch(() => undefined); applyUpdate(); };
   const narrow = useMediaQuery('(max-width: 767px)');
@@ -45,22 +85,34 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   }, [route.id]);
   useEffect(() => { if (!narrow) setMenuOpen(false); }, [narrow]);
 
+  const collapsed = !narrow && !!prefs.navCollapsed;
   const navigation = (
-    <SideNav aria-label="Navegação principal" selectedRoute={hrefFor(route)} styles={style({ width: 'full' })}>
-      {ROUTES.map((r) => {
+    <nav aria-label="Navegação principal" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+      {ROUTES.map(r => {
         const Icon = ICON[r.id];
-        return (
-          <SideNavItem key={r.id} id={r.id} href={hrefFor(r)} textValue={r.title}>
-            <SideNavItemContent>
-              <SideNavItemLink>
-                <Icon />
-                <Text>{r.title}</Text>
-              </SideNavItemLink>
-            </SideNavItemContent>
-          </SideNavItem>
-        );
+        const active = r.id === route.id;
+        return <Link key={r.id} href={hrefFor(r)} isStandalone isQuiet variant="secondary"
+          aria-label={r.title} aria-current={active ? 'page' : undefined}
+          onPress={() => setMenuOpen(false)} styles={style({ width: 'full' })}>
+          <span className={navItem({ isCurrent: active })} title={collapsed ? r.title : undefined}>
+            <IconContext.Provider value={{ styles: style({ size: 22 }) }}><Icon /></IconContext.Provider>
+            {!collapsed && (active ? <strong>{r.title}</strong> : r.title)}
+          </span>
+        </Link>;
       })}
-    </SideNav>
+    </nav>
+  );
+  const account = (
+    <Link isStandalone isQuiet variant="secondary" styles={style({ minWidth: 0, maxWidth: 200 })} href="#/profile" aria-label={'Perfil de ' + (profiles.nickname || 'treinador')}
+      onPress={() => setMenuOpen(false)}>
+      <span className={style({ display: 'flex', alignItems: 'center', gap: 12, paddingY: 12, paddingX: 4, borderRadius: 'lg', backgroundColor: { default: 'transparent', ':hover': 'gray-100' } })}>
+        <Avatar size={40} src={profiles.avatar ?? import.meta.env.BASE_URL + 'icons/icon-192.png?v=2'} alt="" />
+        {!collapsed && <span className={style({ display: 'flex', flexDirection: 'column', minWidth: 0, gap: 4 })}>
+          <strong className={style({ truncate: true })}>{profiles.nickname || 'Meu perfil'}</strong>
+          <BankCountdown />
+        </span>}
+      </span>
+    </Link>
   );
   return (
     <div className={style({
@@ -71,6 +123,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     })}>
       <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 4, sm: 16 }, minHeight: 48, backgroundColor: 'layer-1' })}>
         {dexBar ? <div ref={setToolbar} className={style({ flexGrow: 1, minWidth: 0 })} /> : <>
+        {!narrow && <img src={import.meta.env.BASE_URL + 'icons/icon-192.png?v=2'} alt="" width="28" height="28" />}
         <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>Pokémon Bank Legacy</span>
         <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
           <Suspense fallback={null}><DriveStatus/></Suspense>
@@ -81,20 +134,16 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         {narrow && (
           <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
             <ActionButton isQuiet aria-label="Abrir menu de navegação"><MenuHamburger /></ActionButton>
-            <Popover placement="top end" size="S" aria-label="Navegação">
-              <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>
-                <InstallApp />
-                {dexBar && <Suspense fallback={null}><DriveStatus /></Suspense>}
-                {dexBar && !pwa.online && <span role="status">Offline</span>}
-                {dexBar && pwa.updateReady && <Button variant="accent" onPress={() => void update()}>Atualizar app</Button>}
-                <nav aria-label="Navegação principal" className={style({ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: 12 })}>
-                  {ROUTES.map((r) => (
-                    <Link key={r.id} href={hrefFor(r)} aria-current={r.id === route.id ? 'page' : undefined}
-                      onPress={r.id === route.id ? () => setMenuOpen(false) : undefined}>
-                      {r.title}
-                    </Link>
-                  ))}
-                </nav>
+            <Popover placement="top end" size="S" aria-label="Navegação" styles={style({ width: 288 })}>
+              <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', height: '[calc(100dvh - 84px)]' })}>
+                <div className={style({ minHeight: 0, overflowY: 'auto', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 12, padding: 4 })}>
+                  {navigation}
+                  <InstallApp />
+                  {dexBar && <Suspense fallback={null}><DriveStatus /></Suspense>}
+                  {dexBar && !pwa.online && <span role="status">Offline</span>}
+                  {dexBar && pwa.updateReady && <Button variant="accent" onPress={() => void update()}>Atualizar app</Button>}
+                </div>
+                {account}
               </div>
             </Popover>
           </DialogTrigger>
@@ -102,13 +151,17 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         {!narrow && <Suspense fallback={<span className={style({ width: 168, flexShrink: 0 })} />}><ThemePicker value={prefs.theme} onChange={(t) => setPref('theme', t)} /></Suspense>}
       </header>
       {!narrow && (
-        <SideNavPanel
-          isCollapsed={prefs.navCollapsed ?? false}
-          onCollapsedChange={(collapsed) => setPref('navCollapsed', collapsed)}
-          styles={style({ gridArea: 'sidebar', width: 232, marginX: 8, marginBottom: 8 })}
-        >
-          {navigation}
-        </SideNavPanel>
+        <aside className={style({ gridArea: 'sidebar', display: 'flex', flexDirection: 'column', minHeight: 0, padding: 8, backgroundColor: 'layer-1' })}>
+          <div className={collapsed ? style({ width: 52, overflowY: 'auto', flexGrow: 1 }) : style({ width: 256, overflowY: 'auto', flexGrow: 1 })}>
+            {navigation}
+          </div>
+          <div className={collapsed ? style({ width: 52, display: 'flex', flexDirection: 'column', alignItems: 'center' }) : style({ width: 256, display: 'flex', alignItems: 'center', justifyContent: 'space-between' })}>
+            {account}
+            <ActionButton isQuiet aria-label={collapsed ? 'Expandir navegação' : 'Recolher navegação'} onPress={() => setPref('navCollapsed', !collapsed)}>
+              {collapsed ? <ChevronRight /> : <ChevronLeft />}
+            </ActionButton>
+          </div>
+        </aside>
       )}
       <main id="main" ref={main} className={style({ gridArea: 'main', minWidth: 0, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' })}>
         <MobileToolbar.Provider value={toolbar}>{children}</MobileToolbar.Provider>

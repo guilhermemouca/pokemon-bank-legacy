@@ -10,6 +10,8 @@ import { createPortal } from 'react-dom';
 import { DialogTrigger } from '@react-spectrum/s2/Dialog';
 import { Popover } from '@react-spectrum/s2/Popover';
 import Search from '@react-spectrum/s2/icons/Search';
+import { useApp } from '../../app/context';
+import { defaultTrainer } from '../../progress/trainer-profiles';
 import { EntryCell } from './EntryCell';
 import { times } from '../../domain/rank-spots';
 import { areaStops, encounterPeriod } from '../../domain/area-stops';
@@ -62,7 +64,10 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   const [limit, setLimit] = useState(8);
   const [lines, setLines] = useState<EncounterLine[] | 'error' | null>(null);
   const [timeFilter, setTimeFilter] = useState('now');
-  const group = core.versions.find(v => v.id === game)?.versionGroupId;
+  const { profiles } = useApp();
+  const edition = core.versions.find(v => v.id === game);
+  const trainer = defaultTrainer(profiles, edition && 'game:' + edition.identifier);
+  const group = edition?.versionGroupId;
   const generation = core.versionGroups.find(g => g.id === group)?.generationId;
   const periods = generation === 2 || generation === 4;
   const timed = periods || game === 25 || game === 26;
@@ -155,6 +160,9 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
       <span role="alert">Falha ao carregar os encontros.</span>
       <ActionButton onPress={() => { setLines(null); setRetry(retry + 1); }}>Tentar novamente</ActionButton>
     </> : !lines ? <span role="status">Carregando encontros…</span> : <>
+      {(trainer.name || trainer.trainerId) && <span className={style({ font: 'body-sm' })}>
+        {[trainer.source, trainer.name, trainer.trainerId && 'ID ' + trainer.trainerId].filter(Boolean).join(' · ')}
+      </span>}
       <span role="status">{visible.length > 0
         ? count + (count === 1 ? ' Pokémon em ' : ' Pokémon distintos em ') + visible.length + ' de ' + stops.length + (stops.length === 1 ? ' área' : ' áreas')
         : !entries.size ? 'Nenhum objetivo corresponde aos filtros da Dex.'

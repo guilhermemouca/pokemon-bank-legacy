@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v0.25.0
+
+- Navegação · Barra lateral à esquerda no computador e menu à direita no celular, com os mesmos ícones, avatar, nickname e contagem regressiva do Bank.
+
+- Perfil · Avatar, nickname, Trainer ID do HOME e Friend Code do Switch. Busque uma edição e cadastre seu treinador com nome, ID, gênero e retrato quando disponível.
+- Visão geral · Progresso visual por geração, sugestões de captura e acesso direto aos detalhes e faltantes.
+- Origin Living Dex · Novo filtro Uma entrada por espécie. Por área mostra o treinador da edição ou o padrão HOME. A ficha de OT próprio usa a mesma preferência e permite escolher outro perfil. Pokémon GO aparece uma única vez.
+
 ## v0.24.1
 
 - Firefox · O menu móvel e as Configurações mostram os passos de instalação do próprio navegador para Android, iOS e Windows.

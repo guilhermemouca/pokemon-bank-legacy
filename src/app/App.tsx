@@ -16,6 +16,7 @@ import { AppContext, DEFAULT_PREFS, type AppCtx, type Prefs } from './context';
 import { ROUTES, parseHash } from './routes';
 import { Shell } from './Shell';
 
+const Profile = lazy(() => import('../modules/Profile'));
 const Overview = lazy(() => import('../modules/Overview'));
 const OriginLivingDex = lazy(() => import('../modules/origin-dex/OriginLivingDex'));
 const MoveDex = lazy(() => import('../modules/move-dex/MoveDex'));
@@ -145,6 +146,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
           )}
           <Suspense fallback={<Loading />}>
             {route.id === 'overview' ? <Overview />
+              : route.id === 'profile' ? <Profile />
               : route.id === 'origin-living-dex' ? <OriginLivingDex />
               : route.id === 'move-dex' ? <MoveDex />
               : route.id === 'ability-dex' ? <AbilityDex />
