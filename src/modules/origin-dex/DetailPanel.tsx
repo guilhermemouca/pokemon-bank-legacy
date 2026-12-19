@@ -132,11 +132,16 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
           {species.flags & 1 ? <Badge variant="gray" fillStyle="subtle">Bebê</Badge> : null}
           {species.flags & 2 ? <Badge variant="gray" fillStyle="subtle">Lendário</Badge> : null}
           {species.flags & 4 ? <Badge variant="gray" fillStyle="subtle">Mítico</Badge> : null}
+          <Badge variant={isObtainedState(state) ? 'positive' : state === 'planned' ? 'informative' : 'neutral'} fillStyle="subtle">{STATE_LABEL[state]}</Badge>
         </div>
         {primary && (
           <div className={row}>
             <span className={small}>{locationText(primary)}</span>
             <ActionButton size="S" isQuiet onPress={() => onLocate(key)}>Ver na caixa</ActionButton>
+            <ActionButton size="S" isQuiet onPress={async () => {
+              try { await navigator.clipboard.writeText(`${dexNumber} ${entry.label} · ${locationText(primary)}`); ToastQueue.positive('Posição copiada.'); }
+              catch { ToastQueue.info('Não foi possível copiar; selecione o texto da posição.'); }
+            }}>Copiar posição</ActionButton>
           </div>
         )}
         {locs.filter((l) => l !== primary).map((l) => <p key={l.boxId} className={muted}>Também aparece em {locationText(l)} (mesmo objetivo, sem duplicar progresso)</p>)}
@@ -209,9 +214,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   return (
     <div className={style({ padding: 16, paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 16 })}>
       {header}
-      {progress}
-      {related}
-      <FamilySummary id={entry.key} onSelect={onSelect}/>
+      {speciesNote}
       {methods.length > 0 && <section className={col} aria-label="Como obter">
         <h3 className={h3}>{entry.key === 'greninja/battle-bond' ? 'Battle Bond · OT fixo' : 'Como obter · prioridade ao seu OT'}</h3>
         {methods.map(({group,method},i) => <div key={i} style={{borderInlineStart:'3px solid currentColor',paddingInlineStart:10}}>
@@ -221,7 +224,31 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
         </div>)}
         <span className={muted}>Guia parcial de referência. Verifique as condições de OT e de forma antes da captura. Eventos e pesquisas podem exigir acesso anterior. A disponibilidade da transferência é avaliada à parte.</span>
       </section>}
-      {speciesNote}
+      <Tabs aria-label="Detalhes de obtenção" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
+        <TabList aria-label="Seções">
+          <Tab id="obtain">Como obter</Tab>
+          <Tab id="alts">Alternativas</Tab>
+          <Tab id="route">Transferência</Tab>
+          <Tab id="evidence">Fontes</Tab>
+        </TabList>
+        <TabPanel id="obtain">
+          {!guide.entries.length ? <p className={small}>Sem rota detalhada para este grupo no catálogo de encontros.</p> : (
+            <GuideTab entries={guide.entries} hidden={guide.hidden} scope={scope} species={species} pokemonId={entry.pokemonId} bootstrap={bootstrap} prefs={methodPrefs} label={label}
+              selectedIndex={altIndex} onSelect={(i) => { setAltIndex(i); setTab('route'); }} desiredLabel={selInfo?.label ?? 'origem não definida'} />
+          )}
+        </TabPanel>
+        <TabPanel id="alts"><AlternativesTab options={options} selected={selected} choose={choose} label={label} /></TabPanel>
+        <TabPanel id="route">
+          {cand ? <RouteTab entries={guide.entries} cand={cand} altIndex={altIndex} setAlt={setAltIndex} seed={seed} label={label} /> : <p className={small}>Sem rota para exibir.</p>}
+        </TabPanel>
+        <TabPanel id="evidence">
+          <EvidenceTab cand={cand} seed={seed} manifest={manifest} sprites={bootstrap.sprites} />
+          {detail && <p className={muted}>Variedades da espécie na PokéAPI: {detail.varieties.length}. Nenhuma é presumida armazenável no HOME; a seleção das caixas é uma especificação curada e não verificada.</p>}
+        </TabPanel>
+      </Tabs>
+      {progress}
+      {related}
+      <FamilySummary id={entry.key} onSelect={onSelect}/>
 
       <section aria-labelledby="dp-origin" className={col}>
         <h3 id="dp-origin" className={h3}>Origem desejada</h3>
@@ -277,28 +304,6 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
         </section>
       )}
 
-      <Tabs aria-label="Detalhes de obtenção" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
-        <TabList aria-label="Seções">
-          <Tab id="obtain">Como obter</Tab>
-          <Tab id="alts">Alternativas</Tab>
-          <Tab id="route">Transferência</Tab>
-          <Tab id="evidence">Fontes</Tab>
-        </TabList>
-        <TabPanel id="obtain">
-          {!guide.entries.length ? <p className={small}>Sem rota detalhada para este grupo no catálogo de encontros.</p> : (
-            <GuideTab entries={guide.entries} hidden={guide.hidden} scope={scope} species={species} pokemonId={entry.pokemonId} bootstrap={bootstrap} prefs={methodPrefs} label={label}
-              selectedIndex={altIndex} onSelect={(i) => { setAltIndex(i); setTab('route'); }} desiredLabel={selInfo?.label ?? 'origem não definida'} />
-          )}
-        </TabPanel>
-        <TabPanel id="alts"><AlternativesTab options={options} selected={selected} choose={choose} label={label} /></TabPanel>
-        <TabPanel id="route">
-          {cand ? <RouteTab entries={guide.entries} cand={cand} altIndex={altIndex} setAlt={setAltIndex} seed={seed} label={label} /> : <p className={small}>Sem rota para exibir.</p>}
-        </TabPanel>
-        <TabPanel id="evidence">
-          <EvidenceTab cand={cand} seed={seed} manifest={manifest} sprites={bootstrap.sprites} />
-          {detail && <p className={muted}>Variedades da espécie na PokéAPI: {detail.varieties.length}. Nenhuma é presumida armazenável no HOME; a seleção das caixas é uma especificação curada e não verificada.</p>}
-        </TabPanel>
-      </Tabs>
     </div>
   );
 }

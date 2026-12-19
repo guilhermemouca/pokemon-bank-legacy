@@ -4,13 +4,17 @@ import { spriteUrl, type Sprites } from '../../data/catalog';
 import { FEMALE_SPRITE_IDS, NAMED_FORM_SPRITES } from '../../catalog/sprite-variants';
 
 const BOX = {
+  32: style({ size: 32, objectFit: 'contain', display: 'block' }),
   40: style({ size: 40, objectFit: 'contain', display: 'block' }),
+  48: style({ size: 48, objectFit: 'contain', display: 'block' }),
   56: style({ size: 56, objectFit: 'contain', display: 'block' }),
   72: style({ size: 72, objectFit: 'contain', display: 'block' }),
   96: style({ size: 96, objectFit: 'contain', display: 'block' }),
 } as const;
 const EMPTY = {
+  32: style({ size: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', font: 'ui-sm' }),
   40: style({ size: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', font: 'ui-sm' }),
+  48: style({ size: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', font: 'ui-sm' }),
   56: style({ size: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', font: 'ui-sm' }),
   72: style({ size: 72, display: 'flex', alignItems: 'center', justifyContent: 'center', font: 'ui-sm' }),
   96: style({ size: 96, display: 'flex', alignItems: 'center', justifyContent: 'center', font: 'ui-sm' }),

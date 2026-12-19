@@ -19,7 +19,7 @@ import { MarkChip, usePreferred } from './knowledge';
 import { isObtainedState } from '../../data/origins-view';
 import type { Sprites } from '../../data/catalog';
 import type { GoalState } from '../../progress/schema';
-import { FALLBACK_TEXT, Sprite, spriteSource } from './Sprite';
+import { FALLBACK_TEXT, Sprite, spriteSource, type SpriteSize } from './Sprite';
 import { useSelection } from './knowledge';
 
 /** Texto curto do estado do objetivo (sempre texto, nunca só cor). */
@@ -28,7 +28,7 @@ export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Pl
 const cell = style({
   position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
   paddingTop: 4, paddingX: 2, paddingBottom: 4, minWidth: 0, width: 'full', boxSizing: 'border-box',
-  borderRadius: 'default', borderWidth: 2, borderStyle: 'solid',
+  borderRadius: 'lg', borderWidth: 2, borderStyle: 'solid',
   borderColor: {
     default: 'transparent',
     isMissing: 'gray-300',
@@ -36,7 +36,7 @@ const cell = style({
     isSelected: 'accent-900',
     isMulti: 'informative-900',
   },
-  backgroundColor: { default: 'transparent', isDone: 'positive-subtle', isSelected: 'accent-subtle', isMulti: 'informative-subtle' },
+  backgroundColor: { default: 'base', isDone: 'positive-subtle', isSelected: 'accent-subtle', isMulti: 'informative-subtle' },
   opacity: { default: 1, isDim: 0.5 },
   cursor: 'pointer', font: 'ui-sm', color: 'neutral', textAlign: 'center',
   outlineStyle: { default: 'none', isFocusVisible: 'solid' }, outlineWidth: 2, outlineOffset: 2, outlineColor: 'focus-ring',
@@ -44,6 +44,7 @@ const cell = style({
 const sprite = style({ opacity: { default: 1, isMissing: 0.7 }, display: 'flex' });
 const name = style({ font: 'ui-sm', maxWidth: 'full', truncate: true });
 const status = style({ font: 'detail-sm', color: { default: 'neutral-subdued', isDone: 'green-900', isWarn: 'orange-900' }, display: 'flex', alignItems: 'center', gap: 2, maxWidth: 'full' });
+const countBadge = style({ position: 'absolute', pointerEvents: 'none', insetStart: 2, top: 28, font: 'detail-sm', fontWeight: 'bold', borderRadius: 'full', paddingX: 4, backgroundColor: 'informative', color: 'white' });
 const check = style({ position: 'absolute', insetEnd: 2, top: 2 });
 const markPos = style({ position: 'absolute', insetStart: 2, top: 2, pointerEvents: 'none' });
 
@@ -54,6 +55,8 @@ export interface CellProps {
   selected: boolean;
   dim: boolean;
   compact: boolean;
+  /** Tamanho do sprite (ajustado à altura disponível). */
+  spriteSize?: SpriteSize;
   /** Posição de rolagem/foco (roving tabindex). */
   slot?: number;
   active: boolean;
@@ -61,7 +64,7 @@ export interface CellProps {
 }
 
 /** Um objetivo numa célula compacta. Só re-renderiza quando o objetivo DESTA célula (ou as props) muda. */
-export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, selected, dim, compact, slot, active, onSelect }: CellProps) {
+export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, selected, dim, compact, spriteSize, slot, active, onSelect }: CellProps) {
   const { store, methodPrefs, prefs } = useApp();
   const plan=useFamily()?.counters.get(entry.key);
   const summary=plan && !entry.alias && prefs.view==='boxes' && prefs.familyCounters!==false ? plan.count+' destinos pendentes · '+breakdown(plan) : '';
@@ -88,9 +91,9 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
     }
   };
   const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}. ${`Origem desejada: ${o.desired ? groupOf(o.desired).label : MARKS[o.desiredMark].name}`}${fallback ? '. Sprite da espécie-base' : ''}`;
-  const sz = compact ? 40 : 72;
+  const sz = spriteSize ?? (compact ? 40 : 72);
   return (
-    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input,[data-gmax]')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key); } }} title={summary || undefined} className={style({ position: 'relative', minWidth: 0 })}>
+    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input,[data-gmax]')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key); } }} title={summary || `${entry.label} · ${SHORT[state]}`} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
         data-dex-card=""
         aria-pressed={sel.quick ? multi : undefined}
@@ -108,7 +111,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         </span>
         {sel.quick && multi && <span aria-hidden="true" className={check}><CheckmarkCircle /></span>}
       </AriaButton>
-      {summary && plan && <span title={summary} aria-hidden="true" style={{position:'absolute',pointerEvents:'none',top:26,left:3,fontSize:11,fontWeight:700,borderRadius:8,padding:'1px 4px',lineHeight:'15px',background:'#244b93',color:'white'}}>×{plan.count}</span>}
+      {summary && plan && <span title={summary} aria-hidden="true" className={countBadge}>×{plan.count}</span>}
       <div className={markPos}><MarkChip origin={o.desired} mark={o.desiredMark} kind="desired" divergent={differs || markDiverges} /></div>
       {!sel.quick && entry.gigantamaxEligible && !entry.alias && <div style={{position:'absolute',top:27,right:2}}><GigantamaxToggle entry={entry} active={active}/></div>}
       {!sel.quick && <div className={check}>

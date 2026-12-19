@@ -318,3 +318,9 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 ## GO Living Dex: linha evolutiva e formas regionais em «em jogo» e «como obter»
 - Aparição de uma pré-evolução vale para a espécie faltante da mesma linha (Clobbopus em ovo → Grapploct), via `expandHits` sobre `GoCache.edges` (pokemon-go-api: `evolutions` de cada entrada e de suas `regionForms`; Alola, Galar, Hisui e Paldea). A forma regional vem do nome do ícone do ScrapedDuck (`pm194.fPALDEA`); Wooper de Paldea leva a Clodsire, nunca a Quagsire; Growlithe de Hisui leva a Arcanine. O painel «Como obter» lista como «Desconsiderado» as aparições de pré-evoluções cuja forma não evolui para a espécie.
 - Limitações: só as quatro formas regionais afetam a evolução; outras (ex.: Basculin de Listras Brancas → Basculegion) são tratadas como forma normal. Cache sem `edges` (versões antigas) relê o catálogo e as aparições uma vez.
+
+## Interface da Origin Living Dex: espaço vertical e navegação (v0.20.0)
+
+- O tamanho do sprite nas Caixas é derivado da altura da área rolável (ResizeObserver no contêiner, degraus 72/56/48/40/32 px) para que as 5 linhas da caixa caibam sem rolagem. A estimativa de altura fixa (`CHROME_HEIGHT`) é aproximada; abaixo de 32 px a área volta a rolar.
+- Ocultar controles é preferência de dispositivo em `localStorage` (`pbl-dex-focus`), fora dos dados pessoais. A tecla `/` é documentada em Atalhos e ignorada em campos editáveis (D-15).
+- A troca de entrada pelo painel (`[`, `]`, setas, Próx. faltante) só move as caixas quando a seleção muda, para não anular a navegação manual por caixa.

@@ -10,6 +10,8 @@ const SHORTCUTS: [string, string][] = [
   ['Shift + clique', 'Selecionar intervalo (inclusive entre caixas)'],
   ['Shift + setas', 'Ampliar a seleção'],
   ['Espaço', 'Alternar seleção (quando há seleção ativa)'],
+  ['[ / ]', 'Entrada anterior / seguinte com o painel de detalhes aberto'],
+  ['/', 'Ir para a busca (reexibe os controles ocultos)'],
   ['Ctrl/Cmd + A', 'Selecionar as caixas visíveis'],
   ['Esc', 'Limpar a seleção; sem seleção, fechar o painel'],
   ['Ctrl/Cmd + Z', 'Desfazer a última edição (histórico limitado a 100)'],

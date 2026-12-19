@@ -1,5 +1,21 @@
 # Histórico de versões
 
+## v0.20.0
+
+- Origin Living Dex · Interface: o topo ficou mais compacto. Título, contagem e progresso (com porcentagem) ficam na mesma linha, e visualização, busca e filtros dividem a faixa seguinte.
+- Origin Living Dex · Interface: o tamanho dos sprites se ajusta à altura da janela para a caixa caber inteira, sem rolar.
+- Origin Living Dex · Interface: Ocultar controles libera espaço para as caixas e lembra a escolha neste dispositivo. A tecla / mostra os controles e vai à busca.
+- Origin Living Dex · Interface: Filtros avançados e Opções da coleção ficam num único painel, que já abre quando há filtros avançados ativos.
+- Origin Living Dex · Interface: a navegação entre caixas ficou alinhada e compacta, com a posição atual (Caixa 1–2 de 63). Selecionar intervalo só aparece com uma seleção.
+- Origin Living Dex · Interface: o seletor de caixas marca com ✓ as caixas completas, e o cabeçalho da caixa ganha o selo Completa, a porcentagem e destaque quando contém a entrada aberta.
+- Origin Living Dex · Interface: a quantidade de faltantes aparece ao lado da contagem, e Seleção rápida mostra quantos itens estão selecionados.
+- Origin Living Dex · Interface: cada célula mostra nome e estado ao passar o mouse, útil no modo compacto.
+- Origin Living Dex · Detalhes: Como obter (métodos e encontros) abre logo abaixo do cabeçalho, antes de progresso e origem desejada.
+- Origin Living Dex · Detalhes: a barra fixa do painel traz entrada anterior e seguinte (também com [ e ]), a posição na lista, Próx. faltante e Fechar.
+- Origin Living Dex · Detalhes: o cabeçalho mostra a etapa atual, e Copiar posição leva número, nome e localização para a área de transferência.
+- Origin Living Dex · Detalhes: o painel volta ao topo ao trocar de entrada, e as caixas acompanham a entrada aberta quando ela está fora da vista.
+- Origin Living Dex · Detalhes: o painel lateral fica mais largo em telas grandes.
+
 ## v0.19.0
 
 - Origin Living Dex · Interface: filtros ativos ficam visíveis e podem ser removidos um de cada vez.
