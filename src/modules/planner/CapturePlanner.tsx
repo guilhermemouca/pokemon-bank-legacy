@@ -9,12 +9,14 @@ import { Link } from '@react-spectrum/s2/Link';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { SearchField } from '@react-spectrum/s2/SearchField';
+import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { Tabs, TabList, Tab, TabPanel } from '@react-spectrum/s2/Tabs';
 import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../../app/context';
 import { useBootstrap } from '../../app/useCatalog';
+import { PLANNER_TASKS_HREF } from '../../app/routes';
 import { Loading } from '../../app/App';
 import { CATEGORY_LABEL } from '../../domain/guide';
 import { prettify } from '../../data/origins-view';
@@ -29,7 +31,9 @@ import {
 } from '../../progress/planner-store';
 import { loadEncounterInfo } from '../../planner/route';
 import { runPlan, type PlanResult } from '../../planner/run';
-import { OpportunityCard, bankBadge } from './OpportunityCard';
+import type { Candidate } from '../../domain/planner-candidates';
+import { candidateDraft, taskEncounterSummary, taskSelectionKey } from '../../planner/task-drafts';
+import { OpportunityCard } from './OpportunityCard';
 import { TaskList } from './TaskList';
 import { CandidateList, titleMap } from './OpenCandidates';
 
@@ -43,36 +47,51 @@ type Opt = { id: string; name: string };
 const all = (label: string, opts: Opt[]): Opt[] => [{ id: 'all', name: label }, ...opts];
 const pick = (id: string | number | null) => (id === 'all' || id === null ? null : String(id));
 
-function Filter({ label, value, items, onChange }: { label: string; value: string | null; items: Opt[]; width?: number; onChange: (v: string | null) => void }) {
+function Filter({ label, value, items, onChange }: { label: string; value: string | null; items: Opt[]; onChange: (v: string | null) => void }) {
   return (
-    <Picker aria-label={label} selectedKey={value ?? 'all'} onSelectionChange={(k) => onChange(pick(k))} items={items} styles={style({ width: 240, flexShrink: 0 })}>
+    <Picker aria-label={label} selectedKey={value ?? 'all'} onSelectionChange={(k) => onChange(pick(k))} items={items} styles={style({ width: { default: 'full', sm: 240 }, maxWidth: 'full' })}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
   );
 }
 
 const taskKey = (ids: readonly string[]) => [...ids].sort().join('|');
+const inputsKey = (p: PlannerPrefs) => JSON.stringify([p.modules, p.includeNotAssessed]);
+const activeTab = () => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab') === 'list' ? 'list' : 'opps';
 
 /** Capture Planner: cruza as pendências dos cinco módulos, só sob demanda. Recomendações nunca alteram o progresso dos módulos. */
 export default function CapturePlanner() {
   const app = useApp();
   const { db } = app;
-  const { data, error: dataError } = useBootstrap();
+  const [tab, setTab] = useState(activeTab);
+  const { data, error: dataError, retry: retryData } = useBootstrap(tab === 'opps');
   const [prefs, setPrefs] = useState<PlannerPrefs | null>(null);
   const [tasks, setTasks] = useState<PlannerTasks | null>(null);
   const [result, setResult] = useState<PlanResult | null>(null);
+  const [generatedFor, setGeneratedFor] = useState<string | null>(null);
+  const [configOpen, setConfigOpen] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [f, setF] = useState<PlannerFilters>(NO_PLANNER_FILTERS);
-  const [tab, setTab] = useState('opps');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState<Record<string, number>>({});
   const [tick, setTick] = useState(0);
   const [encLoading, setEncLoading] = useState<Set<string>>(new Set());
   const abort = useRef({ aborted: false });
   const started = useRef(false);
+  const searchField = useRef<TextFieldRef>(null);
   const now = result?.generatedAt ?? new Date().toISOString();
   const openTitles = useMemo(() => titleMap(result?.open ?? []), [result]);
+  const candidateTasks = useMemo(() => new Set(tasks?.tasks.map((task) => taskSelectionKey(task.species, task.objectiveIds))), [tasks]);
+  useEffect(() => {
+    const syncTab = () => setTab(activeTab());
+    window.addEventListener('hashchange', syncTab);
+    return () => window.removeEventListener('hashchange', syncTab);
+  }, []);
+  const selectTab = (key: string) => {
+    setTab(key === 'list' ? 'list' : 'opps');
+    window.history.replaceState(window.history.state, '', key === 'list' ? PLANNER_TASKS_HREF : '#/capture-planner');
+  };
 
   useEffect(() => {
     let alive = true;
@@ -125,7 +144,7 @@ export default function CapturePlanner() {
     setBusy('Preparando…'); setError(null); setExpanded(new Set()); setLimit({});
     try {
       const r = await runPlan(app, data, { modules: p.modules, includeNotAssessed: p.includeNotAssessed }, (m) => { if (!token.aborted) setBusy(m); }, token);
-      if (!token.aborted) setResult(r);
+      if (!token.aborted) { setResult(r); setGeneratedFor(inputsKey(p)); setConfigOpen(false); }
     } catch (e) {
       if (!token.aborted) setError(`Falha ao calcular o plano: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -135,10 +154,10 @@ export default function CapturePlanner() {
 
   // cálculo único ao abrir (sem repetição automática); alterações de módulos exigem “Atualizar plano”
   useEffect(() => {
-    if (started.current || !prefs || !data || prefs.includeNotAssessed) return;
+    if (started.current || tab !== 'opps' || !prefs?.modules.length || !data || prefs.includeNotAssessed) return;
     started.current = true;
     void generate(prefs);
-  }, [prefs, data, generate]);
+  }, [tab, prefs, data, generate]);
 
   const loadEncounter = useCallback(async (o: Opportunity) => {
     if (!result || o.encounter) return;
@@ -180,15 +199,16 @@ export default function CapturePlanner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opps, f, prefs, now, result, tick]);
 
-  if (dataError) return <div className={style({ padding: 16 })}><InlineAlert variant="negative"><Heading>Falha ao carregar os dados</Heading><Content>{dataError}</Content></InlineAlert></div>;
-  if (!data || !prefs || !tasks) return <Loading />;
+  if (!prefs || !tasks) return <Loading />;
 
   const patch = (p: Partial<PlannerFilters>) => setF((x) => ({ ...x, ...p }));
-  const toggleModule = (m: PlannerModule, on: boolean) => savePrefs({ ...prefs, modules: PLANNER_MODULES.filter((x) => (x === m ? on : prefs.modules.includes(x))) });
   const games = opps ? [...new Set(opps.flatMap((o) => (o.route?.status === 'resolved' ? [o.route.start!] : [])))].map((g) => ({ id: g, name: result!.env.label(g) })).sort((a, b) => a.name.localeCompare(b.name)) : [];
   const gens = opps ? [...new Set(opps.flatMap((o) => (o.route?.status === 'resolved' && o.route.generation ? [o.route.generation] : [])))].sort((a, b) => a - b) : [];
   const methods = opps ? [...new Set(opps.flatMap((o) => (o.route?.status === 'resolved' && o.route.category ? [o.route.category] : [])))] : [];
-  const filtering = JSON.stringify({ ...f, query: '' }) !== JSON.stringify({ ...NO_PLANNER_FILTERS, query: '' }) || f.query !== '';
+  const advancedFiltering = JSON.stringify({ ...f, query: '' }) !== JSON.stringify(NO_PLANNER_FILTERS);
+  const filtering = advancedFiltering || f.query !== '';
+  const clearFilters = () => { setF(NO_PLANNER_FILTERS); searchField.current?.focus(); };
+  const stalePlan = result && generatedFor !== inputsKey(prefs);
 
   const addTask = (o: Opportunity) => {
     const r = o.route;
@@ -200,73 +220,100 @@ export default function CapturePlanner() {
     needLines(o.need).forEach((l) => steps.push(`Garantir: ${l}`));
     steps.push('Conferir origem e OT do exemplar');
     [...new Set(o.objectives.map((x) => x.module))].forEach((m) => steps.push(`Confirmar manualmente no módulo ${MODULE_LABEL[m]}`));
-    const summary = [...o.objectives.map((x) => `${MODULE_LABEL[x.module]}: ${x.title}`), `Bank: ${BANK_DEP_LABEL[effectiveBank(o)]}`, ...(r?.status === 'resolved' ? [`Rota: ${r.startLabel} · ${r.steps} etapa(s)`] : [])];
+    const summary = [...o.objectives.map((x) => `${MODULE_LABEL[x.module]}: ${x.title}`), `Bank: ${BANK_DEP_LABEL[effectiveBank(o)]}`, ...(r?.status === 'resolved' ? [`Rota: ${r.startLabel} · ${r.steps} etapa(s)`] : []), ...taskEncounterSummary(r, o.encounter)];
     const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-    const t: PlannerTask = { id: newTaskId(tasks.tasks), title: `${o.speciesName}: ${o.objectives.length} objetivo(s)`, summary, species: o.species, objectiveIds: o.objectives.map((x) => x.id), note: '', steps: makeSteps(steps), done: false, createdAt: stamp, updatedAt: stamp };
-    updateTasks((p) => ({ ...p, tasks: [...p.tasks, t] }));
-    ToastQueue.positive('Adicionado à lista pessoal. O progresso dos módulos não foi alterado.');
+    const objectiveIds = o.objectives.map((x) => x.id);
+    const key = taskKey(objectiveIds);
+    updateTasks((p) => {
+      if (p.tasks.some((task) => taskKey(task.objectiveIds) === key)) return p;
+      const t: PlannerTask = { id: newTaskId(p.tasks), title: `${o.speciesName}: ${objectiveIds.length} objetivo(s)`, summary, species: o.species, objectiveIds, note: '', steps: makeSteps(steps), done: false, createdAt: stamp, updatedAt: stamp };
+      return { ...p, tasks: [...p.tasks, t] };
+    });
+    ToastQueue.positive('Adicionado à lista pessoal.');
   };
   const addOpen = (o: Objective) => {
     const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-    const t: PlannerTask = { id: newTaskId(tasks.tasks), title: o.title, summary: [`${MODULE_LABEL[o.module]} · ${ASSESSMENT_LABEL[o.assessment]}`, `Bank: ${BANK_DEP_LABEL[o.bank]}`], species: null, objectiveIds: [o.id], note: '', steps: makeSteps([o.action ?? 'Escolher a espécie/forma adequada no módulo', `Confirmar manualmente no módulo ${MODULE_LABEL[o.module]}`]), done: false, createdAt: stamp, updatedAt: stamp };
-    updateTasks((p) => ({ ...p, tasks: [...p.tasks, t] }));
+    updateTasks((p) => {
+      if (p.tasks.some((task) => taskKey(task.objectiveIds) === o.id)) return p;
+      const t: PlannerTask = { id: newTaskId(p.tasks), title: o.title, summary: [`${MODULE_LABEL[o.module]} · ${ASSESSMENT_LABEL[o.assessment]}`, `Bank: ${BANK_DEP_LABEL[o.bank]}`], species: null, objectiveIds: [o.id], note: '', steps: makeSteps([o.action ?? 'Escolher a espécie/forma adequada no módulo', `Confirmar manualmente no módulo ${MODULE_LABEL[o.module]}`]), done: false, createdAt: stamp, updatedAt: stamp };
+      return { ...p, tasks: [...p.tasks, t] };
+    });
     ToastQueue.positive('Adicionado à lista pessoal.');
   };
   const inList = (ids: readonly string[]) => tasks.tasks.some((t) => taskKey(t.objectiveIds) === taskKey(ids));
+  const titleOf = (id: string) => openTitles.get(id) ?? id;
+  const savedCandidate = (c: Candidate) => candidateTasks.has(taskSelectionKey(c.species, c.objectiveIds));
+  const saveCandidate = (c: Candidate) => {
+    if (savedCandidate(c)) return;
+    const draft = candidateDraft(c, titleOf);
+    const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    const key = taskSelectionKey(draft.species, draft.objectiveIds);
+    updateTasks((p) => p.tasks.some((t) => taskSelectionKey(t.species, t.objectiveIds) === key) ? p : ({ ...p, tasks: [...p.tasks, {
+      ...draft, id: newTaskId(p.tasks), note: '', done: false, createdAt: stamp, updatedAt: stamp,
+    }] }));
+    ToastQueue.positive(`${c.name} foi adicionado à sua lista.`);
+  };
 
   const counts = result?.counts;
   return (
     <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 })}>
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>Capture Planner</h1>
-      <p className={muted}>
-        Cruza as pendências dos módulos escolhidos e aponta onde um mesmo Pokémon pode satisfazer vários objetivos. As recomendações são <strong>sugestões</strong>: nenhuma altera o progresso dos módulos;
-        confirme sempre em cada módulo. Dados ausentes aparecem como lacunas, nunca preenchidos.
-      </p>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
-      {result?.notes.map((n) => <InlineAlert key={n} variant="notice"><Heading>Dados incompletos</Heading><Content>{n}</Content></InlineAlert>)}
 
-      <Tabs aria-label="Seções do planejador" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
+      <Tabs aria-label="Seções do planejador" selectedKey={tab} onSelectionChange={(k) => selectTab(String(k))}>
         <TabList aria-label="Seções">
           <Tab id="opps">Oportunidades{view ? ` (${view.filtered.length})` : ''}</Tab>
           <Tab id="list">Minha lista ({tasks.tasks.length})</Tab>
         </TabList>
         <TabPanel id="opps">
           <div className={col}>
+            {dataError && <InlineAlert variant="negative"><Heading>Falha ao carregar o catálogo</Heading><Content>{dataError} <Button variant="secondary" onPress={retryData}>Tentar novamente</Button></Content></InlineAlert>}
+            {result?.notes.map((n) => <InlineAlert key={n} variant="notice"><Heading>Dados incompletos</Heading><Content>{n}</Content></InlineAlert>)}
             <section aria-labelledby="pl-mods" className={col}>
-              <h2 id="pl-mods" className={style({ font: 'heading', margin: 0 })}>Módulos no planejamento</h2>
-              <CheckboxGroup aria-label="Módulos que participam do planejamento" orientation="horizontal" value={prefs.modules} onChange={(v) => savePrefs({ ...prefs, modules: PLANNER_MODULES.filter((m) => v.includes(m)) })}>
-                {PLANNER_MODULES.map((m) => <Checkbox key={m} value={m}>{MODULE_LABEL[m]}{counts ? ` (${counts[m].confirmed}${counts[m].notAssessed ? ` + ${counts[m].notAssessed}` : ''})` : ''}</Checkbox>)}
-              </CheckboxGroup>
-              <Switch isSelected={prefs.includeNotAssessed} onChange={(v) => savePrefs({ ...prefs, includeNotAssessed: v })}>Incluir objetivos ainda não avaliados (padrão: só pendências confirmadas; mais lento)</Switch>
+              <h2 id="pl-mods" className={style({ font: 'heading', margin: 0 })}>Plano de captura</h2>
               <div className={row}>
-                <Button variant="accent" isDisabled={!!busy || prefs.modules.length === 0} onPress={() => void generate(prefs)}>{result ? 'Atualizar plano' : 'Gerar plano'}</Button>
+                <Button variant="accent" isDisabled={!data || !!busy || prefs.modules.length === 0} onPress={() => void generate(prefs)}>{result ? 'Atualizar plano' : 'Gerar plano'}</Button>
+                {!data && !dataError && <ProgressCircle isIndeterminate size="S" aria-label="Carregando catálogo" />}
                 {busy && <span className={row} role="status"><ProgressCircle isIndeterminate size="S" aria-label="Calculando" /><span className={muted}>{busy}</span></span>}
-                {result && !busy && <span className={muted}>{result.total} objetivo(s) lidos · {result.opportunities.length} oportunidade(s) · calculado às {new Date(result.generatedAt).toLocaleTimeString('pt-BR')}. Contagens: confirmadas + não avaliadas.</span>}
+                {result && !busy && <span className={muted}>{result.total} objetivos · {result.opportunities.length} oportunidades · {new Date(result.generatedAt).toLocaleTimeString('pt-BR')}</span>}
               </div>
-              <p className={muted}>Alterar módulos ou “não avaliados” só vale após <strong>Atualizar plano</strong>. Nada é recalculado em segundo plano.</p>
+              <Disclosure isExpanded={configOpen} onExpandedChange={setConfigOpen}>
+                <DisclosureTitle>Configurar plano</DisclosureTitle>
+                <DisclosurePanel>
+                  <CheckboxGroup aria-label="Módulos que participam do planejamento" value={prefs.modules} onChange={(v) => savePrefs({ ...prefs, modules: PLANNER_MODULES.filter((m) => v.includes(m)) })}>
+                    {PLANNER_MODULES.map((m) => <Checkbox key={m} value={m}>{MODULE_LABEL[m]}{counts ? ` (${counts[m].confirmed}${counts[m].notAssessed ? ` + ${counts[m].notAssessed}` : ''})` : ''}</Checkbox>)}
+                  </CheckboxGroup>
+                  <Switch isSelected={prefs.includeNotAssessed} onChange={(v) => savePrefs({ ...prefs, includeNotAssessed: v })}>Incluir objetivos ainda não avaliados</Switch>
+                </DisclosurePanel>
+              </Disclosure>
+              {prefs.modules.length === 0 ? <p role="status" className={muted}>Selecione um módulo para gerar o plano.</p> : stalePlan && <p role="status" className={muted}>Atualize o plano para aplicar a configuração escolhida.</p>}
             </section>
 
             {result && view && (<>
               <section aria-labelledby="pl-view" className={col}>
-                <h2 id="pl-view" className={style({ font: 'heading', margin: 0 })}>Ordenação, agrupamento e filtros</h2>
+                <h2 id="pl-view" className={style({ font: 'heading', margin: 0 })}>Encontrar oportunidades</h2>
+                <div role="search" aria-label="Buscar oportunidades" className={row}>
+                  <SearchField ref={searchField} aria-label="Pesquisar por Pokémon ou objetivo" placeholder="Pokémon ou objetivo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
+                  {filtering && <Button variant="secondary" size="S" onPress={clearFilters}>Limpar busca e filtros</Button>}
+                </div>
                 <div className={row}>
-                  <Filter label="Ordenar por" value={prefs.sort} width={330} items={(Object.keys(SORT_LABEL) as PlannerSort[]).map((s) => ({ id: s, name: `Ordenar: ${SORT_LABEL[s]}` }))} onChange={(v) => savePrefs({ ...prefs, sort: (v ?? 'urgency') as PlannerSort })} />
-                  <Filter label="Agrupar por" value={prefs.group} width={240} items={(Object.keys(GROUP_LABEL) as PlannerGroup[]).map((g) => ({ id: g, name: `Agrupar: ${GROUP_LABEL[g]}` }))} onChange={(v) => savePrefs({ ...prefs, group: (v ?? 'urgency') as PlannerGroup })} />
-                  <SearchField aria-label="Pesquisar por Pokémon ou objetivo" placeholder="Pokémon ou objetivo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
+                  <Switch isSelected={f.ownedGameOnly} onChange={(v) => patch({ ownedGameOnly: v })}>Só jogos que possuo</Switch>
+                  <Switch isSelected={f.ownedOriginOnly} onChange={(v) => patch({ ownedOriginOnly: v })}>Com exemplar de origem compatível</Switch>
                 </div>
                 <Disclosure styles={style({ width: 'full' })}>
-                  <DisclosureTitle>Filtros{filtering ? ' (ativos)' : ''}</DisclosureTitle>
+                  <DisclosureTitle>Ordenar, agrupar e filtrar{advancedFiltering ? ' (filtros ativos)' : ''}</DisclosureTitle>
                   <DisclosurePanel>
                     <div className={row}>
-                      <Filter label="Filtrar por jogo de início" value={f.game} width={240} items={all('Jogo: todos', games)} onChange={(v) => patch({ game: v })} />
-                      <Filter label="Filtrar por geração" value={f.generation === null ? null : String(f.generation)} width={170} items={all('Geração: todas', gens.map((g) => ({ id: String(g), name: `Geração ${g}` })))} onChange={(v) => patch({ generation: v === null ? null : Number(v) })} />
-                      <Filter label="Filtrar por método" value={f.method} width={260} items={all('Método: todos', methods.map((m) => ({ id: m, name: CATEGORY_LABEL[m as keyof typeof CATEGORY_LABEL] ?? m })))} onChange={(v) => patch({ method: v })} />
-                      <Filter label="Filtrar por disponibilidade" value={f.availability} width={250} items={all('Disponibilidade: todas', (Object.keys(METHOD_STATUS_LABEL) as MethodStatus[]).map((s) => ({ id: s, name: METHOD_STATUS_LABEL[s] })))} onChange={(v) => patch({ availability: v as MethodStatus | null })} />
-                      <Filter label="Filtrar por evidência" value={f.grade} width={210} items={all('Evidência: todas', [{ id: 'official', name: 'Oficial' }, { id: 'corroborated', name: 'Corroborado' }, { id: 'documented', name: 'Documentado' }, { id: 'inferred', name: 'Hipótese' }, { id: 'unverified', name: 'Não verificado' }, { id: 'conflicting', name: 'Conflitante' }])} onChange={(v) => patch({ grade: v as PlannerFilters['grade'] })} />
-                      <Filter label="Filtrar por dependência do Bank" value={f.bank} width={300} items={all('Bank: todas as situações', (Object.keys(BANK_DEP_LABEL) as BankDep[]).map((b) => ({ id: b, name: BANK_DEP_LABEL[b] })))} onChange={(v) => patch({ bank: v as BankDep | null })} />
-                      <Filter label="Filtrar por avaliação" value={f.assessment} width={260} items={all('Avaliação: todas', (Object.keys(ASSESSMENT_LABEL) as Assessment[]).map((a) => ({ id: a, name: ASSESSMENT_LABEL[a] })))} onChange={(v) => patch({ assessment: v as Assessment | null })} />
-                      <Filter label="Filtrar por módulo" value={f.module} width={230} items={all('Módulo: todos', PLANNER_MODULES.map((m) => ({ id: m, name: MODULE_LABEL[m] })))} onChange={(v) => patch({ module: v as PlannerModule | null })} />
-                      {filtering && <Button variant="secondary" onPress={() => setF(NO_PLANNER_FILTERS)}>Limpar filtros</Button>}
+                      <Filter label="Ordenar por" value={prefs.sort} items={(Object.keys(SORT_LABEL) as PlannerSort[]).map((s) => ({ id: s, name: `Ordenar: ${SORT_LABEL[s]}` }))} onChange={(v) => savePrefs({ ...prefs, sort: (v ?? 'urgency') as PlannerSort })} />
+                      <Filter label="Agrupar por" value={prefs.group} items={(Object.keys(GROUP_LABEL) as PlannerGroup[]).map((g) => ({ id: g, name: `Agrupar: ${GROUP_LABEL[g]}` }))} onChange={(v) => savePrefs({ ...prefs, group: (v ?? 'urgency') as PlannerGroup })} />
+                      <Filter label="Filtrar por jogo de início" value={f.game} items={all('Jogo: todos', games)} onChange={(v) => patch({ game: v })} />
+                      <Filter label="Filtrar por geração" value={f.generation === null ? null : String(f.generation)} items={all('Geração: todas', gens.map((g) => ({ id: String(g), name: `Geração ${g}` })))} onChange={(v) => patch({ generation: v === null ? null : Number(v) })} />
+                      <Filter label="Filtrar por método" value={f.method} items={all('Método: todos', methods.map((m) => ({ id: m, name: CATEGORY_LABEL[m as keyof typeof CATEGORY_LABEL] ?? m })))} onChange={(v) => patch({ method: v })} />
+                      <Filter label="Filtrar por disponibilidade" value={f.availability} items={all('Disponibilidade: todas', (Object.keys(METHOD_STATUS_LABEL) as MethodStatus[]).map((s) => ({ id: s, name: METHOD_STATUS_LABEL[s] })))} onChange={(v) => patch({ availability: v as MethodStatus | null })} />
+                      <Filter label="Filtrar por evidência" value={f.grade} items={all('Evidência: todas', [{ id: 'official', name: 'Oficial' }, { id: 'corroborated', name: 'Corroborado' }, { id: 'documented', name: 'Documentado' }, { id: 'inferred', name: 'Hipótese' }, { id: 'unverified', name: 'Não verificado' }, { id: 'conflicting', name: 'Conflitante' }])} onChange={(v) => patch({ grade: v as PlannerFilters['grade'] })} />
+                      <Filter label="Filtrar por dependência do Bank" value={f.bank} items={all('Bank: todas as situações', (Object.keys(BANK_DEP_LABEL) as BankDep[]).map((b) => ({ id: b, name: BANK_DEP_LABEL[b] })))} onChange={(v) => patch({ bank: v as BankDep | null })} />
+                      <Filter label="Filtrar por avaliação" value={f.assessment} items={all('Avaliação: todas', (Object.keys(ASSESSMENT_LABEL) as Assessment[]).map((a) => ({ id: a, name: ASSESSMENT_LABEL[a] })))} onChange={(v) => patch({ assessment: v as Assessment | null })} />
+                      <Filter label="Filtrar por módulo" value={f.module} items={all('Módulo: todos', PLANNER_MODULES.map((m) => ({ id: m, name: MODULE_LABEL[m] })))} onChange={(v) => patch({ module: v as PlannerModule | null })} />
                     </div>
                     <p className={muted}>Filtros de jogo, geração, método e disponibilidade usam a rota calculada; oportunidades sem rota determinada saem destes filtros.</p>
                   </DisclosurePanel>
@@ -304,7 +351,7 @@ export default function CapturePlanner() {
                       <DisclosureTitle>Pokémon que satisfazem vários objetivos abertos ({result.suggestions.combined.length}{result.suggestions.combinedTotal > result.suggestions.combined.length ? ` de ${result.suggestions.combinedTotal}` : ''})</DisclosureTitle>
                       <DisclosurePanel>
                         <p className={muted}>Espécies obteníveis nos dados, ordenadas por objetivos satisfeitos e urgentes (dependência do Bank), posse e rota. Compatibilidade preliminar, não garantia: leia as ressalvas.</p>
-                        <CandidateList candidates={result.suggestions.combined} titleOf={(id) => openTitles.get(id) ?? id} />
+                        <CandidateList candidates={result.suggestions.combined} titleOf={titleOf} isSaved={savedCandidate} onSave={saveCandidate} />
                       </DisclosurePanel>
                     </Disclosure>
                   )}
@@ -337,7 +384,7 @@ export default function CapturePlanner() {
                             {result.suggestions?.byObjective.has(o.id) && (
                               <details>
                                 <summary>Candidatos compatíveis ({result.suggestions.byObjective.get(o.id)!.length})</summary>
-                                <CandidateList candidates={result.suggestions.byObjective.get(o.id)!} titleOf={(id) => openTitles.get(id) ?? id} />
+                                <CandidateList candidates={result.suggestions.byObjective.get(o.id)!} titleOf={titleOf} isSaved={savedCandidate} onSave={saveCandidate} />
                               </details>
                             )}
                           </li>
@@ -348,7 +395,6 @@ export default function CapturePlanner() {
                   </Disclosure>
                 </section>
               )}
-              <p className={muted}>{view.filtered.length > 0 && bankBadge(view.filtered[0]!, now)} Alternativas futuras ou anunciadas nunca eliminam a urgência de uma oportunidade que hoje depende do Bank.</p>
             </>)}
           </div>
         </TabPanel>

@@ -10,12 +10,12 @@ const STEP = 120;
  * Grade contínua: todas as entradas filtradas em ordem de caixa, sem fundo cinza por sprite. Renderização progressiva
  * (IntersectionObserver) para não montar milhares de células de uma vez; sprites com `loading="lazy"`.
  */
-export function GridView({ entries, sprites, spriteIds, selectedKey, onSelect, empty }: {
-  entries: BoxEntry[]; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string) => void; empty: string;
+export function GridView({ entries, resetKey, sprites, spriteIds, selectedKey, onSelect, empty }: {
+  entries: BoxEntry[]; resetKey: string; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string) => void; empty: string;
 }) {
   const [shown, setShown] = useState(STEP);
   const sentinel = useRef<HTMLDivElement>(null);
-  useEffect(() => setShown(STEP), [entries]);
+  useEffect(() => setShown(STEP), [resetKey]);
   useEffect(() => {
     const el = sentinel.current;
     if (!el || shown >= entries.length) return;

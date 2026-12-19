@@ -1,5 +1,29 @@
 # Histórico de versões
 
+## v0.19.0
+
+- Origin Living Dex · Interface: filtros ativos ficam visíveis e podem ser removidos um de cada vez.
+- Origin Living Dex · Interface: edição, layout, contadores e revisão de formas ficam em Opções da coleção.
+- Origin Living Dex · Interface: a Lista começa com Pokémon, estado e localização. Nome, número e sprite ficam juntos.
+- Origin Living Dex · Interface: a Grade mantém a parte carregada quando você registra progresso.
+- Origin Living Dex · Interface: fechar os detalhes no desktop devolve o foco à entrada que abriu o painel.
+- Origin Living Dex · Coleção: a barra de busca permite ir direto aos objetivos de uma etapa, como Planejado ou Registrado no HOME.
+- Origin Living Dex · Coleção: Planejar obtenção cria uma pendência explícita pelo painel do Pokémon.
+- Origin Living Dex · Coleção: outras formas e objetivos da mesma espécie mostram estado e posição junto ao painel principal.
+- Origin Living Dex · Coleção: prepare uma lista copiável de faltantes da visualização filtrada, com número e posição na caixa.
+- Origin Living Dex · Coleção: abra um rascunho de tarefa já ligado ao objetivo exato, com título editável antes de salvar.
+
+- Interface: a configuração do plano recolhe após o cálculo e sinaliza quando é preciso atualizar os resultados.
+- Interface: a busca de oportunidades fica em destaque, com ação para limpar os filtros e voltar ao campo.
+- Interface: a Visão geral abre diretamente Minha lista, sem carregar o catálogo nem calcular um plano.
+- Interface: Minha lista tem busca por Pokémon, título, etapa e anotação, com contagem de concluídas.
+- Interface: os detalhes das oportunidades ficam em uma coluna no celular. O agrupamento por módulo evita cartões repetidos.
+- Coleção: filtre oportunidades cujo jogo de início da rota calculada está entre os que você possui.
+- Coleção: filtre oportunidades com um exemplar possuído cuja origem declarada é compatível com o objetivo.
+- Coleção: salve candidatos sugeridos como tarefas de verificação, com os requisitos e as ressalvas disponíveis.
+- Coleção: ao salvar uma oportunidade, leve até três exemplos de encontro consultados para a tarefa, com local, nível e condições disponíveis.
+- Coleção: abra espécies e objetivos da Origin Living Dex diretamente pelas oportunidades e pela lista pessoal.
+
 ## v0.18.0
 
 - A Origin Living Dex abre todos os resultados das caixas na Grade com a busca e os filtros atuais. Limpar a busca ou remover filtros que ocultam resultados devolve o foco ao campo.

@@ -9,6 +9,7 @@ import {
 } from '../src/progress/planner-store';
 import { openProgressDb } from '../src/progress/db';
 import { makeBackup, parseBackup } from '../src/progress/backup';
+import { candidateDraft, originTaskKey, taskEncounterSummary, taskSelectionKey } from '../src/planner/task-drafts';
 
 const BEFORE = '2026-12-17T12:00:00Z', AFTER = '2027-03-01T00:00:00Z';
 const obj = (id: string, o: Partial<Objective> = {}): Objective => ({
@@ -155,6 +156,38 @@ describe('Urgência e ordenação', () => {
     expect(g.map((b) => b.key)).toEqual(['0', '1', '3']);
     const byGame = groupOpportunities(list, 'game', BEFORE, (x) => x);
     expect(byGame.at(-1)!.label).toBe('Rota ainda não calculada');
+    expect(groupOpportunities(list, 'objective', BEFORE, (x) => x)[0]?.items.map((o) => o.id)).toEqual(['x', 'y', 'z']);
+  });
+  it('combina jogo possuído e origem compatível sem assumir fatos ausentes', () => {
+    const owned = [{ key: 'fixture', species: 'fixture', kind: 'same', state: 'obtained', originSatisfied: 'yes', actions: [] }] as const;
+    const candidates = [list[0]!, { ...list[1]!, owned: [{ ...owned[0], actions: [] }] }, list[2]!];
+    expect(filterOpportunities(candidates, { ...NO_PLANNER_FILTERS, ownedGameOnly: true, ownedOriginOnly: true }).map((o) => o.id)).toEqual(['y']);
+    expect(filterOpportunities(list, { ...NO_PLANNER_FILTERS, ownedOriginOnly: true })).toEqual([]);
+  });
+});
+
+describe('Rascunhos da lista pessoal', () => {
+  it('conserva a forma do objetivo e distingue candidatos alternativos', () => {
+    expect(originTaskKey('fixture', ['dex:fixture/form', 'mv:move'])).toBe('fixture/form');
+    expect(originTaskKey('fixture', ['mv:move'])).toBe('fixture');
+    expect(taskSelectionKey('fixture', ['b', 'a', 'a'])).toBe(taskSelectionKey('fixture', ['a', 'b']));
+    expect(taskSelectionKey('fixture', ['a'])).not.toBe(taskSelectionKey('alternative', ['a']));
+  });
+  it('mantém ressalvas quando um candidato sintético vira tarefa', () => {
+    const draft = candidateDraft({ name: 'Exemplo', species: 'fixture', owned: false, objectiveIds: ['mv:a', 'ab:b'], moveIds: ['move'], ability: 'ability', hiddenAbility: true, needsBreeding: true, level: 20, learnVg: null, simultaneity: 'unverified', bank: 'unknown', routeStatus: 'unverified', caveats: ['Rota em verificação.'], score: 0 }, (id) => id);
+    expect(draft.summary).toContain('Rota em verificação.');
+    expect(draft.steps.every((step) => !step.done)).toBe(true);
+    expect(draft.steps.some((step) => step.text.includes('habilidade oculta'))).toBe(true);
+  });
+  it('usa até três encontros consultados, sem duplicar e sem supor o local', () => {
+    const line = { location: 'Área de teste', area: 'Zona', method: 'Método de teste', minLevel: 2, maxLevel: 4, chance: null, conditions: ['Condição de teste'], wild: true };
+    const encounters = { status: 'ready', lines: [line, line, ...['B', 'C', 'D'].map((area) => ({ ...line, area }))], bestChance: null } as const;
+    const ready = { ...encounters, lines: [...encounters.lines] };
+    expect(taskEncounterSummary(undefined, ready)).toEqual([]);
+    const summary = taskEncounterSummary(route({ startLabel: 'Jogo de teste' }), ready);
+    expect(summary).toHaveLength(4);
+    expect(summary[0]).toContain('nível 2–4 · Condição de teste');
+    expect(summary[3]).toContain('demais encontros');
   });
 });
 

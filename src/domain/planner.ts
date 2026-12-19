@@ -377,7 +377,7 @@ export function groupOpportunities(list: readonly Opportunity[], by: PlannerGrou
       else for (const l of locs) put(`${g}|${l}`, `${g ? `${g} — ` : ''}${l}`, o);
     }
     else if (by === 'species') put(o.species ?? '~', o.speciesName, o);
-    else if (by === 'objective') { for (const x of o.objectives) put(x.module, MODULE_LABEL[x.module], o); }
+    else if (by === 'objective') { for (const module of new Set(o.objectives.map((x) => x.module))) put(module, MODULE_LABEL[module], o); }
     else { const u = urgencyOf(o, now); put(String(u), URGENCY_LABEL[u]!, o); }
   }
   const out = [...map.values()];
@@ -388,8 +388,9 @@ export function groupOpportunities(list: readonly Opportunity[], by: PlannerGrou
 export interface PlannerFilters {
   query: string; game: string | null; generation: number | null; method: string | null; availability: MethodStatus | null; grade: Grade | null; bank: BankDep | null;
   assessment: Assessment | null; module: PlannerModule | null;
+  ownedGameOnly: boolean; ownedOriginOnly: boolean;
 }
-export const NO_PLANNER_FILTERS: PlannerFilters = { query: '', game: null, generation: null, method: null, availability: null, grade: null, bank: null, assessment: null, module: null };
+export const NO_PLANNER_FILTERS: PlannerFilters = { query: '', game: null, generation: null, method: null, availability: null, grade: null, bank: null, assessment: null, module: null, ownedGameOnly: false, ownedOriginOnly: false };
 export const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 export function filterOpportunities(list: readonly Opportunity[], f: PlannerFilters): Opportunity[] {
@@ -397,6 +398,8 @@ export function filterOpportunities(list: readonly Opportunity[], f: PlannerFilt
   return list.filter((o) => {
     const r = o.route?.status === 'resolved' ? o.route : undefined;
     if (q && !normalize(`${o.speciesName} ${o.objectives.map((x) => x.title).join(' ')}`).includes(q)) return false;
+    if (f.ownedGameOnly && r?.ownedGame !== true) return false;
+    if (f.ownedOriginOnly && !o.owned.some((use) => use.originSatisfied === 'yes')) return false;
     if (f.game && r?.start !== f.game) return false;
     if (f.generation !== null && r?.generation !== f.generation) return false;
     if (f.method && !(r?.category === f.method)) return false;

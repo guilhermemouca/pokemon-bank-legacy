@@ -61,26 +61,25 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
       styles={style({ width: 'full', height: 'full' })}
     >
       <TableHeader>
-        <Column id="sprite" width={76} minWidth={76}>Sprite</Column>
-        <Column id="no" width={88} minWidth={80}>Nº</Column>
-        <Column id="name" isRowHeader width={160} minWidth={120}>Nome</Column>
+        <Column id="name" isRowHeader width={200} minWidth={148}>Pokémon</Column>
+        <Column id="state" width={150} minWidth={110}>Estado</Column>
+        <Column id="box" width={230} minWidth={150}>Localização</Column>
         <Column id="form" width={140} minWidth={96}>Forma</Column>
         <Column id="desired" width={230} minWidth={140}>Origem desejada</Column>
         <Column id="obtained" width={230} minWidth={140}>Origem obtida</Column>
-        <Column id="state" width={150} minWidth={110}>Estado</Column>
-        <Column id="box" width={230} minWidth={150}>Localização</Column>
       </TableHeader>
       <TableBody items={rows} dependencies={[version, names, preferred, methodPrefs.equivalences]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>{empty}</div>}>
         {(r) => (
           <Row id={r.id} textValue={r.entry.label}>
-            <Cell><Sprite sprites={sprites} ids={spriteIds} pokemonId={r.entry.pokemonId} fallbackId={r.entry.speciesId} size={40} female={r.entry.kind === 'female'} formKey={r.entry.formKey} /></Cell>
-            <Cell>{`#${String(r.entry.speciesId).padStart(4, '0')}`}</Cell>
-            <Cell>{r.entry.kind === 'species' ? r.entry.label : r.entry.label.replace(/ \(.*\)$/, '')}</Cell>
+            <Cell><span className={style({ display: 'flex', alignItems: 'center', gap: 4 })}>
+              <Sprite sprites={sprites} ids={spriteIds} pokemonId={r.entry.pokemonId} fallbackId={r.entry.speciesId} size={40} female={r.entry.kind === 'female'} formKey={r.entry.formKey} />
+              <span className={style({ minWidth: 0 })}><span className={style({ display: 'block', truncate: true })}>{r.entry.label}</span><small>{`#${String(r.entry.speciesId).padStart(4, '0')}`}</small></span>
+            </span></Cell>
+            <Cell><span><ProgressIcon state={r.progress} /> {r.state}</span> {r.entry.gigantamaxEligible && <GigantamaxToggle entry={r.entry}/>}</Cell>
+            <Cell>{r.where}</Cell>
             <Cell>{r.form}</Cell>
             <Cell><span className={style({ display: 'inline-flex', gap: 4, alignItems: 'center' })}><MarkChip origin={r.o.desired} mark={r.o.desiredMark} kind="desired" />{r.desired}</span></Cell>
             <Cell>{r.o.obtainedMark ? <span className={style({ display: 'inline-flex', gap: 4, alignItems: 'center' })}><MarkChip origin={r.o.obtained} mark={r.o.obtainedMark} kind="obtained" divergent={r.differs} />{r.obtained}</span> : r.obtained}</Cell>
-            <Cell><span><ProgressIcon state={r.progress} /> {r.state}</span> {r.entry.gigantamaxEligible && <GigantamaxToggle entry={r.entry}/>}</Cell>
-            <Cell>{r.where}</Cell>
           </Row>
         )}
       </TableBody>

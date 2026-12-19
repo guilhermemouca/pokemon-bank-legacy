@@ -4,16 +4,17 @@ import { buildLayout, type BoxLayout } from '../domain/boxes';
 
 let shared: Promise<Bootstrap> | null = null;
 /** Índice leve + núcleo + referências de sprites (carregamento inicial), compartilhado entre telas. */
-export function useBootstrap(): { data: Bootstrap | null; error: string | null; retry: () => void } {
+export function useBootstrap(enabled = true): { data: Bootstrap | null; error: string | null; retry: () => void } {
   const [data, setData] = useState<Bootstrap | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [n, setN] = useState(0);
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     shared ??= loadBootstrap();
     shared.then((d) => alive && (setData(d), setError(null)), (e: Error) => { shared = null; if (alive) setError(e.message); });
     return () => { alive = false; };
-  }, [n]);
+  }, [enabled, n]);
   return { data, error, retry: () => setN((x) => x + 1) };
 }
 

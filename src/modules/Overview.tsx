@@ -5,6 +5,7 @@ import { Link } from '@react-spectrum/s2/Link';
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
+import { PLANNER_TASKS_HREF } from '../app/routes';
 import { useBootstrap } from '../app/useCatalog';
 import { useProgressVersion } from '../app/hooks';
 import { loadCoverage } from '../data/catalog';
@@ -71,12 +72,13 @@ export default function Overview() {
           <p className={style({ margin: 0 })}>Encerrado em {new Date(BANK_DEADLINE).toLocaleDateString('pt-BR')}. <Link href="#/capture-planner">Ver alternativas no Capture Planner</Link></p>
         )}
       </section>
-      {tasks.length > 0 && (
-        <section aria-labelledby="ov-next" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
-          <h2 id="ov-next" className={style({ font: 'heading', margin: 0 })}>Próximas tarefas do Capture Planner</h2>
+      <section aria-labelledby="ov-next" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+        <h2 id="ov-next" className={style({ font: 'heading', margin: 0 })}>Minha lista do Capture Planner</h2>
+        {tasks.length > 0 && (
           <ol className={style({ margin: 0, paddingStart: 20 })}>{tasks.map((t) => <li key={t.id}>{t.title}</li>)}</ol>
-        </section>
-      )}
+        )}
+        <Link href={PLANNER_TASKS_HREF}>Abrir minha lista</Link>
+      </section>
       <section aria-labelledby="ov-prog" className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
         <h2 id="ov-prog" className={style({ font: 'heading', margin: 0 })}><Link href="#/origin-living-dex">Origin Living Dex</Link></h2>
         <Meter label="Espécies com obtenção declarada" value={done} minValue={0} maxValue={data.species.length} valueLabel={`${done} de ${data.species.length}`} />

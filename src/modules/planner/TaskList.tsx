@@ -4,19 +4,33 @@ import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { TextArea } from '@react-spectrum/s2/TextArea';
 import { TextField } from '@react-spectrum/s2/TextField';
+import { SearchField } from '@react-spectrum/s2/SearchField';
+import { Link } from '@react-spectrum/s2/Link';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { Switch } from '@react-spectrum/s2/Switch';
 import { newTaskId, type PlannerTask, type PlannerTasks } from '../../progress/planner-store';
+import { normalize } from '../../domain/planner';
+import { originTaskKey } from '../../planner/task-drafts';
+import { originEntryHref, PLANNER_TASKS_HREF } from '../../app/routes';
 
 const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 
+function readOriginDraft() {
+  const params = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+  const key = params.get('add');
+  const title = params.get('title')?.trim().slice(0, 200);
+  return key && /^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(key) && title ? { key, title } : null;
+}
+
 /** Lista pessoal de tarefas prioritárias: anotações e etapas próprias. Nunca altera o progresso dos módulos. */
 export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: PlannerTasks; update: (f: (t: PlannerTasks) => PlannerTasks) => void; hideDone: boolean; onHideDone: (v: boolean) => void }) {
-  const [newTitle, setNewTitle] = useState('');
+  const [draft, setDraft] = useState(readOriginDraft);
+  const [newTitle, setNewTitle] = useState(draft?.title ?? '');
+  const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [stepText, setStepText] = useState<Record<string, string>>({});
   const stamp = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
@@ -30,27 +44,44 @@ export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: Plann
   const addManual = () => {
     const title = newTitle.trim();
     if (!title) return;
-    update((p) => ({ ...p, tasks: [...p.tasks, { id: newTaskId(p.tasks), title, summary: [], species: null, objectiveIds: [], note: '', steps: [], done: false, createdAt: stamp(), updatedAt: stamp() }] }));
+    const date = stamp();
+    update((p) => ({ ...p, tasks: [...p.tasks, {
+      id: newTaskId(p.tasks), title, summary: [], species: draft?.key.split('/')[0] ?? null,
+      objectiveIds: draft ? [`dex:${draft.key}`] : [], note: '', steps: [], done: false, createdAt: date, updatedAt: date,
+    }] }));
+    if (draft) cancelDraft();
     setNewTitle('');
   };
-  const shown = hideDone ? tasks.tasks.filter((t) => !t.done) : tasks.tasks;
-  const hiddenCount = tasks.tasks.length - shown.length;
+  const cancelDraft = () => {
+    setDraft(null);
+    setNewTitle('');
+    window.history.replaceState(window.history.state, '', PLANNER_TASKS_HREF);
+  };
+  const q = normalize(query);
+  const completed = tasks.tasks.filter((t) => t.done).length;
+  const shown = tasks.tasks.filter((t) => (!hideDone || !t.done) && (!q || normalize([t.title, t.species ?? '', t.note, ...t.summary, ...t.steps.map((s) => s.text)].join(' ')).includes(q)));
   const toolbar = (
     <div className={row}>
-      <TextField aria-label="Título de nova tarefa manual" placeholder="Nova tarefa (sessão personalizada)" value={newTitle} onChange={setNewTitle} styles={style({ flexGrow: 1, maxWidth: 420 })} />
+      <TextField aria-label="Título de nova tarefa manual" placeholder="Nova tarefa (sessão personalizada)" value={newTitle} onChange={setNewTitle} autoFocus={!!draft} styles={style({ flexGrow: 1, maxWidth: 420 })} />
       <Button variant="secondary" isDisabled={!newTitle.trim()} onPress={addManual}>Adicionar tarefa</Button>
-      <Switch isSelected={hideDone} onChange={onHideDone}>Ocultar concluídas{hiddenCount ? ` (${hiddenCount})` : ''}</Switch>
+      {draft && <ActionButton isQuiet onPress={cancelDraft}>Cancelar rascunho</ActionButton>}
     </div>
   );
   if (!tasks.tasks.length) return <div className={col}>{toolbar}<p className={muted}>Sua lista está vazia. Crie uma tarefa acima ou adicione oportunidades pela aba “Oportunidades”. A ordem da lista é a sua prioridade.</p></div>;
   return (
     <div className={col}>
     {toolbar}
-    {!shown.length && <p className={muted}>Todas as tarefas estão concluídas e ocultas.</p>}
+    <div role="search" aria-label="Buscar na lista pessoal" className={row}>
+      <SearchField aria-label="Pesquisar tarefas" placeholder="Pokémon, tarefa ou anotação" value={query} onChange={setQuery} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
+      <Switch isSelected={hideDone} onChange={onHideDone}>Ocultar concluídas</Switch>
+    </div>
+    <p role="status" className={muted}>{shown.length} de {tasks.tasks.length} tarefas · {completed} concluídas</p>
+    {!shown.length && <p className={muted}>{q ? 'Nenhuma tarefa corresponde à busca e ao filtro.' : 'Exiba as concluídas para ver as tarefas.'}</p>}
     <ol aria-label="Lista pessoal de tarefas prioritárias" className={style({ margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 8 })}>
       {shown.map((t) => {
         const i = tasks.tasks.indexOf(t);
         const done = t.steps.filter((s) => s.done).length;
+        const originKey = originTaskKey(t.species, t.objectiveIds);
         return (
           <li key={t.id}>
             <Disclosure isExpanded={open.has(t.id)} onExpandedChange={(b) => setOpen((s) => { const n = new Set(s); if (b) n.add(t.id); else n.delete(t.id); return n; })} styles={style({ width: 'full' })}>
@@ -63,6 +94,7 @@ export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: Plann
               </DisclosureTitle>
               <DisclosurePanel>
                 <div className={col}>
+                  {originKey && <Link href={originEntryHref(originKey)}>Abrir na Origin Living Dex</Link>}
                   {t.summary.length > 0 && <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{t.summary.map((s) => <li key={s}>{s}</li>)}</ul>}
                   <Checkbox isSelected={t.done} onChange={(v) => patch(t.id, (x) => ({ ...x, done: v }))}>Tarefa concluída (marca só esta lista; não altera os módulos)</Checkbox>
                   <div className={col} role="group" aria-label={`Etapas de ${t.title}`}>

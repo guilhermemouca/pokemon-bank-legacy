@@ -299,6 +299,18 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - O botão «Ver resultados na grade» usa a consulta atual. «Ver na caixa» encerra o painel e posiciona o foco na entrada. Links de outros módulos continuam abrindo os detalhes.
 - Ações de progresso usam o registro local durante o carregamento ou uma falha do guia. Marcar transferência continua exigindo a rota conhecida usada pelo fluxo existente.
 
+## Planejamento e lista pessoal (v0.19.0)
+
+- A lista pessoal abre pelo endereço `#/capture-planner?tab=list` e funciona sem carregar o catálogo. O plano mantém os parâmetros do último cálculo para sinalizar alterações pendentes na configuração.
+- Os filtros de coleção usam o jogo inicial da rota calculada e a compatibilidade da origem declarada de exemplares possuídos. Outras condições do objetivo continuam sujeitas a verificação.
+- Candidatos e encontros consultados vão para resumos e etapas da estrutura de tarefas atual. Tarefas de candidatos preservam as ressalvas e identificam duplicatas por espécie e conjunto de objetivos. Os links da Origin Living Dex preferem a chave explícita do objetivo e recorrem à busca quando a entrada não está no layout.
+
+## Interface e construção da Origin Living Dex (v0.19.0)
+
+- Os filtros ativos são removíveis e usam as preferências existentes. A Grade reinicia a janela progressiva ao mudar a consulta, o filtro ou o preset. Mudanças de progresso que alteram a lista de resultados preservam a janela carregada.
+- Planejar é uma transição explícita de pendente para planejado. A lista copiável deduplica objetivos da visualização e usa apenas posições do layout atual. As variantes exibem seus próprios estados.
+- Criar tarefa a partir de um objetivo abre um rascunho editável. Somente a ação de salvar grava a tarefa com a chave `dex:` do objetivo, sem atualização paralela de progresso ou mudança no esquema de backup.
+
 ## GO Living Dex: «Em jogo agora e em breve» só com faltantes, «como obter» e notificações
 - A seção lista apenas espécies disponíveis e ainda não enviadas ao HOME (`missingDexes`). Clicar numa espécie (aqui ou na grade/boxes) abre `ObtainPanel`: aparições atuais (`GoCache.sources`: nível da reide, tipo de ovo ou evento, do ScrapedDuck/LeekDuck), eventos futuros e, se evolui, o custo (pokemon-go-api `pokedex/id/{pré-evolução}.json` → `evolutions`, consultado sob demanda e deduplicado). Nenhuma API consultada informa aparições selvagens, pesquisas ou trocas: o painel diz isso em vez de inferir. `GoCache` ganhou `sources` (cache do dispositivo; ausente = relê as fontes).
 - Notificações (opt-in, Notification API; `showNotification` pelo Service Worker quando existir): avisam faltante em jogo agora, faltante em evento futuro e espécie nova no jogo. Avaliadas ao abrir o app/atualização diária, sem polling nem servidor; **não avisam com o app fechado**. Memória de avisos em `localStorage` (`pbl-go-notify`, `pbl-go-notify-mem`), fora dos dados pessoais; a 1ª avaliação cria a linha de base de «novos no jogo» sem avisá-los.

@@ -17,6 +17,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import { useApp } from '../../app/context';
+import { originTaskDraftHref } from '../../app/routes';
 import { useGoal, useProgressVersion } from '../../app/hooks';
 import { loadManifest, loadOrigins, loadSpeciesDetail, loadSeed, type Bootstrap, type Manifest, type SpeciesEntry } from '../../data/catalog';
 import {
@@ -151,6 +152,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
         <span role="status" className={small}>{STATE_LABEL[state]}</span>
       </div>
       <div className={row}>
+        {state === 'pending' && <ActionButton onPress={() => changeState('planned')}>Planejar obtenção</ActionButton>}
         <ActionButton isDisabled={isObtainedState(state)} onPress={() => changeState('obtained')}><ProgressIcon state="obtained"/><span>Registrar obtenção</span></ActionButton>
         <ActionButton isDisabled={state === 'registration_confirmed'} onPress={() => changeState('registration_confirmed')}><ProgressIcon state="registration_confirmed"/><span>Registrar no HOME</span></ActionButton>
         {entry.gigantamaxEligible && <GigantamaxToggle entry={entry} expanded />}
@@ -159,7 +161,14 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
       <Picker label="Ajustar etapa" selectedKey={state} onSelectionChange={(k) => changeState(k as GoalState)} items={[...GOAL_STATE_ORDER].reverse().map((s) => ({ id: s, name: STATE_LABEL[s] }))}>
         {(s) => <PickerItem id={s.id}>{s.name}</PickerItem>}
       </Picker>
+      <Link href={originTaskDraftHref(key, `Verificar ${entry.label}`)}>Criar tarefa para este objetivo</Link>
     </section>
+  );
+  const related = siblings.length > 0 && (
+    <Disclosure>
+      <DisclosureTitle>Outros objetivos desta espécie ({siblings.length})</DisclosureTitle>
+      <DisclosurePanel><SiblingsList siblings={siblings} layout={layout} stateOf={(id) => store.stateOf(id)} onSelect={onSelect} /></DisclosurePanel>
+    </Disclosure>
   );
   const speciesNote = entry.kind !== 'species' && (
     <InlineAlert variant="notice">
@@ -169,13 +178,14 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   );
 
   if (load.status === 'loading') {
-    return <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>{header}{progress}<ProgressCircle isIndeterminate aria-label="Carregando guia de obtenção" /></div>;
+    return <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>{header}{progress}{related}<ProgressCircle isIndeterminate aria-label="Carregando guia de obtenção" /></div>;
   }
   if (load.status === 'error') {
     return (
       <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>
         {header}
         {progress}
+        {related}
         <InlineAlert variant="negative">
           <Heading>Guia de obtenção indisponível</Heading>
           <Content>{load.message}. Verifique a conexão para carregar o guia.</Content>
@@ -200,6 +210,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
     <div className={style({ padding: 16, paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 16 })}>
       {header}
       {progress}
+      {related}
       <FamilySummary id={entry.key} onSelect={onSelect}/>
       {methods.length > 0 && <section className={col} aria-label="Como obter">
         <h3 className={h3}>{entry.key === 'greninja/battle-bond' ? 'Battle Bond · OT fixo' : 'Como obter · prioridade ao seu OT'}</h3>
@@ -285,7 +296,6 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
         </TabPanel>
         <TabPanel id="evidence">
           <EvidenceTab cand={cand} seed={seed} manifest={manifest} sprites={bootstrap.sprites} />
-          <SiblingsList siblings={siblings} layout={layout} onSelect={onSelect} />
           {detail && <p className={muted}>Variedades da espécie na PokéAPI: {detail.varieties.length}. Nenhuma é presumida armazenável no HOME; a seleção das caixas é uma especificação curada e não verificada.</p>}
         </TabPanel>
       </Tabs>
@@ -316,15 +326,14 @@ function AlternativesTab({ options, selected, choose, label }: { options: Origin
   );
 }
 
-function SiblingsList({ siblings, layout, onSelect }: { siblings: BoxEntry[]; layout: BoxLayout; onSelect: (k: string) => void }) {
+function SiblingsList({ siblings, layout, stateOf, onSelect }: { siblings: BoxEntry[]; layout: BoxLayout; stateOf: (k: string) => GoalState; onSelect: (k: string) => void }) {
   if (!siblings.length) return null;
   return (
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 12 })}>
-      <h4 className={style({ font: 'title-sm', margin: 0 })}>Outros objetivos desta espécie</h4>
       <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm', display: 'flex', flexDirection: 'column', gap: 4 })}>
         {siblings.slice(0, 40).map((s) => {
           const l = layout.locations.get(s.key)?.[0];
-          return <li key={s.key}><Link onPress={() => onSelect(s.key)}>{s.label}</Link>{l ? ` — ${locationText(l)}` : ''}</li>;
+          return <li key={s.key}><Link onPress={() => onSelect(s.key)}>{s.label}</Link>{` · ${STATE_LABEL[stateOf(s.key)]}`}{l ? ` · ${locationText(l)}` : ''}</li>;
         })}
       </ul>
       {siblings.length > 40 && <p className={muted}>e mais {siblings.length - 40}.</p>}

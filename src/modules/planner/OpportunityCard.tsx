@@ -9,13 +9,15 @@ import {
   ASSESSMENT_LABEL, BANK_DEP_LABEL, METHOD_STATUS_LABEL, MODULE_LABEL, MODULE_PATH, URGENCY_LABEL, effectiveBank, gapsOf, needLines, specimenSummary, urgencyOf, type Opportunity,
 } from '../../domain/planner';
 import { chanceText, levelText } from '../../data/origins-view';
+import { originTaskKey } from '../../planner/task-drafts';
+import { originEntryHref } from '../../app/routes';
 
 const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
-const dl = style({ margin: 0, display: 'grid', gridTemplateColumns: 'minmax(120px, auto) 1fr', columnGap: 12, rowGap: 8, font: 'body-sm' });
+const dl = style({ margin: 0, display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], md: ['minmax(120px, auto)', 'minmax(0, 1fr)'] }, columnGap: 12, rowGap: 8, font: 'body-sm' });
 const dt = style({ fontWeight: 'bold' });
-const dd = style({ margin: 0, minWidth: 0 });
+const dd = style({ margin: 0, paddingBottom: { default: 8, md: 0 }, minWidth: 0 });
 const ul = style({ margin: 0, paddingStart: 20 });
 
 export interface CardProps {
@@ -34,6 +36,7 @@ export function OpportunityCard({ o, now, expanded, onExpanded, inList, onAdd, v
   const gaps = gapsOf(o);
   const enc = o.encounter;
   const mods = [...new Set(o.objectives.map((x) => x.module))];
+  const originKey = originTaskKey(o.form ?? o.species, o.objectives.map((x) => x.id));
   return (
     <Disclosure isExpanded={expanded} onExpandedChange={onExpanded} styles={style({ width: 'full' })}>
       <DisclosureTitle>
@@ -52,7 +55,9 @@ export function OpportunityCard({ o, now, expanded, onExpanded, inList, onAdd, v
           <div className={col}>
             <dl className={dl}>
               <dt className={dt}>Pokémon e variante</dt>
-              <dd className={dd}>{o.speciesName}{o.form ? ` — forma ${prettify(o.form.split('/')[1] ?? o.form)}` : ' — variedade padrão (forma não exigida pelos objetivos)'}</dd>
+              <dd className={dd}>{o.speciesName}{o.form ? ` — forma ${prettify(o.form.split('/')[1] ?? o.form)}` : ' — variedade padrão (forma não exigida pelos objetivos)'}
+                {originKey && <div><Link href={originEntryHref(originKey)}>Abrir na Origin Living Dex</Link></div>}
+              </dd>
               <dt className={dt}>Objetivos potencialmente satisfeitos</dt>
               <dd className={dd}>
                 <ul className={ul}>
@@ -130,7 +135,7 @@ export function OpportunityCard({ o, now, expanded, onExpanded, inList, onAdd, v
               </>)}
             </dl>
             <div className={row}>
-              <Button variant="accent" isDisabled={inList} onPress={onAdd}>{inList ? 'Já está na lista pessoal' : 'Adicionar à lista pessoal'}</Button>
+              <Button variant="accent" isDisabled={inList} isPending={!inList && encounterLoading} onPress={onAdd}>{inList ? 'Já está na lista pessoal' : 'Adicionar à lista pessoal'}</Button>
             </div>
           </div>
         )}

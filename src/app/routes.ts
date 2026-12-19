@@ -19,6 +19,9 @@ export const ROUTES: RouteDef[] = [
 
 /** Roteamento por hash (D-010): não depende de fallback 404 nem do caminho base do GitHub Pages. */
 export const hrefFor = (r: RouteDef) => `#${r.path}`;
+export const PLANNER_TASKS_HREF = '#/capture-planner?tab=list';
+export const originEntryHref = (key: string) => `#/origin-living-dex?open=${encodeURIComponent(key)}`;
+export const originTaskDraftHref = (key: string, title: string) => `${PLANNER_TASKS_HREF}&add=${encodeURIComponent(key)}&title=${encodeURIComponent(title)}`;
 
 export function parseHash(hash: string): RouteDef {
   const path = hash.replace(/^#/, '').split('?')[0] || '/';
