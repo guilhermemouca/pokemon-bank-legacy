@@ -1,4 +1,4 @@
-/** Gera os ícones do PWA (identidade própria: uma caixa de 6×5 posições). Determinístico, sem dependências. Uso: node scripts/make-icons.mjs */
+/** Gera os ícones do PWA (Pokébola geométrica com contornos uniformes). Determinístico, sem dependências. Uso: node scripts/make-icons.mjs */
 import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
@@ -8,24 +8,38 @@ const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(d
 
 function png(size, maskable) {
   const px = Buffer.alloc(size * size * 4);
-  const BG = [31, 58, 95], FG = [226, 234, 245], ACC = [255, 190, 70];
-  const pad = maskable ? 0 : size * 0.06, radius = maskable ? 0 : size * 0.22;
-  const inner = maskable ? size * 0.2 : size * 0.16; // margem da grade (maskable precisa de zona segura)
-  const cols = 6, rows = 5;
-  const cw = (size - 2 * inner) / cols, ch = (size - 2 * inner) / rows, dot = Math.min(cw, ch) * 0.32;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const i = (y * size + x) * 4;
-    // máscara de canto arredondado
-    const dx = Math.max(pad + radius - x - 0.5, x + 0.5 - (size - pad - radius), 0), dy = Math.max(pad + radius - y - 0.5, y + 0.5 - (size - pad - radius), 0);
-    const inside = x >= pad && x < size - pad && y >= pad && y < size - pad && dx * dx + dy * dy <= radius * radius;
-    if (!inside) { px[i + 3] = 0; continue; }
-    let col = BG;
-    const gx = (x - inner) / cw, gy = (y - inner) / ch;
-    if (gx >= 0 && gx < cols && gy >= 0 && gy < rows) {
-      const cx = inner + (Math.floor(gx) + 0.5) * cw, cy = inner + (Math.floor(gy) + 0.5) * ch;
-      if ((x - cx) ** 2 + (y - cy) ** 2 <= dot * dot) col = Math.floor(gx) === 2 && Math.floor(gy) === 2 ? ACC : FG;
+  const ink = [34, 34, 34, 255];
+  const white = [255, 255, 255, 255];
+  const red = [222, 44, 52, 255];
+  const outside = maskable ? [235, 240, 255, 255] : [0, 0, 0, 0];
+  const radius = size * (maskable ? 0.39 : 0.48);
+
+  function colorAt(x, y) {
+    const distance = Math.hypot(x, y);
+    if (distance > 1) return outside;
+    if (distance < 0.19) return white;
+    if (distance < 0.32 || distance > 0.87 || Math.abs(y) < 0.065) return ink;
+    return y < 0 ? red : white;
+  }
+
+  // Amostragem em subpixels mantém o contorno suave nos ícones pequenos.
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const sum = [0, 0, 0, 0];
+      for (let sy = 0; sy < 4; sy++) {
+        for (let sx = 0; sx < 4; sx++) {
+          const color = colorAt((x + (sx + 0.5) / 4 - size / 2) / radius,
+            (y + (sy + 0.5) / 4 - size / 2) / radius);
+          for (let channel = 0; channel < 4; channel++) sum[channel] += color[channel];
+        }
+      }
+      const offset = (y * size + x) * 4;
+      const covered = sum[3] / 255;
+      if (covered) {
+        for (let channel = 0; channel < 3; channel++) px[offset + channel] = Math.round(sum[channel] / covered);
+        px[offset + 3] = Math.round(sum[3] / 16);
+      }
     }
-    px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = 255;
   }
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y++) { raw[y * (size * 4 + 1)] = 0; px.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4); }

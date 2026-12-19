@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.24.0
+
+- Instalar o app está no menu de navegação móvel e nas Configurações. Quando o navegador não oferece o convite, o botão mostra como instalar manualmente.
+- Novo ícone de Pokébola para a aba, a tela inicial e o app instalado.
+
 ## v0.23.1
 
 - Celular · A navegação principal fica no canto inferior direito. Na Origin Living Dex, a troca de caixa, o jogo, o período e a busca por área ficam junto à barra inferior. Ocultar controles fica em Filtros.

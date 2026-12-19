@@ -53,10 +53,18 @@ export function applyUpdate(): void {
   waiting.postMessage({ type: 'SKIP_WAITING' });
 }
 export async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'> {
-  if (!deferredPrompt) return 'unavailable';
-  await deferredPrompt.prompt();
-  const r = await deferredPrompt.userChoice; deferredPrompt = null; set({ installable: false });
-  return r.outcome === 'accepted' ? 'accepted' : 'dismissed';
+  const invitation = deferredPrompt;
+  if (!invitation) return 'unavailable';
+  // O evento é de uso único. appinstalled pode limpar a referência antes de userChoice.
+  deferredPrompt = null;
+  set({ installable: false });
+  try {
+    await invitation.prompt();
+    const choice = await invitation.userChoice;
+    return choice.outcome === 'accepted' ? 'accepted' : 'dismissed';
+  } catch {
+    return 'unavailable';
+  }
 }
 
 // ---------------------------------------------------------------- downloads seletivos

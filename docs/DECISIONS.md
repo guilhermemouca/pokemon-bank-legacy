@@ -338,3 +338,4 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - v0.22.1: a vista Por área compartilha os filtros e a navegação da Dex e mantém a edição e a busca ao abrir detalhes. O progresso filtra cada objetivo por chave, sem recarregar encontros. A contagem deduplica variedades visíveis por pokemonId.
 - v0.23.0: Por área reutiliza EntryCell. O filtro temporal age por método e condição, preservando encontros sem restrição registrada. O relógio local é reavaliado nas transições e ao retomar a aba.
 - v0.23.1: no celular, a navegação global ocupa o rodapé. A Origin Living Dex compartilha a barra com a navegação por portal e reserva a linha acima para os controles da vista.
+- v0.24.0: instalação compartilhada entre o menu móvel e Configurações. Consumir cada convite uma vez e guardar sua referência local durante a confirmação. Ícones gerados por scripts/make-icons.mjs com margem segura para máscaras.

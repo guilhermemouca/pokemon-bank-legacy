@@ -12,6 +12,7 @@ import Location from '@react-spectrum/s2/icons/Location';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import FileText from '@react-spectrum/s2/icons/FileText';
 import { MobileToolbar, useApp } from './context';
+import { InstallApp } from './InstallApp';
 import { applyUpdate, usePwa } from './pwa';
 import { Button } from '@react-spectrum/s2/Button';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
@@ -82,6 +83,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
             <ActionButton isQuiet aria-label="Abrir menu de navegação"><MenuHamburger /></ActionButton>
             <Popover placement="top end" size="S" aria-label="Navegação">
               <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>
+                <InstallApp />
                 {dexBar && <Suspense fallback={null}><DriveStatus /></Suspense>}
                 {dexBar && !pwa.online && <span role="status">Offline</span>}
                 {dexBar && pwa.updateReady && <Button variant="accent" onPress={() => void update()}>Atualizar app</Button>}

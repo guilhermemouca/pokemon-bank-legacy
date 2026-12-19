@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { ProgressBar } from '@react-spectrum/s2/ProgressBar';
 import { NumberField } from '@react-spectrum/s2/NumberField';
+import { InstallApp } from '../app/InstallApp';
 import { ToastQueue } from '../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import {
-  OFFLINE_GROUPS, clearGroup, clearOldCaches, clearSprites, downloadGroup, enforceLimit, fmtBytes, getLimitMb, promptInstall, setLimitMb, storageInfo, useGroupStatus, usePwa, type StorageInfo,
+  OFFLINE_GROUPS, clearGroup, clearOldCaches, clearSprites, downloadGroup, enforceLimit, fmtBytes, getLimitMb, setLimitMb, storageInfo, useGroupStatus, usePwa, type StorageInfo,
 } from '../app/pwa';
 
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
@@ -41,13 +42,7 @@ export default function OfflineSettings() {
         Conexão: <strong>{pwa.online ? 'online' : 'offline'}</strong>. {pwa.standalone ? 'O app está instalado.' : ''} A estrutura do app, o progresso e as configurações funcionam sem rede; os dados de catálogo ficam disponíveis offline depois de lidos ou baixados abaixo.
         Os caches são descartáveis e separados do seu progresso pessoal.
       </p>
-      {!pwa.standalone && (
-        <div className={row}>
-          {pwa.installable
-            ? <Button variant="secondary" onPress={() => void promptInstall()}>Instalar o app</Button>
-            : <span className={muted}>Instalação: no Chrome/Edge use o ícone de instalar na barra de endereço; no Safari (iOS) use Compartilhar → Adicionar à Tela de Início; no Firefox para computador a instalação não é oferecida (o uso offline continua funcionando).</span>}
-        </div>
-      )}
+      <InstallApp />
       {!pwa.supported && <p className={muted}>Service Worker indisponível neste navegador ou contexto (é necessário HTTPS); sem uso offline.</p>}
       {err && <p className={muted}>Lista de arquivos indisponível: {err}</p>}
       <ul className={style({ listStyleType: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 })}>
