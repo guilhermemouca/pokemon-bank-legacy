@@ -1,0 +1,150 @@
+import type { AppCtx } from '../app/context';
+import { makeBackup, type Backup } from '../progress/backup';
+import { authorize, Drive, heads, type Version } from './api';
+import { checked,merge,signature } from './merge';
+import { useSyncExternalStore } from 'react';
+
+const CLIENT='pbl-drive-client-v1', GAMES='pbl-capture-games-off-v1';
+export const clientId=()=>{try{return localStorage.getItem(CLIENT)||import.meta.env.VITE_DRIVE_CLIENT_ID||'';}catch{return '';}};
+type State={message:string; busy:boolean; account?:string; enabled?:boolean; files:Version[]; conflicts?:string[]; last?:string; alert?:boolean};
+let state:State={message:clientId()?'Reconectar':'Desativado',busy:false,files:[]};
+let api:Drive|undefined, controller=new AbortController(), anchor='',expires=0, dirty=0, timer=0;
+let reviewed='';
+const listeners=new Set<()=>void>();
+function publish(patch:Partial<State>){
+  state={...state,...patch};listeners.forEach(fn=>fn());
+}
+const subscribe=(fn:()=>void)=>{listeners.add(fn);return ()=>{listeners.delete(fn);};};
+export const useDrive=()=>useSyncExternalStore(subscribe,()=>state);
+function error(e:unknown) {
+  publish({busy:false,alert:true,message:e instanceof Error?e.message:'Falha na sincronização.'});
+}
+export function disconnect(){
+  controller.abort();controller=new AbortController();api=undefined;anchor='';reviewed='';
+  window.clearTimeout(timer);
+  state={busy:false,message:'Desconectado',files:[]};publish({});
+}
+export async function login(id:string){
+  disconnect();
+  const signal=controller.signal;
+  publish({busy:true,message:'Aguardando o Google…'});
+  try {
+    const token=await authorize(id);
+    if(signal.aborted) return;
+    const drive=new Drive(token.access_token,signal);
+    const account=await drive.account();
+    if(signal.aborted) return;
+    localStorage.setItem(CLIENT,id);
+    expires=Date.now()+Number(token.expires_in)*1000-30000;
+    anchor='drive-base:'+id+':'+account.id;
+    api=drive;
+    publish({account:account.name,busy:false,message:'Confirme a conta para sincronizar.'});
+  } catch(e){if(!signal.aborted)error(e);}
+}
+export function enable(ctx:AppCtx){
+  if(!api||state.busy) return;
+  publish({enabled:true});void sync(ctx);
+}
+const keys=(files:Version[])=>files.map(f=>f.id).sort().join(',');
+export async function sync(ctx:AppCtx,choice?:'local'|'remote'){
+  const db=ctx.db, drive=api,signal=controller.signal;
+  if(!state.enabled||!drive||!db||state.busy||ctx.dbProblem) return;
+  if(!navigator.onLine) return publish({message:'Offline · salvo neste dispositivo'});
+  if(Date.now()>=expires){disconnect();publish({message:'Autorização expirada. Reconecte o Drive.',alert:true});return;}
+  const revision=dirty;
+  publish({busy:true,message:'Sincronizando…',alert:false});
+  try {
+    const stores=[ctx.store,ctx.challenges,ctx.moveDex,ctx.abilityDex,ctx.special,ctx.specialLinks];
+    await Promise.all(stores.map(s=>s.flush()));
+    const snap=await db.snapshot('import-local');
+    const {prefs,...other}=snap.settings; // Navigation, theme and filters are device-local.
+    const games=localStorage.getItem(GAMES);
+    if(games) other[GAMES]=games;
+    const local=checked(JSON.stringify(makeBackup(snap.progress,other)));
+    const meta=await db.getAll<{key:string;value:Backup}>('meta');
+    const saved=meta.find(m=>m.key===anchor)?.value;
+    const base=saved?checked(JSON.stringify(saved)):undefined;
+    let files=await drive.list();
+    if(signal.aborted)return;
+    const tips=heads(files);
+    if(files.length && !tips.length)throw new Error('Histórico inconsistente. Exporte uma cópia local.');
+    publish({files:files.slice(0,10)});
+    const review=keys(tips)+'|'+signature(local);
+    if(choice && review!==reviewed) choice=undefined;
+    let next=local;
+    const issues:string[]=[];
+    let remote:Backup|undefined;
+    for(const f of tips){
+      const copy=await drive.read(f);
+      remote??=copy;
+      const result=merge(base,next,copy,choice);
+      issues.push(...result.conflicts);
+      next=result.backup;
+    }
+    if(issues.length && !choice){
+      reviewed=review;
+      publish({busy:false,message:'Conflito · escolha uma versão para os itens em disputa.',alert:true,conflicts:issues});
+      return;
+    }
+    if(signal.aborted)return;
+    if(revision!==dirty)throw new Error('Novas alterações locais. Aguardando sincronização.');
+    if(tips.length>1 && issues.length && choice==='remote') throw new Error('Há várias cópias divergentes no Drive. Baixe as versões e use a restauração manual antes de escolher os itens locais.');
+    const updateLocal=signature(next)!==signature(local);
+    if(updateLocal) {
+      await db.put('meta',{key:'drive-recovery',value:local});
+    }
+    if(!remote || tips.length!==1 || signature(next)!==signature(remote)){
+      const uploaded=await drive.write(next,tips);
+      files=await drive.list();
+      if(heads(files).length!==1 || heads(files)[0]?.id!==uploaded.id)
+        throw new Error('Outro dispositivo gravou ao mesmo tempo. Sincronize novamente para comparar.');
+    }
+    if(signal.aborted)return;
+    if(updateLocal){
+      const { [GAMES]:newGames,...settings }=next.settings;
+      if(prefs!==undefined)settings.prefs=prefs;
+      if(revision!==dirty || games!==localStorage.getItem(GAMES)) throw new Error('Alterações locais em andamento. Sincronize novamente.');
+      await db.replaceAll(next.data,settings,snap);
+      if(typeof newGames==='string')localStorage.setItem(GAMES,newGames);
+      else localStorage.removeItem(GAMES);
+      await Promise.all(stores.map(s=>s.reload()));
+      window.dispatchEvent(new Event('pbl-drive-applied'));
+    }
+    await db.put('meta',{key:anchor,value:next});
+    if(signal.aborted)return;
+    reviewed='';
+    publish({files:files.slice(0,10),conflicts:undefined,last:new Date().toLocaleString('pt-BR'),
+      message:revision===dirty?'Sincronizado':'Alterações pendentes',busy:false,alert:false});
+    await drive.trim(files);
+  } catch(e){
+    if(!signal.aborted)error(e);
+  }
+}
+export function watch(ctx:()=>AppCtx){
+  const schedule=(delay:number)=>{
+    if(!state.enabled || state.conflicts?.length)return;
+    clearTimeout(timer);
+    timer=window.setTimeout(()=>{if(state.busy)schedule(1500);else void sync(ctx());},delay);
+  };
+  const edit=()=>{dirty++;if(state.enabled && !state.conflicts?.length){publish({message:navigator.onLine?'Alterações pendentes':'Offline · salvo neste dispositivo'});schedule(10000);}};
+  const online=()=>schedule(500);
+  const offline=()=>{if(state.enabled)publish({message:'Offline · salvo neste dispositivo'});};
+  const focus=()=>{if(document.visibilityState==='visible')schedule(2000);};
+  window.addEventListener('pbl-progress-written',edit);
+  window.addEventListener('online',online);
+  window.addEventListener('offline',offline);
+  document.addEventListener('visibilitychange',focus);
+  return ()=>{clearTimeout(timer);window.removeEventListener('pbl-progress-written',edit);window.removeEventListener('online',online);window.removeEventListener('offline',offline);document.removeEventListener('visibilitychange',focus);};
+}
+export async function download(file:Version){
+  try {
+    if(!api)return;
+    const copy=await api.read(file);
+    saveCopy(copy,file.createdTime);
+  }catch(e){error(e);}
+}
+export function saveCopy(copy:Backup,time:string){
+    const url=URL.createObjectURL(new Blob([JSON.stringify(copy)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='pbl-'+time.replace(/[:.]/g,'-')+'.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+}

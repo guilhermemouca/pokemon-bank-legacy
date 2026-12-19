@@ -43,7 +43,7 @@ export function CaptureLocations({spots, label, target, hideChance, showRoute}: 
   const results = useMemo(()=>rankSpots(spots,off,query,hideChance),[spots,off,query,hideChance]);
   function update(next:Set<string>) {
     setOff(next); setAll(false);
-    try { localStorage.setItem(pref,JSON.stringify([...next])); } catch { /* Mantém a seleção nesta tela. */ }
+    try { localStorage.setItem(pref,JSON.stringify([...next])); window.dispatchEvent(new Event('pbl-progress-written')); } catch { /* Mantém a seleção nesta tela. */ }
   }
   const count = games.filter(g=>!off.has(g)).length;
   return <section aria-label="Locais de captura" className={stack}>

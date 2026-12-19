@@ -92,10 +92,14 @@ export function App() {
       </Provider>
     );
   }
-  return <Root boot={b} />;
+  return <Root boot={b} setBoot={setB} />;
 }
 
-function Root({ boot: b }: { boot: Boot }) {
+function Root({boot,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}){
+  const [seed,setSeed]=useState(0);
+  return <Session key={seed} boot={boot} setBoot={next=>{setBoot(next);setSeed(n=>n+1);}}/>;
+}
+function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
   const [prefs, setPrefs] = useState(b.prefs);
   const setPref = useCallback(<K extends keyof Prefs>(k: K, v: Prefs[K]) => {
     setPrefs((p) => {
@@ -109,6 +113,15 @@ function Root({ boot: b }: { boot: Boot }) {
   const [specialPrefs, setSpecialPrefs] = usePersisted(b.db, SPECIAL_PREFS_KEY, b.specialPrefs, 'as categorias do Special Pokémon');
   const [profiles, setProfiles] = usePersisted(b.db, TRAINER_PROFILES_KEY, b.profiles, 'os perfis de treinador');
   const ctx = useMemo<AppCtx>(() => ({ store: b.store, challenges: b.challenges, moveDex: b.moveDex, abilityDex: b.abilityDex, special: b.special, specialLinks: b.specialLinks, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles }), [b, prefs, setPref, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs, methodPrefs, setMethodPrefs, profiles, setProfiles]);
+  useEffect(()=>{
+    const refresh=()=>{void boot().then(next=>{
+      if(next.dbProblem){next.db?.close();toastNegative('Reabra o aplicativo para atualizar o progresso.');return;}
+      b.db?.close();
+      setBoot(next);
+    });};
+    window.addEventListener('pbl-drive-applied',refresh);
+    return ()=>window.removeEventListener('pbl-drive-applied',refresh);
+  },[b]);
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
     const on = () => setHash(window.location.hash);

@@ -18,6 +18,7 @@ const ICON: Record<RouteId, typeof Home> = {
   overview: Home, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'capture-planner': Target, settings: Settings,
 };
 
+const DriveStatus=lazy(()=>import('../drive/DriveStatus'));
 const ThemePicker = lazy(() => import('./ThemePicker'));
 
 /** Estrutura de aplicação: barra superior compacta, navegação lateral retrátil e área de trabalho (o painel contextual pertence ao módulo). */
@@ -53,6 +54,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', gap: 12, paddingX: 16, height: 48, backgroundColor: 'layer-1' })}>
         <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>Pokémon Bank Legacy</span>
         <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
+          <Suspense fallback={null}><DriveStatus/></Suspense>
           {!pwa.online && <span role="status" className={style({ font: 'detail', color: 'neutral-subdued' })}>Offline</span>}
           {pwa.updateReady && <Button variant="accent" size="S" onPress={() => void update()}>Nova versão: atualizar</Button>}
         </div>

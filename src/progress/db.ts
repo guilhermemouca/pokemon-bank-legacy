@@ -39,7 +39,7 @@ export interface ProgressDb {
   /** Todo o progresso (classe A) + configurações, lidos de forma consistente. */
   snapshot(catalogVersion: string): Promise<{ progress: Progress; settings: Record<string, unknown> }>;
   /** Substitui TODO o progresso numa única transação (tudo ou nada). */
-  replaceAll(progress: Progress, settings: Record<string, unknown>): Promise<void>;
+  replaceAll(progress: Progress, settings: Record<string, unknown>, expected?: {progress:Progress;settings:Record<string,unknown>}): Promise<void>;
   /** Apaga somente o progresso (ação explícita do usuário). */
   close(): void;
 }
@@ -73,10 +73,12 @@ export async function openProgressDb(factory: IDBFactory = indexedDB): Promise<P
   await migrateMeta(db);
 
   const getAll = async <T>(store: StoreName) => req<T[]>(db.transaction(store).objectStore(store).getAll());
+  const changed = ()=>{ if (typeof window !== 'undefined') window.dispatchEvent(new Event('pbl-progress-written')); };
   const put = async (store: StoreName, value: unknown) => {
     const tx = db.transaction(store, 'readwrite');
     tx.objectStore(store).put(value);
     await done(tx);
+    if(store!=="meta") changed();
   };
   const stores = [...PROGRESS_STORES, 'settings', 'meta'] as StoreName[];
 
@@ -87,6 +89,7 @@ export async function openProgressDb(factory: IDBFactory = indexedDB): Promise<P
       const tx = db.transaction(store, 'readwrite');
       tx.objectStore(store).delete(key);
       await done(tx);
+      changed();
     },
     async getSetting<T>(key: string) {
       const r = await req<{ key: string; value: T } | undefined>(db.transaction('settings').objectStore('settings').get(key));
@@ -105,14 +108,32 @@ export async function openProgressDb(factory: IDBFactory = indexedDB): Promise<P
       const settings = Object.fromEntries((all.settings as { key: string; value: unknown }[]).map((s) => [s.key, s.value]));
       return { progress, settings };
     },
-    async replaceAll(progress, settings) {
+    async replaceAll(progress, settings, expected) {
       const tx = db.transaction(stores, 'readwrite');
-      for (const s of stores) tx.objectStore(s).clear();
+      if (expected) {
+        // Compare inside the write transaction so edits made during remote I/O survive.
+        const data = await Promise.all([...PROGRESS_STORES,'settings' as const].map(async name=>{
+          const current=await req<unknown[]>(tx.objectStore(name).getAll());
+          const before=name==='settings'?Object.entries(expected.settings).map(([key,value])=>({key,value})):expected.progress[name];
+          return JSON.stringify(current)===JSON.stringify(before);
+        }));
+        if(data.includes(false)) {
+          tx.abort();
+          throw new Error('O progresso mudou durante a sincronização. Tente novamente.');
+        }
+      }
+      const finish=done(tx);
+      try {
+      for (const s of stores) if(s!=='meta') tx.objectStore(s).clear();
       for (const s of PROGRESS_STORES) for (const v of progress[s]) tx.objectStore(s).put(v);
       tx.objectStore('meta').put({ key: 'schemaVersion', value: progress.meta.schemaVersion });
       tx.objectStore('meta').put({ key: 'catalogVersion', value: progress.meta.catalogVersion });
       for (const [key, value] of Object.entries(settings)) tx.objectStore('settings').put({ key, value });
-      await done(tx);
+      } catch (error) {
+        tx.abort(); await finish.catch(()=>undefined); throw error;
+      }
+      await finish;
+      if(!expected) changed();
     },
     close: () => db.close(),
   };

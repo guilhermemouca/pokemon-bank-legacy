@@ -1,3 +1,4 @@
+import DriveSettings from '../drive/DriveSettings';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { FileTrigger } from '@react-spectrum/s2/FileTrigger';
@@ -109,6 +110,7 @@ export default function Settings() {
     <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 })} ref={status}>
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>Configurações</h1>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
+      <DriveSettings/>
       <section aria-labelledby="st-store" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <h2 id="st-store" className={style({ font: 'heading', margin: 0 })}>Armazenamento</h2>
         <LabeledValue label="Progresso pessoal (IndexedDB pbl-progress)" value={db ? 'Ativo — salvo neste navegador' : `Indisponível${dbProblem ? `: ${dbProblem}` : ''}`} />
