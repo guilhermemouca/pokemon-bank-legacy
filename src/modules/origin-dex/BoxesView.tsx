@@ -1,5 +1,6 @@
 import { ProgressIcon } from './ProgressIcon';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { Meter } from '@react-spectrum/s2/Meter';
@@ -35,6 +36,7 @@ export interface BoxesViewProps {
   highlight: (e: BoxEntry) => boolean;
   filtered: boolean;
   nextBoxLabel: string;
+  mobileActions: HTMLElement | null;
   selectedKey: string | null;
   onSelect: (key: string | null) => void;
   focusRequest: { key: string } | null;
@@ -79,7 +81,7 @@ const LEGEND_ITEM = style({ display: 'inline-flex', alignItems: 'center', gap: 4
 const RESERVED = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 
-export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nextBoxLabel, selectedKey, onSelect, focusRequest, onFocusHandled }: BoxesViewProps) {
+export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nextBoxLabel, mobileActions, selectedKey, onSelect, focusRequest, onFocusHandled }: BoxesViewProps) {
   const { prefs, setPref, store } = useApp();
   const sel = useSelection();
   const narrow = useMediaQuery('(max-width: 599px)');
@@ -180,6 +182,25 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         };
 
   const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), name: `${progress[i]!.total > 0 && progress[i]!.done === progress[i]!.total ? '✓ ' : ''}${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
+  const selectionMenu = (
+    <MenuTrigger>
+      <ActionButton size={narrow ? 'M' : 'S'} styles={style({ flexShrink: 0 })}>{narrow ? 'Mais' : 'Seleção'}</ActionButton>
+      <Menu aria-label="Ações de seleção" onAction={(id) => {
+        if (id === 'next') goNext();
+        else if (id === 'box') sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index)));
+        else if (id === 'range') {
+          const anchor = [...sel.keys].map((k) => order.indexOf(k)).filter((i) => i >= 0).sort((x, y) => x - y)[0];
+          const lastKey = boxKeys(layout, current + count - 1).at(-1);
+          if (anchor !== undefined && lastKey) sel.add(rangeKeys(order, order[anchor]!, lastKey));
+        } else sel.clear();
+      }}>
+        {narrow ? <MenuItem id="next" isDisabled={nextMatch === null}>{nextBoxLabel}</MenuItem> : null}
+        <MenuItem id="box">{count > 1 ? `Selecionar ${count} caixas` : 'Selecionar caixa'}</MenuItem>
+        {sel.keys.size > 0 ? <MenuItem id="range">Selecionar intervalo até aqui</MenuItem> : null}
+        {sel.keys.size > 0 ? <MenuItem id="clear">Limpar seleção ({sel.keys.size})</MenuItem> : null}
+      </Menu>
+    </MenuTrigger>
+  );
 
   return (
     <div ref={wrap} className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
@@ -199,23 +220,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         {!narrow && <Picker aria-label="Categoria" size="S" selectedKey={box.category} onSelectionChange={(k) => go(first((b) => b.category === k && b.region === box.region) ?? first((b) => b.category === k) ?? current)} items={CATEGORY_ITEMS} styles={style({ width: 180 })}>
           {(c) => <PickerItem id={c.id}>{c.name}</PickerItem>}
         </Picker>}
-        <MenuTrigger>
-          <ActionButton size="S" styles={style({ flexShrink: 0 })}>{narrow ? 'Mais' : 'Seleção'}</ActionButton>
-          <Menu aria-label="Ações de seleção" onAction={(id) => {
-            if (id === 'next') goNext();
-            else if (id === 'box') sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index)));
-            else if (id === 'range') {
-              const anchor = [...sel.keys].map((k) => order.indexOf(k)).filter((i) => i >= 0).sort((x, y) => x - y)[0];
-              const lastKey = boxKeys(layout, current + count - 1).at(-1);
-              if (anchor !== undefined && lastKey) sel.add(rangeKeys(order, order[anchor]!, lastKey));
-            } else sel.clear();
-          }}>
-            {narrow ? <MenuItem id="next" isDisabled={nextMatch === null}>{nextBoxLabel}</MenuItem> : null}
-            <MenuItem id="box">{count > 1 ? `Selecionar ${count} caixas` : 'Selecionar caixa'}</MenuItem>
-            {sel.keys.size > 0 ? <MenuItem id="range">Selecionar intervalo até aqui</MenuItem> : null}
-            {sel.keys.size > 0 ? <MenuItem id="clear">Limpar seleção ({sel.keys.size})</MenuItem> : null}
-          </Menu>
-        </MenuTrigger>
+        {narrow ? mobileActions && createPortal(selectionMenu, mobileActions) : selectionMenu}
         {fit > 1 && (
           <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(prefs.boxCount)} onSelectionChange={(k) => setPref('boxCount', Number(k) as Prefs['boxCount'])}>
             <SegmentedControlItem id="0">Auto</SegmentedControlItem>

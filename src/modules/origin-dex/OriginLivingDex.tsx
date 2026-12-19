@@ -10,13 +10,14 @@ import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Popover } from '@react-spectrum/s2/Popover';
-import { DialogContainer, DialogTrigger, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
+import { DialogContainer, DialogTrigger, Dialog, Heading, Footer, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { Button } from '@react-spectrum/s2/Button';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
+import Search from '@react-spectrum/s2/icons/Search';
 import { useApp, type DexFilters } from '../../app/context';
 import { useMediaQuery } from '../../app/routes';
 import { useBootstrap, useLayout } from '../../app/useCatalog';
@@ -35,6 +36,7 @@ import './entry-selection.css';
 import { ToastQueue } from '../../app/toasts';
 import { indexBoxEntries, locationText, primaryLocation, type BoxEntry } from '../../domain/boxes';
 import { dexShortcuts, indexDexSearch, searchDex } from '../../domain/dex-search';
+import { detailNeighbors } from '../../domain/detail-navigation';
 import { BoxSearchResults } from '../../ui/BoxSearchResults';
 import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState } from '../../data/origins-view';
 import type { GoalState } from '../../progress/schema';
@@ -79,6 +81,8 @@ export default function OriginLivingDex() {
   const narrow = useMediaQuery('(max-width: 599px)');
   const version = useProgressVersion();
   const [query, setQuery] = useState('');
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [mobileBoxActions, setMobileBoxActions] = useState<HTMLDivElement | null>(null);
   const [quick, setQuick] = useState(false);
   const [focusMode, setFocusModeState] = useState(() => { try { return localStorage.getItem('pbl-dex-focus') === '1'; } catch { return false; } });
   const setFocusMode = useCallback((next: boolean | ((v: boolean) => boolean)) => setFocusModeState((v) => {
@@ -88,6 +92,7 @@ export default function OriginLivingDex() {
   }), []);
   const asideRef = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const previousDetailOrder = useRef<readonly string[]>([]);
   const [focusRequest, setFocusRequest] = useState<{ key: string } | null>(null);
   const searchField = useRef<TextFieldRef>(null);
   const entriesSection = useRef<HTMLElement>(null);
@@ -165,6 +170,11 @@ export default function OriginLivingDex() {
     return {families,flat,visible};
   },[view,matching,familyIndex,search,deferred,visible]);
   const flat=familyView.flat;
+  const detailOrder = useMemo(() => [...new Set(flat.map((entry) => entry.key))], [flat]);
+  const neighbors = detailNeighbors(detailOrder, selected, previousDetailOrder.current, (key) => !isObtainedState(store.stateOf(key)));
+  useLayoutEffect(() => {
+    if (selected === null || neighbors.index >= 0) previousDetailOrder.current = detailOrder;
+  }, [detailOrder, neighbors.index, selected]);
   const scope = view === 'boxes' ? ordered : flat;
   const doneInView = useMemo(() => scope.reduce((n, e) => n + (isObtainedState(store.stateOf(e.key)) ? 1 : 0), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -185,11 +195,17 @@ export default function OriginLivingDex() {
     if (isEditable(ev.target)) return; // nunca em campos editáveis, comboboxes ou diálogos
     const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
     if ((ev.key === '[' || ev.key === ']') && !mod && !ev.altKey && selected) {
-      const i = order.indexOf(selected), next = order[i + (ev.key === ']' ? 1 : -1)];
-      if (i >= 0 && next) { ev.preventDefault(); select(next); }
+      const next = ev.key === ']' ? neighbors.next : neighbors.prev;
+      if (next) { ev.preventDefault(); select(next); }
       return;
     }
-    if (ev.key === '/' && !mod && !ev.altKey) { ev.preventDefault(); setFocusMode(false); requestAnimationFrame(() => searchField.current?.focus()); return; }
+    if (ev.key === '/' && !mod && !ev.altKey) {
+      ev.preventDefault();
+      setFocusMode(false);
+      if (narrow) setMobileSearchOpen(true);
+      else requestAnimationFrame(() => searchField.current?.focus());
+      return;
+    }
     if (mod && k === 'z' && !ev.shiftKey) { ev.preventDefault(); const l = store.undo(); ToastQueue.info(l ? `Desfeito: ${l}` : 'Nada a desfazer.'); }
     else if ((mod && k === 'y') || (mod && ev.shiftKey && k === 'z')) { ev.preventDefault(); const l = store.redo(); ToastQueue.info(l ? `Refeito: ${l}` : 'Nada a refazer.'); }
     else if (mod && k === 'a' && layout) {
@@ -273,12 +289,6 @@ export default function OriginLivingDex() {
   const entry = !quick && selected ? layout.entries.get(selected) ?? null : null;
   const species = entry ? speciesById.get(entry.speciesId) ?? null : null;
   const hasPanel = !!(entry && species);
-  const neighbors = (() => {
-    const i = selected ? order.indexOf(selected) : -1;
-    const nextMissing = i >= 0 ? order.slice(i + 1).find((k) => !isObtainedState(store.stateOf(k))) : undefined;
-    return { index: i, prev: i > 0 ? order[i - 1] : undefined, next: i >= 0 ? order[i + 1] : undefined, nextMissing };
-  })();
-  const nameOf = (k?: string) => (k ? layout.entries.get(k)?.label ?? '' : '');
   const generations = data.core.generations;
   const emptyText = 'Nenhuma entrada corresponde à busca e aos filtros.';
   const advancedFiltering = f.generation !== null || f.region !== null || f.state !== null || f.desiredMark !== null || f.obtainedMark !== null;
@@ -336,6 +346,61 @@ export default function OriginLivingDex() {
               {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
             </Picker>
   );
+  const clearCriteria = () => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); };
+  const activeFilters = advancedFiltering && <div role="group" aria-label="Filtros ativos" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
+    {filterTags.map((tag, i) => tag && <ActionButton key={i} size="S" aria-label={`Remover filtro: ${tag.label}`} onPress={() => { setFilter(tag.clear); if (!narrow) searchField.current?.focus(); }}>
+      <Close /><span>{tag.label}</span>
+    </ActionButton>)}
+  </div>;
+  const searchAll = hiddenByFilters && <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
+    <span>Há resultados fora dos filtros.</span>
+    <ActionButton isQuiet onPress={() => { setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>Buscar em todos</ActionButton>
+  </div>;
+  const filterMenu = (
+    <DialogTrigger>
+      <ActionButton>{narrow ? (filtering ? 'Filtros •' : 'Filtros') : advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</ActionButton>
+      <Popover size="L" placement={narrow ? 'top end' : 'bottom start'}>
+        <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 })}>
+          {narrow && <>
+            <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}>{quickSwitch}{missingSwitch}{stagePicker}</div>
+            {activeFilters}
+            {(query || filtering) && <ActionButton isQuiet onPress={clearCriteria}>Limpar busca e filtros</ActionButton>}
+          </>}
+          {searchBar}
+          <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 4 })}>
+            {view === 'boxes' && <>
+              <Picker aria-label="Layout das caixas" size="S" selectedKey={bl.setting.active} onSelectionChange={(k) => bl.setSetting({ ...bl.setting, active: String(k) as PresetId })} styles={style({ width: 250, maxWidth: 'full' })}>
+                {(['classic', 'optimized', 'national', 'custom'] as PresetId[]).map((id) => <PickerItem key={id} id={id} isDisabled={id === 'custom' && !bl.setting.custom}>{PRESET_LABEL[id]}</PickerItem>)}
+              </Picker>
+              <ActionButton size="S" isDisabled={!baseLayout} onPress={() => {
+                if (!baseLayout) return;
+                if (bl.setting.active !== 'custom' || !bl.setting.custom) {
+                  const from = bl.setting.active === 'custom' ? 'classic' : bl.setting.active;
+                  bl.setSetting({ ...bl.setting, active: 'custom', custom: { ...presetData(from, baseLayout), basedOn: from } });
+                }
+                setQuick(false);
+                setEditing(true);
+              }}>Editar caixas</ActionButton>
+              <Switch isSelected={prefs.familyCounters !== false} onChange={(v) => setPref('familyCounters', v)}>Contadores de família</Switch>
+            </>}
+            <ActionButton size="S" onPress={() => setReviewOpen(true)}>{`Revisão de formas (${layout.review.excluded.length + layout.review.unknown.length})`}</ActionButton>
+            <ActionButton size="S" isDisabled={!hasMissing} onPress={showMissingList}>Preparar lista de faltantes</ActionButton>
+          </div>
+        </div>
+      </Popover>
+    </DialogTrigger>
+  );
+  const navigation = (
+    <div role="group" aria-label="Navegação dos resultados" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 })}>
+      <ActionButton isQuiet aria-label="Entrada anterior" aria-keyshortcuts={wide ? '[' : undefined} isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
+      <ActionButton isQuiet aria-label="Próxima entrada" aria-keyshortcuts={wide ? ']' : undefined} isDisabled={!neighbors.next} onPress={() => neighbors.next && select(neighbors.next)}><ChevronRight /></ActionButton>
+      <span role="status" className={style({ font: 'detail-sm', color: 'neutral-subdued', flexGrow: 1 })}>
+        {wide && entry && <strong>{entry.label} · </strong>}
+        {neighbors.index >= 0 ? `${neighbors.index + 1} de ${detailOrder.length}` : `${detailOrder.length} resultados · entrada fora do filtro`}
+      </span>
+      <ActionButton size="S" isQuiet isDisabled={!neighbors.nextMissing} onPress={() => neighbors.nextMissing && select(neighbors.nextMissing)}>Próx. faltante</ActionButton>
+    </div>
+  );
 
   return (
     <FamilyContext.Provider value={familyIndex}>
@@ -373,70 +438,29 @@ export default function OriginLivingDex() {
         </SegmentedControl>
         </div>
       )}
-      {!focusMode && <>
-      {!(editing && view === 'boxes') && (
+      {!narrow && !focusMode && !(editing && view === 'boxes') && (
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingX: { default: 8, sm: 12 }, paddingY: 4 })}>
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: { default: 8, sm: 16 }, rowGap: 8 })}>
             <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
-            {narrow ? (
-              <Picker aria-label="Modo de visualização" size="S" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as 'boxes' | 'families' | 'grid' | 'list')} styles={style({ width: 112, flexShrink: 0 })}>
-                <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem>
-              </Picker>
-            ) : (
-            <SegmentedControl aria-label="Modo de visualização" isJustified={narrow} selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
+            <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
               <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
               <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
               <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
               <SegmentedControlItem id="list">Lista</SegmentedControlItem>
             </SegmentedControl>
-            )}
-            {!narrow && quickSwitch}
+            {quickSwitch}
             </div>
           <div role="search" aria-label="Buscar na Origin Living Dex" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, gap: 8, alignItems: 'center', flexGrow: { default: 1, sm: 0 } })}>
             <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo (/)" value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: { default: 'auto', sm: 280 }, flexGrow: { default: 1, sm: 0 }, minWidth: { default: 80, sm: 280 }, maxWidth: 'full' })} />
-            {!narrow && <>{missingSwitch}{stagePicker}</>}
-            {(query || filtering) && <ActionButton isQuiet onPress={() => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>{narrow ? 'Limpar' : 'Limpar busca e filtros'}</ActionButton>}
-            <DialogTrigger>
-              <ActionButton>{narrow ? (filtering ? 'Filtros •' : 'Filtros') : advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</ActionButton>
-              <Popover size="L">
-                <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 })}>
-                  {narrow && <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}>{quickSwitch}{missingSwitch}{stagePicker}</div>}
-                  {searchBar}
-          <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 4 })}>
-          {view === 'boxes' && <>
-            <Picker aria-label="Layout das caixas" size="S" selectedKey={bl.setting.active} onSelectionChange={(k) => bl.setSetting({ ...bl.setting, active: String(k) as PresetId })} styles={style({ width: 250, maxWidth: 'full' })}>
-              {(['classic', 'optimized', 'national', 'custom'] as PresetId[]).map((id) => <PickerItem key={id} id={id} isDisabled={id === 'custom' && !bl.setting.custom}>{PRESET_LABEL[id]}</PickerItem>)}
-            </Picker>
-            <ActionButton size="S" isDisabled={!baseLayout} onPress={() => {
-              if (!baseLayout) return;
-              if (bl.setting.active !== 'custom' || !bl.setting.custom) {
-                const from = bl.setting.active === 'custom' ? 'classic' : bl.setting.active;
-                bl.setSetting({ ...bl.setting, active: 'custom', custom: { ...presetData(from, baseLayout), basedOn: from } });
-              }
-              setQuick(false);
-              setEditing(true);
-            }}>Editar caixas</ActionButton>
-            <Switch isSelected={prefs.familyCounters !== false} onChange={(v) => setPref('familyCounters', v)}>Contadores de família</Switch>
-          </>}
-          <ActionButton size="S" onPress={() => setReviewOpen(true)}>{`Revisão de formas (${layout.review.excluded.length + layout.review.unknown.length})`}</ActionButton>
-          <ActionButton size="S" isDisabled={!hasMissing} onPress={showMissingList}>Preparar lista de faltantes</ActionButton>
-          </div>
-                </div>
-              </Popover>
-            </DialogTrigger>
+            {missingSwitch}{stagePicker}
+            {(query || filtering) && <ActionButton isQuiet onPress={clearCriteria}>Limpar busca e filtros</ActionButton>}
+            {filterMenu}
           </div>
           </div>
-          {advancedFiltering && <div role="group" aria-label="Filtros ativos" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
-            {filterTags.map((tag, i) => tag && <ActionButton key={i} size="S" aria-label={`Remover filtro: ${tag.label}`} onPress={() => { setFilter(tag.clear); searchField.current?.focus(); }}>
-              <Close /><span>{tag.label}</span>
-            </ActionButton>)}
-          </div>}
-          {hiddenByFilters && <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
-            <span>Há resultados fora dos filtros.</span><ActionButton isQuiet onPress={() => { setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>Buscar em todos</ActionButton>
-          </div>}
+          {activeFilters}
+          {searchAll}
         </div>
       )}
-      </>}
       {selState.keys.size > 0 && <Suspense fallback={null}><BulkBar keys={selState.keys} layout={layout} onClear={() => setSelState(EMPTY_SELECTION)} /></Suspense>}
 
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
@@ -462,7 +486,7 @@ export default function OriginLivingDex() {
               </BoxSearchResults>}
               <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={highlight} filtered={search.active || filtering}
                 nextBoxLabel={search.active || advancedFiltering ? 'Próxima caixa com resultados' : 'Próxima caixa com faltantes'}
-                selectedKey={selected} onSelect={select} focusRequest={focusRequest} onFocusHandled={finishBoxFocus} />
+                mobileActions={mobileBoxActions} selectedKey={selected} onSelect={select} focusRequest={focusRequest} onFocusHandled={finishBoxFocus} />
             </>
           ) : view === 'families' ? (
             <Suspense fallback={<Loading />}><FamiliesView families={familyView.families} visible={familyView.visible} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText}/></Suspense>
@@ -475,16 +499,36 @@ export default function OriginLivingDex() {
         {wide && hasPanel && (
           <aside ref={asideRef} aria-label="Detalhes da entrada selecionada" className={style({ width: { default: 400, '2xl': 460 }, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
             <div className={style({ display: 'flex', alignItems: 'center', gap: 4, padding: 4, position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'layer-1' })}>
-              <ActionButton isQuiet aria-label="Entrada anterior" aria-keyshortcuts="[" isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
-              <ActionButton isQuiet aria-label="Próxima entrada" aria-keyshortcuts="]" isDisabled={!neighbors.next} onPress={() => neighbors.next && select(neighbors.next)}><ChevronRight /></ActionButton>
-              <span className={style({ font: 'title-sm', flexGrow: 1, minWidth: 0, truncate: true })} title={`Anterior: ${nameOf(neighbors.prev) || '—'} · Próxima: ${nameOf(neighbors.next) || '—'}`}>{entry!.label} <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{neighbors.index + 1} de {order.length}</span></span>
-              <ActionButton size="S" isQuiet isDisabled={!neighbors.nextMissing} onPress={() => neighbors.nextMissing && select(neighbors.nextMissing)}>Próx. faltante</ActionButton>
+              <div className={style({ flexGrow: 1, minWidth: 0 })}>{navigation}</div>
               <ActionButton isQuiet aria-label="Fechar detalhes (Esc)" onPress={closeDetails}><Close /></ActionButton>
             </div>
             <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} onSelect={select} onLocate={locate} /></Suspense>
           </aside>
         )}
       </div>
+      {narrow && !(editing && view === 'boxes') && (!focusMode || view === 'boxes') && (
+        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'end', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, flexShrink: 0, backgroundColor: 'layer-1' })}>
+          {!focusMode && <>
+            <Picker aria-label="Modo de visualização" size="M" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 106 })}>
+              <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem>
+            </Picker>
+            <DialogTrigger isOpen={mobileSearchOpen} onOpenChange={setMobileSearchOpen}>
+              <ActionButton aria-label={query ? `Buscar Pokémon. Busca atual: ${query}` : 'Buscar Pokémon'}><Search /></ActionButton>
+              <Dialog isDismissible size="S">
+                <Heading>Buscar Pokémon</Heading>
+                <DialogContent>
+                  <SearchField ref={searchField} autoFocus aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onChange={updateQuery} onSubmit={(text) => { setMobileSearchOpen(false); submitSearch(text); }} styles={style({ width: 'full' })} />
+                  <p role="status">{detailOrder.length} resultados</p>
+                  {searchAll}
+                </DialogContent>
+                <Footer><Button variant="accent" onPress={() => setMobileSearchOpen(false)}>Ver resultados</Button></Footer>
+              </Dialog>
+            </DialogTrigger>
+            {filterMenu}
+          </>}
+          {view === 'boxes' && <div ref={setMobileBoxActions} />}
+        </div>
+      )}
       {!wide && (
         <DialogContainer onDismiss={() => setSelected(null)}>
           {hasPanel && (
@@ -493,6 +537,7 @@ export default function OriginLivingDex() {
               <DialogContent>
                 <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense>
               </DialogContent>
+              <Footer>{navigation}</Footer>
             </Dialog>
           )}
         </DialogContainer>

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.21.3
+
+- Origin Living Dex · Anterior, Próxima e Próx. faltante percorrem os resultados ativos. Ao marcar um item que sai do filtro, ainda é possível continuar a partir da posição anterior.
+- Origin Living Dex · Celular: a busca abre pela lupa. Visualização, filtros e menu Mais ficam na barra inferior direita e a navegação de resultados aparece no rodapé dos detalhes.
+
 ## v0.21.2
 
 - Origin Living Dex · Celular: o topo ficou bem mais compacto. Título e Ocultar na mesma linha, faltantes e progresso na seguinte, e a visualização virou um seletor ao lado da busca.
