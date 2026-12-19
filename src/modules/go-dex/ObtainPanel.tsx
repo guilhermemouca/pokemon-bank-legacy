@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { evolutionCost, type EvoCost, type GoCache, type ReleaseInfo } from '../../domain/go-dex';
+import { evolutionCost, hitsFor, type EvoCost, type GoCache, type ReleaseInfo } from '../../domain/go-dex';
 
 const API = 'https://pokemon-go-api.github.io/pokemon-go-api/api/pokedex/id';
 const pad = (n: number) => String(n).padStart(3, '0');
 const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
+const FORM: Record<string, string> = { ALOLA: 'de Alola', GALARIAN: 'de Galar', HISUIAN: 'de Hisui', PALDEA: 'de Paldea' };
 const MUTED = style({ color: 'neutral-subdued' });
 const memo = new Map<number, Promise<unknown>>(); // requisições em voo/concluídas deduplicadas por sessão
 const fetchSpecies = (dex: number, signal: AbortSignal) => {
@@ -35,8 +36,9 @@ export function ObtainPanel({ dex, name, info, cache, evo, names, onClose }: {
     return () => ctl.abort();
   }, [parent, name]);
 
-  const now = cache.sources.filter((s) => s.dex === dex);
-  const soon = cache.upcoming.filter((u) => u.dex === dex);
+  const { now, soon, skipped } = hitsFor(dex, cache, evo);
+  const nm = (d: number) => names.get(d) ?? `#${d}`;
+  const viaTxt = (v: number | undefined) => (v ? ` — capture ${nm(v)} e evolua` : '');
   const pn = parent ? names.get(parent) ?? `#${parent}` : null;
   const none = now.length === 0 && soon.length === 0;
   return (
@@ -47,9 +49,14 @@ export function ObtainPanel({ dex, name, info, cache, evo, names, onClose }: {
       </div>
       {info.blocked && <p className={style({ margin: 0, font: 'body-sm' })}><strong>Bloqueado:</strong> {info.reason}</p>}
       <p className={style({ margin: 0, font: 'body-sm' })}><strong>Em jogo agora</strong> (Confirmado, ScrapedDuck/LeekDuck{cache.sightingsAt ? `, lido em ${new Date(cache.sightingsAt).toLocaleDateString('pt-BR')}` : ''}):</p>
-      <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{now.length === 0 ? <li>nenhuma aparição atual em reide, ovo ou evento</li> : now.map((s) => <li key={s.src + s.detail}>{s.detail}{s.end ? ` (até ${shortDate(s.end)})` : ''}</li>)}</ul>
+      <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{now.length === 0 ? <li>nenhuma aparição atual em reide, ovo ou evento</li> : now.map((s) => <li key={s.src + s.detail + (s.via ?? '')}>{s.detail}{s.end ? ` (até ${shortDate(s.end)})` : ''}{viaTxt(s.via)}</li>)}</ul>
       <p className={style({ margin: 0, font: 'body-sm' })}><strong>Em breve</strong> (eventos anunciados):</p>
-      <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{soon.length === 0 ? <li>nenhum evento futuro listado</li> : soon.map((u) => <li key={u.event + u.date}>{shortDate(u.date)} — {u.event}</li>)}</ul>
+      <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{soon.length === 0 ? <li>nenhum evento futuro listado</li> : soon.map((u) => <li key={u.event + u.date + (u.via ?? '')}>{shortDate(u.date)} — {u.event}{viaTxt(u.via)}</li>)}</ul>
+      {skipped.length > 0 && (
+        <p className={style({ margin: 0, font: 'detail-sm' }) + ' ' + MUTED}>
+          Desconsiderado: {[...new Set(skipped.map((x) => `${nm(x.dex)}${x.form ? ' ' + FORM[x.form] : ''}`))].join(', ')} (a forma que aparece não evolui para {name}).
+        </p>
+      )}
       {parent && (
         <p className={style({ margin: 0, font: 'body-sm' })}>
           <strong>Evolução</strong> (pokemon-go-api): evolui de {pn}.{' '}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_CACHE, EMPTY_STATE, GO_HOME_BLOCKED, goMissingSearch, distillPvpoke, isAvailable, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom, planNotifications, evolutionCost, missingDexes, EMPTY_NOTIFY,
+  EMPTY_CACHE, EMPTY_STATE, GO_HOME_BLOCKED, goMissingSearch, distillPvpoke, isAvailable, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom, planNotifications, evolutionCost, missingDexes, EMPTY_NOTIFY, distillEdges, expandHits, formFromImage,
   type GoCache,
 } from '../src/domain/go-dex';
 
@@ -203,5 +203,32 @@ describe('go-dex: faltantes em jogo, avisos e como obter', () => {
     expect(evolutionCost(j, 'Mr. Mime')?.candies).toBe(50);
     expect(evolutionCost(j, 'Zzz')).toBeNull();
     expect(missingDexes([{ dex: 1, name: 'A', known: true }], cache, { ...EMPTY_STATE, sent: [1] }).size).toBe(0);
+  });
+});
+
+describe('go-dex: linha evolutiva e formas regionais', () => {
+  const raw = [
+    { id: 'CLOBBOPUS', dexNr: 852, evolutions: [{ id: 'GRAPPLOCT', formId: 'GRAPPLOCT' }] }, { id: 'GRAPPLOCT', dexNr: 853, evolutions: [] },
+    { id: 'WOOPER', dexNr: 194, evolutions: [{ id: 'QUAGSIRE', formId: 'QUAGSIRE_NORMAL' }], regionForms: { WOOPER_PALDEA: { formId: 'WOOPER_PALDEA', evolutions: [{ id: 'CLODSIRE', formId: 'CLODSIRE' }] } } },
+    { id: 'QUAGSIRE', dexNr: 195, evolutions: [] }, { id: 'CLODSIRE', dexNr: 980, evolutions: [] },
+    { id: 'GROWLITHE', dexNr: 58, evolutions: [{ id: 'ARCANINE', formId: 'ARCANINE_NORMAL' }], regionForms: { GROWLITHE_HISUIAN: { formId: 'GROWLITHE_HISUIAN', evolutions: [{ id: 'ARCANINE', formId: 'ARCANINE_HISUIAN' }] } } },
+    { id: 'ARCANINE', dexNr: 59, evolutions: [] },
+  ];
+  const edges = distillEdges(raw);
+  const hit = (dex: number, form: '' | 'PALDEA' | 'HISUIAN' = '') => expandHits([{ dex, form }], edges).map((x) => x.dex).sort((a, b) => a - b);
+  it('Clobbopus alcança Grapploct', () => expect(hit(852)).toEqual([852, 853]));
+  it('Wooper normal → Quagsire; Wooper de Paldea → Clodsire, nunca Quagsire', () => {
+    expect(hit(194)).toEqual([194, 195]);
+    expect(hit(194, 'PALDEA')).toEqual([194, 980]);
+  });
+  it('forma regional que mantém a espécie segue a forma; sem arestas só vale a própria espécie', () => {
+    expect(hit(58, 'HISUIAN')).toEqual([58, 59]);
+    expect(expandHits([{ dex: 852 }], null).map((x) => x.dex)).toEqual([852]);
+    expect(formFromImage('https://x/pm58.fHISUIAN.icon.png')).toBe('HISUIAN');
+    expect(formFromImage('https://x/pm227.fMEGA.icon.png')).toBe('');
+  });
+  it('sightingsFrom guarda a forma regional', () => {
+    const r = sightingsFrom([{ tier: '1-Star Raids', image: 'https://c/pm58.fHISUIAN.icon.png' }], [], [], '2026-12-18');
+    expect(r.sources[0]).toMatchObject({ dex: 58, form: 'HISUIAN' });
   });
 });

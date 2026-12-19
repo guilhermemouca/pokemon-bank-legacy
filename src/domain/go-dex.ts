@@ -14,9 +14,15 @@ export type SeenSource = 'raid' | 'egg' | 'event';
 
 /** Espécie vista pela API: `a` = há ícone no Game Master; `m` = classe Mítico (só presente quando verdadeiro). */
 export interface GoApiSpecies { d: number; n: string; a: boolean; m?: true }
-export interface Upcoming { dex: number; date: string; event: string }
+/** Forma regional: '' = normal (ou forma sem efeito na evolução). */
+export type FormKey = '' | 'ALOLA' | 'GALARIAN' | 'HISUIAN' | 'PALDEA';
+const REGIONS: readonly FormKey[] = ['ALOLA', 'GALARIAN', 'HISUIAN', 'PALDEA'];
+export const regionOf = (text: unknown): FormKey => { const u = typeof text === 'string' ? text.toUpperCase() : ''; return REGIONS.find((r) => u.includes(r)) ?? ''; };
+/** Aresta de evolução: [espécie, forma, evolui para espécie, forma resultante]. */
+export type EvoEdge = [number, FormKey, number, FormKey];
+export interface Upcoming { dex: number; date: string; event: string; form?: FormKey; /** espécie vista de fato, quando esta é descendente dela */ via?: number }
 /** Onde a espécie aparece agora (fonte ScrapedDuck): `detail` = nível da reide, tipo de ovo ou nome do evento; `end` = fim da janela (eventos). */
-export interface Source { dex: number; src: SeenSource; detail: string; end?: string }
+export interface Source { dex: number; src: SeenSource; detail: string; end?: string; form?: FormKey; via?: number }
 export interface GoCache {
   version: 1;
   /** ISO do último download do Game Master / das fontes de aparições. */
@@ -32,8 +38,10 @@ export interface GoCache {
   upcoming: Upcoming[];
   /** Detalhe de cada aparição atual (para «como obter»). */
   sources: Source[];
+  /** Linhas evolutivas por forma (pokemon-go-api); `null` = ainda não baixadas. */
+  edges: EvoEdge[] | null;
 }
-export const EMPTY_CACHE: GoCache = { version: 1, catalogAt: null, sightingsAt: null, species: [], released2: null, released3: null, active: [], upcoming: [], sources: [] };
+export const EMPTY_CACHE: GoCache = { version: 1, catalogAt: null, sightingsAt: null, species: [], released2: null, released3: null, active: [], upcoming: [], sources: [], edges: null };
 
 export type SeenMap = Record<string, { last: string; src: SeenSource }>;
 export interface GoState { version: 1; sent: number[]; overrides: Record<string, GoOverride>; seen: SeenMap }
@@ -58,12 +66,13 @@ export function normalizeCache(raw: unknown): GoCache {
   if (!isObj(raw) || raw.version !== 1 || !Array.isArray(raw.species)) return EMPTY_CACHE;
   const species = raw.species.filter((s): s is GoApiSpecies => isObj(s) && Number.isInteger(s.d) && typeof s.n === 'string' && typeof s.a === 'boolean' && (s.m === undefined || s.m === true));
   const nums = (x: unknown) => (Array.isArray(x) ? x.filter((n): n is number => Number.isInteger(n)) : []);
-  const upcoming = Array.isArray(raw.upcoming) ? raw.upcoming.filter((u): u is Upcoming => isObj(u) && Number.isInteger(u.dex) && typeof u.date === 'string' && typeof u.event === 'string') : [];
-  const sources = Array.isArray(raw.sources) ? raw.sources.filter((u): u is Source => isObj(u) && Number.isInteger(u.dex) && typeof u.detail === 'string' && (u.src === 'raid' || u.src === 'egg' || u.src === 'event') && (u.end === undefined || typeof u.end === 'string')) : [];
+  const upcoming = Array.isArray(raw.upcoming) ? raw.upcoming.filter((u): u is Upcoming => isObj(u) && Number.isInteger(u.dex) && typeof u.date === 'string' && typeof u.event === 'string' && (u.form === undefined || regionOf(u.form) === u.form)) : [];
+  const sources = Array.isArray(raw.sources) ? raw.sources.filter((u): u is Source => isObj(u) && Number.isInteger(u.dex) && typeof u.detail === 'string' && (u.src === 'raid' || u.src === 'egg' || u.src === 'event') && (u.end === undefined || typeof u.end === 'string') && (u.form === undefined || regionOf(u.form) === u.form)) : [];
+  const edges = Array.isArray(raw.edges) ? raw.edges.filter((e): e is EvoEdge => Array.isArray(e) && e.length === 4 && Number.isInteger(e[0]) && Number.isInteger(e[2]) && typeof e[1] === 'string' && typeof e[3] === 'string') : null;
   return {
     version: 1, catalogAt: typeof raw.catalogAt === 'string' ? raw.catalogAt : null, sightingsAt: typeof raw.sightingsAt === 'string' ? raw.sightingsAt : null,
     species, released2: raw.released2 === null ? null : Array.isArray(raw.released2) ? nums(raw.released2) : null,
-    released3: Array.isArray(raw.released3) ? nums(raw.released3) : null, active: nums(raw.active), upcoming, sources,
+    released3: Array.isArray(raw.released3) ? nums(raw.released3) : null, active: nums(raw.active), upcoming, sources, edges,
   };
 }
 
@@ -85,6 +94,37 @@ export function distillPokedex(raw: unknown): GoApiSpecies[] {
   }
   if (by.size < 100) throw new Error('Resposta do pokemon-go-api com poucas espécies; ignorada.');
   return [...by.values()].sort((x, y) => x.d - y.d);
+}
+
+/** Linhas evolutivas por forma regional: cada entrada do pokedex e suas `regionForms` (Alola, Galar, Hisui, Paldea) → evoluções (`id` → espécie pelo nome). */
+export function distillEdges(raw: unknown): EvoEdge[] {
+  if (!Array.isArray(raw)) return [];
+  const byId = new Map<string, number>();
+  for (const e of raw) if (isObj(e) && typeof e.id === 'string' && Number.isInteger(e.dexNr)) byId.set(e.id, e.dexNr as number);
+  const seen = new Set<string>();
+  const out: EvoEdge[] = [];
+  const take = (dex: number, fromForm: FormKey, evs: unknown) => {
+    if (!Array.isArray(evs)) return;
+    for (const ev of evs) {
+      if (!isObj(ev) || typeof ev.id !== 'string') continue;
+      const to = byId.get(ev.id);
+      if (!to) continue;
+      const toForm = regionOf(typeof ev.formId === 'string' ? ev.formId.slice(ev.id.length) : '');
+      const k = `${dex}|${fromForm}|${to}|${toForm}`;
+      if (!seen.has(k)) { seen.add(k); out.push([dex, fromForm, to, toForm]); }
+    }
+  };
+  for (const e of raw) {
+    if (!isObj(e) || !Number.isInteger(e.dexNr)) continue;
+    const dex = e.dexNr as number;
+    take(dex, '', e.evolutions);
+    if (isObj(e.regionForms)) for (const rf of Object.values(e.regionForms)) {
+      if (!isObj(rf)) continue;
+      const f = regionOf(typeof rf.formId === 'string' && typeof e.id === 'string' ? rf.formId.slice(e.id.length) : '');
+      if (f) take(dex, f, rf.evolutions);
+    }
+  }
+  return out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]) || a[2] - b[2]);
 }
 
 /** pogoapi.net `released_pokemon.json`: objeto id → {id,name}. */
@@ -111,12 +151,15 @@ export function dexFromImage(url: unknown): number | null {
   return m ? Number(m[1]) : null;
 }
 
-function collectDex(node: unknown, out: Set<number>, depth = 0) {
+/** Forma regional de um ícone (`pm58.fHISUIAN.icon.png` → HISUIAN); formas sem efeito na evolução (Mega, fantasias…) → ''. */
+export const formFromImage = (url: unknown): FormKey => { const m = typeof url === 'string' ? /\.f([A-Za-z0-9_]+)\.icon/.exec(url) : null; return m ? regionOf(m[1]) : ''; };
+
+function collectDex(node: unknown, out: Map<string, { dex: number; form: FormKey }>, depth = 0) {
   if (depth > 8) return;
   if (Array.isArray(node)) { for (const x of node) collectDex(x, out, depth + 1); return; }
   if (!isObj(node)) return;
   for (const [k, v] of Object.entries(node)) {
-    if (k === 'image' && typeof v === 'string' && /pokemon_icons/.test(v)) { const d = dexFromImage(v); if (d) out.add(d); }
+    if (k === 'image' && typeof v === 'string' && /pokemon_icons/.test(v)) { const d = dexFromImage(v); if (d) { const form = formFromImage(v); out.set(`${d}:${form}`, { dex: d, form }); } }
     else collectDex(v, out, depth + 1);
   }
 }
@@ -128,13 +171,16 @@ export interface Sightings { seen: { dex: number; date: string; src: SeenSource 
 export function sightingsFrom(raids: unknown, eggs: unknown, events: unknown, today: string): Sightings {
   const seen: Sightings['seen'] = [];
   const active = new Set<number>();
-  const upcoming = new Map<number, Upcoming>();
+  const upcoming = new Map<string, Upcoming>();
   const sources: Source[] = [];
-  const now = (dexes: Iterable<number>, src: SeenSource, detail: string, end?: string) => {
-    for (const d of dexes) { seen.push({ dex: d, date: today, src }); active.add(d); if (!sources.some((x) => x.dex === d && x.src === src && x.detail === detail)) sources.push(end ? { dex: d, src, detail, end } : { dex: d, src, detail }); }
+  const now = (items: Iterable<{ dex: number; form: FormKey }>, src: SeenSource, detail: string, end?: string) => {
+    for (const { dex: d, form } of items) {
+      seen.push({ dex: d, date: today, src }); active.add(d);
+      if (!sources.some((x) => x.dex === d && x.src === src && x.detail === detail && (x.form ?? '') === form)) sources.push({ dex: d, src, detail, ...(end ? { end } : {}), ...(form ? { form } : {}) });
+    }
   };
   const fromList = (list: unknown, detailOf: (r: Record<string, unknown>) => string) => {
-    if (Array.isArray(list)) for (const r of list) if (isObj(r)) { const d = dexFromImage(r.image); if (d) now([d], list === raids ? 'raid' : 'egg', detailOf(r)); }
+    if (Array.isArray(list)) for (const r of list) if (isObj(r)) { const d = dexFromImage(r.image); if (d) now([{ dex: d, form: formFromImage(r.image) }], list === raids ? 'raid' : 'egg', detailOf(r)); }
   };
   fromList(raids, (r) => `Reide: ${typeof r.tier === 'string' ? r.tier : 'nível não informado'}`);
   fromList(eggs, (r) => `Ovo de ${typeof r.eggType === 'string' ? r.eggType : 'distância não informada'}`);
@@ -144,14 +190,14 @@ export function sightingsFrom(raids: unknown, eggs: unknown, events: unknown, to
     const start = day(e.start) ?? id ?? null;
     const end = day(e.end) ?? start;
     if (!start || !end) continue;
-    const dexes = new Set<number>();
+    const dexes = new Map<string, { dex: number; form: FormKey }>();
     collectDex(e.extraData, dexes);
     if (dexes.size === 0) continue;
     const name = typeof e.name === 'string' ? e.name : 'Evento';
     if (start > today) {
-      for (const d of dexes) { const u = upcoming.get(d); if (!u || start < u.date) upcoming.set(d, { dex: d, date: start, event: name }); }
-    } else if (end >= today) now(dexes, 'event', name, end);
-    else for (const d of dexes) seen.push({ dex: d, date: end, src: 'event' });
+      for (const { dex: d, form } of dexes.values()) { const k = `${d}:${form}`; const u = upcoming.get(k); if (!u || start < u.date) upcoming.set(k, { dex: d, date: start, event: name, ...(form ? { form } : {}) }); }
+    } else if (end >= today) now(dexes.values(), 'event', name, end);
+    else for (const { dex: d } of dexes.values()) seen.push({ dex: d, date: end, src: 'event' });
   }
   return { seen, sources, active: [...active].sort((a, b) => a - b), upcoming: [...upcoming.values()].sort((a, b) => a.date.localeCompare(b.date) || a.dex - b.dex) };
 }
@@ -336,6 +382,41 @@ export interface NotifyPlan { lines: string[]; memory: NotifyMemory }
  * Avisos (sem repetir): faltante agora em reide/ovo/evento; faltante com evento futuro anunciado; espécie nova no jogo (passou a disponível).
  * `names` = nº → nome. Só considera faltantes; o que já está no HOME nunca avisa.
  */
+/**
+ * Considera a linha evolutiva: uma aparição de S na forma f vale para toda espécie alcançável por evolução a partir de (S, f).
+ * Ex.: Clobbopus em ovo conta para Grapploct; Wooper de Paldea leva a Clodsire, não a Quagsire. Sem as arestas (cache antigo), só vale a espécie vista.
+ */
+export function expandHits<T extends { dex: number; form?: FormKey; via?: number }>(items: readonly T[], edges: readonly EvoEdge[] | null): T[] {
+  const idx = new Map<string, [number, FormKey][]>();
+  for (const [a, af, b, bf] of edges ?? []) { const k = `${a}:${af}`; (idx.get(k) ?? idx.set(k, []).get(k)!).push([b, bf]); }
+  const out: T[] = [];
+  const dup = new Set<string>();
+  for (const it of items) {
+    const form = it.form ?? '';
+    const reach = new Map<number, true>([[it.dex, true]]);
+    const seen = new Set<string>([`${it.dex}:${form}`]);
+    const stack: [number, FormKey][] = [[it.dex, form]];
+    while (stack.length) {
+      const [d, f] = stack.pop()!;
+      for (const [b, bf] of idx.get(`${d}:${f}`) ?? []) { const k = `${b}:${bf}`; if (!seen.has(k)) { seen.add(k); reach.set(b, true); stack.push([b, bf]); } }
+    }
+    for (const t of reach.keys()) {
+      const x = t === it.dex ? it : { ...it, dex: t, via: it.dex };
+      const key = JSON.stringify({ ...x, form: undefined });
+      if (!dup.has(key)) { dup.add(key); out.push(x); }
+    }
+  }
+  return out;
+}
+/** Aparições atuais e futuras que servem à espécie (própria ou via pré-evolução), e as de pré-evoluções que NÃO servem (forma regional que evolui para outra espécie). */
+export function hitsFor(dex: number, cache: GoCache, evo: EvoMap): { now: Source[]; soon: Upcoming[]; skipped: (Source | Upcoming)[] } {
+  const now = expandHits(cache.sources, cache.edges).filter((s) => s.dex === dex);
+  const soon = expandHits(cache.upcoming, cache.edges).filter((u) => u.dex === dex);
+  const chain = new Set(evolutionChain(dex, evo));
+  const skipped = [...cache.sources, ...cache.upcoming].filter((x) => chain.has(x.dex) && !now.some((n) => n.via === x.dex) && !soon.some((n) => n.via === x.dex));
+  return { now, soon, skipped };
+}
+
 export function planNotifications(missing: ReadonlySet<number>, availableAll: ReadonlySet<number>, cache: GoCache, memory: NotifyMemory, names: ReadonlyMap<number, string>): NotifyPlan {
   const seenKeys = new Set(memory.keys);
   const keys = [...memory.keys];
@@ -346,8 +427,9 @@ export function planNotifications(missing: ReadonlySet<number>, availableAll: Re
     const before = new Set(memory.available);
     for (const d of [...availableAll].sort((a, b) => a - b)) if (!before.has(d) && missing.has(d)) add(`new:${d}`, `${nm(d)} (#${d}) foi adicionado ao jogo`);
   }
-  for (const s of cache.sources) if (missing.has(s.dex)) add(`now:${s.dex}:${s.src}:${s.detail}`, `${nm(s.dex)} está disponível agora — ${s.detail}`);
-  for (const u of cache.upcoming) if (missing.has(u.dex)) add(`soon:${u.dex}:${u.event}:${u.date}`, `${nm(u.dex)} chega em ${u.date.slice(8, 10)}/${u.date.slice(5, 7)} — ${u.event}`);
+  const via = (v: number | undefined) => (v ? ` (evolua ${nm(v)})` : '');
+  for (const s of expandHits(cache.sources, cache.edges)) if (missing.has(s.dex)) add(`now:${s.dex}:${s.src}:${s.detail}:${s.via ?? ''}`, `${nm(s.dex)} está disponível agora — ${s.detail}${via(s.via)}`);
+  for (const u of expandHits(cache.upcoming, cache.edges)) if (missing.has(u.dex)) add(`soon:${u.dex}:${u.event}:${u.date}:${u.via ?? ''}`, `${nm(u.dex)} chega em ${u.date.slice(8, 10)}/${u.date.slice(5, 7)} — ${u.event}${via(u.via)}`);
   return { lines, memory: { keys, available: [...availableAll].sort((a, b) => a - b) } };
 }
 

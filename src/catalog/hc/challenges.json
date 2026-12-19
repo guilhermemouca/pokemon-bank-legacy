@@ -1203,7 +1203,7 @@
   {
    "id": "challenge:frlg-charizard",
    "label": "Charizard de FireRed/LeafGreen",
-   "taskText": "Register Charizard from Pokémon FireRed & LeafGreen",
+   "taskText": "Deposit Charizard from Pokémon FireRed or Pokémon LeafGreen!",
    "officialName": {
     "missing": true,
     "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
@@ -1485,7 +1485,7 @@
   {
    "id": "challenge:frlg-venusaur",
    "label": "Venusaur de FireRed/LeafGreen",
-   "taskText": "Register Venusaur from Pokémon FireRed & LeafGreen",
+   "taskText": "Deposit Venusaur from Pokémon FireRed or Pokémon LeafGreen!",
    "officialName": {
     "missing": true,
     "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."
@@ -3164,7 +3164,7 @@
   {
    "id": "challenge:unown-28",
    "label": "28 padrões de Unown",
-   "taskText": "Register 28 patterns of Unown",
+   "taskText": "Register 28 forms of Unown!",
    "officialName": {
     "missing": true,
     "note": "A fonte lista o texto da tarefa; o nome oficial exibido no app não foi verificado."

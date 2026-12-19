@@ -25,7 +25,7 @@ import { SelectionContext, useSelection, type SelectionApi } from '../origin-dex
 import { EMPTY_SELECTION, addKeys, applyPick, extendTo, rangeKeys, replaceKeys, toggleKey, type SelState } from '../../domain/selection';
 import type { Sprites } from '../../data/catalog';
 import {
-  GO_BOX_SIZE, GO_HOME_BLOCKED, GO_HOME_NOTES, buildEntries, chunkBoxes, goMissingSearch, goProgress, isAvailable, missingDexes, nextSlot, planGoBulk, planNotifications, releaseOf, type GoBulkOp, type GoEntry, type ReleaseInfo, type SeenMap,
+  GO_BOX_SIZE, GO_HOME_BLOCKED, GO_HOME_NOTES, buildEntries, chunkBoxes, goMissingSearch, goProgress, isAvailable, expandHits, missingDexes, nextSlot, planGoBulk, planNotifications, releaseOf, type GoBulkOp, type GoEntry, type ReleaseInfo, type SeenMap,
 } from '../../domain/go-dex';
 import { useGoData } from './useGoData';
 import { ObtainPanel } from './ObtainPanel';
@@ -330,8 +330,9 @@ export default function GoLivingDex() {
     return <GoCell key={e.dex} entry={e} idx={idx} info={info.get(e.dex)!} sent={sent.has(e.dex)} live={activeSet.has(e.dex)} seen={state.seen[key]} selected={selected === key} dim={layout === 'boxes' && filtering && !matches(e)} active={active === idx}
       sprites={data.sprites} spriteIds={spriteIds} onSelect={(k) => { setActive(idx); if (!quick) setSelected(k); }} onToggleSent={onToggleSent} />;
   };
-  const nowList = cache.active.filter((d) => missing.has(d));
-  const upcoming = cache.upcoming.filter((u) => missing.has(u.dex)).slice(0, 40);
+  // Considera a linha evolutiva: uma aparição de uma pré-evolução compatível vale para o faltante (ver expandHits).
+  const nowList = [...new Set(expandHits(cache.sources, cache.edges).map((s) => s.dex))].filter((d) => missing.has(d)).sort((a, b) => a - b);
+  const upcoming = expandHits(cache.upcoming, cache.edges).filter((u) => missing.has(u.dex)).sort((a, b) => a.date.localeCompare(b.date) || a.dex - b.dex).slice(0, 40);
   const selDex = selected !== null && missing.has(Number(selected)) ? Number(selected) : null;
   const boxItems = boxes.map((b, i) => ({ id: String(i), name: `Caixa ${i + 1} — #${pad(b[0]!.dex)}–#${pad(b.at(-1)!.dex)}` }));
   const nSel = selState.keys.size;
@@ -428,14 +429,6 @@ export default function GoLivingDex() {
         </ul>
 
         <Disclosure>
-          <DisclosureTitle>Bloqueios na transferência do GO para o HOME ({Object.keys(GO_HOME_BLOCKED).length} espécies)</DisclosureTitle>
-          <DisclosurePanel>
-            <p className={style({ margin: 0, font: 'body-sm' })}><strong>Espécie inteira bloqueada</strong> (não pode ser marcada como enviada nem entra na contagem de disponíveis): {Object.keys(GO_HOME_BLOCKED).map((d) => `${names.get(Number(d)) ?? '#' + d} (#${pad(Number(d))})`).join(', ')}.</p>
-            <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{GO_HOME_NOTES.map((n) => <li key={n}>{n}</li>)}</ul>
-            <p className={style({ margin: 0, font: 'detail-sm', color: 'neutral-subdued' })}>Fonte: Serebii (consultada em 19/12/2026); a transferência é só de ida. Espécies novas do GO podem não estar cobertas.</p>
-          </DisclosurePanel>
-        </Disclosure>
-        <Disclosure>
           <DisclosureTitle>Em jogo agora e em breve — só faltantes ({nowList.length} agora · {upcoming.length} em breve)</DisclosureTitle>
           <DisclosurePanel>
             <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
@@ -449,9 +442,17 @@ export default function GoLivingDex() {
             <p className={style({ margin: 0, font: 'body-sm', marginTop: 8 })}><strong>Em breve</strong>:</p>
             {upcoming.length === 0 ? <p className={style({ margin: 0, font: 'body-sm' })}>nenhum faltante em eventos futuros listados</p> : (
               <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm', listStyleType: 'none' })}>
-                {upcoming.map((u) => <li key={u.dex}><ActionButton isQuiet size="S" onPress={() => openObtain(u.dex)}>{`${names.get(u.dex) ?? '#' + u.dex} — ${shortDate(u.date)} (${u.event})`}</ActionButton></li>)}
+                {upcoming.map((u) => <li key={`${u.dex}-${u.via ?? ''}-${u.event}`}><ActionButton isQuiet size="S" onPress={() => openObtain(u.dex)}>{`${names.get(u.dex) ?? '#' + u.dex} — ${shortDate(u.date)} (${u.event}${u.via ? `; via ${names.get(u.via) ?? '#' + u.via}` : ''})`}</ActionButton></li>)}
               </ul>
             )}
+          </DisclosurePanel>
+        </Disclosure>
+        <Disclosure>
+          <DisclosureTitle>Bloqueios na transferência do GO para o HOME ({Object.keys(GO_HOME_BLOCKED).length} espécies)</DisclosureTitle>
+          <DisclosurePanel>
+            <p className={style({ margin: 0, font: 'body-sm' })}><strong>Espécie inteira bloqueada</strong> (não pode ser marcada como enviada nem entra na contagem de disponíveis): {Object.keys(GO_HOME_BLOCKED).map((d) => `${names.get(Number(d)) ?? '#' + d} (#${pad(Number(d))})`).join(', ')}.</p>
+            <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{GO_HOME_NOTES.map((n) => <li key={n}>{n}</li>)}</ul>
+            <p className={style({ margin: 0, font: 'detail-sm', color: 'neutral-subdued' })}>Fonte: Serebii (consultada em 19/12/2026); a transferência é só de ida. Espécies novas do GO podem não estar cobertas.</p>
           </DisclosurePanel>
         </Disclosure>
         <Disclosure>

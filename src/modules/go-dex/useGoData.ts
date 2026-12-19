@@ -27,13 +27,13 @@ const getJson = async (url: string, signal: AbortSignal) => {
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 function fetchPokedex(signal: AbortSignal) {
-  return new Promise<GoCache['species']>((resolve, reject) => {
+  return new Promise<{ species: GoCache['species']; edges: NonNullable<GoCache['edges']> }>((resolve, reject) => {
     const w = new Worker(new URL('./pokedex.worker.ts', import.meta.url), { type: 'module' });
     const stop = () => { w.terminate(); reject(new DOMException('cancelado', 'AbortError')); };
     signal.addEventListener('abort', stop, { once: true });
-    w.onmessage = (ev: MessageEvent<{ ok: boolean; species?: GoCache['species']; error?: string }>) => {
+    w.onmessage = (ev: MessageEvent<{ ok: boolean; species?: GoCache['species']; edges?: GoCache['edges']; error?: string }>) => {
       signal.removeEventListener('abort', stop); w.terminate();
-      if (ev.data.ok && ev.data.species) resolve(ev.data.species); else reject(new Error(ev.data.error ?? 'falha desconhecida'));
+      if (ev.data.ok && ev.data.species) resolve({ species: ev.data.species, edges: ev.data.edges ?? [] }); else reject(new Error(ev.data.error ?? 'falha desconhecida'));
     };
     w.onerror = () => { signal.removeEventListener('abort', stop); w.terminate(); reject(new Error('falha ao processar o Game Master')); };
     w.postMessage({ url: GO_SOURCES.pokedex });
@@ -97,9 +97,9 @@ export function useGoData() {
     abort.current?.abort();
     const ctl = new AbortController(); abort.current = ctl;
     const cur = readCache();
-    const needCatalog = force || cur.species.length === 0 || !cur.species.some((x) => x.m) || isDue(cur.catalogAt); // cache sem marca de Mítico = formato antigo: baixa de novo
+    const needCatalog = force || cur.species.length === 0 || !cur.species.some((x) => x.m) || cur.edges === null || isDue(cur.catalogAt); // cache sem marca de Mítico = formato antigo: baixa de novo
     const needThird = needCatalog || cur.released3 === null; // pvpoke novo no cache ou indisponível: tenta só ele (arquivo pequeno)
-    const needSight = force || isDue(cur.sightingsAt) || (cur.active.length > 0 && cur.sources.length === 0); // cache sem detalhes de origem: relê
+    const needSight = force || isDue(cur.sightingsAt) || cur.edges === null || (cur.active.length > 0 && cur.sources.length === 0); // cache sem detalhes de origem: relê
     if (!needCatalog && !needSight && !needThird) return;
     if (!navigator.onLine) { setProblems(['Sem conexão: usando os dados em cache.']); return; }
     setBusy(true);
@@ -112,7 +112,7 @@ export function useGoData() {
       tasks.push(getJson(GO_SOURCES.pvpoke, s).then((j) => { next.released3 = distillPvpoke(j); }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`pvpoke: ${e.message}`); }));
     }
     if (needCatalog) {
-      tasks.push(fetchPokedex(s).then((sp) => { next.species = sp; next.catalogAt = now; }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`Game Master (pokemon-go-api): ${e.message}`); }));
+      tasks.push(fetchPokedex(s).then((r) => { next.species = r.species; next.edges = r.edges; next.catalogAt = now; }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`Game Master (pokemon-go-api): ${e.message}`); }));
       tasks.push(getJson(GO_SOURCES.released, s).then((j) => { next.released2 = distillReleased(j); }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`pogoapi.net: ${e.message}`); }));
     }
     if (needSight) {
