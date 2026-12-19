@@ -235,6 +235,15 @@ export const chunkBoxes = <T>(list: readonly T[], size = GO_BOX_SIZE): T[][] => 
   return out;
 };
 
+/**
+ * Busca do Pokémon GO com os números nacionais das espécies que faltam (disponíveis e ainda não marcadas como no HOME),
+ * separados por vírgula, em ordem crescente (o GO aceita `1,4,7` na caixa de busca). Vazia se não falta nenhuma.
+ */
+export function goMissingSearch(entries: readonly GoEntry[], cache: GoCache, state: GoState, evo?: EvoMap): string {
+  const sent = new Set(state.sent);
+  return entries.filter((e) => !sent.has(e.dex) && isAvailable(releaseOf(e.dex, cache, state, evo))).map((e) => e.dex).join(',');
+}
+
 export interface GoProgress { sent: number; available: number; total: number; missing: number }
 export function goProgress(entries: readonly GoEntry[], cache: GoCache, state: GoState, evo?: EvoMap): GoProgress {
   const sent = new Set(state.sent);

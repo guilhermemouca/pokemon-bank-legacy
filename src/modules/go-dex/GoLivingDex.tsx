@@ -24,7 +24,7 @@ import { SelectionContext, useSelection, type SelectionApi } from '../origin-dex
 import { EMPTY_SELECTION, addKeys, applyPick, extendTo, rangeKeys, replaceKeys, toggleKey, type SelState } from '../../domain/selection';
 import type { Sprites } from '../../data/catalog';
 import {
-  GO_BOX_SIZE, GO_HOME_BLOCKED, GO_HOME_NOTES, buildEntries, chunkBoxes, goProgress, isAvailable, nextSlot, planGoBulk, releaseOf, type GoBulkOp, type GoEntry, type ReleaseInfo, type SeenMap,
+  GO_BOX_SIZE, GO_HOME_BLOCKED, GO_HOME_NOTES, buildEntries, chunkBoxes, goMissingSearch, goProgress, isAvailable, nextSlot, planGoBulk, releaseOf, type GoBulkOp, type GoEntry, type ReleaseInfo, type SeenMap,
 } from '../../domain/go-dex';
 import { useGoData } from './useGoData';
 
@@ -238,6 +238,13 @@ export default function GoLivingDex() {
     const r = planGoBulk(go.state, go.cache, { kind: 'sent', on }, [dex], evo);
     go.act(on ? 'Marcar no HOME' : 'Desmarcar do HOME', r.state);
   }, [go, evo]);
+  /** Busca de números dos faltantes para colar na caixa de busca do GO; sem permissão de área de transferência, mostra o texto para copiar. */
+  const copyMissing = async () => {
+    const text = goMissingSearch(entries, go.cache, go.state, evo);
+    if (!text) { ToastQueue.info('Nenhuma espécie faltando.'); return; }
+    try { await navigator.clipboard.writeText(text); ToastQueue.positive(`Busca copiada: ${progress.missing} espécies faltantes. Cole na busca do Pokémon GO.`); }
+    catch { window.prompt('Copie a busca do Pokémon GO (Ctrl+C):', text); }
+  };
   const bulkKeys = (): number[] => [...selState.keys].map(Number);
 
   const onShortcut = (ev: KeyboardEvent) => {
@@ -317,6 +324,7 @@ export default function GoLivingDex() {
           <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>Seleção rápida</Switch>
           <Meter size="S" label="No HOME / lançados" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${progress.sent} de ${progress.available} (${progress.total - progress.available} não lançados)`} styles={style({ width: 280, maxWidth: 'full' })} />
           <Button variant="secondary" size="S" isPending={go.busy} onPress={() => void go.refresh(true)}><Refresh /> Atualizar agora</Button>
+          <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()}>Copiar busca do GO ({progress.missing} faltantes)</Button>
         </div>
         <p className={style({ margin: 0, font: 'body-sm' }) + ' ' + MUTED}>
           Uma espécie por vaga (sem sexo nem formas), caixas de 30. Dados do Pokémon GO atualizam uma vez por dia, a partir das 10h01 (ao abrir esta página depois desse horário). Última: {fmtDateTime(cache.catalogAt)} · próxima: {fmtDateTime(nextSlot(new Date()))}.

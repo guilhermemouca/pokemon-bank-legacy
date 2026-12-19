@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_CACHE, EMPTY_STATE, GO_HOME_BLOCKED, distillPvpoke, isAvailable, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
+  EMPTY_CACHE, EMPTY_STATE, GO_HOME_BLOCKED, goMissingSearch, distillPvpoke, isAvailable, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
   type GoCache,
 } from '../src/domain/go-dex';
 
@@ -60,6 +60,13 @@ describe('go-dex: destilação', () => {
     expect(isAvailable(releaseOf(500, c, { ...EMPTY_STATE, overrides: { '500': 'unreleased' } }, evo))).toBe(false);
     expect(planGoBulk(EMPTY_STATE, c, { kind: 'sent', on: true }, [500], evo)).toMatchObject({ changed: 1, skipped: 0 });
     expect(goProgress([{ dex: 500, name: 'Novo', known: true }], c, EMPTY_STATE, evo).available).toBe(1);
+  });
+  it('busca do GO: números dos faltantes (disponíveis e não enviados), em ordem, sem bloqueados nem não lançados', () => {
+    const c = cacheWith({ released2: Array.from({ length: 100 }, (_, i) => i + 1) });
+    const entries = [1, 2, 3, 4, 500].map((dex) => ({ dex, name: `P${dex}`, known: true }));
+    expect(goMissingSearch(entries, c, { ...EMPTY_STATE, sent: [2] })).toBe('1,3,4'); // 500 não lançado
+    expect(goMissingSearch(entries, c, { ...EMPTY_STATE, sent: [1, 2, 3, 4] })).toBe('');
+    expect(goMissingSearch(entries, c, EMPTY_STATE, new Map([[500, 1]]))).toBe('1,2,3,4,500'); // evolui fora do GO
   });
   it('rejeita respostas inválidas ou pequenas', () => {
     expect(() => distillPokedex({})).toThrow();
