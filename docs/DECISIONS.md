@@ -239,3 +239,9 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Registro direto no HOME usa registration_confirmed, que já inclui posse e transferência. Não preenche origem efetiva, rota ou OT ausentes.
 - Imagem de Paldea referenciada em PKHeX.WinForms/Resources/img/Markings/gen_sv.png (kwsch/PKHeX, 64cacb5). Hoenn III, Sinnoh IV e Unova V são rótulos internos.
 - own-ot.ts é guia editorial parcial, sem promover o nível de evidência das rotas. Referências comunitárias de consulta em 18/12/2026: Serebii, páginas Legendary Pokémon de Ruby/Sapphire, Diamond/Pearl, Black/White, X/Y, Sun/Moon, Sword/Shield, Legends: Arceus, Scarlet/Violet e Legends: Z-A, Eventdex, Old Sea Map, QR Scanner e missões de Mega Dimension. Métodos sem validação individual, acesso a eventos antigos e OT após GO exigem conferência do exemplar.
+
+## D-041 — Sprites e lista do vídeo JmashTV no Special Pokémon
+- Cada linha do Special Pokémon exibe o sprite da espécie (56 px, `alt=""`, carregamento sob demanda), reutilizando `Sprite` da Origin Living Dex. Formas usam o id do `forms.json` quando houver imagem própria; senão, o sprite da espécie. Teste garante sprite para toda espécie do catálogo.
+- Nova categoria `jmashtv-checklist` (52 objetivos): espécies nomeadas no vídeo "100% Pokémon HOME: Everything To Do Before Pokémon Bank Shuts Down" (JmashTV, 16/03/2024), lidas uma vez da transcrição automática do YouTube em 18/12/2026 (nenhum conteúdo do vídeo é redistribuído). Fonte única comunitária: grau `documented`, `optional` (marcável, fora do denominador), disponibilidade `unverified`.
+- Fora da lista por não serem nomeados de forma legível: iniciais de Sinnoh/Hoenn e evoluções, cinco Ultra Beasts, "MCA" e "furu" (transcrição ambígua). Spinda, Diancie, Hoopa e Shiny Genesect já existiam em outras categorias.
+- Gerado por `scripts/import/special.mjs` (catalogVersion `sp-2026-12-18`).

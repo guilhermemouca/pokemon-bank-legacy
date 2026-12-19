@@ -16,6 +16,9 @@ import { useApp } from '../../app/context';
 import { useMediaQuery } from '../../app/routes';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
+import { loadForms } from '../../data/catalog';
+import type { FormsIndex } from '../../domain/boxes';
+import { Sprite } from '../origin-dex/Sprite';
 import { loadSpCatalog, type SpCatalog, type SpCategory, type SpEntry } from '../../catalog/sp';
 import { controlChecked, controlLabel, fillProgress, nextStatus } from '../../domain/fill';
 import {
@@ -39,6 +42,7 @@ export default function SpecialPokemon() {
   useSyncExternalStore(specialLinks.subscribe, specialLinks.getVersion);
   const [cat, setCat] = useState<SpCatalog | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [forms, setForms] = useState<FormsIndex | null>(null);
   const [f, setF] = useState<SpFilters>(NO_SP_FILTERS);
   const [open, setOpen] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -51,11 +55,15 @@ export default function SpecialPokemon() {
   useEffect(() => {
     let alive = true;
     loadSpCatalog().then((c) => alive && setCat(c), (e: Error) => alive && setLoadError(e.message));
+    loadForms().then((f) => alive && setForms(f), () => undefined); // só refina o sprite de formas; sem ele vale o sprite da espécie
     return () => { alive = false; };
   }, []);
 
   const enabled = useMemo(() => (cat ? enabledCategories(cat, specialPrefs) : new Set<string>()), [cat, specialPrefs]);
   const speciesName = useMemo(() => { const m = new Map((data?.species ?? []).map((s) => [s.id, s.name])); return (dex: number) => m.get(dex); }, [data]);
+  const spriteIds = useMemo(() => new Set(data?.sprites.defaultFront ?? []), [data]);
+  /** Id PokéAPI do sprite: forma conhecida do índice, senão a espécie (o `Sprite` cai no sprite da espécie se não houver imagem própria). */
+  const spriteIdOf = (e: SpEntry) => (e.dex === undefined ? 0 : (e.form ? forms?.species[e.dex]?.f.find(([k]) => k === e.form)?.[1] : undefined) ?? e.dex);
   const statusOf = special.statusOf;
   const entries = cat?.entries ?? [];
   const items = useMemo(() => fillItemsOf(entries, statusOf, enabled),
@@ -171,6 +179,7 @@ export default function SpecialPokemon() {
                       const st = statusOf(e.id);
                       return (
                         <li key={e.id} className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 2, paddingX: 4, borderRadius: 'default', backgroundColor: 'layer-1' })}>
+                          <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={spriteIdOf(e)} fallbackId={e.dex} size={56} formKey={e.form} />
                           <Checkbox aria-label={`Selecionar ${e.name}`} isSelected={selected.has(e.id)} onChange={(on) => setSelected((s) => { const n = new Set(s); if (on) n.add(e.id); else n.delete(e.id); return n; })} />
                           <Checkbox aria-label={`${controlLabel(mode)}: ${e.name}`} isDisabled={!isMarkable(e)} isSelected={controlChecked(st, mode)} onChange={() => toggle(e)}>{controlLabel(mode)}</Checkbox>
                           <ActionButton isQuiet onPress={() => setOpen(e.id)} aria-label={`Abrir guia de ${e.name}`}>{e.name}</ActionButton>

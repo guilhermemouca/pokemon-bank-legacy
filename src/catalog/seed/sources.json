@@ -361,5 +361,14 @@
     "kind": "specialized",
     "consultedAt": "2026-12-17",
     "note": "Consulta única, leitura da tabela; sem raspagem recorrente."
+  },
+  {
+    "id": "src:jmashtv-100-home",
+    "title": "JmashTV — 100% Pokémon HOME: Everything To Do Before Pokémon Bank Shuts Down (vídeo)",
+    "url": "https://www.youtube.com/watch?v=YrA_FylV_48",
+    "publisher": "JmashTV",
+    "kind": "community",
+    "consultedAt": "2026-12-18",
+    "note": "Transcrição automática do YouTube lida uma vez; nomes e jogos podem estar mal transcritos. Vídeo de março/2024; afirmações não verificadas de forma independente."
   }
 ]

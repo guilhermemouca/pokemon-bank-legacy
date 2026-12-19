@@ -9,6 +9,8 @@ const BANK_END = '2027-02-26T03:00:00Z';
 const ALT = 'src:altissimo-bank-exclusives';
 const IMP = 'src:altissimo-bank-impacts';
 const GO = 'src:pokemon-go-tour-alola';
+const VID = 'src:jmashtv-100-home';
+const VID_DATE = '2026-12-18';
 
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -20,7 +22,7 @@ const E = (o) => {
     kind: o.kind ?? 'physical', acquisition: o.acq,
     ...(o.gen ? { generation: o.gen } : {}),
     games: o.games ?? [], gameIds: o.gameIds ?? [],
-    availability: { status: o.status, asOf: AS_OF, ...(o.opensOn ? { opensOn: o.opensOn } : {}), ...(o.closesAt ? { closesAt: o.closesAt } : {}), ...(o.availNote ? { note: o.availNote } : {}) },
+    availability: { status: o.status, asOf: o.asOf ?? AS_OF, ...(o.opensOn ? { opensOn: o.opensOn } : {}), ...(o.closesAt ? { closesAt: o.closesAt } : {}), ...(o.availNote ? { note: o.availNote } : {}) },
     bank: o.bank, ...(o.bankNote ? { bankNote: o.bankNote } : {}),
     verification: o.ver ?? 'verified', optional: o.optional ?? false,
     requires: o.req ?? {},
@@ -209,13 +211,61 @@ const purified = (rows, game, gameId, title, src, extraGap) => {
 purified(COLO, 'colosseum', 'game:colosseum', 'Colosseum', 'src:serebii-colosseum-pokemon', 'Excluídos da lista por não serem Shadow segundo a fonte: Espeon, Umbreon (iniciais), Plusle (presente), Celebi e Pikachu (Bonus Disc); Togetic não foi incluído por falta de indicação clara.');
 purified(XD, 'xd', 'game:xd', 'XD: Gale of Darkness', 'src:serebii-xd-pokemon', 'Excluídos por não serem Shadow: Eevee (inicial), Teddiursa, Togepi e Elekid; Mew não incluído.');
 
+// ------------------------------------------------------------------ Lista do vídeo JmashTV
+// Fonte: transcrição automática (YouTube) do vídeo "100% Pokémon HOME: Everything To Do Before Pokémon Bank Shuts Down" (JmashTV, 16/03/2024), consulta única em 2026-12-18.
+// Só entram espécies NOMEADAS no vídeo. Afirmações do vídeo são comunitárias (grau documented) e não verificadas de forma independente: opcionais (fora do denominador, marcáveis).
+// Não incluídos por não serem nomeados no vídeo: iniciais de Sinnoh/Hoenn e evoluções, as cinco Ultra Beasts, Pokémon "MCA" (transcrição ininteligível) e o provável Furfrou ("furu"); Spinda, Diancie, Hoopa e Shiny Genesect já existem em outras categorias.
+const VNOTE = 'Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente.';
+const vid = (id, name, dex, gen, games, claim, extra = {}) => E({
+  id: `video-${id}`, cat: 'jmashtv-checklist', name, dex, ...(extra.form ? { form: extra.form } : {}), acq: extra.acq ?? 'still-obtainable', gen, games,
+  status: 'unverified', asOf: VID_DATE, availNote: extra.avail ?? 'Disponibilidade atual não verificada; o vídeo é de março/2024.', bank: extra.bank ?? 'required',
+  bankNote: extra.bankNote ?? 'Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.',
+  optional: true, how: [claim], cond: [VNOTE], links: extra.links ?? {}, gaps: extra.gaps ?? [],
+  ev: { grade: 'documented', sources: [VID], verifiedAt: VID_DATE, note: 'Uma única fonte comunitária em vídeo; ver condições.' } });
+const RBY = ['Red/Blue/Yellow (Virtual Console)'];
+const GEN3 = ['Ruby/Sapphire/Emerald'];
+for (const [k, n, d] of [['venusaur', 'Venusaur', 3], ['charizard', 'Charizard', 6], ['blastoise', 'Blastoise', 9], ['pikachu', 'Pikachu', 25]])
+  vid(`rby-${k}`, `${n} originário de Red/Blue/Yellow (Virtual Console)`, d, 1, RBY, `Desafio do HOME "registrar ${n} da região de Kanto" (origem Gen 1, via Virtual Console); o vídeo sugere Red/Blue (Pikachu pode ser capturado cedo na Viridian Forest, o que não é possível em Yellow).`, { acq: 'historical-distribution', avail: 'Virtual Console do 3DS indisponível desde o fechamento da eShop (março/2023, segundo o vídeo).', links: { homeChallenge: 'Registrar da região de Kanto' } });
+for (const [k, n, d] of [['charizard', 'Charizard', 6], ['venusaur', 'Venusaur', 3]])
+  vid(`frlg-${k}`, `${n} originário de FireRed/LeafGreen`, d, 3, ['FireRed/LeafGreen'], `Desafio do HOME "registrar ${n}" com origem FireRed ou LeafGreen; o vídeo diz que basta uma cópia e não é preciso completar a história.`, { links: { homeChallenge: 'Registrar de FireRed/LeafGreen' } });
+for (const [k, n, d] of [['ho-oh', 'Ho-Oh', 250], ['lugia', 'Lugia', 249], ['suicune', 'Suicune', 245]])
+  vid(`johto-${k}`, `${n} originário de Johto (Gold/Silver/Crystal)`, d, 2, ['Gold/Silver/Crystal (Virtual Console)'], `Desafio do HOME "registrar ${n} da região de Johto"; segundo o vídeo, os três lendários podem ser capturados apenas em Crystal.`, { acq: 'historical-distribution', avail: 'Virtual Console do 3DS indisponível desde o fechamento da eShop (março/2023, segundo o vídeo).' });
+for (const [k, n, d] of [['ho-oh', 'Ho-Oh', 250], ['lugia', 'Lugia', 249]])
+  vid(`hgss-${k}`, `${n} originário de HeartGold/SoulSilver`, d, 4, ['HeartGold/SoulSilver'], `Desafio do HOME "registrar ${n}" com origem HeartGold ou SoulSilver; o vídeo diz que ambos podem ser capturados numa única jogada.`);
+for (const [k, n, d] of [['groudon', 'Groudon', 383], ['kyogre', 'Kyogre', 382], ['rayquaza', 'Rayquaza', 384]]) {
+  vid(`hoenn-gen3-${k}`, `${n} originário de Ruby/Sapphire/Emerald`, d, 3, GEN3, `Desafio do HOME "registrar ${n}" com origem de Hoenn em Gen 3; o vídeo indica Emerald como jogada única para os três.`);
+  vid(`oras-${k}`, `${n} originário de Omega Ruby/Alpha Sapphire`, d, 6, ['Omega Ruby/Alpha Sapphire'], `O vídeo lista o desafio "registrar ${n}" também para Omega Ruby/Alpha Sapphire.`);
+}
+for (const [k, n, d] of [['dialga', 'Dialga', 483], ['palkia', 'Palkia', 484], ['giratina', 'Giratina', 487]])
+  vid(`sinnoh-${k}`, `${n} originário de Diamond/Pearl/Platinum`, d, 4, ['Diamond/Pearl/Platinum'], `Desafio do HOME "registrar ${n}"; o vídeo recomenda jogar Platinum para capturar os três lendários.`);
+for (const [k, n, d] of [['reshiram', 'Reshiram', 643], ['zekrom', 'Zekrom', 644]])
+  vid(`bw-${k}`, `${n} originário de Black/White`, d, 5, ['Black/White'], `Desafio do HOME "registrar ${n}" com origem Black ou White.`);
+for (const [k, n, d] of [['reshiram', 'Reshiram', 643], ['zekrom', 'Zekrom', 644], ['kyurem', 'Kyurem', 646]])
+  vid(`b2w2-${k}`, `${n} originário de Black 2/White 2`, d, 5, ['Black 2/White 2'], `Desafio do HOME "registrar ${n}" com origem Black 2 ou White 2; o vídeo relata (sem certeza) que Reshiram e Zekrom de B/W também contaram para B2/W2.`);
+vid('xy-xerneas', 'Xerneas originário de X/Y', 716, 6, ['X/Y'], 'Desafio do HOME "registrar Xerneas" com origem X ou Y.');
+vid('xy-yveltal', 'Yveltal originário de X/Y', 717, 6, ['X/Y'], 'Desafio do HOME "registrar Yveltal" com origem X ou Y.');
+vid('volcanion-mystery-gift', 'Volcanion (Mystery Gift da era 3DS)', 721, 6, ['X/Y', 'Omega Ruby/Alpha Sapphire'], 'O vídeo diz que Volcanion é muito difícil de obter no HOME por outros meios e sugere recuperar o Mystery Gift da era 3DS.', { acq: 'historical-distribution' });
+vid('victini-mystery-gift', 'Victini (Mystery Gift da Gen 5)', 494, 5, ['Black/White', 'Black 2/White 2'], 'O vídeo recomenda obter Victini pelo Mystery Gift de Gen 5 (via truque de DNS); o vídeo não descreve o método.', { acq: 'historical-distribution' });
+vid('shiny-raichu-hgss', 'Shiny Raichu (evento de HeartGold/SoulSilver)', 26, 4, ['HeartGold/SoulSilver'], 'O vídeo cita o Raichu shiny do evento de HeartGold/SoulSilver como obtenível via Mystery Gift (truque de DNS).', { acq: 'historical-distribution', gaps: ['Que o exemplar seja shiny e o método de DNS decorrem só do vídeo.'] });
+vid('smeargle-freeze-shock-ice-burn', 'Smeargle com Freeze Shock e Ice Burn (Sketch)', 235, 5, ['Black 2/White 2'], 'Segundo o vídeo (março/2024), não havia forma legal de ter Pokémon com os golpes exclusivos de B2/W2 Freeze Shock e Ice Burn; o contorno é um Smeargle que usa Sketch em batalha dupla contra Kyurem.', { acq: 'trade-dependent', links: { move: 'freeze-shock' }, gaps: ['O vídeo é de 2024; a situação atual desses golpes não foi verificada.'] });
+for (const [k, n, d] of [['koko', 'Tapu Koko', 785], ['lele', 'Tapu Lele', 786], ['bulu', 'Tapu Bulu', 787], ['fini', 'Tapu Fini', 788]])
+  vid(`alola-${k}`, `${n} (guardião de Alola)`, d, 7, ['Sun/Moon', 'Ultra Sun/Ultra Moon'], 'O vídeo manda registrar todos os Guardian Deities de Alola e diz que alguns desafios de Gen 7 também podem ser cumpridos em outros jogos.');
+for (const [k, n, d] of [['cosmog', 'Cosmog', 789], ['cosmoem', 'Cosmoem', 790], ['solgaleo', 'Solgaleo', 791], ['lunala', 'Lunala', 792], ['necrozma', 'Necrozma', 800]])
+  vid(`alola-${k}`, `${n} originário de Alola`, d, 7, ['Sun/Moon', 'Ultra Sun/Ultra Moon'], `Desafio(s) do HOME "registrar ${n}" com origem Sun/Moon e/ou Ultra Sun/Ultra Moon; o vídeo descreve variantes por jogo, mas a transcrição está ambígua sobre qual jogo vale para cada espécie.`);
+vid('pikachu-hat-qr', 'Pikachu com chapéu (QR Code)', 25, 7, ['Sun/Moon', 'Ultra Sun/Ultra Moon'], 'Desafio do HOME "registrar Pikachu com chapéu", obtido escaneando um QR Code de evento; o vídeo diz que os chapéus de gerações anteriores podem ser recuperados via Mystery Gift da era 3DS.', { acq: 'historical-distribution' });
+vid('hidden-eevee', 'Eevee (desafio oculto, via Poké Transporter)', 133, 5, ['Black/White', 'Black 2/White 2'], 'Desafio oculto do HOME: registrar um Eevee trazido pelo Poké Transporter de um jogo de Gen 5.');
+vid('hidden-litwick', 'Litwick (desafio oculto, via Poké Transporter)', 607, 5, ['Black/White', 'Black 2/White 2'], 'Desafio oculto do HOME: registrar um Litwick trazido pelo Poké Transporter de um jogo de Gen 5.');
+vid('hidden-pulverizing-snorlax', 'Snorlax que usou Pulverizing Pancake (desafio oculto)', 143, 7, ['Sun/Moon'], 'Desafio oculto do HOME vinculado ao Munchlax de evento de Sun/Moon com Snorlium Z: o vídeo evoluiu o Munchlax, ensinou Giga Impact, usou o Z-Move e então moveu o Snorlax ao HOME.', { acq: 'historical-distribution', gaps: ['O próprio vídeo diz ter ouvido informações divergentes sobre como completar este desafio.'] });
+for (const [k, n, d] of [['patrat', 'Patrat', 504], ['watchog', 'Watchog', 505], ['pansage', 'Pansage', 511], ['simisage', 'Simisage', 512], ['pansear', 'Pansear', 513], ['simisear', 'Simisear', 514], ['panpour', 'Panpour', 515], ['simipour', 'Simipour', 516]])
+  vid(`no-switch-${k}`, `${n} (sem obtenção em jogos do Switch, segundo o vídeo)`, d, 5, ['Black/White', 'Black 2/White 2'], 'O vídeo lista a linha de Patrat e os "macacos elementais" como Pokémon que, em março/2024, não eram obtíveis em jogos do Switch (só no Pokémon GO).', { bank: 'unknown', bankNote: 'O vídeo não detalha o caminho de transferência.', gaps: ['Situação atual de obtenção nos jogos do Switch não verificada.'] });
+
 entries.sort((a, b) => (a.category < b.category ? -1 : a.category > b.category ? 1 : a.id < b.id ? -1 : 1));
 const ids = new Set();
 for (const e of entries) { if (ids.has(e.id)) throw new Error(`id duplicado ${e.id}`); ids.add(e.id); }
 
 const out = {
   manifest: {
-    schemaVersion: 1, catalogVersion: 'sp-2026-12-17', consultedAt: AS_OF,
+    schemaVersion: 1, catalogVersion: 'sp-2026-12-18', consultedAt: AS_OF,
     coverageNote: 'Catálogo parcial priorizado pelo encerramento do Bank. Não cataloga todos os eventos existentes; Ribbons, Poké Balls em geral, Hidden Abilities e Pokémon sub-nivelados ficam fora desta versão. Dados Serebii/Altissimo são comunitários (grau documentado).',
   },
   categories: [
@@ -226,6 +276,7 @@ const out = {
     { id: 'purified-orre', label: 'Pokémon purificados de Colosseum e XD', description: 'Shadow Pokémon de Orre purificados (não os Shadow do GO).', defaultEnabled: true },
     { id: 'event-distribution', label: 'Eventos e distribuições', description: 'Amostra priorizada pelo Bank; não é lista exaustiva de eventos.', defaultEnabled: true },
     { id: 'spinoff-gifts', label: 'Presentes de jogos paralelos, demos e acessórios', description: 'Ranger, Bonus Disc, Pokémon Channel, My Pokémon Ranch.', defaultEnabled: true },
+    { id: 'jmashtv-checklist', label: 'Lista do vídeo JmashTV (Pokémon citados)', description: 'Pokémon nomeados no vídeo "100% Pokémon HOME: Everything To Do Before Pokémon Bank Shuts Down" (JmashTV, 2024). Fonte comunitária única; opcionais e fora do denominador.', defaultEnabled: true },
     { id: 'exclusive-combos', label: 'Combinações exclusivas', description: 'Espécie com Poké Ball, nome ou origem específicos.', defaultEnabled: true },
   ],
   entries,

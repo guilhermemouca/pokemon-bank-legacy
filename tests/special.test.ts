@@ -283,4 +283,13 @@ describe('persistência e backup', () => {
     await s.load();
     expect([...s.keys()]).toEqual([]);
   });
+
+  it('todo objetivo tem sprite (espécie com imagem) e a lista do vídeo JmashTV está presente e fora do denominador', () => {
+    const ids = new Set((JSON.parse(readFileSync(new URL('../public/data/v1/sprites.json', import.meta.url), 'utf8')) as { defaultFront: number[] }).defaultFront);
+    for (const e of cat.entries.filter((x) => x.dex !== undefined)) expect(ids.has(e.dex!), `${e.id}: sem sprite da espécie #${e.dex}`).toBe(true);
+    const v = cat.entries.filter((e) => e.category === 'jmashtv-checklist');
+    expect(v.length).toBeGreaterThanOrEqual(50);
+    for (const n of ['video-rby-charizard', 'video-johto-lugia', 'video-sinnoh-giratina', 'video-b2w2-kyurem', 'video-xy-yveltal', 'video-volcanion-mystery-gift', 'video-alola-fini', 'video-hidden-litwick', 'video-no-switch-simipour']) expect(by(n).evidence.sources).toEqual(['src:jmashtv-100-home']);
+    for (const e of v) { expect(isEligible(e), e.id).toBe(false); expect(isMarkable(e), e.id).toBe(true); expect(e.evidence.grade).toBe('documented'); }
+  });
 });

@@ -1,7 +1,7 @@
 {
   "manifest": {
     "schemaVersion": 1,
-    "catalogVersion": "sp-2026-12-17",
+    "catalogVersion": "sp-2026-12-18",
     "consultedAt": "2026-12-17",
     "coverageNote": "Catálogo parcial priorizado pelo encerramento do Bank. Não cataloga todos os eventos existentes; Ribbons, Poké Balls em geral, Hidden Abilities e Pokémon sub-nivelados ficam fora desta versão. Dados Serebii/Altissimo são comunitários (grau documentado)."
   },
@@ -46,6 +46,12 @@
       "id": "spinoff-gifts",
       "label": "Presentes de jogos paralelos, demos e acessórios",
       "description": "Ranger, Bonus Disc, Pokémon Channel, My Pokémon Ranch.",
+      "defaultEnabled": true
+    },
+    {
+      "id": "jmashtv-checklist",
+      "label": "Lista do vídeo JmashTV (Pokémon citados)",
+      "description": "Pokémon nomeados no vídeo \"100% Pokémon HOME: Everything To Do Before Pokémon Bank Shuts Down\" (JmashTV, 2024). Fonte comunitária única; opcionais e fora do denominador.",
       "defaultEnabled": true
     },
     {
@@ -1561,6 +1567,2248 @@
           "src:altissimo-bank-exclusives"
         ],
         "verifiedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "video-alola-bulu",
+      "category": "jmashtv-checklist",
+      "name": "Tapu Bulu (guardião de Alola)",
+      "dex": 787,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo manda registrar todos os Guardian Deities de Alola e diz que alguns desafios de Gen 7 também podem ser cumpridos em outros jogos."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-alola-cosmoem",
+      "category": "jmashtv-checklist",
+      "name": "Cosmoem originário de Alola",
+      "dex": 790,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio(s) do HOME \"registrar Cosmoem\" com origem Sun/Moon e/ou Ultra Sun/Ultra Moon; o vídeo descreve variantes por jogo, mas a transcrição está ambígua sobre qual jogo vale para cada espécie."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-alola-cosmog",
+      "category": "jmashtv-checklist",
+      "name": "Cosmog originário de Alola",
+      "dex": 789,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio(s) do HOME \"registrar Cosmog\" com origem Sun/Moon e/ou Ultra Sun/Ultra Moon; o vídeo descreve variantes por jogo, mas a transcrição está ambígua sobre qual jogo vale para cada espécie."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-alola-fini",
+      "category": "jmashtv-checklist",
+      "name": "Tapu Fini (guardião de Alola)",
+      "dex": 788,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo manda registrar todos os Guardian Deities de Alola e diz que alguns desafios de Gen 7 também podem ser cumpridos em outros jogos."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-alola-koko",
+      "category": "jmashtv-checklist",
+      "name": "Tapu Koko (guardião de Alola)",
+      "dex": 785,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo manda registrar todos os Guardian Deities de Alola e diz que alguns desafios de Gen 7 também podem ser cumpridos em outros jogos."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-alola-lele",
+      "category": "jmashtv-checklist",
+      "name": "Tapu Lele (guardião de Alola)",
+      "dex": 786,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo manda registrar todos os Guardian Deities de Alola e diz que alguns desafios de Gen 7 também podem ser cumpridos em outros jogos."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-alola-lunala",
+      "category": "jmashtv-checklist",
+      "name": "Lunala originário de Alola",
+      "dex": 792,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio(s) do HOME \"registrar Lunala\" com origem Sun/Moon e/ou Ultra Sun/Ultra Moon; o vídeo descreve variantes por jogo, mas a transcrição está ambígua sobre qual jogo vale para cada espécie."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-alola-necrozma",
+      "category": "jmashtv-checklist",
+      "name": "Necrozma originário de Alola",
+      "dex": 800,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio(s) do HOME \"registrar Necrozma\" com origem Sun/Moon e/ou Ultra Sun/Ultra Moon; o vídeo descreve variantes por jogo, mas a transcrição está ambígua sobre qual jogo vale para cada espécie."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-alola-solgaleo",
+      "category": "jmashtv-checklist",
+      "name": "Solgaleo originário de Alola",
+      "dex": 791,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio(s) do HOME \"registrar Solgaleo\" com origem Sun/Moon e/ou Ultra Sun/Ultra Moon; o vídeo descreve variantes por jogo, mas a transcrição está ambígua sobre qual jogo vale para cada espécie."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-b2w2-kyurem",
+      "category": "jmashtv-checklist",
+      "name": "Kyurem originário de Black 2/White 2",
+      "dex": 646,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Kyurem\" com origem Black 2 ou White 2; o vídeo relata (sem certeza) que Reshiram e Zekrom de B/W também contaram para B2/W2."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-b2w2-reshiram",
+      "category": "jmashtv-checklist",
+      "name": "Reshiram originário de Black 2/White 2",
+      "dex": 643,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Reshiram\" com origem Black 2 ou White 2; o vídeo relata (sem certeza) que Reshiram e Zekrom de B/W também contaram para B2/W2."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-b2w2-zekrom",
+      "category": "jmashtv-checklist",
+      "name": "Zekrom originário de Black 2/White 2",
+      "dex": 644,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Zekrom\" com origem Black 2 ou White 2; o vídeo relata (sem certeza) que Reshiram e Zekrom de B/W também contaram para B2/W2."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-bw-reshiram",
+      "category": "jmashtv-checklist",
+      "name": "Reshiram originário de Black/White",
+      "dex": 643,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Reshiram\" com origem Black ou White."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-bw-zekrom",
+      "category": "jmashtv-checklist",
+      "name": "Zekrom originário de Black/White",
+      "dex": 644,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Zekrom\" com origem Black ou White."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-frlg-charizard",
+      "category": "jmashtv-checklist",
+      "name": "Charizard originário de FireRed/LeafGreen",
+      "dex": 6,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 3,
+      "games": [
+        "FireRed/LeafGreen"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Charizard\" com origem FireRed ou LeafGreen; o vídeo diz que basta uma cópia e não é preciso completar a história."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {
+        "homeChallenge": "Registrar de FireRed/LeafGreen"
+      },
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-frlg-venusaur",
+      "category": "jmashtv-checklist",
+      "name": "Venusaur originário de FireRed/LeafGreen",
+      "dex": 3,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 3,
+      "games": [
+        "FireRed/LeafGreen"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Venusaur\" com origem FireRed ou LeafGreen; o vídeo diz que basta uma cópia e não é preciso completar a história."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {
+        "homeChallenge": "Registrar de FireRed/LeafGreen"
+      },
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-hgss-ho-oh",
+      "category": "jmashtv-checklist",
+      "name": "Ho-Oh originário de HeartGold/SoulSilver",
+      "dex": 250,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 4,
+      "games": [
+        "HeartGold/SoulSilver"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Ho-Oh\" com origem HeartGold ou SoulSilver; o vídeo diz que ambos podem ser capturados numa única jogada."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-hgss-lugia",
+      "category": "jmashtv-checklist",
+      "name": "Lugia originário de HeartGold/SoulSilver",
+      "dex": 249,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 4,
+      "games": [
+        "HeartGold/SoulSilver"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Lugia\" com origem HeartGold ou SoulSilver; o vídeo diz que ambos podem ser capturados numa única jogada."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-hidden-eevee",
+      "category": "jmashtv-checklist",
+      "name": "Eevee (desafio oculto, via Poké Transporter)",
+      "dex": 133,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio oculto do HOME: registrar um Eevee trazido pelo Poké Transporter de um jogo de Gen 5."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-hidden-litwick",
+      "category": "jmashtv-checklist",
+      "name": "Litwick (desafio oculto, via Poké Transporter)",
+      "dex": 607,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio oculto do HOME: registrar um Litwick trazido pelo Poké Transporter de um jogo de Gen 5."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-hidden-pulverizing-snorlax",
+      "category": "jmashtv-checklist",
+      "name": "Snorlax que usou Pulverizing Pancake (desafio oculto)",
+      "dex": 143,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 7,
+      "games": [
+        "Sun/Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio oculto do HOME vinculado ao Munchlax de evento de Sun/Moon com Snorlium Z: o vídeo evoluiu o Munchlax, ensinou Giga Impact, usou o Z-Move e então moveu o Snorlax ao HOME."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "O próprio vídeo diz ter ouvido informações divergentes sobre como completar este desafio."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-hoenn-gen3-groudon",
+      "category": "jmashtv-checklist",
+      "name": "Groudon originário de Ruby/Sapphire/Emerald",
+      "dex": 383,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 3,
+      "games": [
+        "Ruby/Sapphire/Emerald"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Groudon\" com origem de Hoenn em Gen 3; o vídeo indica Emerald como jogada única para os três."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-hoenn-gen3-kyogre",
+      "category": "jmashtv-checklist",
+      "name": "Kyogre originário de Ruby/Sapphire/Emerald",
+      "dex": 382,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 3,
+      "games": [
+        "Ruby/Sapphire/Emerald"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Kyogre\" com origem de Hoenn em Gen 3; o vídeo indica Emerald como jogada única para os três."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-hoenn-gen3-rayquaza",
+      "category": "jmashtv-checklist",
+      "name": "Rayquaza originário de Ruby/Sapphire/Emerald",
+      "dex": 384,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 3,
+      "games": [
+        "Ruby/Sapphire/Emerald"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Rayquaza\" com origem de Hoenn em Gen 3; o vídeo indica Emerald como jogada única para os três."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-johto-ho-oh",
+      "category": "jmashtv-checklist",
+      "name": "Ho-Oh originário de Johto (Gold/Silver/Crystal)",
+      "dex": 250,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 2,
+      "games": [
+        "Gold/Silver/Crystal (Virtual Console)"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Virtual Console do 3DS indisponível desde o fechamento da eShop (março/2023, segundo o vídeo)."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Ho-Oh da região de Johto\"; segundo o vídeo, os três lendários podem ser capturados apenas em Crystal."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-johto-lugia",
+      "category": "jmashtv-checklist",
+      "name": "Lugia originário de Johto (Gold/Silver/Crystal)",
+      "dex": 249,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 2,
+      "games": [
+        "Gold/Silver/Crystal (Virtual Console)"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Virtual Console do 3DS indisponível desde o fechamento da eShop (março/2023, segundo o vídeo)."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Lugia da região de Johto\"; segundo o vídeo, os três lendários podem ser capturados apenas em Crystal."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-johto-suicune",
+      "category": "jmashtv-checklist",
+      "name": "Suicune originário de Johto (Gold/Silver/Crystal)",
+      "dex": 245,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 2,
+      "games": [
+        "Gold/Silver/Crystal (Virtual Console)"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Virtual Console do 3DS indisponível desde o fechamento da eShop (março/2023, segundo o vídeo)."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Suicune da região de Johto\"; segundo o vídeo, os três lendários podem ser capturados apenas em Crystal."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-no-switch-panpour",
+      "category": "jmashtv-checklist",
+      "name": "Panpour (sem obtenção em jogos do Switch, segundo o vídeo)",
+      "dex": 515,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "unknown",
+      "bankNote": "O vídeo não detalha o caminho de transferência.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista a linha de Patrat e os \"macacos elementais\" como Pokémon que, em março/2024, não eram obtíveis em jogos do Switch (só no Pokémon GO)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "Situação atual de obtenção nos jogos do Switch não verificada."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-no-switch-pansage",
+      "category": "jmashtv-checklist",
+      "name": "Pansage (sem obtenção em jogos do Switch, segundo o vídeo)",
+      "dex": 511,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "unknown",
+      "bankNote": "O vídeo não detalha o caminho de transferência.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista a linha de Patrat e os \"macacos elementais\" como Pokémon que, em março/2024, não eram obtíveis em jogos do Switch (só no Pokémon GO)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "Situação atual de obtenção nos jogos do Switch não verificada."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-no-switch-pansear",
+      "category": "jmashtv-checklist",
+      "name": "Pansear (sem obtenção em jogos do Switch, segundo o vídeo)",
+      "dex": 513,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "unknown",
+      "bankNote": "O vídeo não detalha o caminho de transferência.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista a linha de Patrat e os \"macacos elementais\" como Pokémon que, em março/2024, não eram obtíveis em jogos do Switch (só no Pokémon GO)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "Situação atual de obtenção nos jogos do Switch não verificada."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-no-switch-patrat",
+      "category": "jmashtv-checklist",
+      "name": "Patrat (sem obtenção em jogos do Switch, segundo o vídeo)",
+      "dex": 504,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "unknown",
+      "bankNote": "O vídeo não detalha o caminho de transferência.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista a linha de Patrat e os \"macacos elementais\" como Pokémon que, em março/2024, não eram obtíveis em jogos do Switch (só no Pokémon GO)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "Situação atual de obtenção nos jogos do Switch não verificada."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-no-switch-simipour",
+      "category": "jmashtv-checklist",
+      "name": "Simipour (sem obtenção em jogos do Switch, segundo o vídeo)",
+      "dex": 516,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "unknown",
+      "bankNote": "O vídeo não detalha o caminho de transferência.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista a linha de Patrat e os \"macacos elementais\" como Pokémon que, em março/2024, não eram obtíveis em jogos do Switch (só no Pokémon GO)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "Situação atual de obtenção nos jogos do Switch não verificada."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-no-switch-simisage",
+      "category": "jmashtv-checklist",
+      "name": "Simisage (sem obtenção em jogos do Switch, segundo o vídeo)",
+      "dex": 512,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "unknown",
+      "bankNote": "O vídeo não detalha o caminho de transferência.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista a linha de Patrat e os \"macacos elementais\" como Pokémon que, em março/2024, não eram obtíveis em jogos do Switch (só no Pokémon GO)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "Situação atual de obtenção nos jogos do Switch não verificada."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-no-switch-simisear",
+      "category": "jmashtv-checklist",
+      "name": "Simisear (sem obtenção em jogos do Switch, segundo o vídeo)",
+      "dex": 514,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "unknown",
+      "bankNote": "O vídeo não detalha o caminho de transferência.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista a linha de Patrat e os \"macacos elementais\" como Pokémon que, em março/2024, não eram obtíveis em jogos do Switch (só no Pokémon GO)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "Situação atual de obtenção nos jogos do Switch não verificada."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-no-switch-watchog",
+      "category": "jmashtv-checklist",
+      "name": "Watchog (sem obtenção em jogos do Switch, segundo o vídeo)",
+      "dex": 505,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "unknown",
+      "bankNote": "O vídeo não detalha o caminho de transferência.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista a linha de Patrat e os \"macacos elementais\" como Pokémon que, em março/2024, não eram obtíveis em jogos do Switch (só no Pokémon GO)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "Situação atual de obtenção nos jogos do Switch não verificada."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-oras-groudon",
+      "category": "jmashtv-checklist",
+      "name": "Groudon originário de Omega Ruby/Alpha Sapphire",
+      "dex": 383,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 6,
+      "games": [
+        "Omega Ruby/Alpha Sapphire"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista o desafio \"registrar Groudon\" também para Omega Ruby/Alpha Sapphire."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-oras-kyogre",
+      "category": "jmashtv-checklist",
+      "name": "Kyogre originário de Omega Ruby/Alpha Sapphire",
+      "dex": 382,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 6,
+      "games": [
+        "Omega Ruby/Alpha Sapphire"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista o desafio \"registrar Kyogre\" também para Omega Ruby/Alpha Sapphire."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-oras-rayquaza",
+      "category": "jmashtv-checklist",
+      "name": "Rayquaza originário de Omega Ruby/Alpha Sapphire",
+      "dex": 384,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 6,
+      "games": [
+        "Omega Ruby/Alpha Sapphire"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo lista o desafio \"registrar Rayquaza\" também para Omega Ruby/Alpha Sapphire."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-pikachu-hat-qr",
+      "category": "jmashtv-checklist",
+      "name": "Pikachu com chapéu (QR Code)",
+      "dex": 25,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 7,
+      "games": [
+        "Sun/Moon",
+        "Ultra Sun/Ultra Moon"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Pikachu com chapéu\", obtido escaneando um QR Code de evento; o vídeo diz que os chapéus de gerações anteriores podem ser recuperados via Mystery Gift da era 3DS."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-rby-blastoise",
+      "category": "jmashtv-checklist",
+      "name": "Blastoise originário de Red/Blue/Yellow (Virtual Console)",
+      "dex": 9,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 1,
+      "games": [
+        "Red/Blue/Yellow (Virtual Console)"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Virtual Console do 3DS indisponível desde o fechamento da eShop (março/2023, segundo o vídeo)."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Blastoise da região de Kanto\" (origem Gen 1, via Virtual Console); o vídeo sugere Red/Blue (Pikachu pode ser capturado cedo na Viridian Forest, o que não é possível em Yellow)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {
+        "homeChallenge": "Registrar da região de Kanto"
+      },
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-rby-charizard",
+      "category": "jmashtv-checklist",
+      "name": "Charizard originário de Red/Blue/Yellow (Virtual Console)",
+      "dex": 6,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 1,
+      "games": [
+        "Red/Blue/Yellow (Virtual Console)"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Virtual Console do 3DS indisponível desde o fechamento da eShop (março/2023, segundo o vídeo)."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Charizard da região de Kanto\" (origem Gen 1, via Virtual Console); o vídeo sugere Red/Blue (Pikachu pode ser capturado cedo na Viridian Forest, o que não é possível em Yellow)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {
+        "homeChallenge": "Registrar da região de Kanto"
+      },
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-rby-pikachu",
+      "category": "jmashtv-checklist",
+      "name": "Pikachu originário de Red/Blue/Yellow (Virtual Console)",
+      "dex": 25,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 1,
+      "games": [
+        "Red/Blue/Yellow (Virtual Console)"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Virtual Console do 3DS indisponível desde o fechamento da eShop (março/2023, segundo o vídeo)."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Pikachu da região de Kanto\" (origem Gen 1, via Virtual Console); o vídeo sugere Red/Blue (Pikachu pode ser capturado cedo na Viridian Forest, o que não é possível em Yellow)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {
+        "homeChallenge": "Registrar da região de Kanto"
+      },
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-rby-venusaur",
+      "category": "jmashtv-checklist",
+      "name": "Venusaur originário de Red/Blue/Yellow (Virtual Console)",
+      "dex": 3,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 1,
+      "games": [
+        "Red/Blue/Yellow (Virtual Console)"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Virtual Console do 3DS indisponível desde o fechamento da eShop (março/2023, segundo o vídeo)."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Venusaur da região de Kanto\" (origem Gen 1, via Virtual Console); o vídeo sugere Red/Blue (Pikachu pode ser capturado cedo na Viridian Forest, o que não é possível em Yellow)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {
+        "homeChallenge": "Registrar da região de Kanto"
+      },
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-shiny-raichu-hgss",
+      "category": "jmashtv-checklist",
+      "name": "Shiny Raichu (evento de HeartGold/SoulSilver)",
+      "dex": 26,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 4,
+      "games": [
+        "HeartGold/SoulSilver"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo cita o Raichu shiny do evento de HeartGold/SoulSilver como obtenível via Mystery Gift (truque de DNS)."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [
+        "Que o exemplar seja shiny e o método de DNS decorrem só do vídeo."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-sinnoh-dialga",
+      "category": "jmashtv-checklist",
+      "name": "Dialga originário de Diamond/Pearl/Platinum",
+      "dex": 483,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 4,
+      "games": [
+        "Diamond/Pearl/Platinum"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Dialga\"; o vídeo recomenda jogar Platinum para capturar os três lendários."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-sinnoh-giratina",
+      "category": "jmashtv-checklist",
+      "name": "Giratina originário de Diamond/Pearl/Platinum",
+      "dex": 487,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 4,
+      "games": [
+        "Diamond/Pearl/Platinum"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Giratina\"; o vídeo recomenda jogar Platinum para capturar os três lendários."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-sinnoh-palkia",
+      "category": "jmashtv-checklist",
+      "name": "Palkia originário de Diamond/Pearl/Platinum",
+      "dex": 484,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 4,
+      "games": [
+        "Diamond/Pearl/Platinum"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Palkia\"; o vídeo recomenda jogar Platinum para capturar os três lendários."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-smeargle-freeze-shock-ice-burn",
+      "category": "jmashtv-checklist",
+      "name": "Smeargle com Freeze Shock e Ice Burn (Sketch)",
+      "dex": 235,
+      "kind": "physical",
+      "acquisition": "trade-dependent",
+      "generation": 5,
+      "games": [
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Segundo o vídeo (março/2024), não havia forma legal de ter Pokémon com os golpes exclusivos de B2/W2 Freeze Shock e Ice Burn; o contorno é um Smeargle que usa Sketch em batalha dupla contra Kyurem."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {
+        "move": "freeze-shock"
+      },
+      "gaps": [
+        "O vídeo é de 2024; a situação atual desses golpes não foi verificada."
+      ],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-victini-mystery-gift",
+      "category": "jmashtv-checklist",
+      "name": "Victini (Mystery Gift da Gen 5)",
+      "dex": 494,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 5,
+      "games": [
+        "Black/White",
+        "Black 2/White 2"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo recomenda obter Victini pelo Mystery Gift de Gen 5 (via truque de DNS); o vídeo não descreve o método."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-volcanion-mystery-gift",
+      "category": "jmashtv-checklist",
+      "name": "Volcanion (Mystery Gift da era 3DS)",
+      "dex": 721,
+      "kind": "physical",
+      "acquisition": "historical-distribution",
+      "generation": 6,
+      "games": [
+        "X/Y",
+        "Omega Ruby/Alpha Sapphire"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "O vídeo diz que Volcanion é muito difícil de obter no HOME por outros meios e sugere recuperar o Mystery Gift da era 3DS."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-xy-xerneas",
+      "category": "jmashtv-checklist",
+      "name": "Xerneas originário de X/Y",
+      "dex": 716,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 6,
+      "games": [
+        "X/Y"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Xerneas\" com origem X ou Y."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
+      }
+    },
+    {
+      "id": "video-xy-yveltal",
+      "category": "jmashtv-checklist",
+      "name": "Yveltal originário de X/Y",
+      "dex": 717,
+      "kind": "physical",
+      "acquisition": "still-obtainable",
+      "generation": 6,
+      "games": [
+        "X/Y"
+      ],
+      "gameIds": [],
+      "availability": {
+        "status": "unverified",
+        "asOf": "2026-12-18",
+        "note": "Disponibilidade atual não verificada; o vídeo é de março/2024."
+      },
+      "bank": "required",
+      "bankNote": "Segundo o vídeo, o caminho até o HOME passa por Pokémon Bank/Poké Transporter; dependência não verificada de forma independente.",
+      "verification": "verified",
+      "optional": true,
+      "requires": {},
+      "ot": {
+        "policy": "any"
+      },
+      "howTo": [
+        "Desafio do HOME \"registrar Yveltal\" com origem X ou Y."
+      ],
+      "conditions": [
+        "Segundo o vídeo (transcrição automática; nomes e jogos de origem podem ter sido mal transcritos). Não verificado de forma independente."
+      ],
+      "links": {},
+      "gaps": [],
+      "evidence": {
+        "grade": "documented",
+        "sources": [
+          "src:jmashtv-100-home"
+        ],
+        "verifiedAt": "2026-12-18",
+        "note": "Uma única fonte comunitária em vídeo; ver condições."
       }
     },
     {

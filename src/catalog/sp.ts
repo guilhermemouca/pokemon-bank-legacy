@@ -9,7 +9,7 @@ import { evidenceSchema, id, isoDate } from './schema';
  *  - `bank` (dependência do Pokémon Bank).
  * Existência de forma na PokéAPI NÃO é evidência de armazenabilidade; todo objetivo tem `Evidence`; dado ausente fica ausente.
  */
-export const SP_CATEGORY = lit('species-forms', 'shiny-exclusive', 'dex-registration', 'ns-pokemon', 'purified-orre', 'event-distribution', 'spinoff-gifts', 'exclusive-combos');
+export const SP_CATEGORY = lit('species-forms', 'shiny-exclusive', 'dex-registration', 'ns-pokemon', 'purified-orre', 'event-distribution', 'spinoff-gifts', 'jmashtv-checklist', 'exclusive-combos');
 export type SpCategory = Infer<typeof SP_CATEGORY>;
 export const SP_KIND = lit('physical', 'registration-only', 'temporary-form');
 export type SpKind = Infer<typeof SP_KIND>;
