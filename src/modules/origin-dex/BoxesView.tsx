@@ -10,7 +10,7 @@ import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import { useApp, type Prefs } from '../../app/context';
 import { useProgressVersion } from '../../app/hooks';
 import { BOX_COLUMNS, BOX_ROWS, REGIONS } from '../../catalog/boxspec';
-import { boxProgress, locationText, primaryLocation, type Box, type BoxEntry, type BoxLayout, type Category } from '../../domain/boxes';
+import { boxProgress, primaryLocation, type Box, type BoxEntry, type BoxLayout, type Category } from '../../domain/boxes';
 import { isObtainedState } from '../../data/origins-view';
 import type { Sprites } from '../../data/catalog';
 import { EntryCell } from './EntryCell';
@@ -31,8 +31,6 @@ export interface BoxesViewProps {
   highlight: (e: BoxEntry) => boolean;
   selectedKey: string | null;
   onSelect: (key: string | null) => void;
-  results: BoxEntry[];
-  query: string;
   focusRequest: { key: string; n: number } | null;
 }
 
@@ -57,7 +55,7 @@ const boxNumber = style({ font: 'ui-sm', backgroundColor: 'accent', color: 'whit
 const RESERVED = style({ minHeight: 96, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 
-export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, onSelect, results, query, focusRequest }: BoxesViewProps) {
+export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, onSelect, focusRequest }: BoxesViewProps) {
   const { prefs, setPref, store } = useApp();
   const sel = useSelection();
   const order = useMemo(() => selectionOrder(layout), [layout]);
@@ -87,7 +85,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
     requestAnimationFrame(() => gridsRef.current?.querySelector<HTMLElement>(`[data-box="${boxIndex}"] [data-slot="${slot}"]`)?.focus());
   }, []);
 
-  // pedido de foco vindo de pesquisa/painel: abre a caixa da entrada, seleciona e foca a posição
+  // Pedido de foco vindo da pesquisa ou do painel de detalhes.
   const lastReq = useRef(0);
   useEffect(() => {
     if (!focusRequest || focusRequest.n === lastReq.current) return;
@@ -95,9 +93,8 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
     const loc = primaryLocation(layout, focusRequest.key);
     if (!loc) return;
     if (loc.boxIndex < current || loc.boxIndex >= current + count) go(loc.boxIndex);
-    onSelect(focusRequest.key);
     requestAnimationFrame(() => requestAnimationFrame(() => focusSlot(loc.boxIndex, loc.slot)));
-  }, [focusRequest, layout, current, count, go, onSelect, focusSlot]);
+  }, [focusRequest, layout, current, count, go, focusSlot]);
 
   const onKey = (b: Box) => (ev: KeyboardEvent<HTMLDivElement>) => {
     const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-slot]');
@@ -153,17 +150,6 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
           </SegmentedControl>
         )}
       </div>
-
-      {query.trim() && (
-        <div role="region" aria-label="Resultados da pesquisa" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center', font: 'body-sm' })}>
-          <span role="status" aria-live="polite">{results.length === 0 ? 'Nenhuma entrada encontrada.' : `${results.length} entrada(s). Abra a caixa:`}</span>
-          {results.slice(0, 12).map((e) => {
-            const l = primaryLocation(layout, e.key);
-            return l ? <ActionButton key={e.key} size="S" onPress={() => { go(l.boxIndex); onSelect(e.key); focusSlot(l.boxIndex, l.slot); }}>{`${e.label} — ${locationText(l)}`}</ActionButton> : null;
-          })}
-          {results.length > 12 && <span>e mais {results.length - 12}; refine a pesquisa.</span>}
-        </div>
-      )}
 
       <div ref={gridsRef} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
         {layout.boxes.slice(current, current + count).map((b) => (

@@ -29,8 +29,10 @@ import { PreferredContext, SelectionContext, type SelectionApi } from './knowled
 import { EMPTY_SELECTION, boxKeys, addKeys, applyPick, extendTo, replaceKeys, selectionOrder, toggleKey, type SelState } from '../../domain/selection';
 import './entry-selection.css';
 import { ToastQueue } from '../../app/toasts';
-import { searchEntries, type BoxEntry } from '../../domain/boxes';
-import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState, normalizeText } from '../../data/origins-view';
+import { indexBoxEntries, locationText, primaryLocation, type BoxEntry } from '../../domain/boxes';
+import { dexShortcuts, indexDexSearch, searchDex } from '../../domain/dex-search';
+import { BoxSearchResults } from '../../ui/BoxSearchResults';
+import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState } from '../../data/origins-view';
 import type { GoalState } from '../../progress/schema';
 import { BoxesView } from './BoxesView';
 import { GridView } from './GridView';
@@ -69,7 +71,6 @@ export default function OriginLivingDex() {
   const layout = bl.layout;
   const [editing, setEditing] = useState(false);
   const wide = useMediaQuery('(min-width: 1100px)');
-  const narrow = useMediaQuery('(max-width: 767px)');
   const version = useProgressVersion();
   const [query, setQuery] = useState('');
   const [quick, setQuick] = useState(false);
@@ -109,22 +110,28 @@ export default function OriginLivingDex() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
 
-  const q = normalizeText(deferred);
-  const matching = useMemo(() => ordered.filter((e) => matches(e) && (!q || (/^#?\d+$/.test(q) ? e.speciesId === Number(q.replace('#', '')) : normalizeText(e.label).includes(q) || e.key.includes(q)))),
-    [ordered, matches, q]);
+  const searchIndex = useMemo(() => indexBoxEntries(ordered), [ordered]);
+  const search = useMemo(() => searchDex(searchIndex, deferred), [searchIndex, deferred]);
+  const eligible = useMemo(() => ordered.filter(matches), [ordered, matches]);
+  const visible = useMemo(() => new Set(eligible.map((e) => e.key)), [eligible]);
+  const matching = useMemo(() => search.active ? search.hits.filter((e) => visible.has(e.key)) : eligible, [search, visible, eligible]);
+  const matchingKeys = useMemo(() => new Set(matching.map((e) => e.key)), [matching]);
   const familyIndex=useMemo(()=>buildFamilies(data?.species ?? [],ordered,
     k=>isObtainedState(store.stateOf(k)), k=>store.get(k)?.desiredOriginId),[data,ordered,store,version]);
   const familyView=useMemo(()=>{
     if(view!=='families') return {families:[],visible:new Set<string>(),flat:matching};
-    const hits=new Set(familyIndex.families.filter(fam=>!q || normalizeText(fam.title).includes(q) || fam.members.some(({entry:e})=>
-      /^#?\d+$/.test(q) ? e.speciesId===Number(q.replace('#','')) : normalizeText(e.label).includes(q) || e.key.includes(q))));
-    const visible=new Set(ordered.filter(matches).map(e=>e.key));
-    const families=[...hits].filter(fam=>fam.members.some(m=>visible.has(m.entry.key)));
+    const titleHits = new Set(search.active ? searchDex(indexDexSearch(familyIndex.families, (fam) => ({ number: -1, names: [fam.title] })), deferred).hits : []);
+    const memberRanks = new Map(search.hits.map((entry, i) => [entry.key, i]));
+    const families = familyIndex.families.filter((fam) => (!search.active || titleHits.has(fam) || fam.members.some((m) => memberRanks.has(m.entry.key))) && fam.members.some((m) => visible.has(m.entry.key)));
+    if (search.active) {
+      const otherRank = search.hits.length;
+      const ranks = new Map(families.map((fam) => [fam, fam.members.reduce((rank, m) => Math.min(rank, memberRanks.get(m.entry.key) ?? otherRank), otherRank)]));
+      families.sort((a, b) => ranks.get(a)! - ranks.get(b)!);
+    }
     const flat=families.flatMap(fam=>fam.plans.flatMap(p=>p.members.map(m=>m.entry).filter(e=>visible.has(e.key))));
     return {families,flat,visible};
-  },[view,matching,familyIndex,q,ordered,matches]);
+  },[view,matching,familyIndex,search,deferred,visible]);
   const flat=familyView.flat;
-  const results = useMemo(() => (layout && view === 'boxes' ? searchEntries(layout, deferred, normalizeText) : []), [layout, view, deferred]);
   const scope = view === 'boxes' ? ordered : flat;
   const doneInView = useMemo(() => scope.reduce((n, e) => n + (isObtainedState(store.stateOf(e.key)) ? 1 : 0), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,7 +169,15 @@ export default function OriginLivingDex() {
     return () => document.removeEventListener('keydown', h);
   }, []);
   const select = useCallback((k: string | null) => { if (!quick) setSelected(k); }, [quick]);
-  const locate = useCallback((key: string) => { setPref('view', 'boxes'); setSelected(key); setFocusRequest((r) => ({ key, n: (r?.n ?? 0) + 1 })); }, [setPref]);
+  const focusInBox = useCallback((key: string) => setFocusRequest((r) => ({ key, n: (r?.n ?? 0) + 1 })), []);
+  const locate = useCallback((key: string) => { setPref('view', 'boxes'); setSelected(key); focusInBox(key); }, [setPref, focusInBox]);
+  const jumpToBox = (key: string) => { setSelected(null); focusInBox(key); };
+  const submitSearch = (text: string) => {
+    const hits = searchDex(searchIndex, text).hits.filter((entry) => visible.has(entry.key));
+    if (hits.length !== 1) return;
+    if (view === 'boxes') jumpToBox(hits[0]!.key);
+    else { setQuick(false); setSelected(hits[0]!.key); }
+  };
 
   // Ligação vinda de outros módulos (ex.: HOME Challenges): `#/origin-living-dex?open=<chave>` abre a entrada uma única vez.
   const deepLinked = useRef(false);
@@ -191,11 +206,16 @@ export default function OriginLivingDex() {
   const hasPanel = !!(entry && species);
   const generations = data.core.generations;
   const emptyText = 'Nenhuma entrada corresponde à busca e aos filtros.';
-  const filtering = f.generation !== null || f.region !== null || f.state !== null || f.onlyMissing || f.desiredMark !== null || f.obtainedMark !== null;
+  const advancedFiltering = f.generation !== null || f.region !== null || f.state !== null || f.desiredMark !== null || f.obtainedMark !== null;
+  const filtering = advancedFiltering || f.onlyMissing;
+  const hiddenByFilters = search.active && matching.length === 0 && search.hits.length > 0;
+  const boxResults = view === 'boxes' && search.active ? dexShortcuts(matching, (entry) => entry.speciesId).flatMap((entry) => {
+    const location = primaryLocation(layout, entry.key);
+    return location ? [{ id: entry.key, name: entry.label, location: locationText(location) }] : [];
+  }) : [];
 
   const searchBar = (
-  <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
-    <SearchField aria-label="Pesquisar por número ou nome" placeholder={view==='families'?'Qualquer integrante ou nº':'Número ou nome'} value={query} onChange={setQuery} styles={style({ width: 200, flexGrow: 1, maxWidth: 320 })} />
+  <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', paddingY: 8 })}>
     <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => setFilter({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
       items={[{ id: 'all', name: 'Geração: todas' }, ...generations.map((g) => ({ id: String(g.id), name: `Geração ${g.id}` }))]}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
@@ -213,9 +233,8 @@ export default function OriginLivingDex() {
     <Picker aria-label="Filtrar por marca obtida" selectedKey={f.obtainedMark ?? 'all'} onSelectionChange={(k) => setFilter({ obtainedMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={OBTAINED_MARK_ITEMS}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
-    <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v })}>{view === 'boxes' ? 'Destacar faltantes' : 'Somente faltantes'}</Switch>
     {view==='boxes' && <Switch isSelected={prefs.familyCounters!==false} onChange={v=>setPref('familyCounters',v)}>Contadores de família</Switch>}
-    {filtering && <ActionButton isQuiet onPress={() => setPref('filters', DEFAULT_FILTERS)}>Limpar filtros</ActionButton>}
+    {filtering && <ActionButton isQuiet onPress={() => setPref('filters', DEFAULT_FILTERS)}>Remover filtros</ActionButton>}
   </div>
   );
 
@@ -224,13 +243,29 @@ export default function OriginLivingDex() {
     <PreferredContext.Provider value={preferred}>
     <SelectionContext.Provider value={selApi}>
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
-      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
-        <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Origin Living Dex</h1>
+      <h1 className={style({ font: 'heading', margin: 0, paddingX: 12, paddingTop: 8 })}>Origin Living Dex</h1>
+      {!(editing && view === 'boxes') && (
+        <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingX: 12, paddingY: 8 })}>
+          <div role="search" aria-label="Buscar na Origin Living Dex" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
+            <SearchField aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onChange={setQuery} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
+            <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v })}>Somente faltantes</Switch>
+            {(query || filtering) && <ActionButton isQuiet onPress={() => { setQuery(''); setPref('filters', DEFAULT_FILTERS); }}>Limpar busca e filtros</ActionButton>}
+          </div>
+          <Disclosure>
+            <DisclosureTitle>{advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</DisclosureTitle>
+            <DisclosurePanel>{searchBar}</DisclosurePanel>
+          </Disclosure>
+          {hiddenByFilters && <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
+            <span>Há resultados fora dos filtros.</span><ActionButton isQuiet onPress={() => setPref('filters', DEFAULT_FILTERS)}>Buscar em todos</ActionButton>
+          </div>}
+        </div>
+      )}
+      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingBottom: 8 })}>
         <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
-          <SegmentedControlItem id="boxes">Boxes</SegmentedControlItem>
+          <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
           <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
-          <SegmentedControlItem id="grid">Grid</SegmentedControlItem>
-          <SegmentedControlItem id="list">List</SegmentedControlItem>
+          <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
+          <SegmentedControlItem id="list">Lista</SegmentedControlItem>
         </SegmentedControl>
         {!(editing && view === 'boxes') && (
           <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>
@@ -259,14 +294,7 @@ export default function OriginLivingDex() {
         <ActionButton size="S" onPress={() => setReviewOpen(true)}>{`Revisão de formas (${layout.review.excluded.length + layout.review.unknown.length})`}</ActionButton>
         <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView} de ${scope.length}`} styles={style({ width: 200, maxWidth: 'full' })} />
       </div>
-      {editing && view === 'boxes' ? null : narrow ? (
-        <Disclosure styles={style({ marginX: 12 })}>
-          <DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle>
-          <DisclosurePanel>{searchBar}</DisclosurePanel>
-        </Disclosure>
-      ) : searchBar}
       {selState.keys.size > 0 && <Suspense fallback={null}><BulkBar keys={selState.keys} layout={layout} onClear={() => setSelState(EMPTY_SELECTION)} /></Suspense>}
-      {view === 'boxes' && filtering && <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12, paddingBottom: 4 })}>Filtros apenas esmaecem entradas nas caixas; as posições nunca mudam.</p>}
 
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
         <section aria-label="Entradas" data-dex-entries=""
@@ -285,7 +313,10 @@ export default function OriginLivingDex() {
           {view === 'boxes' ? (
             editing && baseLayout && bl.setting.custom ? (
               <Suspense fallback={<Loading />}><BoxEditor base={baseLayout} data={bl.setting.custom} sprites={data.sprites} spriteIds={spriteIds} onChange={(d) => bl.setSetting({ ...bl.setting, active: 'custom', custom: d })} onClose={() => setEditing(false)} /></Suspense>
-            ) : <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={matches} selectedKey={selected} onSelect={select} results={results} query={deferred} focusRequest={focusRequest} />
+            ) : <>
+              {(search.active || filtering) && <BoxSearchResults results={boxResults} count={matching.length} onLocate={jumpToBox} />}
+              <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={(entry) => matchingKeys.has(entry.key)} selectedKey={selected} onSelect={select} focusRequest={focusRequest} />
+            </>
           ) : view === 'families' ? (
             <Suspense fallback={<Loading />}><FamiliesView families={familyView.families} visible={familyView.visible} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText}/></Suspense>
           ) : view === 'grid' ? (

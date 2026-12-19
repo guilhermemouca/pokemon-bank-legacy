@@ -1,5 +1,6 @@
 import { ALTERNATES, BOX_COLUMNS, BOX_SIZE, COLLECTIONS, LAYOUT_VERSION, REGIONS, UNKNOWN_ORIGIN_SPECIES, formRegionOf, type AlternateSpec, type KeySel, type RegionId } from '../catalog/boxspec';
 import { classifyForm, isBlocked, type HomeClass } from '../catalog/home-forms';
+import { indexDexSearch, searchDex } from './dex-search';
 
 /** Índice compacto de formas (public/data/v1/forms.json). */
 export interface FormsIndex { genderDifferences: number[]; species: Record<string, { d: string; f: [key: string, pokemonId: number, kind: string][] }> }
@@ -205,15 +206,12 @@ export function boxProgress(box: Box, done: (key: string) => boolean) {
 }
 
 /** Pesquisa: entradas cujo nome/identificador/número corresponde (para localizar e abrir a caixa). */
+export const indexBoxEntries = (entries: readonly BoxEntry[]) => indexDexSearch(entries, (entry) => ({
+  number: entry.speciesId, names: [entry.label, entry.key],
+}));
+
 export function searchEntries(layout: BoxLayout, query: string, normalize: (s: string) => string): BoxEntry[] {
-  const q = normalize(query).replace(/^#/, '');
-  if (!q) return [];
-  const numeric = /^\d+$/.test(q) ? Number(q) : null;
-  const out: BoxEntry[] = [];
-  for (const e of layout.entries.values()) {
-    if (numeric !== null ? e.speciesId === numeric : normalize(e.label).includes(q) || e.key.includes(q)) out.push(e);
-  }
-  return out.sort((a, b) => a.speciesId - b.speciesId || a.key.localeCompare(b.key));
+  return searchDex(indexBoxEntries([...layout.entries.values()]), normalize(query)).hits;
 }
 
 /**

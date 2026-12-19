@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type Ref } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { evolutionCost, hitsFor, type EvoCost, type GoCache, type ReleaseInfo } from '../../domain/go-dex';
@@ -22,8 +22,8 @@ const fetchSpecies = (dex: number, signal: AbortSignal) => {
 type Evo = { state: 'idle' } | { state: 'loading' } | { state: 'error'; msg: string } | { state: 'done'; cost: EvoCost | null };
 
 /** Como obter uma espécie que falta: aparições atuais e futuras (ScrapedDuck/LeekDuck, no cache) + evolução (pokemon-go-api, sob demanda). */
-export function ObtainPanel({ dex, name, info, cache, evo, names, onClose }: {
-  dex: number; name: string; info: ReleaseInfo; cache: GoCache; evo: ReadonlyMap<number, number>; names: ReadonlyMap<number, string>; onClose: () => void;
+export function ObtainPanel({ panelRef, dex, name, info, cache, evo, names, onClose }: {
+  panelRef: Ref<HTMLElement>; dex: number; name: string; info: ReleaseInfo; cache: GoCache; evo: ReadonlyMap<number, number>; names: ReadonlyMap<number, string>; onClose: () => void;
 }) {
   const parent = evo.get(dex);
   const [ev, setEv] = useState<Evo>({ state: 'idle' });
@@ -42,7 +42,7 @@ export function ObtainPanel({ dex, name, info, cache, evo, names, onClose }: {
   const pn = parent ? names.get(parent) ?? `#${parent}` : null;
   const none = now.length === 0 && soon.length === 0;
   return (
-    <section aria-label={`Como obter ${name}`} className={style({ display: 'flex', flexDirection: 'column', gap: 4, padding: 12, borderRadius: 'lg', backgroundColor: 'informative-subtle', minWidth: 0 })}>
+    <section ref={panelRef} tabIndex={-1} aria-label={`Como obter ${name}`} className={style({ display: 'flex', flexDirection: 'column', gap: 4, padding: 12, borderRadius: 'lg', backgroundColor: 'informative-subtle', minWidth: 0 })}>
       <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
         <h2 className={style({ font: 'heading-sm', margin: 0, flexGrow: 1 })}>Como obter: {name} (#{pad(dex)})</h2>
         <ActionButton size="S" onPress={onClose}>Fechar</ActionButton>

@@ -287,6 +287,12 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Ao incrementar a versão em `package.json`, adicione no topo de `CHANGELOG.md` uma seção `## vX.Y.Z` com uma mudança visível por `- item`. A página `#/changelog` usa o mesmo arquivo, carregado sob demanda. A suíte verifica a correspondência da primeira entrada com a versão do aplicativo.
 - O menu no celular usa o diálogo modal do Spectrum 2 e deixa o tema em Configurações. Backup e oportunidades do GO aparecem antes das seções longas que antes os precediam.
 
+## Busca e localização nas Living Dex (v0.17.0)
+
+- Origin e GO usam o mesmo índice local de nomes, identificadores disponíveis e números da Pokédex. A busca textual prioriza nome exato, depois prefixo e ocorrência parcial. Consultas numéricas aceitam listas e intervalos inclusivos, sem duplicar resultados em intervalos sobrepostos.
+- Nas caixas, a mesma busca filtra o destaque e os atalhos de localização. Grade e Lista exibem os resultados da consulta. O filtro aplicado e o texto são independentes para facilitar a recuperação de uma busca vazia.
+- O filtro «Em jogo agora» no GO usa aparições diretas do cache. A seção «Faltantes em jogo» também considera oportunidades por evolução compatível.
+
 ## GO Living Dex: «Em jogo agora e em breve» só com faltantes, «como obter» e notificações
 - A seção lista apenas espécies disponíveis e ainda não enviadas ao HOME (`missingDexes`). Clicar numa espécie (aqui ou na grade/boxes) abre `ObtainPanel`: aparições atuais (`GoCache.sources`: nível da reide, tipo de ovo ou evento, do ScrapedDuck/LeekDuck), eventos futuros e, se evolui, o custo (pokemon-go-api `pokedex/id/{pré-evolução}.json` → `evolutions`, consultado sob demanda e deduplicado). Nenhuma API consultada informa aparições selvagens, pesquisas ou trocas: o painel diz isso em vez de inferir. `GoCache` ganhou `sources` (cache do dispositivo; ausente = relê as fontes).
 - Notificações (opt-in, Notification API; `showNotification` pelo Service Worker quando existir): avisam faltante em jogo agora, faltante em evento futuro e espécie nova no jogo. Avaliadas ao abrir o app/atualização diária, sem polling nem servidor; **não avisam com o app fechado**. Memória de avisos em `localStorage` (`pbl-go-notify`, `pbl-go-notify-mem`), fora dos dados pessoais; a 1ª avaliação cria a linha de base de «novos no jogo» sem avisá-los.

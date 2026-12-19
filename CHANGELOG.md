@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## v0.17.0
+
+- Busca em destaque nas duas Living Dex, com filtros avançados da Origin Living Dex sob demanda.
+- Busca por nome, com tolerância a acentos, hífens e espaços e suporte aos símbolos ♀ e ♂.
+- Busca por vários números ou intervalos da Pokédex, como #025, 133, 150–151.
+- Correspondências exatas de nome aparecem primeiro, seguidas de prefixos e resultados parciais.
+- Contagem e destaque nas caixas acompanham os mesmos filtros da busca, com posições fixas.
+- Atalhos indicam caixa e posição, priorizando espécies diferentes. Enter localiza na caixa ou abre detalhes quando há um único resultado.
+- Ações para limpar a busca e os filtros juntos ou buscar em todos sem apagar o texto digitado.
+- Filtros específicos para espécies em jogo e para bloqueios de transferência do GO para o HOME.
+- A troca entre Caixas, Grade e Lista no GO mantém a busca e o filtro escolhidos.
+- Detalhes acessíveis pela lista do GO, com Enter ou ação da linha, e nome do Pokémon na primeira coluna.
+
 ## v0.16.0
 
 - Simplificação da Visão geral, com tarefas do Capture Planner mais próximas do topo e acesso ao histórico de versões.

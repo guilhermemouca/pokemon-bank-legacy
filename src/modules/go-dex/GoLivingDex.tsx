@@ -1,5 +1,5 @@
 import { useMediaQuery } from '../../app/routes';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -24,6 +24,8 @@ import { Sprite } from '../origin-dex/Sprite';
 import { SelectionContext, useSelection, type SelectionApi } from '../origin-dex/knowledge';
 import { EMPTY_SELECTION, addKeys, applyPick, extendTo, rangeKeys, replaceKeys, toggleKey, type SelState } from '../../domain/selection';
 import type { Sprites } from '../../data/catalog';
+import { indexDexSearch, searchDex } from '../../domain/dex-search';
+import { BoxSearchResults } from '../../ui/BoxSearchResults';
 import {
   GO_BOX_SIZE, GO_HOME_BLOCKED, GO_HOME_NOTES, buildEntries, chunkBoxes, goMissingSearch, goProgress, isAvailable, expandHits, missingDexes, nextSlot, planGoBulk, planNotifications, releaseOf, type GoBulkOp, type GoEntry, type ReleaseInfo, type SeenMap,
 } from '../../domain/go-dex';
@@ -56,8 +58,11 @@ const boxNumber = style({ font: 'ui-sm', backgroundColor: 'accent', color: 'whit
 const bulkRow = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, borderRadius: 'default', backgroundColor: 'informative-subtle' });
 const MUTED = style({ color: 'neutral-subdued' });
 
-type View = 'all' | 'missing' | 'sent' | 'unreleased';
-const VIEWS: { id: View; name: string }[] = [{ id: 'all', name: 'Todos' }, { id: 'missing', name: 'Faltam (lançados)' }, { id: 'sent', name: 'Já no HOME' }, { id: 'unreleased', name: 'Não lançados' }];
+type View = 'all' | 'missing' | 'sent' | 'unreleased' | 'live' | 'blocked';
+const VIEWS: { id: View; name: string }[] = [
+  { id: 'all', name: 'Todos' }, { id: 'missing', name: 'Faltam (disponíveis)' }, { id: 'sent', name: 'Já no HOME' },
+  { id: 'unreleased', name: 'Não lançados' }, { id: 'live', name: 'Em jogo agora' }, { id: 'blocked', name: 'Bloqueados no GO → HOME' },
+];
 const isEditable = (t: EventTarget | null) => { const el = t as HTMLElement | null; if (el?.matches?.('input[type="checkbox"]')) return false; return !!el?.closest?.('input, textarea, select, [contenteditable="true"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="listbox"], [role="dialog"]'); };
 
 interface CellProps {
@@ -125,9 +130,9 @@ function GoGrid({ items, resetKey, children, empty }: { items: readonly GoEntry[
 }
 
 /** Lista (TableView do Spectrum 2, virtualizada); a seleção alimenta a mesma edição em massa. */
-function GoList({ rows, info, sent, seen, live, pos, sprites, spriteIds, empty }: {
+function GoList({ rows, info, sent, seen, live, pos, sprites, spriteIds, empty, onOpen }: {
   rows: readonly GoEntry[]; info: ReadonlyMap<number, ReleaseInfo>; sent: ReadonlySet<number>; seen: SeenMap; live: ReadonlySet<number>; pos: ReadonlyMap<number, number>;
-  sprites: Sprites; spriteIds: ReadonlySet<number>; empty: string;
+  sprites: Sprites; spriteIds: ReadonlySet<number>; empty: string; onOpen: (dex: number) => void;
 }) {
   const sel = useSelection();
   const items = useMemo(() => rows.map((e) => {
@@ -145,25 +150,26 @@ function GoList({ rows, info, sent, seen, live, pos, sprites, spriteIds, empty }
         aria-label="Lista de espécies do Pokémon GO" density="compact" overflowMode="truncate" selectionMode="multiple" selectionStyle={sel.quick ? 'checkbox' : 'highlight'}
         selectedKeys={new Set(sel.keys)}
         onSelectionChange={(k) => { const keys = k === 'all' ? items.map((i) => i.id) : ([...k] as string[]); if (keys.length) sel.replace(keys); else sel.clear(); }}
+        onAction={sel.quick ? undefined : (k) => onOpen(Number(k))}
         styles={style({ width: 'full', height: 'full' })}
       >
         <TableHeader>
-          <Column id="sprite" width={76} minWidth={76}>Sprite</Column>
+          <Column id="name" isRowHeader width={170} minWidth={120}>Pokémon</Column>
           <Column id="no" width={88} minWidth={80}>Nº</Column>
-          <Column id="name" isRowHeader width={170} minWidth={120}>Nome</Column>
           <Column id="home" width={120} minWidth={96}>No HOME</Column>
           <Column id="release" width={150} minWidth={110}>Lançamento no GO</Column>
+          <Column id="sprite" width={76} minWidth={76}>Sprite</Column>
           <Column id="seen" width={170} minWidth={120}>Visto por último</Column>
           <Column id="where" width={170} minWidth={120}>Posição</Column>
         </TableHeader>
         <TableBody items={items} dependencies={[items]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>{empty}</div>}>
           {(r) => (
             <Row id={r.id} textValue={r.e.name}>
-              <Cell><Sprite sprites={sprites} ids={spriteIds} pokemonId={r.e.dex} size={40} /></Cell>
-              <Cell>{`#${pad(r.e.dex)}`}</Cell>
               <Cell>{r.e.name}</Cell>
+              <Cell>{`#${pad(r.e.dex)}`}</Cell>
               <Cell>{r.home}</Cell>
               <Cell>{r.release}</Cell>
+              <Cell><Sprite sprites={sprites} ids={spriteIds} pokemonId={r.e.dex} size={40} /></Cell>
               <Cell>{r.seen}</Cell>
               <Cell>{r.where}</Cell>
             </Row>
@@ -180,6 +186,7 @@ export default function GoLivingDex() {
   const go = useGoData();
   const { state, cache } = go;
   const [query, setQuery] = useState('');
+  const deferred = useDeferredValue(query);
   const [view, setView] = useState<View>('missing');
   const [layout, setLayout] = useState<Layout>('grid');
   const [box, setBox] = useState(0);
@@ -191,6 +198,9 @@ export default function GoLivingDex() {
   const [selected, setSelected] = useState<string | null>(null);
   const [selState, setSelState] = useState<SelState>(EMPTY_SELECTION);
   const gridsRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const panelTrigger = useRef<HTMLElement | null>(null);
+  const [panelRequest, setPanelRequest] = useState(0);
 
   const entries = useMemo(() => (data ? buildEntries(data.species, cache.species) : []), [data, cache.species]);
   const spriteIds = useMemo(() => new Set(data?.sprites.defaultFront ?? []), [data]);
@@ -200,21 +210,25 @@ export default function GoLivingDex() {
   const progress = useMemo(() => goProgress(entries, cache, state, evo), [entries, cache, state, evo]);
   const boxes = useMemo(() => chunkBoxes(entries), [entries]);
   const names = useMemo(() => new Map(entries.map((e) => [e.dex, e.name])), [entries]);
-  const q = query.trim().toLowerCase();
+  const searchIndex = useMemo(() => indexDexSearch(entries, (entry) => ({ number: entry.dex, names: [entry.name] })), [entries]);
+  const search = useMemo(() => searchDex(searchIndex, deferred), [searchIndex, deferred]);
+  const activeSet = useMemo(() => new Set(cache.active), [cache.active]);
   const matches = useCallback((e: GoEntry) => {
-    if (q && !e.name.toLowerCase().includes(q) && String(e.dex) !== q.replace(/^#/, '').replace(/^0+/, '')) return false;
     const r = info.get(e.dex)!;
     if (view === 'missing') return isAvailable(r) && !sent.has(e.dex);
     if (view === 'sent') return sent.has(e.dex);
     if (view === 'unreleased') return r.status === 'unreleased';
+    if (view === 'live') return activeSet.has(e.dex);
+    if (view === 'blocked') return !!r.blocked;
     return true;
-  }, [q, view, info, sent]);
+  }, [view, info, sent, activeSet]);
+  const matching = useMemo(() => (search.active ? search.hits : entries).filter(matches), [search, entries, matches]);
+  const matchingDex = useMemo(() => new Set(matching.map((entry) => entry.dex)), [matching]);
   /** Grade e lista removem o que não passa no filtro (as caixas só esmaecem, para manter as posições). */
-  const flat = useMemo(() => (layout === 'boxes' ? entries : entries.filter(matches)), [layout, entries, matches]);
+  const flat = layout === 'boxes' ? entries : matching;
   const order = useMemo(() => flat.map((e) => String(e.dex)), [flat]);
   const pos = useMemo(() => new Map(entries.map((e, i) => [e.dex, i])), [entries]);
-  const changeLayout = (l: Layout) => { setLayout(l); setActive(0); if (l !== 'boxes' && view === 'all') setView('missing'); };
-  const activeSet = useMemo(() => new Set(cache.active), [cache.active]);
+  const changeLayout = (l: Layout) => { setLayout(l); setActive(l === 'boxes' ? box * GO_BOX_SIZE : 0); };
   const missing = useMemo(() => missingDexes(entries, cache, state, evo), [entries, cache, state, evo]);
   const [notifyOn, setNotifyOn] = useState(notifyEnabled);
   // Avisos: avaliados quando os dados mudam (abrir a página / atualização diária); sem polling nem execução em segundo plano.
@@ -225,7 +239,17 @@ export default function GoLivingDex() {
     writeNotifyMemory(plan.memory);
     void showNotice(plan.lines);
   }, [notifyOn, go.ready, entries, cache, info, missing]);
-  const openObtain = (d: number) => { setSelected(String(d)); requestAnimationFrame(() => document.querySelector('section[aria-label^="Como obter"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' })); };
+  const openObtain = (d: number) => {
+    panelTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSelected(String(d));
+    setPanelRequest((n) => n + 1);
+  };
+  const closeObtain = () => {
+    setSelected(null);
+    if (panelTrigger.current?.isConnected) panelTrigger.current.focus();
+    panelTrigger.current = null;
+  };
+  useEffect(() => { if (panelRequest) panelRef.current?.focus(); }, [panelRequest]);
   const toggleNotify = async () => {
     if (notifyOn) { setNotifyEnabled(false); setNotifyOn(false); ToastQueue.info('Notificações desativadas.'); return; }
     if (!notifySupported()) { ToastQueue.negative('Este navegador não oferece notificações.'); return; }
@@ -277,7 +301,7 @@ export default function GoLivingDex() {
     if (mod && k === 'z' && !ev.shiftKey) { ev.preventDefault(); const l = go.undo(); ToastQueue.info(l ? `Desfeito: ${l}` : 'Nada a desfazer.'); }
     else if ((mod && k === 'y') || (mod && ev.shiftKey && k === 'z')) { ev.preventDefault(); const l = go.redo(); ToastQueue.info(l ? `Refeito: ${l}` : 'Nada a refazer.'); }
     else if (mod && k === 'a') { ev.preventDefault(); setSelState(replaceKeys(visibleKeys())); }
-    else if (ev.key === 'Escape') { if (selState.keys.size > 0) setSelState(EMPTY_SELECTION); else if (quick) setQuick(false); else if (selected) setSelected(null); }
+    else if (ev.key === 'Escape') { if (selState.keys.size > 0) setSelState(EMPTY_SELECTION); else if (quick) setQuick(false); else if (selected) closeObtain(); }
   };
   const shortcutRef = useRef(onShortcut); shortcutRef.current = onShortcut;
   useEffect(() => {
@@ -285,18 +309,36 @@ export default function GoLivingDex() {
     document.addEventListener('keydown', h);
     return () => document.removeEventListener('keydown', h);
   }, []);
+  useEffect(() => { if (layout === 'grid' && active >= flat.length && active !== 0) setActive(0); }, [active, flat.length, layout]);
 
   if (dataError) return <div role="alert" className={style({ padding: 16 })}>Não foi possível carregar o catálogo: {dataError}</div>;
   if (!data || !go.ready || total === 0) return <Loading />;
 
-  const filtering = q !== '' || view !== 'all';
+  const filtering = search.active || view !== 'all';
   const shown = boxes.slice(current, current + count);
 
   const focusIdx = (i: number) => {
     setActive(i);
     requestAnimationFrame(() => gridsRef.current?.querySelector<HTMLElement>(`[data-i="${i}"]`)?.focus());
   };
-  const goBox = (i: number) => setBox(Math.min(Math.max(i, 0), total - 1));
+  const goBox = (i: number) => {
+    const next = Math.min(Math.max(i, 0), total - 1);
+    setBox(next);
+    if (active < next * GO_BOX_SIZE || active >= (next + count) * GO_BOX_SIZE) setActive(next * GO_BOX_SIZE);
+  };
+  const locate = (dex: string) => {
+    const i = pos.get(Number(dex));
+    if (i === undefined) return;
+    const boxIndex = Math.floor(i / GO_BOX_SIZE);
+    if (boxIndex < current || boxIndex >= current + count) goBox(boxIndex);
+    focusIdx(i);
+  };
+  const submitSearch = (text: string) => {
+    const hits = searchDex(searchIndex, text).hits.filter(matches);
+    if (hits.length !== 1) return;
+    if (layout === 'boxes') locate(String(hits[0]!.dex));
+    else { setQuick(false); openObtain(hits[0]!.dex); }
+  };
   const onKey = (ev: ReactKeyboardEvent<HTMLElement>) => {
     const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-go-card]');
     if (!el) return;
@@ -327,13 +369,17 @@ export default function GoLivingDex() {
 
   const renderCell = (e: GoEntry, idx: number) => {
     const key = String(e.dex);
-    return <GoCell key={e.dex} entry={e} idx={idx} info={info.get(e.dex)!} sent={sent.has(e.dex)} live={activeSet.has(e.dex)} seen={state.seen[key]} selected={selected === key} dim={layout === 'boxes' && filtering && !matches(e)} active={active === idx}
-      sprites={data.sprites} spriteIds={spriteIds} onSelect={(k) => { setActive(idx); if (!quick) setSelected(k); }} onToggleSent={onToggleSent} />;
+    return <GoCell key={e.dex} entry={e} idx={idx} info={info.get(e.dex)!} sent={sent.has(e.dex)} live={activeSet.has(e.dex)} seen={state.seen[key]} selected={selected === key} dim={layout === 'boxes' && filtering && !matchingDex.has(e.dex)} active={active === idx}
+      sprites={data.sprites} spriteIds={spriteIds} onSelect={(k) => { setActive(idx); if (!quick) openObtain(Number(k)); }} onToggleSent={onToggleSent} />;
   };
   // Considera a linha evolutiva: uma aparição de uma pré-evolução compatível vale para o faltante (ver expandHits).
   const nowList = [...new Set(expandHits(cache.sources, cache.edges).map((s) => s.dex))].filter((d) => missing.has(d)).sort((a, b) => a - b);
   const upcoming = expandHits(cache.upcoming, cache.edges).filter((u) => missing.has(u.dex)).sort((a, b) => a.date.localeCompare(b.date) || a.dex - b.dex).slice(0, 40);
-  const selDex = selected !== null && missing.has(Number(selected)) ? Number(selected) : null;
+  const selDex = selected !== null && info.has(Number(selected)) ? Number(selected) : null;
+  const boxResults = layout === 'boxes' && search.active ? matching.slice(0, 8).map((entry) => {
+    const position = pos.get(entry.dex)!;
+    return { id: String(entry.dex), name: `${entry.name} #${pad(entry.dex)}`, location: `Caixa ${Math.floor(position / GO_BOX_SIZE) + 1} · vaga ${position % GO_BOX_SIZE + 1}` };
+  }) : [];
   const boxItems = boxes.map((b, i) => ({ id: String(i), name: `Caixa ${i + 1} — #${pad(b[0]!.dex)}–#${pad(b.at(-1)!.dex)}` }));
   const nSel = selState.keys.size;
 
@@ -342,6 +388,18 @@ export default function GoLivingDex() {
       <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, minWidth: 0 })}>
         <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
           <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Pokémon GO Living Dex</h1>
+        </div>
+        <div role="search" aria-label="Buscar na Pokémon GO Living Dex" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
+          <SearchField aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onChange={(text) => { setQuery(text); if (layout === 'grid') setActive(0); }} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
+          <Picker aria-label="Mostrar" selectedKey={view} onSelectionChange={(k) => { setView(k as View); if (layout === 'grid') setActive(0); }} items={VIEWS} styles={style({ width: 208 })}>{(v) => <PickerItem id={v.id}>{v.name}</PickerItem>}</Picker>
+          {(query || view !== 'all') && <ActionButton isQuiet onPress={() => { setQuery(''); setView('all'); if (layout === 'grid') setActive(0); }}>Limpar busca e filtros</ActionButton>}
+        </div>
+        {search.active && search.hits.length > 0 && matching.length === 0 && (
+          <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
+            <span>Há Pokémon fora do filtro.</span><ActionButton isQuiet onPress={() => setView('all')}>Buscar em todos</ActionButton>
+          </div>
+        )}
+        <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
           <SegmentedControl aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(k as Layout)}>
             <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
             <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
@@ -363,12 +421,6 @@ export default function GoLivingDex() {
           <InlineAlert variant="notice"><AlertHeading>Sem dados do Pokémon GO</AlertHeading><AlertContent>As espécies aparecem como não lançadas. Use «Atualizar dados» com conexão ou selecione as espécies e escolha «Lançado» para corrigir manualmente.</AlertContent></InlineAlert>
         )}
         {go.saveError && <div role="alert" className={style({ color: 'negative', font: 'body-sm' })}>Não foi possível salvar: {go.saveError}</div>}
-
-        <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
-          <SearchField aria-label="Pesquisar por número ou nome" placeholder="Número ou nome" value={query} onChange={setQuery} styles={style({ width: 200, flexGrow: 1, maxWidth: 320 })} />
-          <Picker aria-label="Mostrar" selectedKey={view} onSelectionChange={(k) => setView(k as View)} items={VIEWS} styles={style({ width: 190 })}>{(v) => <PickerItem id={v.id}>{v.name}</PickerItem>}</Picker>
-          {filtering && <ActionButton isQuiet onPress={() => { setQuery(''); setView('all'); }}>Limpar filtros</ActionButton>}
-        </div>
 
         <div role="group" aria-label={layout === 'boxes' ? 'Navegação entre caixas' : 'Ações da lista'} className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
           {layout === 'boxes' ? (<>
@@ -392,7 +444,7 @@ export default function GoLivingDex() {
           <ActionButton isDisabled={!go.canRedo} onPress={() => { const l = go.redo(); if (l) ToastQueue.info(`Refeito: ${l}`); }}>Refazer</ActionButton>
         </div>
 
-        {layout === 'boxes' && filtering && <p className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>Filtros apenas esmaecem as espécies; as posições nunca mudam.</p>}
+        {layout === 'boxes' && filtering && <BoxSearchResults results={boxResults} count={matching.length} onLocate={locate} />}
         {layout !== 'boxes' && <p role="status" className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>{flat.length} de {entries.length} espécies{view === 'missing' ? ' (só as que faltam)' : ''}.</p>}
 
         <Disclosure>
@@ -414,11 +466,11 @@ export default function GoLivingDex() {
             )}
           </DisclosurePanel>
         </Disclosure>
-        {selDex !== null && <ObtainPanel dex={selDex} name={names.get(selDex) ?? `#${selDex}`} info={info.get(selDex)!} cache={cache} evo={evo} names={names} onClose={() => setSelected(null)} />}
-        {layout === 'list' && <GoList rows={flat} info={info} sent={sent} seen={state.seen} live={activeSet} pos={pos} sprites={data.sprites} spriteIds={spriteIds} empty="Nenhuma espécie corresponde à busca e ao filtro." />}
+        {selDex !== null && <ObtainPanel panelRef={panelRef} dex={selDex} name={names.get(selDex) ?? `#${selDex}`} info={info.get(selDex)!} cache={cache} evo={evo} names={names} onClose={closeObtain} />}
+        {layout === 'list' && <GoList rows={flat} info={info} sent={sent} seen={state.seen} live={activeSet} pos={pos} sprites={data.sprites} spriteIds={spriteIds} empty="Nenhuma espécie corresponde à busca e ao filtro." onOpen={openObtain} />}
         {layout === 'grid' && (
           <div ref={gridsRef} onKeyDown={onKey} onMouseDownCapture={(ev) => { if (ev.button === 0 && ev.shiftKey) ev.preventDefault(); }} style={{ userSelect: 'none' }}>
-            <GoGrid items={flat} resetKey={`${layout}|${q}|${view}`} empty="Nenhuma espécie corresponde à busca e ao filtro.">{(e, i) => renderCell(e, i)}</GoGrid>
+            <GoGrid items={flat} resetKey={`${layout}|${deferred}|${view}`} empty="Nenhuma espécie corresponde à busca e ao filtro.">{(e, i) => renderCell(e, i)}</GoGrid>
           </div>
         )}
         {layout === 'boxes' && <section aria-label="Caixas" ref={gridsRef} data-go-entries=""
