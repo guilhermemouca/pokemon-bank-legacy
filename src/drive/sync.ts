@@ -5,9 +5,16 @@ import { checked,merge,signature } from './merge';
 import { useSyncExternalStore } from 'react';
 
 const CLIENT='pbl-drive-client-v1', GAMES='pbl-capture-games-off-v1';
-export const clientId=()=>{try{return localStorage.getItem(CLIENT)||import.meta.env.VITE_DRIVE_CLIENT_ID||'';}catch{return '';}};
+// Public browser client ID. Only offer it on the authorized Pages origin.
+const defaultClient = import.meta.env.VITE_DRIVE_CLIENT_ID ||
+  (typeof location !== 'undefined' && location.origin === 'https://guilhermemouca.github.io'
+    ? '475356162530-5f740s9cp8g6ngodc439m2rn8u6po35h.apps.googleusercontent.com' : '');
+function savedClient(){
+  try { return localStorage.getItem(CLIENT) || ''; } catch { return ''; }
+}
+export const clientId = () => savedClient() || defaultClient;
 type State={message:string; busy:boolean; account?:string; enabled?:boolean; files:Version[]; conflicts?:string[]; last?:string; alert?:boolean};
-let state:State={message:clientId()?'Reconectar':'Desativado',busy:false,files:[]};
+let state:State={message:savedClient()?'Reconectar':'Desativado',busy:false,files:[]};
 let api:Drive|undefined, controller=new AbortController(), anchor='',expires=0, dirty=0, timer=0;
 let reviewed='';
 const listeners=new Set<()=>void>();
