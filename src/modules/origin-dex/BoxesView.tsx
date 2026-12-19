@@ -36,6 +36,7 @@ export interface BoxesViewProps {
   highlight: (e: BoxEntry) => boolean;
   filtered: boolean;
   nextBoxLabel: string;
+  mobileControls: HTMLElement | null;
   mobileActions: HTMLElement | null;
   selectedKey: string | null;
   onSelect: (key: string | null) => void;
@@ -81,7 +82,7 @@ const LEGEND_ITEM = style({ display: 'inline-flex', alignItems: 'center', gap: 4
 const RESERVED = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 
-export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nextBoxLabel, mobileActions, selectedKey, onSelect, focusRequest, onFocusHandled }: BoxesViewProps) {
+export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nextBoxLabel, mobileControls, mobileActions, selectedKey, onSelect, focusRequest, onFocusHandled }: BoxesViewProps) {
   const { prefs, setPref, store } = useApp();
   const sel = useSelection();
   const narrow = useMediaQuery('(max-width: 599px)');
@@ -202,8 +203,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
     </MenuTrigger>
   );
 
-  return (
-    <div ref={wrap} className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
+  const navigation = (
       <div role="group" aria-label="Navegação entre caixas" className={width >= 700 ? NAV_STICKY : NAV}>
         <div className={style({ display: 'flex', gap: 4, alignItems: 'center', minWidth: 0, maxWidth: 'full', flexGrow: { default: 1, sm: 0 } })}>
           <ActionButton size="S" aria-label="Caixa anterior" isDisabled={current <= 0} onPress={() => go(current - 1)}><ChevronLeft /></ActionButton>
@@ -228,6 +228,10 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           </SegmentedControl>
         )}
       </div>
+  );
+  return (
+    <div ref={wrap} className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
+      {narrow ? mobileControls && createPortal(navigation, mobileControls) : navigation}
 
       <div ref={gridsRef} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
         {layout.boxes.slice(current, current + count).map((b) => {

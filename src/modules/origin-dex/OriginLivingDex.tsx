@@ -18,7 +18,9 @@ import Close from '@react-spectrum/s2/icons/Close';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import Search from '@react-spectrum/s2/icons/Search';
-import { useApp, type DexFilters } from '../../app/context';
+import { createPortal } from 'react-dom';
+import { useContext } from 'react';
+import { MobileToolbar, useApp, type DexFilters } from '../../app/context';
 import { useMediaQuery } from '../../app/routes';
 import { useBootstrap, useLayout } from '../../app/useCatalog';
 import { useBoxLayout } from '../../app/useBoxLayout';
@@ -84,6 +86,8 @@ export default function OriginLivingDex() {
   const version = useProgressVersion();
   const [query, setQuery] = useState('');
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const mobileToolbar = useContext(MobileToolbar);
+  const [mobileControls, setMobileControls] = useState<HTMLDivElement | null>(null);
   const [mobileBoxActions, setMobileBoxActions] = useState<HTMLDivElement | null>(null);
   const [quick, setQuick] = useState(false);
   const [focusMode, setFocusModeState] = useState(() => { try { return localStorage.getItem('pbl-dex-focus') === '1'; } catch { return false; } });
@@ -366,6 +370,7 @@ export default function OriginLivingDex() {
           {narrow && <>
             <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}>{quickSwitch}{missingSwitch}{stagePicker}</div>
             {activeFilters}
+            <ActionButton size="S" onPress={() => setFocusMode(true)}>Ocultar controles</ActionButton>
             {(query || filtering) && <ActionButton isQuiet onPress={clearCriteria}>Limpar busca e filtros</ActionButton>}
           </>}
           {searchBar}
@@ -413,7 +418,6 @@ export default function OriginLivingDex() {
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingX: 8, paddingTop: 4 })}>
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
             <h1 className={style({ font: 'title', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>Origin Living Dex</h1>
-            <ActionButton size="S" isQuiet aria-expanded={!focusMode} onPress={() => setFocusMode((v) => !v)}>{focusMode ? 'Mostrar controles' : 'Ocultar'}</ActionButton>
           </div>
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
             <span role="status" aria-live="polite" className={style({ font: 'detail-sm', color: 'neutral-subdued', flexShrink: 0 })}>{scope.length - doneInView} faltantes</span>
@@ -430,7 +434,7 @@ export default function OriginLivingDex() {
         <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView} de ${scope.length} (${Math.round(doneInView / Math.max(scope.length, 1) * 100)}%)`} styles={style({ width: 260, maxWidth: 'full' })} />
       </div>
       )}
-      {editing && view === 'boxes' && (
+      {!narrow && editing && view === 'boxes' && (
         <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 4 })}>
         <SegmentedControl aria-label="Modo de visualização" isJustified={narrow} styles={style({ width: { default: 'full', sm: 'auto' } })} selectedKey={view} onSelectionChange={(k) => setPref('view', k as typeof prefs.view)}>
           <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
@@ -490,11 +494,11 @@ export default function OriginLivingDex() {
               </BoxSearchResults>}
               <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={highlight} filtered={search.active || filtering}
                 nextBoxLabel={search.active || advancedFiltering ? 'Próxima caixa com resultados' : 'Próxima caixa com faltantes'}
-                mobileActions={mobileBoxActions} selectedKey={selected} onSelect={select} focusRequest={focusRequest} onFocusHandled={finishBoxFocus} />
+                mobileControls={mobileControls} mobileActions={mobileBoxActions} selectedKey={selected} onSelect={select} focusRequest={focusRequest} onFocusHandled={finishBoxFocus} />
             </>
           ) : view === 'areas' ? (
             <Suspense fallback={<Loading />}>
-              <AreaPanel core={data.core} catalog={ordered} targets={matching} onResults={setAreaResults}
+              <AreaPanel mobileControls={mobileControls} core={data.core} catalog={ordered} targets={matching} onResults={setAreaResults}
                 sprites={data.sprites} spriteIds={spriteIds} onSelect={select}
                 selectedKeys={quick ? selState.keys : new Set(selected ? [selected] : [])} />
             </Suspense>
@@ -516,9 +520,10 @@ export default function OriginLivingDex() {
           </aside>
         )}
       </div>
-      {narrow && !(editing && view === 'boxes') && (!focusMode || view === 'boxes') && (
-        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'end', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, flexShrink: 0, backgroundColor: 'layer-1' })}>
-          {!focusMode && <>
+      {narrow && <div ref={setMobileControls} hidden={focusMode && view !== 'boxes'} className={style({ flexShrink: 0, paddingX: 8 })} />}
+      {narrow && mobileToolbar && createPortal(
+        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'end', alignItems: 'center', gap: 4, paddingY: 4, flexShrink: 0, backgroundColor: 'layer-1' })}>
+          {focusMode ? <ActionButton onPress={() => setFocusMode(false)}>Mostrar controles</ActionButton> : <>
             <Picker aria-label="Modo de visualização" size="M" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 106 })}>
               <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem><PickerItem id="areas">Por área</PickerItem>
             </Picker>
@@ -534,10 +539,10 @@ export default function OriginLivingDex() {
                 <Footer><Button variant="accent" onPress={() => setMobileSearchOpen(false)}>Ver resultados</Button></Footer>
               </Dialog>
             </DialogTrigger>
-            {filterMenu}
+            {!(editing && view === 'boxes') && filterMenu}
           </>}
           {view === 'boxes' && <div ref={setMobileBoxActions} />}
-        </div>
+        </div>, mobileToolbar
       )}
       {!wide && (
         <DialogContainer onDismiss={() => setSelected(null)}>

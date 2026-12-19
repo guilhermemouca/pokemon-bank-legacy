@@ -11,11 +11,12 @@ import Target from '@react-spectrum/s2/icons/Target';
 import Location from '@react-spectrum/s2/icons/Location';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import FileText from '@react-spectrum/s2/icons/FileText';
-import { useApp } from './context';
+import { MobileToolbar, useApp } from './context';
 import { applyUpdate, usePwa } from './pwa';
 import { Button } from '@react-spectrum/s2/Button';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
-import { Dialog, DialogTrigger, Heading, Content } from '@react-spectrum/s2/Dialog';
+import { DialogTrigger } from '@react-spectrum/s2/Dialog';
+import { Popover } from '@react-spectrum/s2/Popover';
 import { Link } from '@react-spectrum/s2/Link';
 import MenuHamburger from '@react-spectrum/s2/icons/MenuHamburger';
 import { ROUTES, hrefFor, useMediaQuery, type RouteDef, type RouteId } from './routes';
@@ -33,6 +34,8 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   const pwa = usePwa();
   const update = async () => { await Promise.all([store.flush(), challenges.flush(), moveDex.flush(), abilityDex.flush(), special.flush()]).catch(() => undefined); applyUpdate(); };
   const narrow = useMediaQuery('(max-width: 767px)');
+  const dexBar = useMediaQuery('(max-width: 599px)') && route.id === 'origin-living-dex';
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -61,17 +64,27 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   return (
     <div className={style({
       display: 'grid', height: 'full',
-      gridTemplateAreas: { default: ['header', 'main'], md: ['header header', 'sidebar main'] },
+      gridTemplateAreas: { default: ['main', 'header'], md: ['header header', 'sidebar main'] },
       gridTemplateColumns: { default: ['minmax(0, 1fr)'], md: ['auto', 'minmax(0, 1fr)'] },
-      gridTemplateRows: ['auto', 'minmax(0, 1fr)'],
+      gridTemplateRows: { default: ['minmax(0, 1fr)', 'auto'], md: ['auto', 'minmax(0, 1fr)'] },
     })}>
-      <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', gap: 12, paddingX: { default: 8, sm: 16 }, height: 48, backgroundColor: 'layer-1' })}>
+      <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 4, sm: 16 }, minHeight: 48, backgroundColor: 'layer-1' })}>
+        {dexBar ? <div ref={setToolbar} className={style({ flexGrow: 1, minWidth: 0 })} /> : <>
+        <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>Pokémon Bank Legacy</span>
+        <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
+          <Suspense fallback={null}><DriveStatus/></Suspense>
+          {!pwa.online && <span role="status" className={style({ font: 'detail', color: 'neutral-subdued' })}>Offline</span>}
+          {pwa.updateReady && <Button variant="accent" size="S" onPress={() => void update()}>Atualizar app</Button>}
+        </div>
+        </>}
         {narrow && (
           <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
             <ActionButton isQuiet aria-label="Abrir menu de navegação"><MenuHamburger /></ActionButton>
-            <Dialog isDismissible size="S">
-              <Heading>Navegação</Heading>
-              <Content>
+            <Popover placement="top end" size="S" aria-label="Navegação">
+              <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>
+                {dexBar && <Suspense fallback={null}><DriveStatus /></Suspense>}
+                {dexBar && !pwa.online && <span role="status">Offline</span>}
+                {dexBar && pwa.updateReady && <Button variant="accent" onPress={() => void update()}>Atualizar app</Button>}
                 <nav aria-label="Navegação principal" className={style({ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: 12 })}>
                   {ROUTES.map((r) => (
                     <Link key={r.id} href={hrefFor(r)} aria-current={r.id === route.id ? 'page' : undefined}
@@ -80,16 +93,10 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
                     </Link>
                   ))}
                 </nav>
-              </Content>
-            </Dialog>
+              </div>
+            </Popover>
           </DialogTrigger>
         )}
-        <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>Pokémon Bank Legacy</span>
-        <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
-          <Suspense fallback={null}><DriveStatus/></Suspense>
-          {!pwa.online && <span role="status" className={style({ font: 'detail', color: 'neutral-subdued' })}>Offline</span>}
-          {pwa.updateReady && <Button variant="accent" size="S" onPress={() => void update()}>Atualizar app</Button>}
-        </div>
         {!narrow && <Suspense fallback={<span className={style({ width: 168, flexShrink: 0 })} />}><ThemePicker value={prefs.theme} onChange={(t) => setPref('theme', t)} /></Suspense>}
       </header>
       {!narrow && (
@@ -102,7 +109,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         </SideNavPanel>
       )}
       <main id="main" ref={main} className={style({ gridArea: 'main', minWidth: 0, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' })}>
-        {children}
+        <MobileToolbar.Provider value={toolbar}>{children}</MobileToolbar.Provider>
       </main>
     </div>
   );

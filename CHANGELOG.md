@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.23.1
+
+- Celular · A navegação principal fica no canto inferior direito. Na Origin Living Dex, a troca de caixa, o jogo, o período e a busca por área ficam junto à barra inferior. Ocultar controles fica em Filtros.
+
 ## v0.23.0
 
 - Origin Living Dex · Por área agora organiza os Pokémon lado a lado com sprites, progresso e métodos de encontro.

@@ -6,6 +6,10 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { loadEncounters, loadLocations, type Bootstrap } from '../../data/catalog';
 import { encounterLines, type EncounterLine } from '../../data/origins-view';
 import type { BoxEntry } from '../../domain/boxes';
+import { createPortal } from 'react-dom';
+import { DialogTrigger } from '@react-spectrum/s2/Dialog';
+import { Popover } from '@react-spectrum/s2/Popover';
+import Search from '@react-spectrum/s2/icons/Search';
 import { EntryCell } from './EntryCell';
 import { times } from '../../domain/rank-spots';
 import { areaStops, encounterPeriod } from '../../domain/area-stops';
@@ -41,8 +45,9 @@ function useLocalClock(enabled: boolean) {
   return now;
 }
 
-export default function AreaPanel({ core, sprites, spriteIds, catalog, targets, onSelect, onResults, selectedKeys }: {
+export default function AreaPanel({ core, mobileControls, sprites, spriteIds, catalog, targets, onSelect, onResults, selectedKeys }: {
   core: Bootstrap['core'];
+  mobileControls: HTMLElement | null;
   sprites: Bootstrap['sprites'];
   spriteIds: ReadonlySet<number>;
   targets: readonly BoxEntry[];
@@ -113,9 +118,11 @@ export default function AreaPanel({ core, sprites, spriteIds, catalog, targets, 
   }, [filtered, entries, byKey, onResults]);
   const visible = filtered.slice(0, limit);
   const count = new Set(visible.flatMap(stop => [...stop.targets.keys()])).size;
-  return <div className={stack}>
-    <div className={toolbar}>
-    <Picker label="Jogo de captura" placeholder="Escolha uma edição" styles={field}
+  const areaSearch = <SearchField label="Área, Pokémon ou método" styles={field} value={query} autoFocus={!!mobileControls}
+    onChange={value => { setQuery(value); setFocus(null); setLimit(8); }} />;
+  const controls = (
+    <div className={mobileControls ? style({ display: 'flex', alignItems: 'center', gap: 4, paddingY: 4 }) : toolbar}>
+    <Picker aria-label="Jogo de captura" label={mobileControls ? undefined : 'Jogo de captura'} placeholder={mobileControls ? 'Escolher jogo' : 'Escolha uma edição'} styles={field}
       selectedKey={game} onSelectionChange={key => {
         if (key === game) return;
         setFocus(null);
@@ -128,7 +135,7 @@ export default function AreaPanel({ core, sprites, spriteIds, catalog, targets, 
       {core.versions.filter(v => core.versionGroups.some(g => g.id === v.versionGroupId && g.generationId <= 8))
         .map(v => <PickerItem key={v.id} id={v.id}>{(v.name ?? v.identifier) + (core.versions.some(other => other.id !== v.id && other.name === v.name) ? ' (' + v.identifier + ')' : '')}</PickerItem>)}
     </Picker>
-    {timed && <Picker label="Horário" styles={field} selectedKey={timeFilter}
+    {timed && <Picker aria-label="Horário" label={mobileControls ? undefined : 'Horário'} styles={field} selectedKey={timeFilter}
       onSelectionChange={key => { setTimeFilter(String(key)); setLimit(8); }}>
       <PickerItem id="now">{periods ? 'Agora · ' + times[current] : 'Agora · hora local'}</PickerItem>
       <PickerItem id="all">Todos os horários</PickerItem>
@@ -136,9 +143,14 @@ export default function AreaPanel({ core, sprites, spriteIds, catalog, targets, 
       {periods && <PickerItem id="Time Day">{generation === 2 ? 'Dia · 10h–18h' : 'Dia · 10h–20h'}</PickerItem>}
       {periods && <PickerItem id="Time Night">{generation === 2 ? 'Noite · 18h–04h' : 'Noite · 20h–04h'}</PickerItem>}
     </Picker>}
-    {game !== null && <SearchField label="Área, Pokémon ou método" styles={field} value={query}
-      onChange={value => { setQuery(value); setFocus(null); setLimit(8); }} />}
+    {game !== null && (mobileControls ? <DialogTrigger>
+      <ActionButton aria-label={query ? 'Buscar na área: ' + query : 'Buscar na área'}><Search /></ActionButton>
+      <Popover placement="top end" size="S"><div className={style({ padding: 12 })}>{areaSearch}</div></Popover>
+    </DialogTrigger> : areaSearch)}
     </div>
+  );
+  return <div className={stack}>
+    {mobileControls ? createPortal(controls, mobileControls) : controls}
     {game !== null && (lines === 'error' ? <>
       <span role="alert">Falha ao carregar os encontros.</span>
       <ActionButton onPress={() => { setLines(null); setRetry(retry + 1); }}>Tentar novamente</ActionButton>

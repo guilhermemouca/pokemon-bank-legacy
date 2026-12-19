@@ -48,6 +48,7 @@ export interface AppCtx {
   profiles: TrainerProfiles;
   setProfiles: (update: (p: TrainerProfiles) => TrainerProfiles) => void;
 }
+export const MobileToolbar = createContext<HTMLElement | null>(null);
 export const AppContext = createContext<AppCtx | null>(null);
 export const useApp = () => {
   const c = useContext(AppContext);
