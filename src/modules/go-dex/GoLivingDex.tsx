@@ -99,10 +99,11 @@ const STEP = 120;
 const RELEASE_TEXT = (r: ReleaseInfo) => `${r.status === 'unreleased' ? 'Não lançado' : r.status === 'likely' ? 'Provável' : 'Lançado'}${r.overridden ? ' (corrigido)' : ''}`;
 
 /** Grade contínua com renderização progressiva (como a GridView da Origin Living Dex): não monta centenas de células de uma vez. */
-function GoGrid({ items, children, empty }: { items: readonly GoEntry[]; children: (e: GoEntry, i: number) => ReactNode; empty: string }) {
+function GoGrid({ items, resetKey, children, empty }: { items: readonly GoEntry[]; resetKey: string; children: (e: GoEntry, i: number) => ReactNode; empty: string }) {
   const [shown, setShown] = useState(STEP);
   const sentinel = useRef<HTMLDivElement>(null);
-  useEffect(() => setShown(STEP), [items]);
+  // Só volta ao início ao mudar busca/filtro/layout; marcar ou desmarcar uma espécie (novo array) não pode encolher a lista nem subir o scroll.
+  useEffect(() => setShown(STEP), [resetKey]);
   useEffect(() => {
     const el = sentinel.current;
     if (!el || shown >= items.length) return;
@@ -361,7 +362,7 @@ export default function GoLivingDex() {
         {layout === 'list' && <GoList rows={flat} info={info} sent={sent} seen={state.seen} live={activeSet} pos={pos} sprites={data.sprites} spriteIds={spriteIds} empty="Nenhuma espécie corresponde à busca e ao filtro." />}
         {layout === 'grid' && (
           <div ref={gridsRef} onKeyDown={onKey} onMouseDownCapture={(ev) => { if (ev.button === 0 && ev.shiftKey) ev.preventDefault(); }} style={{ userSelect: 'none' }}>
-            <GoGrid items={flat} empty="Nenhuma espécie corresponde à busca e ao filtro.">{(e, i) => renderCell(e, i)}</GoGrid>
+            <GoGrid items={flat} resetKey={`${layout}|${q}|${view}`} empty="Nenhuma espécie corresponde à busca e ao filtro.">{(e, i) => renderCell(e, i)}</GoGrid>
           </div>
         )}
         {layout === 'boxes' && <section aria-label="Caixas" ref={gridsRef} data-go-entries=""
