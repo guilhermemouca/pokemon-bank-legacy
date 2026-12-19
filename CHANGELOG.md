@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v0.18.0
+
+- A Origin Living Dex abre todos os resultados das caixas na Grade com a busca e os filtros atuais. Limpar a busca ou remover filtros que ocultam resultados devolve o foco ao campo.
+- A navegação das caixas salta para a próxima com faltantes ou resultados da busca, sem repetir as caixas visíveis.
+- As setas pulam posições reservadas. Home, End, Page Up e Page Down encontram posições ocupadas, inclusive em layouts personalizados.
+- «Ver na caixa» fecha os detalhes e foca a posição do Pokémon. Os links vindos de outros módulos continuam abrindo os detalhes.
+- O painel mostra o progresso e as ações de registro antes do guia. Obtenção e registro no HOME podem ser declarados mesmo se o guia estiver indisponível. O formulário do exemplar tem uma seção própria.
+
 ## v0.17.0
 
 - Busca em destaque nas duas Living Dex, com filtros avançados da Origin Living Dex sob demanda.

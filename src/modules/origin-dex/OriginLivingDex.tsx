@@ -1,7 +1,8 @@
 import { buildFamilies, familyGeneration } from '../../domain/families';
 import { FamilyContext } from './family-context';
-import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
+import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
@@ -75,11 +76,29 @@ export default function OriginLivingDex() {
   const [query, setQuery] = useState('');
   const [quick, setQuick] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const [focusRequest, setFocusRequest] = useState<{ key: string; n: number } | null>(null);
+  const [focusRequest, setFocusRequest] = useState<{ key: string } | null>(null);
+  const searchField = useRef<TextFieldRef>(null);
+  const entriesSection = useRef<HTMLElement>(null);
+  const focusGrid = useRef(false);
   const deferred = useDeferredValue(query);
   const f = { ...DEFAULT_FILTERS, ...prefs.filters };
   const setFilter = (patch: Partial<DexFilters>) => setPref('filters', { ...f, ...patch });
   const view = prefs.view;
+  const attachEntries = useCallback((section: HTMLElement | null) => {
+    entriesSection.current = section;
+    const cleanup = guardSelection(section);
+    return () => { cleanup?.(); entriesSection.current = null; };
+  }, []);
+  useLayoutEffect(() => {
+    if (view === 'grid' && focusGrid.current) {
+      focusGrid.current = false;
+      entriesSection.current?.focus();
+    }
+  }, [view]);
+  const updateQuery = (text: string) => {
+    setQuery(text);
+    if (entriesSection.current) entriesSection.current.scrollTop = 0;
+  };
 
   const spriteIds = useMemo(() => new Set(data?.sprites.defaultFront ?? []), [data]);
   const speciesById = useMemo(() => new Map((data?.species ?? []).map((s) => [s.id, s])), [data]);
@@ -116,6 +135,7 @@ export default function OriginLivingDex() {
   const visible = useMemo(() => new Set(eligible.map((e) => e.key)), [eligible]);
   const matching = useMemo(() => search.active ? search.hits.filter((e) => visible.has(e.key)) : eligible, [search, visible, eligible]);
   const matchingKeys = useMemo(() => new Set(matching.map((e) => e.key)), [matching]);
+  const highlight = useCallback((entry: BoxEntry) => matchingKeys.has(entry.key), [matchingKeys]);
   const familyIndex=useMemo(()=>buildFamilies(data?.species ?? [],ordered,
     k=>isObtainedState(store.stateOf(k)), k=>store.get(k)?.desiredOriginId),[data,ordered,store,version]);
   const familyView=useMemo(()=>{
@@ -169,9 +189,15 @@ export default function OriginLivingDex() {
     return () => document.removeEventListener('keydown', h);
   }, []);
   const select = useCallback((k: string | null) => { if (!quick) setSelected(k); }, [quick]);
-  const focusInBox = useCallback((key: string) => setFocusRequest((r) => ({ key, n: (r?.n ?? 0) + 1 })), []);
-  const locate = useCallback((key: string) => { setPref('view', 'boxes'); setSelected(key); focusInBox(key); }, [setPref, focusInBox]);
+  const focusInBox = useCallback((key: string) => setFocusRequest({ key }), []);
+  const finishBoxFocus = useCallback((request: { key: string }) => setFocusRequest((current) => current === request ? null : current), []);
   const jumpToBox = (key: string) => { setSelected(null); focusInBox(key); };
+  const locate = (key: string) => { setPref('view', 'boxes'); jumpToBox(key); };
+  const showInGrid = () => {
+    setSelected(null);
+    focusGrid.current = true;
+    setPref('view', 'grid');
+  };
   const submitSearch = (text: string) => {
     const hits = searchDex(searchIndex, text).hits.filter((entry) => visible.has(entry.key));
     if (hits.length !== 1) return;
@@ -185,8 +211,13 @@ export default function OriginLivingDex() {
     if (!layout || deepLinked.current) return;
     deepLinked.current = true;
     const key = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('open');
-    if (key && layout.entries.has(key)) { locate(key); window.history.replaceState(null, '', '#/origin-living-dex'); }
-  }, [layout, locate]);
+    if (key && layout.entries.has(key)) {
+      setPref('view', 'boxes');
+      setSelected(key);
+      focusInBox(key);
+      window.history.replaceState(null, '', '#/origin-living-dex');
+    }
+  }, [layout, setPref, focusInBox]);
 
   const fail = error ?? layoutError;
   if (fail) {
@@ -247,16 +278,16 @@ export default function OriginLivingDex() {
       {!(editing && view === 'boxes') && (
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingX: 12, paddingY: 8 })}>
           <div role="search" aria-label="Buscar na Origin Living Dex" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
-            <SearchField aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onChange={setQuery} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
+            <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
             <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v })}>Somente faltantes</Switch>
-            {(query || filtering) && <ActionButton isQuiet onPress={() => { setQuery(''); setPref('filters', DEFAULT_FILTERS); }}>Limpar busca e filtros</ActionButton>}
+            {(query || filtering) && <ActionButton isQuiet onPress={() => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>Limpar busca e filtros</ActionButton>}
           </div>
           <Disclosure>
             <DisclosureTitle>{advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</DisclosureTitle>
             <DisclosurePanel>{searchBar}</DisclosurePanel>
           </Disclosure>
           {hiddenByFilters && <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
-            <span>Há resultados fora dos filtros.</span><ActionButton isQuiet onPress={() => setPref('filters', DEFAULT_FILTERS)}>Buscar em todos</ActionButton>
+            <span>Há resultados fora dos filtros.</span><ActionButton isQuiet onPress={() => { setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>Buscar em todos</ActionButton>
           </div>}
         </div>
       )}
@@ -297,8 +328,8 @@ export default function OriginLivingDex() {
       {selState.keys.size > 0 && <Suspense fallback={null}><BulkBar keys={selState.keys} layout={layout} onClear={() => setSelState(EMPTY_SELECTION)} /></Suspense>}
 
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
-        <section aria-label="Entradas" data-dex-entries=""
-          ref={guardSelection}
+        <section aria-label={view === 'grid' ? `Resultados na grade (${flat.length})` : 'Entradas'} tabIndex={-1} data-dex-entries=""
+          ref={attachEntries}
           onMouseDownCapture={(ev) => {
             if (ev.button !== 0 || !(ev.target instanceof Element)) return;
             const card = ev.target.closest<HTMLElement>('[data-dex-card]');
@@ -314,8 +345,12 @@ export default function OriginLivingDex() {
             editing && baseLayout && bl.setting.custom ? (
               <Suspense fallback={<Loading />}><BoxEditor base={baseLayout} data={bl.setting.custom} sprites={data.sprites} spriteIds={spriteIds} onChange={(d) => bl.setSetting({ ...bl.setting, active: 'custom', custom: d })} onClose={() => setEditing(false)} /></Suspense>
             ) : <>
-              {(search.active || filtering) && <BoxSearchResults results={boxResults} count={matching.length} onLocate={jumpToBox} />}
-              <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={(entry) => matchingKeys.has(entry.key)} selectedKey={selected} onSelect={select} focusRequest={focusRequest} />
+              {(search.active || filtering) && <BoxSearchResults results={boxResults} count={matching.length} onLocate={jumpToBox}>
+                {matching.length > 0 && <ActionButton size="S" isQuiet onPress={showInGrid}>Ver resultados na grade</ActionButton>}
+              </BoxSearchResults>}
+              <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={highlight} filtered={search.active || filtering}
+                nextBoxLabel={search.active || advancedFiltering ? 'Próxima caixa com resultados' : 'Próxima caixa com faltantes'}
+                selectedKey={selected} onSelect={select} focusRequest={focusRequest} onFocusHandled={finishBoxFocus} />
             </>
           ) : view === 'families' ? (
             <Suspense fallback={<Loading />}><FamiliesView families={familyView.families} visible={familyView.visible} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText}/></Suspense>
@@ -340,7 +375,7 @@ export default function OriginLivingDex() {
             <Dialog isDismissible size="L">
               <Heading>{entry!.label}</Heading>
               <DialogContent>
-                <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} onSelect={select} onLocate={(k) => { setSelected(null); locate(k); }} /></Suspense>
+                <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense>
               </DialogContent>
             </Dialog>
           )}

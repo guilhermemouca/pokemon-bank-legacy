@@ -293,6 +293,12 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Nas caixas, a mesma busca filtra o destaque e os atalhos de localização. Grade e Lista exibem os resultados da consulta. O filtro aplicado e o texto são independentes para facilitar a recuperação de uma busca vazia.
 - O filtro «Em jogo agora» no GO usa aparições diretas do cache. A seção «Faltantes em jogo» também considera oportunidades por evolução compatível.
 
+## Navegação e progresso na Origin Living Dex (v0.18.0)
+
+- As caixas preservam suas posições e pulam vagas reservadas ao mover o foco. O salto para a próxima caixa com resultados ou faltantes procura fora do conjunto visível e pode retomar no início do layout.
+- O botão «Ver resultados na grade» usa a consulta atual. «Ver na caixa» encerra o painel e posiciona o foco na entrada. Links de outros módulos continuam abrindo os detalhes.
+- Ações de progresso usam o registro local durante o carregamento ou uma falha do guia. Marcar transferência continua exigindo a rota conhecida usada pelo fluxo existente.
+
 ## GO Living Dex: «Em jogo agora e em breve» só com faltantes, «como obter» e notificações
 - A seção lista apenas espécies disponíveis e ainda não enviadas ao HOME (`missingDexes`). Clicar numa espécie (aqui ou na grade/boxes) abre `ObtainPanel`: aparições atuais (`GoCache.sources`: nível da reide, tipo de ovo ou evento, do ScrapedDuck/LeekDuck), eventos futuros e, se evolui, o custo (pokemon-go-api `pokedex/id/{pré-evolução}.json` → `evolutions`, consultado sob demanda e deduplicado). Nenhuma API consultada informa aparições selvagens, pesquisas ou trocas: o painel diz isso em vez de inferir. `GoCache` ganhou `sources` (cache do dispositivo; ausente = relê as fontes).
 - Notificações (opt-in, Notification API; `showNotification` pelo Service Worker quando existir): avisam faltante em jogo agora, faltante em evento futuro e espécie nova no jogo. Avaliadas ao abrir o app/atualização diária, sem polling nem servidor; **não avisam com o app fechado**. Memória de avisos em `localStorage` (`pbl-go-notify`, `pbl-go-notify-mem`), fora dos dados pessoais; a 1ª avaliação cria a linha de base de «novos no jogo» sem avisá-los.

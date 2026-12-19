@@ -2,9 +2,9 @@ import { Fragment } from 'react';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 
 const SHORTCUTS: [string, string][] = [
-  ['Setas', 'Navegar entre posições da caixa'],
-  ['Home / End', 'Início / fim da linha (com Ctrl: primeira / última posição)'],
-  ['Page Up / Page Down', 'Caixa anterior / próxima'],
+  ['Setas', 'Navegar entre posições ocupadas na linha ou coluna'],
+  ['Home / End', 'Primeira / última posição ocupada da linha (com Ctrl/Cmd: da caixa)'],
+  ['Page Up / Page Down', 'Caixa anterior / próxima, na posição ocupada mais próxima'],
   ['Enter', 'Abrir detalhes da posição'],
   ['Ctrl/Cmd + clique', 'Adicionar ou remover da seleção'],
   ['Shift + clique', 'Selecionar intervalo (inclusive entre caixas)'],

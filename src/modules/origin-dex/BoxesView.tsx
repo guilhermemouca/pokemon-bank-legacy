@@ -16,6 +16,7 @@ import type { Sprites } from '../../data/catalog';
 import { EntryCell } from './EntryCell';
 import { useSelection } from './knowledge';
 import { boxKeys, rangeKeys, selectionOrder } from '../../domain/selection';
+import { BOX_KEYS, nearestOccupied, nextMatchingBox, occupiedInDirection } from '../../domain/box-navigation';
 
 const REGION_ITEMS = [...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
 const CATEGORY_ITEMS: { id: Category; name: string }[] = [
@@ -29,9 +30,12 @@ export interface BoxesViewProps {
   spriteIds: ReadonlySet<number>;
   /** Entradas que NÃO devem ficar esmaecidas (filtros e destaque de faltantes só esmaecem; nunca movem posições). */
   highlight: (e: BoxEntry) => boolean;
+  filtered: boolean;
+  nextBoxLabel: string;
   selectedKey: string | null;
   onSelect: (key: string | null) => void;
-  focusRequest: { key: string; n: number } | null;
+  focusRequest: { key: string } | null;
+  onFocusHandled: (request: { key: string }) => void;
 }
 
 function useWidth<T extends HTMLElement>() {
@@ -55,7 +59,7 @@ const boxNumber = style({ font: 'ui-sm', backgroundColor: 'accent', color: 'whit
 const RESERVED = style({ minHeight: 96, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 
-export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, onSelect, focusRequest }: BoxesViewProps) {
+export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nextBoxLabel, selectedKey, onSelect, focusRequest, onFocusHandled }: BoxesViewProps) {
   const { prefs, setPref, store } = useApp();
   const sel = useSelection();
   const order = useMemo(() => selectionOrder(layout), [layout]);
@@ -69,6 +73,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
   const count = Math.min(wanted, total - current);
   const compact = (width - (wanted - 1) * 12) / wanted < 520;
   const [active, setActive] = useState<Record<number, number>>({});
+  const [pendingFocus, setPendingFocus] = useState<{ box: number; slot: number | null } | null>(null);
   const gridsRef = useRef<HTMLDivElement>(null);
 
   const done = useCallback((key: string) => isObtainedState(store.stateOf(key)), [store]);
@@ -79,44 +84,56 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
   const go = useCallback((i: number) => setPref('box', Math.min(Math.max(i, 0), total - 1)), [setPref, total]);
   const first = (p: (b: Box) => boolean) => layout.boxes.find(p)?.index;
   const box = layout.boxes[current]!;
+  const boxesWithMatches = useMemo(() => layout.boxes.map((b) => {
+    if (filtered) return b.slots.some((entry) => entry && highlight(entry));
+    const { done, total } = progress[b.index]!;
+    return done < total;
+  }), [layout, filtered, highlight, progress]);
+  const nextMatch = nextMatchingBox(boxesWithMatches, current, count);
 
-  const focusSlot = useCallback((boxIndex: number, slot: number) => {
-    setActive((a) => ({ ...a, [boxIndex]: slot }));
-    requestAnimationFrame(() => gridsRef.current?.querySelector<HTMLElement>(`[data-box="${boxIndex}"] [data-slot="${slot}"]`)?.focus());
+  const focusSlot = useCallback((boxIndex: number, slot: number | null) => {
+    if (slot !== null) setActive((a) => ({ ...a, [boxIndex]: slot }));
+    setPendingFocus({ box: boxIndex, slot });
   }, []);
+  useLayoutEffect(() => {
+    if (!pendingFocus) return;
+    const { box: index, slot } = pendingFocus;
+    const selector = slot === null ? '[role=grid]' : `[data-slot="${slot}"]`;
+    const target = gridsRef.current?.querySelector<HTMLElement>(`[data-box="${index}"] ${selector}`);
+    if (!target) return;
+    const frame = requestAnimationFrame(() => { target.focus(); setPendingFocus(null); });
+    return () => cancelAnimationFrame(frame);
+  }, [pendingFocus, current, count]);
 
   // Pedido de foco vindo da pesquisa ou do painel de detalhes.
-  const lastReq = useRef(0);
   useEffect(() => {
-    if (!focusRequest || focusRequest.n === lastReq.current) return;
-    lastReq.current = focusRequest.n;
+    if (!focusRequest) return;
     const loc = primaryLocation(layout, focusRequest.key);
+    onFocusHandled(focusRequest);
     if (!loc) return;
-    if (loc.boxIndex < current || loc.boxIndex >= current + count) go(loc.boxIndex);
-    requestAnimationFrame(() => requestAnimationFrame(() => focusSlot(loc.boxIndex, loc.slot)));
-  }, [focusRequest, layout, current, count, go, focusSlot]);
+    if (loc.boxIndex !== current) go(loc.boxIndex);
+    focusSlot(loc.boxIndex, loc.slot);
+  }, [focusRequest, layout, current, go, focusSlot, onFocusHandled]);
 
   const onKey = (b: Box) => (ev: KeyboardEvent<HTMLDivElement>) => {
     const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-slot]');
-    if (!el) return;
-    const slot = Number(el.dataset.slot);
-    const col = slot % BOX_COLUMNS;
-    const keyAt = (n: number) => b.slots[n]?.key ?? null;
-    const move = (n: number | null) => {
-      if (n === null) return;
-      ev.preventDefault(); focusSlot(b.index, n);
-      if (ev.shiftKey && ev.key.startsWith('Arrow')) { const f = keyAt(slot), t = keyAt(n); if (f && t) sel.extend(f, t); }
-    };
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index))); return; }
+    const slot = el ? Number(el.dataset.slot) : null;
+    if (slot === null && ev.target !== ev.currentTarget) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); ev.stopPropagation(); sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index))); return; }
     if (ev.key === 'Escape' && sel.keys.size > 0) { ev.preventDefault(); ev.stopPropagation(); sel.clear(); return; }
-    if (ev.key === 'ArrowRight') move(col < BOX_COLUMNS - 1 ? slot + 1 : null);
-    else if (ev.key === 'ArrowLeft') move(col > 0 ? slot - 1 : null);
-    else if (ev.key === 'ArrowDown') move(slot + BOX_COLUMNS < BOX_COLUMNS * BOX_ROWS ? slot + BOX_COLUMNS : null);
-    else if (ev.key === 'ArrowUp') move(slot - BOX_COLUMNS >= 0 ? slot - BOX_COLUMNS : null);
-    else if (ev.key === 'Home') move(ev.ctrlKey ? 0 : slot - col);
-    else if (ev.key === 'End') move(ev.ctrlKey ? BOX_COLUMNS * BOX_ROWS - 1 : slot - col + BOX_COLUMNS - 1);
-    else if (ev.key === 'PageDown' && b.index < total - 1) { ev.preventDefault(); go(b.index + 1); focusSlot(b.index + 1, slot); }
-    else if (ev.key === 'PageUp' && b.index > 0) { ev.preventDefault(); go(b.index - 1); focusSlot(b.index - 1, slot); }
+    if (ev.key === 'PageDown' || ev.key === 'PageUp') {
+      const destination = layout.boxes[b.index + (ev.key === 'PageDown' ? 1 : -1)];
+      if (destination) { ev.preventDefault(); go(destination.index); focusSlot(destination.index, nearestOccupied(destination.slots, slot ?? 0)); }
+      return;
+    }
+    const key = BOX_KEYS.find((k) => k === ev.key);
+    if (!key || slot === null) return;
+    ev.preventDefault();
+    const next = occupiedInDirection(b.slots, slot, key, ev.ctrlKey || ev.metaKey);
+    if (next === null || next === slot) return;
+    focusSlot(b.index, next);
+    const from = b.slots[slot], to = b.slots[next];
+    if (ev.shiftKey && key.startsWith('Arrow') && from && to) sel.extend(from.key, to.key);
   };
 
   const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), name: `${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
@@ -131,6 +148,13 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
           </Picker>
           <ActionButton aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => go(current + 1)}><ChevronRight /></ActionButton>
         </div>
+        <ActionButton size="S" isDisabled={nextMatch === null} onPress={() => {
+          if (nextMatch === null) return;
+          const next = layout.boxes[nextMatch]!;
+          const slot = next.slots.findIndex((entry) => entry && (filtered ? highlight(entry) : !done(entry.key)));
+          go(nextMatch);
+          focusSlot(nextMatch, slot >= 0 ? slot : nearestOccupied(next.slots, 0));
+        }}>{nextBoxLabel}</ActionButton>
         <Picker aria-label="Região" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 140 })}>
           {(r) => <PickerItem id={r.id}>{r.name}</PickerItem>}
         </Picker>
@@ -152,7 +176,10 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
       </div>
 
       <div ref={gridsRef} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
-        {layout.boxes.slice(current, current + count).map((b) => (
+        {layout.boxes.slice(current, current + count).map((b) => {
+          const previous = active[b.index];
+          const activeSlot = previous !== undefined && b.slots[previous] ? previous : nearestOccupied(b.slots, 0);
+          return (
           <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
             <div className={boxHeader}>
               <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
@@ -161,15 +188,21 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
             </div>
             <div
               role="grid"
+              tabIndex={activeSlot === null ? 0 : undefined}
               aria-label={`${b.name}: ${BOX_COLUMNS} colunas por ${BOX_ROWS} linhas, ${progress[b.index]!.total} posições ocupadas`}
+              onFocusCapture={(ev) => {
+                const card = (ev.target as HTMLElement).closest<HTMLElement>('[data-slot]');
+                if (!card) return;
+                const slot = Number(card.dataset.slot);
+                setActive((a) => a[b.index] === slot ? a : { ...a, [b.index]: slot });
+              }}
               onKeyDown={onKey(b)}
               className={style({ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 'lg', backgroundColor: 'layer-1' })}
             >
               {b.slots.map((e, slot) => {
                 const rc = { row: Math.floor(slot / BOX_COLUMNS), col: slot % BOX_COLUMNS };
-                const act = active[b.index] ?? 0;
                 return e ? (
-                  <EntryCell key={slot} entry={e} slot={slot} sprites={sprites} spriteIds={spriteIds} selected={selectedKey === e.key} dim={!highlight(e)} compact={compact} active={act === slot} onSelect={onSelect} />
+                  <EntryCell key={slot} entry={e} slot={slot} sprites={sprites} spriteIds={spriteIds} selected={selectedKey === e.key} dim={!highlight(e)} compact={compact} active={activeSlot === slot} onSelect={onSelect} />
                 ) : (
                   <div key={slot} role="gridcell" aria-label={`Posição reservada, linha ${rc.row + 1}, coluna ${rc.col + 1}, vazia`} data-slot-empty
                     className={compact ? RESERVED_COMPACT : RESERVED} />
@@ -177,7 +210,8 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
               })}
             </div>
           </section>
-        ))}
+          );
+        })}
       </div>
       <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 16, margin: 0, padding: 0, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
         <li>Sprite claro: faltante</li>

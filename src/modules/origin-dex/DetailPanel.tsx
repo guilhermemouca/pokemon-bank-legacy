@@ -50,14 +50,9 @@ const small = style({ font: 'body-sm', margin: 0 });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 const pickedLine = style({ font: 'body', margin: 0, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' });
 
-interface PanelProps { entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootstrap; layout: BoxLayout; onSelect: (key: string) => void; onLocate: (key: string) => void }
+interface PanelProps { entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootstrap; layout: BoxLayout; inDialog?: boolean; onSelect: (key: string) => void; onLocate: (key: string) => void }
 
-/**
- * Painel contextual. Ordem pela tarefa do usuário (descobrir como obter um faltante): identificação → origem desejada →
- * meu progresso → como obter → alternativas → transferência/Bank → fontes. Origens e encontros são da ESPÉCIE; formas e
- * sexo herdam esses dados sem verificação própria (dito no painel).
- */
-export default function DetailPanel({ entry, species, bootstrap, layout, onSelect, onLocate }: PanelProps) {
+export default function DetailPanel({ entry, species, bootstrap, layout, inDialog, onSelect, onLocate }: PanelProps) {
   const { store, methodPrefs, profiles } = useApp();
   const key = entry.key;
   const preferred = dexTarget(entry);
@@ -105,15 +100,32 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
   const primary = locs.find((l) => !l.alias) ?? locs[0];
   const evolvesFrom = useFamily()?.byKey.get(key)?.members.find(m=>m.entry.key===key)?.parent;
   const siblings = [...layout.entries.values()].filter((e) => e.speciesId === species.id && e.key !== key);
+  const dexNumber = `#${String(species.id).padStart(4, '0')}`;
+  const state: GoalState = goal?.state ?? 'pending';
+  const selected = guide.desired;
+  const option = load.status === 'ready' ? load.options.find(o => o.origin === selected) : undefined;
+  const cand = guide.entries[Math.min(altIndex, Math.max(guide.entries.length - 1, 0))]?.best ?? option?.best;
+  const apply = (r: { ok: boolean; errors?: string[] }) => {
+    if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${r.errors?.join('; ') ?? 'erro desconhecido'}`);
+  };
+  const changeState = (next: GoalState) => {
+    if (next === 'transferred' && !cand?.hops.length) {
+      ToastQueue.negative(load.status === 'ready'
+        ? 'Escolha uma origem com rota conhecida antes de marcar como transferido.'
+        : 'Carregue o guia de transferência antes de marcar como transferido.');
+      return;
+    }
+    apply(store.setState(key, next, { transferRouteRuleIds: next === 'transferred' ? cand?.hops : undefined }));
+  };
 
   const header = (
-    <div className={style({ display: 'flex', gap: 12, alignItems: 'center' })}>
+    <div className={style({ display: 'flex', gap: 12, alignItems: 'center', flexWrap: { default: 'wrap', sm: 'nowrap' } })}>
       <div className={col}>
-        <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} female={entry.kind === 'female'} formKey={entry.formKey} />
+        <Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 56 : 96} female={entry.kind === 'female'} formKey={entry.formKey} />
         {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
       </div>
       <div className={col}>
-        <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={style({ font: 'body', color: 'neutral-subdued' })}>#{String(species.id).padStart(4, '0')}</span></h2>
+        {inDialog ? <span className={muted}>{dexNumber}</span> : <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={muted}>{dexNumber}</span></h2>}
         <div className={row}>
           <Badge variant="gray" fillStyle="subtle">{`Geração ${species.generationId}`}</Badge>
           {species.flags & 1 ? <Badge variant="gray" fillStyle="subtle">Bebê</Badge> : null}
@@ -132,6 +144,23 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
       </div>
     </div>
   );
+  const progress = (
+    <section aria-labelledby="dp-state" className={col}>
+      <div className={row}>
+        <h3 id="dp-state" className={h3}>Meu progresso</h3>
+        <span role="status" className={small}>{STATE_LABEL[state]}</span>
+      </div>
+      <div className={row}>
+        <ActionButton isDisabled={isObtainedState(state)} onPress={() => changeState('obtained')}><ProgressIcon state="obtained"/><span>Registrar obtenção</span></ActionButton>
+        <ActionButton isDisabled={state === 'registration_confirmed'} onPress={() => changeState('registration_confirmed')}><ProgressIcon state="registration_confirmed"/><span>Registrar no HOME</span></ActionButton>
+        {entry.gigantamaxEligible && <GigantamaxToggle entry={entry} expanded />}
+      </div>
+      {!isObtainedState(state) && <p className={muted}>Registrar no HOME também registra a obtenção.</p>}
+      <Picker label="Ajustar etapa" selectedKey={state} onSelectionChange={(k) => changeState(k as GoalState)} items={[...GOAL_STATE_ORDER].reverse().map((s) => ({ id: s, name: STATE_LABEL[s] }))}>
+        {(s) => <PickerItem id={s.id}>{s.name}</PickerItem>}
+      </Picker>
+    </section>
+  );
   const speciesNote = entry.kind !== 'species' && (
     <InlineAlert variant="notice">
       <Heading>{entry.kind === 'female' ? 'Objetivo de sexo' : 'Objetivo de forma'}</Heading>
@@ -140,51 +169,37 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
   );
 
   if (load.status === 'loading') {
-    return <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>{header}<ProgressCircle isIndeterminate aria-label="Carregando detalhes" /></div>;
+    return <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>{header}{progress}<ProgressCircle isIndeterminate aria-label="Carregando guia de obtenção" /></div>;
   }
   if (load.status === 'error') {
     return (
       <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>
         {header}
+        {progress}
         <InlineAlert variant="negative">
-          <Heading>Detalhes indisponíveis</Heading>
-          <Content>{load.message}. Os detalhes são carregados sob demanda; verifique a conexão. Seu progresso não foi afetado.</Content>
+          <Heading>Guia de obtenção indisponível</Heading>
+          <Content>{load.message}. Verifique a conexão para carregar o guia.</Content>
         </InlineAlert>
         <ActionButton onPress={() => setAttempt((n) => n + 1)}>Tentar novamente</ActionButton>
       </div>
     );
   }
 
-  const { options, cands, detail, seed, manifest } = load;
+  const { options, detail, seed, manifest } = load;
   const label = (o: string) => (o.startsWith('group:') ? groupById(o)?.label ?? o : originLabel(o, names));
   const groups = [...new Set([preferred, ...(ancestor ? [introductionGroup(entry)] : []), ...methods.map(m => m.group), ...options.map(o => o.origin), ...(chosenGroup ? [chosenGroup] : [])])];
   const storedOk = groups.includes(chosenGroup ?? '') && (chosenGroup === preferred || (ancestor && chosenGroup === introductionGroup(entry)) || methods.some(m => m.group === chosenGroup) || options.some(o => o.origin === chosenGroup));
-  const selected = guide.desired;
   const gIdx = groups.indexOf(selected ?? preferred);
-  const option = options.find(o => o.origin === selected);
   const selInfo = selected ? groupOf(selected) : null;
-  const state: GoalState = goal?.state ?? 'pending';
   const obtained = goal?.obtainedOriginId;
   const ev = isObtainedState(state) ? evaluateOrigin(selected, obtained, methodPrefs.equivalences) : null;
   const eo = entryOrigin(goal, preferred ?? null, methodPrefs.equivalences);
-  const cand = guide.entries[Math.min(altIndex, Math.max(guide.entries.length - 1, 0))]?.best ?? option?.best;
-  const obtainedItems = [...new Set([...cands.map((c) => c.origin), ...(selInfo ? selInfo.members.filter((m) => !m.includes(' ')).map((m) => `game:${m.endsWith(':vc') ? `${m.slice(0, -3)}-vc` : m}`) : [])])].map((o) => ({ id: o, name: label(o) }));
-
-  const apply = (r: { ok: boolean; errors?: string[] }) => {
-    if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${(r as { errors: string[] }).errors.join('; ')}`);
-  };
   const choose = (origin: string) => { setAltIndex(0); apply(store.selectOrigin(key, origin)); };
-  const changeState = (next: GoalState) => {
-    if (next === 'transferred' && !(cand?.hops.length)) {
-      ToastQueue.negative('Não é possível marcar como transferido: não há rota de transferência conhecida para a origem e o início selecionados (lacuna de dados). Escolha outra origem/alternativa.');
-      return;
-    }
-    apply(store.setState(key, next, { transferRouteRuleIds: next === 'transferred' ? cand?.hops : undefined }));
-  };
 
   return (
     <div className={style({ padding: 16, paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 16 })}>
       {header}
+      {progress}
       <FamilySummary id={entry.key} onSelect={onSelect}/>
       {methods.length > 0 && <section className={col} aria-label="Como obter">
         <h3 className={h3}>{entry.key === 'greninja/battle-bond' ? 'Battle Bond · OT fixo' : 'Como obter · prioridade ao seu OT'}</h3>
@@ -238,28 +253,18 @@ export default function DetailPanel({ entry, species, bootstrap, layout, onSelec
         )}
       </section>
 
-      <section aria-labelledby="dp-state" className={col}>
-        <h3 id="dp-state" className={h3}>Meu progresso · {STATE_LABEL[state]}</h3>
-        <div style={{display:'flex', flexWrap:'wrap', gap:6}}>
-          <ActionButton isDisabled={state === 'registration_confirmed'} onPress={() => changeState('registration_confirmed')}><ProgressIcon state="registration_confirmed"/><span>Registrar no HOME</span></ActionButton>
-          {entry.gigantamaxEligible && <GigantamaxToggle entry={entry} expanded />}
-          <ActionButton isDisabled={isObtainedState(state)} onPress={() => changeState('obtained')}><ProgressIcon state="obtained"/><span>Registrar obtenção</span></ActionButton>
-        </div>
-        {!isObtainedState(state) && <span className={muted}>Registrar no HOME também marca como obtido.</span>}
-        <Picker label="Ajustar etapa" selectedKey={state} onSelectionChange={(k) => changeState(k as GoalState)} items={[...GOAL_STATE_ORDER].reverse().map((s) => ({ id: s, name: STATE_LABEL[s] }))}>
-          {(s) => <PickerItem id={s.id}>{s.name}</PickerItem>}
-        </Picker>
-        {isObtainedState(state) && (
+      {isObtainedState(state) && (
+        <section aria-labelledby="dp-specimen" className={col}>
+          <h3 id="dp-specimen" className={h3}>Exemplar obtido</h3>
           <SpecimenForm goal={goal} desired={selected} profiles={profiles.profiles} eq={methodPrefs.equivalences} onChange={(d) => apply(store.setSpecimen(key, d))} />
-        )}
-        {ev?.verdict === 'different' && (
-          <InlineAlert variant="notice"><Heading>Origem obtida difere da desejada</Heading><Content>O exemplar fica registrado como obtido ({obtained ? label(obtained) : ''}), mas o objetivo de origem ({selInfo?.label}) <strong>não</strong> está cumprido. Marca desejada: {MARKS[eo.desiredMark].name}; obtida: {eo.obtainedMark ? MARKS[eo.obtainedMark].name : '—'}.</Content></InlineAlert>
-        )}
-        {ev?.verdict === 'satisfied' && (
-          <p className={small}>{ev.via === 'custom-equivalence' ? `Aceita pela equivalência personalizada «${CUSTOM_EQUIVALENCES.find((e) => e.id === ev.equivalenceId)?.label ?? ''}»; o jogo de origem registrado (${obtained ? label(obtained) : ''}) não foi alterado.` : `Origem obtida (${obtained ? label(obtained) : ''}) pertence ao grupo desejado.`} {eo.obtainedMark && <MarkChip origin={obtained} mark={eo.obtainedMark} kind="obtained" />}</p>
-        )}
-        <p className={muted}>Selecionar o Pokémon, a origem ou a caixa não altera o estado; só você muda o estado. Salvo automaticamente neste navegador.</p>
-      </section>
+          {ev?.verdict === 'different' && (
+            <InlineAlert variant="notice"><Heading>Origem obtida difere da desejada</Heading><Content>O exemplar fica registrado como obtido ({obtained ? label(obtained) : ''}), mas o objetivo de origem ({selInfo?.label}) <strong>não</strong> está cumprido. Marca desejada: {MARKS[eo.desiredMark].name}; obtida: {eo.obtainedMark ? MARKS[eo.obtainedMark].name : '—'}.</Content></InlineAlert>
+          )}
+          {ev?.verdict === 'satisfied' && (
+            <p className={small}>{ev.via === 'custom-equivalence' ? `Aceita pela equivalência personalizada «${CUSTOM_EQUIVALENCES.find((e) => e.id === ev.equivalenceId)?.label ?? ''}»; o jogo de origem registrado (${obtained ? label(obtained) : ''}) não foi alterado.` : `Origem obtida (${obtained ? label(obtained) : ''}) pertence ao grupo desejado.`} {eo.obtainedMark && <MarkChip origin={obtained} mark={eo.obtainedMark} kind="obtained" />}</p>
+          )}
+        </section>
+      )}
 
       <Tabs aria-label="Detalhes de obtenção" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
         <TabList aria-label="Seções">
