@@ -73,10 +73,11 @@ export async function login(id:string,opts:{silent?:boolean;ctx?:AppCtx}={}){
 }
 /** Reconexão automática (sem janela) para a conta lembrada com sincronização ativa. Roda em qualquer página, ao abrir o app e ao voltar a ele,
  *  para que o aparelho puxe as alterações do Drive sem precisar abrir as Configurações. Falha silenciosa → status "Reconectar". */
-let reconnecting=false;
+let reconnecting=false, triedAuto=false;
 export async function autoConnect(ctx:AppCtx){
-  if(reconnecting||api||state.busy||!ctx.db||ctx.dbProblem||!clientId()||!savedAccount()?.enabled||!navigator.onLine) return;
-  reconnecting=true;
+  // Uma única tentativa por carga da página: no celular cada tentativa abre uma janela do Google; repetir a cada retorno ao app causava um laço de logins.
+  if(triedAuto||reconnecting||api||state.busy||!ctx.db||ctx.dbProblem||!clientId()||!savedAccount()?.enabled||!navigator.onLine) return;
+  reconnecting=true; triedAuto=true;
   try{ await loadGoogle(); if(!api) await login(clientId(),{silent:true,ctx}); }
   catch{ /* sem rede ou script bloqueado: tenta de novo no próximo retorno ao app */ }
   finally{ reconnecting=false; }
@@ -176,7 +177,7 @@ export function watch(ctx:()=>AppCtx){
   const online=()=>schedule(500);
   const offline=()=>{if(state.enabled)publish({message:'Offline · salvo neste dispositivo'});};
   const focus=()=>{
-    if(document.visibilityState==='visible'){ if(api) schedule(2000); else void autoConnect(ctx()); }
+    if(document.visibilityState==='visible'){ if(api) schedule(2000); }
     // Celular: ao sair do app, envia já as alterações pendentes (em vez de esperar os 10 s, que o sistema pode cortar).
     else if(state.enabled && state.message==='Alterações pendentes' && !state.busy && !state.conflicts?.length){ clearTimeout(timer); void sync(ctx()); }
   };
