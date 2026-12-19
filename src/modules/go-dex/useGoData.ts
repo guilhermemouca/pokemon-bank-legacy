@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/context';
 import {
-  EMPTY_CACHE, EMPTY_STATE, GO_STATE_KEY, STALE_CATALOG_MS, STALE_SIGHTINGS_MS, distillReleased, isStale, mergeSeen, normalizeCache, normalizeState, sightingsFrom,
+  EMPTY_CACHE, EMPTY_STATE, GO_STATE_KEY, distillReleased, isDue, mergeSeen, normalizeCache, normalizeState, sightingsFrom,
   type GoCache, type GoState,
 } from '../../domain/go-dex';
 
@@ -17,6 +17,7 @@ const CACHE_KEY = 'pbl-go-cache';
 const readCache = (): GoCache => { try { return normalizeCache(JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null')); } catch { return EMPTY_CACHE; } };
 const writeCache = (c: GoCache) => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* cache é opcional */ } };
 
+interface Snap { label: string; sent: number[]; overrides: GoState['overrides'] }
 const getJson = async (url: string, signal: AbortSignal) => {
   const r = await fetch(url, { signal });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -40,7 +41,7 @@ function fetchPokedex(signal: AbortSignal) {
 
 /**
  * Estado da Pokémon GO Living Dex: progresso (`settings['go-dex']`) + cache das fontes. Atualiza sozinho ao abrir a página
- * (Game Master 1×/24 h, aparições 1×/h), sem polling; falhas mantêm o último cache e são informadas.
+ * (uma vez por dia, a partir das 10h01 locais; também ao voltar para a aba após esse horário), sem polling; falhas mantêm o último cache e são informadas.
  */
 export function useGoData() {
   const { db } = useApp();
@@ -52,6 +53,8 @@ export function useGoData() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const stateRef = useRef(state); stateRef.current = state;
   const abort = useRef<AbortController | null>(null);
+  const [hist, setHist] = useState<{ undo: Snap[]; redo: Snap[] }>({ undo: [], redo: [] });
+  const histRef = useRef(hist); histRef.current = hist;
 
   useEffect(() => {
     let alive = true;
@@ -65,12 +68,36 @@ export function useGoData() {
     db?.setSetting(GO_STATE_KEY, next).then(() => setSaveError(null), (e: Error) => setSaveError(e.message));
   }, [db]);
 
+  const commit = useCallback((next: GoState) => {
+    stateRef.current = next; setState(next);
+    db?.setSetting(GO_STATE_KEY, next).then(() => setSaveError(null), (e: Error) => setSaveError(e.message));
+  }, [db]);
+  /** Ação reversível (progresso e correções de lançamento); não registra o histórico de aparições. */
+  const act = useCallback((label: string, next: GoState) => {
+    const cur = stateRef.current;
+    if (next === cur) return;
+    const h = histRef.current;
+    setHist({ undo: [...h.undo, { label, sent: cur.sent, overrides: cur.overrides }].slice(-100), redo: [] });
+    commit(next);
+  }, [commit]);
+  const travel = useCallback((dir: 'undo' | 'redo'): string | null => {
+    const h = histRef.current;
+    const from = dir === 'undo' ? h.undo : h.redo;
+    const snap = from.at(-1);
+    if (!snap) return null;
+    const cur = stateRef.current;
+    const back: Snap = { label: snap.label, sent: cur.sent, overrides: cur.overrides };
+    setHist(dir === 'undo' ? { undo: h.undo.slice(0, -1), redo: [...h.redo, back] } : { undo: [...h.undo, back], redo: h.redo.slice(0, -1) });
+    commit({ ...cur, sent: snap.sent, overrides: snap.overrides });
+    return snap.label;
+  }, [commit]);
+
   const refresh = useCallback(async (force: boolean) => {
     abort.current?.abort();
     const ctl = new AbortController(); abort.current = ctl;
     const cur = readCache();
-    const needCatalog = force || isStale(cur.catalogAt, STALE_CATALOG_MS) || cur.species.length === 0;
-    const needSight = force || isStale(cur.sightingsAt, STALE_SIGHTINGS_MS);
+    const needCatalog = force || cur.species.length === 0 || isDue(cur.catalogAt);
+    const needSight = force || isDue(cur.sightingsAt);
     if (!needCatalog && !needSight) return;
     if (!navigator.onLine) { setProblems(['Sem conexão: usando os dados em cache.']); return; }
     setBusy(true);
@@ -98,8 +125,11 @@ export function useGoData() {
   useEffect(() => {
     if (!ready) return;
     void refresh(false);
-    return () => abort.current?.abort();
+    // Sem polling: reavalia só ao abrir e ao voltar para a aba (a atualização é diária, após 10h01).
+    const onVisible = () => { if (document.visibilityState === 'visible') void refresh(false); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { document.removeEventListener('visibilitychange', onVisible); abort.current?.abort(); };
   }, [ready, refresh]);
 
-  return { state, update, ready, cache, busy, problems, saveError, refresh };
+  return { state, update, act, undo: () => travel('undo'), redo: () => travel('redo'), canUndo: hist.undo.length > 0, canRedo: hist.redo.length > 0, ready, cache, busy, problems, saveError, refresh };
 }

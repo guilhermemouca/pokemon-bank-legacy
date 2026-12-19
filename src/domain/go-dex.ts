@@ -192,6 +192,54 @@ export function goProgress(entries: readonly GoEntry[], cache: GoCache, state: G
   return { sent: done, available, total: entries.length, missing: available - done };
 }
 
-export const STALE_CATALOG_MS = 24 * 3600_000;
-export const STALE_SIGHTINGS_MS = 3600_000;
-export const isStale = (iso: string | null, ms: number, now = Date.now()) => !iso || now - Date.parse(iso) > ms || Number.isNaN(Date.parse(iso));
+// ------------------------------------------------------------------ edição em massa
+
+export type GoBulkOp = { kind: "sent"; on: boolean } | { kind: "release"; value: GoOverride | null };
+export interface GoBulkResult { state: GoState; changed: number; skipped: number }
+/**
+ * Aplica uma operação a várias espécies (chaves = número nacional). Marcar no HOME ignora (não altera) as não lançadas,
+ * como a Origin Living Dex ignora itens não elegíveis; o restante é idempotente. Função pura.
+ */
+export function planGoBulk(state: GoState, cache: GoCache, op: GoBulkOp, dexes: readonly number[]): GoBulkResult {
+  const sent = new Set(state.sent);
+  const overrides = { ...state.overrides };
+  let changed = 0, skipped = 0;
+  for (const d of new Set(dexes)) {
+    if (op.kind === "sent") {
+      if (op.on) {
+        if (sent.has(d)) continue;
+        if (releaseOf(d, cache, state).status === "unreleased") { skipped++; continue; }
+        sent.add(d); changed++;
+      } else if (sent.delete(d)) changed++;
+    } else {
+      const cur = overrides[String(d)] ?? null;
+      if (cur === op.value) continue;
+      if (op.value) overrides[String(d)] = op.value; else delete overrides[String(d)];
+      changed++;
+    }
+  }
+  if (changed === 0) return { state, changed, skipped };
+  return { state: { ...state, sent: [...sent].sort((a, b) => a - b), overrides }, changed, skipped };
+}
+
+// ------------------------------------------------------------------ atualização diária às 10h01 (horário local)
+
+export const REFRESH_HOUR = 10;
+export const REFRESH_MINUTE = 1;
+/** Última ocorrência de 10h01 que já passou. */
+export function lastSlot(now: Date): Date {
+  const d = new Date(now);
+  d.setHours(REFRESH_HOUR, REFRESH_MINUTE, 0, 0);
+  if (d.getTime() > now.getTime()) d.setDate(d.getDate() - 1);
+  return d;
+}
+export function nextSlot(now: Date): Date {
+  const d = lastSlot(now);
+  d.setDate(d.getDate() + 1);
+  return d;
+}
+/** Devida = nunca atualizou, ou a última atualização é anterior ao último 10h01 já ocorrido. */
+export function isDue(lastIso: string | null, now: Date = new Date()): boolean {
+  const t = lastIso ? Date.parse(lastIso) : NaN;
+  return Number.isNaN(t) || t < lastSlot(now).getTime();
+}

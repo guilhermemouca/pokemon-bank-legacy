@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_CACHE, EMPTY_STATE, buildEntries, chunkBoxes, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
+  EMPTY_CACHE, EMPTY_STATE, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
   type GoCache,
 } from '../src/domain/go-dex';
 
@@ -92,5 +92,39 @@ describe('go-dex: lista, caixas e progresso', () => {
   it('normaliza estado inválido sem lançar', () => {
     expect(normalizeState('x')).toEqual(EMPTY_STATE);
     expect(normalizeState({ sent: [3, 3, 'a', -1], overrides: { x: 'released', '2': 'zzz' }, seen: { '1': { last: 'ontem', src: 'raid' } } })).toEqual({ version: 1, sent: [3], overrides: {}, seen: {} });
+  });
+});
+
+describe("go-dex: edição em massa", () => {
+  const c = cacheWith({ released2: null });
+  it("marca só lançadas, informa ignoradas e é idempotente", () => {
+    const r = planGoBulk(EMPTY_STATE, c, { kind: "sent", on: true }, [1, 2, 110, 500]);
+    expect(r).toMatchObject({ changed: 2, skipped: 2 });
+    expect(r.state.sent).toEqual([1, 2]);
+    expect(planGoBulk(r.state, c, { kind: "sent", on: true }, [1, 2]).state).toBe(r.state);
+    expect(planGoBulk(r.state, c, { kind: "sent", on: false }, [2, 3]).state.sent).toEqual([1]);
+  });
+  it("corrige o lançamento em lote e permite marcar depois de corrigir", () => {
+    const o = planGoBulk(EMPTY_STATE, c, { kind: "release", value: "released" }, [110, 111]);
+    expect(o.state.overrides).toEqual({ "110": "released", "111": "released" });
+    expect(planGoBulk(o.state, c, { kind: "sent", on: true }, [110]).state.sent).toEqual([110]);
+    expect(planGoBulk(o.state, c, { kind: "release", value: null }, [110, 111]).state.overrides).toEqual({});
+  });
+});
+
+describe("go-dex: atualização diária às 10h01", () => {
+  const at = (h: number, m: number, day = 18) => new Date(2026, 11, day, h, m, 0);
+  it("o último horário de atualização é hoje 10h01 depois dele, ontem antes dele", () => {
+    expect(lastSlot(at(10, 1)).getTime()).toBe(at(10, 1).getTime());
+    expect(lastSlot(at(10, 0)).getTime()).toBe(at(10, 1, 17).getTime());
+    expect(nextSlot(at(15, 0)).getTime()).toBe(at(10, 1, 19).getTime());
+  });
+  it("devida só se a última atualização for anterior ao último 10h01", () => {
+    expect(isDue(null, at(12, 0))).toBe(true);
+    expect(isDue(at(10, 5).toISOString(), at(23, 0))).toBe(false);
+    expect(isDue(at(9, 59).toISOString(), at(10, 2))).toBe(true);
+    expect(isDue(at(9, 59).toISOString(), at(10, 0))).toBe(false);
+    expect(isDue(at(10, 2, 17).toISOString(), at(10, 2))).toBe(true);
+    expect(isDue("lixo", at(12, 0))).toBe(true);
   });
 });
