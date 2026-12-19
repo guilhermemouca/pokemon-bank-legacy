@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.24.1
+
+- Firefox · O menu móvel e as Configurações mostram os passos de instalação do próprio navegador para Android, iOS e Windows.
+
 ## v0.24.0
 
 - Instalar o app está no menu de navegação móvel e nas Configurações. Quando o navegador não oferece o convite, o botão mostra como instalar manualmente.
