@@ -145,7 +145,7 @@ export default function HomeChallenges() {
         <ActionButton isQuiet isDisabled={!challenges.registry.canUndo()} onPress={() => { challenges.registry.undo(); }}>Desfazer</ActionButton>
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
-      <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto'}}>
+      <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
         <summary style={{cursor:'pointer'}}>Filtros {filtering ? '(ativos) ' : ''}e edição em massa</summary>
         {searchBar}
         <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={selectedTiers} onSelect={(keys) => setMulti(new Set([...keys].map((k) => k.slice(0, k.lastIndexOf('#')))))} noun="níveis" selectable />

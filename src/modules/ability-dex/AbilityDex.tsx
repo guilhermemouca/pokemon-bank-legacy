@@ -159,7 +159,7 @@ export default function AbilityDex() {
         <ActionButton isQuiet isDisabled={!abilityDex.canUndo()} onPress={() => { abilityDex.undo(); }}>Desfazer</ActionButton>
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
-      <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto'}}>
+      <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
         <summary style={{cursor:'pointer'}}>Filtros {filtering ? '(ativos) ' : ''}e edição em massa</summary>
         {searchBar}
         {fillBar}
