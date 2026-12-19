@@ -8,6 +8,7 @@ import Flag from '@react-spectrum/s2/icons/Flag';
 import Properties from '@react-spectrum/s2/icons/Properties';
 import Star from '@react-spectrum/s2/icons/Star';
 import Target from '@react-spectrum/s2/icons/Target';
+import Location from '@react-spectrum/s2/icons/Location';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import { useApp } from './context';
 import { applyUpdate, usePwa } from './pwa';
@@ -15,7 +16,7 @@ import { Button } from '@react-spectrum/s2/Button';
 import { ROUTES, hrefFor, type RouteDef, type RouteId } from './routes';
 
 const ICON: Record<RouteId, typeof Home> = {
-  overview: Home, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'capture-planner': Target, settings: Settings,
+  overview: Home, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings,
 };
 
 const DriveStatus=lazy(()=>import('../drive/DriveStatus'));

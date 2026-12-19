@@ -21,6 +21,7 @@ const OriginLivingDex = lazy(() => import('../modules/origin-dex/OriginLivingDex
 const MoveDex = lazy(() => import('../modules/move-dex/MoveDex'));
 const AbilityDex = lazy(() => import('../modules/ability-dex/AbilityDex'));
 const SpecialPokemon = lazy(() => import('../modules/special/SpecialPokemon'));
+const GoLivingDex = lazy(() => import('../modules/go-dex/GoLivingDex'));
 const HomeChallenges = lazy(() => import('../modules/home-challenges/HomeChallenges'));
 const CapturePlanner = lazy(() => import('../modules/planner/CapturePlanner'));
 const Settings = lazy(() => import('../modules/Settings'));
@@ -147,6 +148,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
               : route.id === 'move-dex' ? <MoveDex />
               : route.id === 'ability-dex' ? <AbilityDex />
               : route.id === 'special-pokemon' ? <SpecialPokemon />
+              : route.id === 'go-living-dex' ? <GoLivingDex />
               : route.id === 'home-challenges' ? <HomeChallenges />
               : route.id === 'capture-planner' ? <CapturePlanner />
               : route.id === 'settings' ? <Settings />

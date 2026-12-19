@@ -1,0 +1,197 @@
+/**
+ * Pokémon GO Living Dex (lógica pura, sem React/DOM/rede). Fontes lidas em tempo de execução, sem lista montada à mão:
+ *  - pokemon-go-api (Game Master): espécies e presença de ícone (`assets`);
+ *  - pogoapi.net `released_pokemon`: segunda fonte (pode estar defasada);
+ *  - ScrapedDuck (LeekDuck): reides, ovos e eventos atuais/futuros.
+ * "Lançado" é INFERIDO (ver `statusOf`); o usuário pode corrigir por espécie. Nada aqui apaga progresso.
+ */
+export const GO_BOX_SIZE = 30;
+export const GO_STATE_KEY = 'go-dex';
+
+export type GoRelease = 'released' | 'likely' | 'unreleased';
+export type GoOverride = 'released' | 'unreleased';
+export type SeenSource = 'raid' | 'egg' | 'event';
+
+/** Espécie vista pela API: `a` = há ícone no Game Master. */
+export interface GoApiSpecies { d: number; n: string; a: boolean }
+export interface Upcoming { dex: number; date: string; event: string }
+export interface GoCache {
+  version: 1;
+  /** ISO do último download do Game Master / das fontes de aparições. */
+  catalogAt: string | null;
+  sightingsAt: string | null;
+  species: GoApiSpecies[];
+  /** `null` = segunda fonte indisponível (não é o mesmo que lista vazia). */
+  released2: number[] | null;
+  /** Espécies em reides, ovos ou eventos neste momento / nos próximos eventos. */
+  active: number[];
+  upcoming: Upcoming[];
+}
+export const EMPTY_CACHE: GoCache = { version: 1, catalogAt: null, sightingsAt: null, species: [], released2: null, active: [], upcoming: [] };
+
+export type SeenMap = Record<string, { last: string; src: SeenSource }>;
+export interface GoState { version: 1; sent: number[]; overrides: Record<string, GoOverride>; seen: SeenMap }
+export const EMPTY_STATE: GoState = { version: 1, sent: [], overrides: {}, seen: {} };
+
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function normalizeState(raw: unknown): GoState {
+  if (!isObj(raw)) return EMPTY_STATE;
+  const sent = Array.isArray(raw.sent) ? [...new Set(raw.sent.filter((n): n is number => Number.isInteger(n) && n > 0))].sort((a, b) => a - b) : [];
+  const overrides: Record<string, GoOverride> = {};
+  if (isObj(raw.overrides)) for (const [k, v] of Object.entries(raw.overrides)) if (/^\d+$/.test(k) && (v === 'released' || v === 'unreleased')) overrides[k] = v;
+  const seen: SeenMap = {};
+  if (isObj(raw.seen)) for (const [k, v] of Object.entries(raw.seen)) {
+    if (/^\d+$/.test(k) && isObj(v) && typeof v.last === 'string' && DATE.test(v.last) && (v.src === 'raid' || v.src === 'egg' || v.src === 'event')) seen[k] = { last: v.last, src: v.src };
+  }
+  return { version: 1, sent, overrides, seen };
+}
+
+export function normalizeCache(raw: unknown): GoCache {
+  if (!isObj(raw) || raw.version !== 1 || !Array.isArray(raw.species)) return EMPTY_CACHE;
+  const species = raw.species.filter((s): s is GoApiSpecies => isObj(s) && Number.isInteger(s.d) && typeof s.n === 'string' && typeof s.a === 'boolean');
+  const nums = (x: unknown) => (Array.isArray(x) ? x.filter((n): n is number => Number.isInteger(n)) : []);
+  const upcoming = Array.isArray(raw.upcoming) ? raw.upcoming.filter((u): u is Upcoming => isObj(u) && Number.isInteger(u.dex) && typeof u.date === 'string' && typeof u.event === 'string') : [];
+  return {
+    version: 1, catalogAt: typeof raw.catalogAt === 'string' ? raw.catalogAt : null, sightingsAt: typeof raw.sightingsAt === 'string' ? raw.sightingsAt : null,
+    species, released2: raw.released2 === null ? null : Array.isArray(raw.released2) ? nums(raw.released2) : null, active: nums(raw.active), upcoming,
+  };
+}
+
+// ------------------------------------------------------------------ destilação das respostas das APIs
+
+/** pokemon-go-api `pokedex.json`: uma entrada por espécie; `a` se qualquer forma tiver ícone. */
+export function distillPokedex(raw: unknown): GoApiSpecies[] {
+  if (!Array.isArray(raw)) throw new Error('Resposta inesperada do pokemon-go-api (esperava uma lista).');
+  const by = new Map<number, GoApiSpecies>();
+  for (const e of raw) {
+    if (!isObj(e) || !Number.isInteger(e.dexNr) || !isObj(e.names)) continue;
+    const d = e.dexNr as number;
+    const name = typeof e.names.English === 'string' ? e.names.English : `#${d}`;
+    const a = isObj(e.assets) && typeof e.assets.image === 'string';
+    const cur = by.get(d);
+    if (!cur) by.set(d, { d, n: name, a });
+    else if (a) cur.a = true;
+  }
+  if (by.size < 100) throw new Error('Resposta do pokemon-go-api com poucas espécies; ignorada.');
+  return [...by.values()].sort((x, y) => x.d - y.d);
+}
+
+/** pogoapi.net `released_pokemon.json`: objeto id → {id,name}. */
+export function distillReleased(raw: unknown): number[] {
+  if (!isObj(raw)) throw new Error('Resposta inesperada do pogoapi.net.');
+  const ids = Object.values(raw).map((v) => (isObj(v) ? v.id : null)).filter((n): n is number => Number.isInteger(n));
+  if (ids.length < 100) throw new Error('Resposta do pogoapi.net com poucas espécies; ignorada.');
+  return [...new Set(ids)].sort((a, b) => a - b);
+}
+
+/** Número nacional a partir da URL de um ícone (`pm58.fHISUIAN.icon.png`, `pokemon_icon_252_00.png`). */
+export function dexFromImage(url: unknown): number | null {
+  if (typeof url !== 'string') return null;
+  const m = /\/pm(\d+)\.[^/]*$/.exec(url) ?? /\/pokemon_icon_(\d+)_[^/]*$/.exec(url);
+  return m ? Number(m[1]) : null;
+}
+
+function collectDex(node: unknown, out: Set<number>, depth = 0) {
+  if (depth > 8) return;
+  if (Array.isArray(node)) { for (const x of node) collectDex(x, out, depth + 1); return; }
+  if (!isObj(node)) return;
+  for (const [k, v] of Object.entries(node)) {
+    if (k === 'image' && typeof v === 'string' && /pokemon_icons/.test(v)) { const d = dexFromImage(v); if (d) out.add(d); }
+    else collectDex(v, out, depth + 1);
+  }
+}
+const day = (s: unknown) => (typeof s === 'string' && DATE.test(s.slice(0, 10)) ? s.slice(0, 10) : null);
+
+export interface Sightings { seen: { dex: number; date: string; src: SeenSource }[]; active: number[]; upcoming: Upcoming[] }
+
+/** ScrapedDuck: reides e ovos = agora; eventos = janela [início, fim] (início ausente → data do `eventID`). Eventos futuros viram "em breve". */
+export function sightingsFrom(raids: unknown, eggs: unknown, events: unknown, today: string): Sightings {
+  const seen: Sightings['seen'] = [];
+  const active = new Set<number>();
+  const upcoming = new Map<number, Upcoming>();
+  const now = (dexes: Iterable<number>, src: SeenSource) => { for (const d of dexes) { seen.push({ dex: d, date: today, src }); active.add(d); } };
+  const fromList = (list: unknown) => { const s = new Set<number>(); if (Array.isArray(list)) for (const r of list) if (isObj(r)) { const d = dexFromImage(r.image); if (d) s.add(d); } return s; };
+  now(fromList(raids), 'raid');
+  now(fromList(eggs), 'egg');
+  if (Array.isArray(events)) for (const e of events) {
+    if (!isObj(e) || !isObj(e.extraData)) continue;
+    const id = typeof e.eventID === 'string' ? /(\d{4}-\d{2}-\d{2})$/.exec(e.eventID)?.[1] : undefined;
+    const start = day(e.start) ?? id ?? null;
+    const end = day(e.end) ?? start;
+    if (!start || !end) continue;
+    const dexes = new Set<number>();
+    collectDex(e.extraData, dexes);
+    if (dexes.size === 0) continue;
+    const name = typeof e.name === 'string' ? e.name : 'Evento';
+    if (start > today) {
+      for (const d of dexes) { const u = upcoming.get(d); if (!u || start < u.date) upcoming.set(d, { dex: d, date: start, event: name }); }
+    } else if (end >= today) now(dexes, 'event');
+    else for (const d of dexes) seen.push({ dex: d, date: end, src: 'event' });
+  }
+  return { seen, active: [...active].sort((a, b) => a - b), upcoming: [...upcoming.values()].sort((a, b) => a.date.localeCompare(b.date) || a.dex - b.dex) };
+}
+
+/** Acumula "última vez visto"; nunca regride uma data já registrada. */
+export function mergeSeen(prev: SeenMap, seen: Sightings['seen']): SeenMap {
+  const next: SeenMap = { ...prev };
+  for (const s of seen) {
+    const cur = next[String(s.dex)];
+    if (!cur || s.date > cur.last) next[String(s.dex)] = { last: s.date, src: s.src };
+  }
+  return next;
+}
+
+// ------------------------------------------------------------------ lista e status
+
+export interface GoEntry { dex: number; name: string; known: boolean }
+/** União das espécies do app (todas as nacionais) com as da API (espécies novas entram sozinhas). */
+export function buildEntries(appSpecies: readonly { id: number; name: string }[], api: readonly GoApiSpecies[]): GoEntry[] {
+  const m = new Map<number, GoEntry>();
+  for (const s of appSpecies) m.set(s.id, { dex: s.id, name: s.name, known: true });
+  for (const s of api) if (!m.has(s.d)) m.set(s.d, { dex: s.d, name: s.n, known: false });
+  return [...m.values()].sort((a, b) => a.dex - b.dex);
+}
+
+export interface ReleaseInfo { status: GoRelease; overridden: boolean; reason: string }
+/**
+ * Lançado = (ícone no Game Master E presente no pogoapi) → released; só um dos dois → likely (hipótese, mostrado como lançado);
+ * visto em reide/ovo/evento → released; nenhum → unreleased. Sem a segunda fonte, o ícone sozinho vale released.
+ * A correção do usuário sempre prevalece.
+ */
+export function releaseOf(dex: number, cache: GoCache, state: GoState): ReleaseInfo {
+  const o = state.overrides[String(dex)];
+  if (o) return { status: o, overridden: true, reason: 'Corrigido por você' };
+  if (state.seen[String(dex)] || cache.active.includes(dex)) return { status: 'released', overridden: false, reason: 'Já apareceu no jogo (reide, ovo ou evento)' };
+  const api = cache.species.find((s) => s.d === dex);
+  const second = cache.released2 === null ? null : cache.released2.includes(dex);
+  if (second === null) return api?.a ? { status: 'released', overridden: false, reason: 'Ícone no Game Master (segunda fonte indisponível)' } : { status: 'unreleased', overridden: false, reason: api ? 'Sem ícone no Game Master' : 'Fora do Game Master' };
+  if (api?.a && second) return { status: 'released', overridden: false, reason: 'Ícone no Game Master e lista do pogoapi.net' };
+  if (api?.a || second) return { status: 'likely', overridden: false, reason: api?.a ? 'Só o Game Master indica lançamento (pogoapi.net pode estar defasado)' : 'Só o pogoapi.net indica lançamento' };
+  return { status: 'unreleased', overridden: false, reason: 'Nenhuma fonte indica lançamento' };
+}
+export const isAvailable = (r: ReleaseInfo) => r.status !== 'unreleased';
+
+/** Ciclo do editor de lançamento: automático → lançado → não lançado → automático. */
+export function nextOverride(cur: GoOverride | undefined): GoOverride | undefined {
+  return cur === undefined ? 'released' : cur === 'released' ? 'unreleased' : undefined;
+}
+
+export const chunkBoxes = <T>(list: readonly T[], size = GO_BOX_SIZE): T[][] => {
+  const out: T[][] = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+};
+
+export interface GoProgress { sent: number; available: number; total: number; missing: number }
+export function goProgress(entries: readonly GoEntry[], cache: GoCache, state: GoState): GoProgress {
+  const sent = new Set(state.sent);
+  let available = 0, done = 0;
+  for (const e of entries) { if (isAvailable(releaseOf(e.dex, cache, state))) { available++; if (sent.has(e.dex)) done++; } }
+  return { sent: done, available, total: entries.length, missing: available - done };
+}
+
+export const STALE_CATALOG_MS = 24 * 3600_000;
+export const STALE_SIGHTINGS_MS = 3600_000;
+export const isStale = (iso: string | null, ms: number, now = Date.now()) => !iso || now - Date.parse(iso) > ms || Number.isNaN(Date.parse(iso));

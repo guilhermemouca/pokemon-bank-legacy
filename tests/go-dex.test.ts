@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import {
+  EMPTY_CACHE, EMPTY_STATE, buildEntries, chunkBoxes, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
+  type GoCache,
+} from '../src/domain/go-dex';
+
+// Fixtures SINTÉTICAS (formato das APIs; valores inventados só para teste).
+const gm = (n: number, icon: boolean, name = `P${n}`) => ({ dexNr: n, names: { English: name }, assets: icon ? { image: `x/pm${n}.icon.png` } : null });
+const pokedex = [...Array.from({ length: 120 }, (_, i) => gm(i + 1, i + 1 <= 100)), gm(7, true, 'Alt'), gm(500, false, 'Novo')];
+const cacheWith = (over: Partial<GoCache> = {}): GoCache => ({ ...EMPTY_CACHE, species: distillPokedex(pokedex), ...over });
+
+describe('go-dex: destilação', () => {
+  it('une formas por espécie e marca ícone se alguma tiver', () => {
+    const s = distillPokedex([...pokedex, gm(110, true)]);
+    expect(s.find((x) => x.d === 110)?.a).toBe(true);
+    expect(s.find((x) => x.d === 500)).toEqual({ d: 500, n: 'Novo', a: false });
+    expect(s.filter((x) => x.d === 7)).toHaveLength(1);
+  });
+  it('rejeita respostas inválidas ou pequenas', () => {
+    expect(() => distillPokedex({})).toThrow();
+    expect(() => distillPokedex([gm(1, true)])).toThrow();
+    expect(() => distillReleased({ 1: { id: 1 } })).toThrow();
+  });
+  it('extrai o número nacional de URLs de ícone', () => {
+    expect(dexFromImage('https://x/pm58.fHISUIAN.icon.png')).toBe(58);
+    expect(dexFromImage('https://x/pokemon_icon_252_00_shiny.png')).toBe(252);
+    expect(dexFromImage('https://x/foo.png')).toBeNull();
+  });
+});
+
+describe('go-dex: lançamento', () => {
+  const rel = Array.from({ length: 100 }, (_, i) => i + 1);
+  it('duas fontes = released; uma = likely; nenhuma = unreleased', () => {
+    const c = cacheWith({ released2: rel.filter((n) => n !== 5).concat(110) });
+    expect(releaseOf(1, c, EMPTY_STATE).status).toBe('released');
+    expect(releaseOf(5, c, EMPTY_STATE).status).toBe('likely');
+    expect(releaseOf(110, c, EMPTY_STATE).status).toBe('likely');
+    expect(releaseOf(500, c, EMPTY_STATE).status).toBe('unreleased');
+  });
+  it('sem segunda fonte, o ícone basta; sem espécie na API é não lançado', () => {
+    const c = cacheWith({ released2: null });
+    expect(releaseOf(1, c, EMPTY_STATE).status).toBe('released');
+    expect(releaseOf(101, c, EMPTY_STATE).status).toBe('unreleased');
+    expect(releaseOf(900, c, EMPTY_STATE).status).toBe('unreleased');
+  });
+  it('visto em jogo conta como lançado; correção do usuário prevalece e cicla', () => {
+    const c = cacheWith({ released2: rel });
+    const seen = normalizeState({ seen: { '500': { last: '2026-12-01', src: 'raid' } } });
+    expect(releaseOf(500, c, seen).status).toBe('released');
+    const ov = normalizeState({ overrides: { '1': 'unreleased', '500': 'released' } });
+    expect(releaseOf(1, c, ov)).toMatchObject({ status: 'unreleased', overridden: true });
+    expect(releaseOf(500, c, ov).status).toBe('released');
+    expect([nextOverride(undefined), nextOverride('released'), nextOverride('unreleased')]).toEqual(['released', 'unreleased', undefined]);
+  });
+});
+
+describe('go-dex: aparições', () => {
+  const today = '2026-12-18';
+  const ev = (id: string, start: string | null, end: string | null, dex: number[]) => ({
+    eventID: id, name: id, start, end, extraData: { generic: { hasSpawns: true }, spotlight: { list: dex.map((d) => ({ name: 'x', image: `https://c/pokemon_icons/pm${d}.icon.png` })) } },
+  });
+  const r = sightingsFrom([{ image: 'https://c/pokemon_icons/pm58.fHISUIAN.icon.png' }], [{ image: 'https://c/pokemon_icons_crop/pm1.icon.png' }], [
+    ev('a2026-12-10', '2026-12-10T10:00:00.000', '2026-12-12T20:00:00.000', [10]),
+    ev('b', '2026-12-17T10:00:00.000', '2026-12-20T20:00:00.000', [20]),
+    ev('spotlight2026-12-24', null, null, [30]),
+    ev('c', '2026-12-30T10:00:00.000', '2026-12-31T10:00:00.000', [40]),
+  ], today);
+  it('reides/ovos/eventos em andamento = agora; passados = data de término; futuros = em breve', () => {
+    expect(r.active).toEqual([1, 20, 58]);
+    expect(r.seen.find((s) => s.dex === 10)).toEqual({ dex: 10, date: '2026-12-12', src: 'event' });
+    expect(r.upcoming.map((u) => [u.dex, u.date])).toEqual([[30, '2026-12-24'], [40, '2026-12-30']]);
+  });
+  it('mergeSeen nunca regride uma data', () => {
+    const m = mergeSeen({ '10': { last: '2026-12-15', src: 'raid' } }, r.seen);
+    expect(m['10']).toEqual({ last: '2026-12-15', src: 'raid' });
+    expect(m['58']?.last).toBe(today);
+  });
+});
+
+describe('go-dex: lista, caixas e progresso', () => {
+  it('espécies novas da API entram na lista; caixas de 30', () => {
+    const e = buildEntries([{ id: 1, name: 'Bulba' }, { id: 2, name: 'Ivy' }], [{ d: 2, n: 'x', a: true }, { d: 3, n: 'Novo', a: false }]);
+    expect(e.map((x) => [x.dex, x.name, x.known])).toEqual([[1, 'Bulba', true], [2, 'Ivy', true], [3, 'Novo', false]]);
+    expect(chunkBoxes(Array.from({ length: 61 }, (_, i) => i)).map((b) => b.length)).toEqual([30, 30, 1]);
+  });
+  it('progresso só conta lançados no denominador', () => {
+    const c = cacheWith({ released2: null });
+    const entries = buildEntries(Array.from({ length: 120 }, (_, i) => ({ id: i + 1, name: `P${i + 1}` })), c.species);
+    const p = goProgress(entries, c, normalizeState({ sent: [1, 2, 110] }));
+    expect(p).toMatchObject({ sent: 2, available: 100 });
+  });
+  it('normaliza estado inválido sem lançar', () => {
+    expect(normalizeState('x')).toEqual(EMPTY_STATE);
+    expect(normalizeState({ sent: [3, 3, 'a', -1], overrides: { x: 'released', '2': 'zzz' }, seen: { '1': { last: 'ontem', src: 'raid' } } })).toEqual({ version: 1, sent: [3], overrides: {}, seen: {} });
+  });
+});

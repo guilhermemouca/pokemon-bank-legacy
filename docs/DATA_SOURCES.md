@@ -86,3 +86,10 @@ Altissimo (bank-exclusives: Battle Bond; bank-impacts: tabela de Hidden Abilitie
 Regra mantida: dado de terceiro sem licença verificável não é copiado; fica como lacuna.
 | msikma/pokesprite | código MIT; imagens © Nintendo/Creatures/GAME FREAK (readme) | **Só referência por URL** no commit `c5aaa61`: 8 símbolos de Origin Marks (`misc/origin-marks/home`), carregados sob demanda; nada copiado ao repositório |
 | kwsch/PKHeX | GPLv3 (arquivo LICENSE; a API devolve `NOASSERTION`) | **Não integrado**; referência técnica; regras factuais reimplementadas de forma própria e marcadas condicionais |
+
+## Tarefa 018 — Pokémon GO Living Dex (verificadas em 2026-12-18; Bulbapedia não consultada)
+| Fonte | Uso | Observação |
+|---|---|---|
+| pokemon-go-api.github.io (`/api/pokedex.json`, `/api/raidboss.json`) | espécies e ícone (Game Master) | CORS aberto; atualizado diariamente (17/12/2026). Termos/licença **não verificados**; só número, nome inglês e presença de ícone são mantidos |
+| pogoapi.net (`/api/v1/released_pokemon.json`) | segunda fonte de lançamento | CORS aberto; `Last-Modified` 31/01/2026 — **defasada**; só números usados |
+| ScrapedDuck (`bigfoott/ScrapedDuck`, branch `data`: raids/eggs/events) | reides, ovos e eventos atuais/futuros (LeekDuck) | CORS aberto; termos **não verificados**; só número nacional (da URL do ícone), datas e nome do evento são mantidos |
