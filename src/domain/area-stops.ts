@@ -1,21 +1,53 @@
 import { isWildMethod, normalizeText, type EncounterLine } from '../data/origins-view';
 import { times, methodName } from './rank-spots';
 
+// Faixas de encontros das gerações II e IV, fontes em docs/DATA_SOURCES.md.
+export function encounterPeriod(hour: number, generation: number) {
+  if (hour < 4 || hour >= (generation === 2 ? 18 : 20)) return 'Time Night';
+  return hour < 10 ? 'Time Morning' : 'Time Day';
+}
+
+const windows: Record<string, [number, number]> = {
+  'Time Minute 00 To 19': [0, 19],
+  'Time Minute 20 To 39': [20, 39],
+  'Time Minute 40 To 59': [40, 59],
+  'Time 04 00 To 19 59': [4, 19],
+  'Time 20 00 To 21 59': [20, 21],
+  'Time 21 00 To 03 59': [21, 3],
+};
+
+function conditionLabel(condition: string) {
+  const range = windows[condition];
+  if (!range) return times[condition] ?? condition;
+  const [start, end] = range.map(n => String(n).padStart(2, '0'));
+  return condition.startsWith('Time Minute') ? 'Min. ' + start + '–' + end : start + ':00–' + end + ':59';
+}
+
+export function matchesClock(condition: string, period: string, now: Date) {
+  if (period === 'all') return true;
+  if (times[condition]) return condition === period;
+  const range = windows[condition];
+  if (!range) return true;
+  const value = condition.startsWith('Time Minute') ? now.getMinutes() : now.getHours();
+  const [start, end] = range;
+  return start <= end ? value >= start && value <= end : value >= start || value <= end;
+}
+
 export interface AreaStop {
   name: string;
   targets: Map<number, Set<string>>;
 }
 
-export function areaStops(lines: EncounterLine[], query: string, labels: ReadonlyMap<number, readonly string[]>) {
+export function areaStops(lines: EncounterLine[], query: string, labels: ReadonlyMap<number, readonly string[]>, period = 'all', now = new Date()) {
   const groups = new Map<string, AreaStop>();
   const term = normalizeText(query);
   for (const line of lines) {
-    if (!isWildMethod(line.method)) continue;
+    if (!isWildMethod(line.method) || !line.conditions.every(c => matchesClock(c, period, now))) continue;
     const name = [line.location, line.area].filter(Boolean).join(' · ');
     const names = labels.get(line.pokemonId);
     if (!names?.length) continue;
     const method = methodName[line.method] ?? line.method;
-    const context = [method, ...line.conditions.map(c => times[c] ?? c)].join(' · ');
+    const context = [method, ...line.conditions.map(conditionLabel)].join(' · ');
     if (term && !normalizeText([name, ...names, context, line.method, ...line.conditions].join(' ')).includes(term)) continue;
     const stop = groups.get(name) ?? { name, targets: new Map<number, Set<string>>() };
     const contexts = stop.targets.get(line.pokemonId) ?? new Set<string>();

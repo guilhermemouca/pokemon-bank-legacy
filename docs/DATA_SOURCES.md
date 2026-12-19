@@ -103,3 +103,7 @@ Fonte: https://www.serebii.net/pokemongo/pokemonhometransfer.shtml (página edit
 - **Mudam de forma ao transferir:** Castform (Sunny/Rainy/Snowy → Normal); Cherrim (Sunshine → Overcast); Giratina (Origin → Altered); Darmanitan (Zen, e Zen de Galar → Standard e Galar); Keldeo (Resolute → Ordinary); Meloetta (Pirouette → Aria); Genesect (drives → Normal).
 - Custo de energia do GO Transporter (padrão 10; lendário 1000; Ultra Beast/Mítico 2000; adicionais por shiny e CP) não é usado pelo app.
 - Lacuna: a página não indica data de revisão por item; espécies recentes do GO podem não estar cobertas. Não integrado ao app ainda.
+
+## Horários de encontros por área
+
+Gerações II e IV, consulta em 2026-12-19. [52Poké](https://wiki.52poke.com/wiki/时间) e [Bisafans](https://www.bisafans.de/lexikon-neu/behalten/067.php). Manhã às 04h, dia às 10h, noite às 18h na II e 20h na IV. Em Omega Ruby e Alpha Sapphire, as faixas explícitas vêm dos identificadores de condição da PokéAPI. O relógio do dispositivo aproxima o relógio do jogo.

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.23.0
+
+- Origin Living Dex · Por área agora organiza os Pokémon lado a lado com sprites, progresso e métodos de encontro.
+- O filtro Agora usa o relógio local nas edições com horários catalogados. Escolha Todos os horários ou consulte outro período nas gerações II e IV.
+
 ## v0.22.1
 
 - Origin Living Dex · Escolha a nova vista Por área, selecione uma edição e filtre por Pokémon, método ou horário e use Só esta área para concentrar a busca. A contagem considera cada variedade visível uma vez.

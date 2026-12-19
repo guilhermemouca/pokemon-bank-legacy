@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { areaStops } from '../src/domain/area-stops';
+import { areaStops, encounterPeriod, matchesClock } from '../src/domain/area-stops';
 
 // Encontros sintéticos, sem fatos do catálogo.
 const line = {
@@ -20,4 +20,25 @@ it('ordena por variedades pendentes e retira um alvo de todas as áreas', () => 
   const stops = areaStops(lines, '', labels);
   expect(stops.map(stop => stop.targets.size)).toEqual([2, 1]);
   expect(areaStops(lines, '', new Map([[2, ['Beta']]])).map(stop => stop.name)).toEqual(['Ilha · Sul']);
+});
+
+it('distingue os limites de manhã, dia e noite por geração', () => {
+  expect([3, 4, 9, 10, 17, 18].map(hour => encounterPeriod(hour, 2)))
+    .toEqual(['Time Night', 'Time Morning', 'Time Morning', 'Time Day', 'Time Day', 'Time Night']);
+  expect(encounterPeriod(19, 4)).toBe('Time Day');
+  expect(encounterPeriod(20, 4)).toBe('Time Night');
+});
+
+it('preserva o método sem restrição ao ocultar um encontro noturno', () => {
+  const lines = [line, { ...line, conditions: [], method: 'Surf' }];
+  expect([...areaStops(lines, '', labels, 'Time Day')[0]!.targets.get(1)!]).toEqual(['Surfe']);
+  expect(areaStops(lines, '', labels, 'all')[0]!.targets.get(1)!.size).toBe(2);
+  expect(areaStops([line], '', labels, 'Time Day')).toHaveLength(0);
+});
+
+it('respeita minutos e faixas que atravessam a meia-noite', () => {
+  const now = new Date(2026, 0, 1, 3, 20);
+  expect(matchesClock('Time 21 00 To 03 59', 'clock', now)).toBe(true);
+  expect(matchesClock('Time Minute 00 To 19', 'clock', now)).toBe(false);
+  expect(matchesClock('Time Minute 20 To 39', 'clock', now)).toBe(true);
 });

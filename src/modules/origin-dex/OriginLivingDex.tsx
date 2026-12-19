@@ -495,7 +495,7 @@ export default function OriginLivingDex() {
           ) : view === 'areas' ? (
             <Suspense fallback={<Loading />}>
               <AreaPanel core={data.core} catalog={ordered} targets={matching} onResults={setAreaResults}
-                onSelect={key => quick ? selApi.pick(key, { shift: false, ctrl: true }) : select(key)}
+                sprites={data.sprites} spriteIds={spriteIds} onSelect={select}
                 selectedKeys={quick ? selState.keys : new Set(selected ? [selected] : [])} />
             </Suspense>
           ) : view === 'families' ? (

@@ -6,14 +6,45 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { loadEncounters, loadLocations, type Bootstrap } from '../../data/catalog';
 import { encounterLines, type EncounterLine } from '../../data/origins-view';
 import type { BoxEntry } from '../../domain/boxes';
-import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
-import { areaStops } from '../../domain/area-stops';
+import { EntryCell } from './EntryCell';
+import { times } from '../../domain/rank-spots';
+import { areaStops, encounterPeriod } from '../../domain/area-stops';
 
 const stack = style({ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, font: 'body-sm' });
-const full = style({ width: 'full' });
+const field = style({ width: 'full', minWidth: 0 });
+const toolbar = style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, maxWidth: 840 });
+const grid = style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 8, paddingY: 8 });
 
-export default function AreaPanel({ core, catalog, targets, onSelect, onResults, selectedKeys }: {
+function useLocalClock(enabled: boolean) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    if (!enabled) return;
+    let timer: number;
+    function refresh() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const current = new Date();
+      setNow(current);
+      // Os intervalos menores do catálogo mudam aos minutos 00, 20 e 40.
+      const delay = (20 - current.getMinutes() % 20) * 60000 - current.getSeconds() * 1000 - current.getMilliseconds();
+      timer = window.setTimeout(refresh, delay + 50);
+    }
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [enabled]);
+  return now;
+}
+
+export default function AreaPanel({ core, sprites, spriteIds, catalog, targets, onSelect, onResults, selectedKeys }: {
   core: Bootstrap['core'];
+  sprites: Bootstrap['sprites'];
+  spriteIds: ReadonlySet<number>;
   targets: readonly BoxEntry[];
   catalog: readonly BoxEntry[];
   selectedKeys: ReadonlySet<string>;
@@ -25,6 +56,15 @@ export default function AreaPanel({ core, catalog, targets, onSelect, onResults,
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(8);
   const [lines, setLines] = useState<EncounterLine[] | 'error' | null>(null);
+  const [timeFilter, setTimeFilter] = useState('now');
+  const group = core.versions.find(v => v.id === game)?.versionGroupId;
+  const generation = core.versionGroups.find(g => g.id === group)?.generationId;
+  const periods = generation === 2 || generation === 4;
+  const timed = periods || game === 25 || game === 26;
+  const now = useLocalClock(timed && timeFilter === 'now');
+  const current = periods ? encounterPeriod(now.getHours(), generation) : 'clock';
+  const period = timeFilter === 'now' ? current : timeFilter;
+  const byKey = useMemo(() => new Map(targets.map(target => [target.key, target])), [targets]);
   const [retry, setRetry] = useState(0);
   const entries = useMemo(() => {
     const groups = new Map<number, Map<string, string>>();
@@ -59,11 +99,10 @@ export default function AreaPanel({ core, catalog, targets, onSelect, onResults,
   const stops = useMemo(() => {
     if (!Array.isArray(lines)) return [];
     const labels = new Map([...entries].map(([id, names]) => [id, [...names.values()]]));
-    return areaStops(lines, query, labels);
-  }, [lines, query, entries]);
+    return areaStops(lines, query, labels, period, now);
+  }, [lines, query, entries, period, now]);
   const filtered = useMemo(() => focus ? stops.filter(stop => stop.name === focus) : stops, [focus, stops]);
   useEffect(() => {
-    const byKey = new Map(targets.map(target => [target.key, target]));
     const results = new Set<BoxEntry>();
     for (const stop of filtered) {
       for (const id of stop.targets.keys()) {
@@ -71,14 +110,16 @@ export default function AreaPanel({ core, catalog, targets, onSelect, onResults,
       }
     }
     onResults([...results]);
-  }, [filtered, entries, targets, onResults]);
+  }, [filtered, entries, byKey, onResults]);
   const visible = filtered.slice(0, limit);
   const count = new Set(visible.flatMap(stop => [...stop.targets.keys()])).size;
   return <div className={stack}>
-    <Picker label="Jogo de captura" placeholder="Escolha uma edição" styles={full}
+    <div className={toolbar}>
+    <Picker label="Jogo de captura" placeholder="Escolha uma edição" styles={field}
       selectedKey={game} onSelectionChange={key => {
         if (key === game) return;
         setFocus(null);
+        setTimeFilter('now');
         setGame(Number(key));
         setLines(null);
         setQuery('');
@@ -87,30 +128,49 @@ export default function AreaPanel({ core, catalog, targets, onSelect, onResults,
       {core.versions.filter(v => core.versionGroups.some(g => g.id === v.versionGroupId && g.generationId <= 8))
         .map(v => <PickerItem key={v.id} id={v.id}>{(v.name ?? v.identifier) + (core.versions.some(other => other.id !== v.id && other.name === v.name) ? ' (' + v.identifier + ')' : '')}</PickerItem>)}
     </Picker>
+    {timed && <Picker label="Horário" styles={field} selectedKey={timeFilter}
+      onSelectionChange={key => { setTimeFilter(String(key)); setLimit(8); }}>
+      <PickerItem id="now">{periods ? 'Agora · ' + times[current] : 'Agora · hora local'}</PickerItem>
+      <PickerItem id="all">Todos os horários</PickerItem>
+      {periods && <PickerItem id="Time Morning">Manhã · 04h–10h</PickerItem>}
+      {periods && <PickerItem id="Time Day">{generation === 2 ? 'Dia · 10h–18h' : 'Dia · 10h–20h'}</PickerItem>}
+      {periods && <PickerItem id="Time Night">{generation === 2 ? 'Noite · 18h–04h' : 'Noite · 20h–04h'}</PickerItem>}
+    </Picker>}
+    {game !== null && <SearchField label="Área, Pokémon ou método" styles={field} value={query}
+      onChange={value => { setQuery(value); setFocus(null); setLimit(8); }} />}
+    </div>
     {game !== null && (lines === 'error' ? <>
       <span role="alert">Falha ao carregar os encontros.</span>
       <ActionButton onPress={() => { setLines(null); setRetry(retry + 1); }}>Tentar novamente</ActionButton>
     </> : !lines ? <span role="status">Carregando encontros…</span> : <>
-      <SearchField label="Área, Pokémon, método ou horário" styles={full} value={query} onChange={value => { setQuery(value); setFocus(null); setLimit(8); }} />
       <span role="status">{visible.length > 0
         ? count + (count === 1 ? ' Pokémon em ' : ' Pokémon distintos em ') + visible.length + ' de ' + stops.length + (stops.length === 1 ? ' área' : ' áreas')
         : !entries.size ? 'Nenhum objetivo corresponde aos filtros da Dex.'
         : focus ? 'Nenhum alvo restante nesta área para a busca atual.'
         : query ? 'Nenhum encontro encontrado para esta busca.'
+        : timed && timeFilter !== 'all' ? 'Sem encontros neste horário. Experimente Todos os horários.'
         : 'Sem encontros selvagens catalogados para estes objetivos nesta edição.'}</span>
-      <span>Encontros da espécie ou variedade. Confira forma, sexo e origem no guia.</span>
+      <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>Confira forma, sexo e origem no guia.</span>
       {focus && <ActionButton onPress={() => setFocus(null)}>Ver todas as áreas</ActionButton>}
       {visible.map(stop => <section key={stop.name}>
+        <div className={style({ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12 })}>
         <h3 className={style({ font: 'title-sm', margin: 0 })}>{stop.name} ({stop.targets.size})</h3>
         {!focus && stops.length > 1 && <ActionButton size="S" aria-label={'Focar em ' + stop.name}
           onPress={() => setFocus(stop.name)}>Só esta área</ActionButton>}
-        <ul className={style({ paddingStart: 16, margin: 0 })}>
-          {[...stop.targets].map(([id, contexts]) => <li key={id} className={style({ paddingY: 4 })}>
-            {[...entries.get(id)!].map(([key, label]) =>
-              <ToggleButton key={key} isSelected={selectedKeys.has(key)} onPress={() => onSelect(key)}>{label}</ToggleButton>)}
-            <span>{[...contexts].join(' / ')}</span>
-          </li>)}
-        </ul>
+        </div>
+        <div role="list" aria-label={stop.name} className={grid}>
+          {[...stop.targets].flatMap(([id, contexts]) =>
+            [...entries.get(id)!.keys()].map(key => (
+              <div role="listitem" key={key} className={style({ minWidth: 0, textAlign: 'center' })}>
+                <EntryCell entry={byKey.get(key)!} sprites={sprites} spriteIds={spriteIds}
+                  selected={selectedKeys.has(key)} dim={false} compact={false} active onSelect={onSelect} />
+                <div className={style({ font: 'detail-sm', color: 'neutral-subdued', paddingTop: 4 })}>
+                  {[...contexts].map(context => <div key={context}>{context}</div>)}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </section>)}
       {!focus && limit < stops.length && <ActionButton onPress={() => setLimit(limit + 8)}>Mostrar mais áreas</ActionButton>}
     </>)}
