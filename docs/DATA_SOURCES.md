@@ -97,8 +97,8 @@ Regra mantida: dado de terceiro sem licença verificável não é copiado; fica 
 
 ## Pokémon GO → HOME: bloqueios de transferência (Serebii, consultado em 2026-12-19; Bulbapedia não consultada)
 Fonte: https://www.serebii.net/pokemongo/pokemonhometransfer.shtml (página editorial, sem API/licença de dados verificada; só fatos usados). A transferência é só de ida.
-- **Espécies inteiras bloqueadas:** #0327 Spinda; #0890 Eternatus.
-- **Formas bloqueadas (a espécie base transfere):** #0150 Mewtwo (Armored Mewtwo); #0483 Dialga (Origin Forme); #0484 Palkia (Origin Forme); #0646 Kyurem (Black Kyurem e White Kyurem); #0718 Zygarde (10%, 50% e Complete Forme); #0800 Necrozma (Dusk Mane e Dawn Wings); #0888 Zacian (Crowned Sword); #0889 Zamazenta (Crowned Shield).
+- **Espécies inteiras bloqueadas:** #0327 Spinda; #0718 Zygarde (a página lista as três formas do GO: 10%, 50% e Complete); #0890 Eternatus.
+- **Formas bloqueadas (a espécie base transfere):** #0150 Mewtwo (Armored Mewtwo); #0483 Dialga (Origin Forme); #0484 Palkia (Origin Forme); #0646 Kyurem (Black Kyurem e White Kyurem); #0800 Necrozma (Dusk Mane e Dawn Wings); #0888 Zacian (Crowned Sword); #0889 Zamazenta (Crowned Shield).
 - **Bloqueios por condição do exemplar (não por espécie):** Mega Evoluídos, Shadow, capazes de Gigantamax (redação da página), capturados em Safari Ball do GO e com Hyper Training.
 - **Mudam de forma ao transferir:** Castform (Sunny/Rainy/Snowy → Normal); Cherrim (Sunshine → Overcast); Giratina (Origin → Altered); Darmanitan (Zen, e Zen de Galar → Standard e Galar); Keldeo (Resolute → Ordinary); Meloetta (Pirouette → Aria); Genesect (drives → Normal).
 - Custo de energia do GO Transporter (padrão 10; lendário 1000; Ultra Beast/Mítico 2000; adicionais por shiny e CP) não é usado pelo app.
