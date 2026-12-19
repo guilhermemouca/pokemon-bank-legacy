@@ -27,7 +27,7 @@ export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Pl
 
 const cell = style({
   position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
-  paddingTop: 4, paddingX: 2, paddingBottom: 4, minWidth: 0, width: 'full', boxSizing: 'border-box',
+  paddingTop: { default: 4, isCompact: 16 }, paddingX: 2, paddingBottom: 4, minWidth: 0, width: 'full', boxSizing: 'border-box',
   borderRadius: 'default', borderWidth: 2, borderStyle: 'solid',
   borderColor: {
     default: 'transparent',
@@ -102,7 +102,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         aria-label={summary ? label+'. '+summary : label}
         excludeFromTabOrder={!active}
         onPress={(e) => { if (sel.quick && !e.shiftKey) sel.toggle(entry.key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
-        className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isMulti: multi, isDone: done, isMissing: missing, isDim: dim })}
+        className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isMulti: multi, isDone: done, isMissing: missing, isDim: dim, isCompact: compact })}
       >
         <span className={sprite({ isMissing: missing })}><Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} formKey={entry.formKey} /></span>
         <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>

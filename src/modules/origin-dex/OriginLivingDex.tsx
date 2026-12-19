@@ -76,6 +76,7 @@ export default function OriginLivingDex() {
   const layout = bl.layout;
   const [editing, setEditing] = useState(false);
   const wide = useMediaQuery('(min-width: 1100px)');
+  const narrow = useMediaQuery('(max-width: 599px)');
   const version = useProgressVersion();
   const [query, setQuery] = useState('');
   const [quick, setQuick] = useState(false);
@@ -324,11 +325,35 @@ export default function OriginLivingDex() {
   </div>
   );
 
+  const quickSwitch = <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>{`Seleção rápida${quick && selState.keys.size ? ` (${selState.keys.size})` : ''}`}</Switch>;
+  const missingSwitch = <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v, ...(v && f.state && isObtainedState(f.state as GoalState) ? { state: null } : {}) })}>Somente faltantes</Switch>;
+  const stagePicker = (
+    <Picker aria-label="Etapa da coleção" size="S" selectedKey={f.state ?? 'all'} onSelectionChange={(k) => {
+              const state = k === 'all' ? null : k as GoalState;
+              setFilter({ state, ...(state && isObtainedState(state) ? { onlyMissing: false } : {}) });
+            }} styles={style({ width: { default: 'full', sm: 176 }, maxWidth: 'full' })}
+              items={[{ id: 'all', name: 'Todas as etapas' }, ...GOAL_STATE_ORDER.map((s) => ({ id: s, name: STATE_LABEL[s] }))]}>
+              {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+            </Picker>
+  );
+
   return (
     <FamilyContext.Provider value={familyIndex}>
     <PreferredContext.Provider value={preferred}>
     <SelectionContext.Provider value={selApi}>
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
+      {narrow ? (
+        <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingX: 8, paddingTop: 4 })}>
+          <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+            <h1 className={style({ font: 'title', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>Origin Living Dex</h1>
+            <ActionButton size="S" isQuiet aria-expanded={!focusMode} onPress={() => setFocusMode((v) => !v)}>{focusMode ? 'Mostrar controles' : 'Ocultar'}</ActionButton>
+          </div>
+          <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+            <span role="status" aria-live="polite" className={style({ font: 'detail-sm', color: 'neutral-subdued', flexShrink: 0 })}>{scope.length - doneInView} faltantes</span>
+            <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView} de ${scope.length} (${Math.round(doneInView / Math.max(scope.length, 1) * 100)}%)`} styles={style({ flexGrow: 1, minWidth: 0 })} />
+          </div>
+        </div>
+      ) : (
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingX: 12, paddingTop: 8 })}>
         <h1 className={style({ font: 'heading', margin: 0, flexGrow: 1 })}>Origin Living Dex</h1>
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
@@ -337,9 +362,10 @@ export default function OriginLivingDex() {
         <ActionButton size="S" isQuiet aria-expanded={!focusMode} onPress={() => setFocusMode((v) => !v)}>{focusMode ? 'Mostrar controles' : 'Ocultar controles'}</ActionButton>
         <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView} de ${scope.length} (${Math.round(doneInView / Math.max(scope.length, 1) * 100)}%)`} styles={style({ width: 260, maxWidth: 'full' })} />
       </div>
+      )}
       {editing && view === 'boxes' && (
         <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 4 })}>
-        <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
+        <SegmentedControl aria-label="Modo de visualização" isJustified={narrow} styles={style({ width: { default: 'full', sm: 'auto' } })} selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
           <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
           <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
           <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
@@ -349,32 +375,32 @@ export default function OriginLivingDex() {
       )}
       {!focusMode && <>
       {!(editing && view === 'boxes') && (
-        <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingX: 12, paddingY: 4 })}>
-          <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 8 })}>
+        <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingX: { default: 8, sm: 12 }, paddingY: 4 })}>
+          <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: { default: 8, sm: 16 }, rowGap: 8 })}>
             <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
-            <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
+            {narrow ? (
+              <Picker aria-label="Modo de visualização" size="S" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as 'boxes' | 'families' | 'grid' | 'list')} styles={style({ width: 112, flexShrink: 0 })}>
+                <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem>
+              </Picker>
+            ) : (
+            <SegmentedControl aria-label="Modo de visualização" isJustified={narrow} selectedKey={view} onSelectionChange={(k) => setPref('view', k as 'boxes' | 'families' | 'grid' | 'list')}>
               <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
               <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
               <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
               <SegmentedControlItem id="list">Lista</SegmentedControlItem>
             </SegmentedControl>
-            <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>{`Seleção rápida${quick && selState.keys.size ? ` (${selState.keys.size})` : ''}`}</Switch>
+            )}
+            {!narrow && quickSwitch}
             </div>
-          <div role="search" aria-label="Buscar na Origin Living Dex" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
-            <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo (/)" value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
-            <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v, ...(v && f.state && isObtainedState(f.state as GoalState) ? { state: null } : {}) })}>Somente faltantes</Switch>
-            <Picker aria-label="Etapa da coleção" size="S" selectedKey={f.state ?? 'all'} onSelectionChange={(k) => {
-              const state = k === 'all' ? null : k as GoalState;
-              setFilter({ state, ...(state && isObtainedState(state) ? { onlyMissing: false } : {}) });
-            }} styles={style({ width: 176, maxWidth: 'full' })}
-              items={[{ id: 'all', name: 'Todas as etapas' }, ...GOAL_STATE_ORDER.map((s) => ({ id: s, name: STATE_LABEL[s] }))]}>
-              {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
-            </Picker>
-            {(query || filtering) && <ActionButton isQuiet onPress={() => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>Limpar busca e filtros</ActionButton>}
+          <div role="search" aria-label="Buscar na Origin Living Dex" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, gap: 8, alignItems: 'center', flexGrow: { default: 1, sm: 0 } })}>
+            <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo (/)" value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: { default: 'auto', sm: 280 }, flexGrow: { default: 1, sm: 0 }, minWidth: { default: 80, sm: 280 }, maxWidth: 'full' })} />
+            {!narrow && <>{missingSwitch}{stagePicker}</>}
+            {(query || filtering) && <ActionButton isQuiet onPress={() => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>{narrow ? 'Limpar' : 'Limpar busca e filtros'}</ActionButton>}
             <DialogTrigger>
-              <ActionButton>{advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</ActionButton>
+              <ActionButton>{narrow ? (filtering ? 'Filtros •' : 'Filtros') : advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</ActionButton>
               <Popover size="L">
                 <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 })}>
+                  {narrow && <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}>{quickSwitch}{missingSwitch}{stagePicker}</div>}
                   {searchBar}
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 4 })}>
           {view === 'boxes' && <>

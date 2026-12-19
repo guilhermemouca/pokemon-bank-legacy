@@ -10,6 +10,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import { useApp, type Prefs } from '../../app/context';
+import { useMediaQuery } from '../../app/routes';
 import { useProgressVersion } from '../../app/hooks';
 import { BOX_COLUMNS, BOX_ROWS, REGIONS } from '../../catalog/boxspec';
 import { boxProgress, primaryLocation, type Box, type BoxEntry, type BoxLayout, type Category } from '../../domain/boxes';
@@ -70,8 +71,8 @@ const MIN_BOX_WIDTH = 440;
 /** Altura fixa estimada (navegação, cabeçalho da caixa, legenda, espaçamentos) e de uma linha sem o sprite. */
 const CHROME_HEIGHT = 190;
 const ROW_EXTRA = 58;
-const NAV = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' });
-const NAV_STICKY = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'base', paddingY: 4, borderBottomWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' });
+const NAV = style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, gap: 8, alignItems: 'center' });
+const NAV_STICKY = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'base', paddingY: 4 });
 const boxHeader = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4, paddingX: 8, paddingY: 4, borderRadius: 'default', borderWidth: 2, borderStyle: 'solid', backgroundColor: 'layer-2', borderColor: { default: 'transparent', isCurrent: 'accent-900' } });
 const boxNumber = style({ font: 'detail-sm', backgroundColor: 'accent', color: 'white', borderRadius: 'full', minWidth: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 });
 const LEGEND_ITEM = style({ display: 'inline-flex', alignItems: 'center', gap: 4, paddingX: 8, paddingY: 2, borderRadius: 'default', backgroundColor: 'layer-1' });
@@ -81,6 +82,7 @@ const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderW
 export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nextBoxLabel, selectedKey, onSelect, focusRequest, onFocusHandled }: BoxesViewProps) {
   const { prefs, setPref, store } = useApp();
   const sel = useSelection();
+  const narrow = useMediaQuery('(max-width: 599px)');
   const order = useMemo(() => selectionOrder(layout), [layout]);
   const version = useProgressVersion();
   const [wrap, width] = useWidth<HTMLDivElement>();
@@ -93,7 +95,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
   const count = Math.min(wanted, total - current);
   const compact = (width - (wanted - 1) * 12) / wanted < 520;
   // Tamanho do sprite: cabe as 5 linhas da caixa na altura visível; nunca passa de 72 (nem abaixo de 32).
-  const rawSprite = areaHeight > 0 ? Math.floor((areaHeight - CHROME_HEIGHT) / BOX_ROWS - ROW_EXTRA + 6) : 72;
+  const rawSprite = areaHeight > 0 ? Math.floor((areaHeight - CHROME_HEIGHT) / BOX_ROWS - ROW_EXTRA - (compact ? 12 : 0) + 6) : 72;
   const spriteSize = ([72, 56, 48, 40, 32] as const).find((n) => n <= rawSprite && (!compact || n <= 48)) ?? 32;
   const [active, setActive] = useState<Record<number, number>>({});
   const [pendingFocus, setPendingFocus] = useState<{ box: number; slot: number | null } | null>(null);
@@ -169,42 +171,46 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
     if (ev.shiftKey && key.startsWith('Arrow') && from && to) sel.extend(from.key, to.key);
   };
 
-  const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), name: `${progress[i]!.total > 0 && progress[i]!.done === progress[i]!.total ? '✓ ' : ''}${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
-
-  return (
-    <div ref={wrap} className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
-      <div role="group" aria-label="Navegação entre caixas" className={width >= 700 ? NAV_STICKY : NAV}>
-        <div className={style({ display: 'flex', gap: 4, alignItems: 'center', minWidth: 0, maxWidth: 'full' })}>
-          <ActionButton size="S" aria-label="Caixa anterior" isDisabled={current <= 0} onPress={() => go(current - 1)}><ChevronLeft /></ActionButton>
-          <Picker aria-label="Ir para a caixa" size="S" selectedKey={String(current)} onSelectionChange={(k) => go(Number(k))} items={items} styles={style({ width: 190, minWidth: 0, flexShrink: 1 })}>
-            {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
-          </Picker>
-          <ActionButton size="S" aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => go(current + 1)}><ChevronRight /></ActionButton>
-        </div>
-        <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{`Caixa${count > 1 ? 's' : ''} ${current + 1}${count > 1 ? `–${current + count}` : ''} de ${total}`}</span>
-        <ActionButton size="S" isDisabled={nextMatch === null} onPress={() => {
+  const goNext = () => {
           if (nextMatch === null) return;
           const next = layout.boxes[nextMatch]!;
           const slot = next.slots.findIndex((entry) => entry && (filtered ? highlight(entry) : !done(entry.key)));
           go(nextMatch);
           focusSlot(nextMatch, slot >= 0 ? slot : nearestOccupied(next.slots, 0));
-        }}>{nextBoxLabel}</ActionButton>
-        <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 130 })}>
+        };
+
+  const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), name: `${progress[i]!.total > 0 && progress[i]!.done === progress[i]!.total ? '✓ ' : ''}${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
+
+  return (
+    <div ref={wrap} className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
+      <div role="group" aria-label="Navegação entre caixas" className={width >= 700 ? NAV_STICKY : NAV}>
+        <div className={style({ display: 'flex', gap: 4, alignItems: 'center', minWidth: 0, maxWidth: 'full', flexGrow: { default: 1, sm: 0 } })}>
+          <ActionButton size="S" aria-label="Caixa anterior" isDisabled={current <= 0} onPress={() => go(current - 1)}><ChevronLeft /></ActionButton>
+          <Picker aria-label="Ir para a caixa" size="S" selectedKey={String(current)} onSelectionChange={(k) => go(Number(k))} items={items} styles={style({ width: { default: 'auto', sm: 190 }, flexGrow: { default: 1, sm: 0 }, minWidth: 0, flexShrink: 1 })}>
+            {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+          </Picker>
+          <ActionButton size="S" aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => go(current + 1)}><ChevronRight /></ActionButton>
+        </div>
+        {!narrow && <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{`Caixa${count > 1 ? 's' : ''} ${current + 1}${count > 1 ? `–${current + count}` : ''} de ${total}`}</span>}
+        {!narrow && <ActionButton size="S" isDisabled={nextMatch === null} onPress={goNext}>{nextBoxLabel}</ActionButton>}
+        {!narrow && <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 130 })}>
           {(r) => <PickerItem id={r.id}>{r.name}</PickerItem>}
-        </Picker>
-        <Picker aria-label="Categoria" size="S" selectedKey={box.category} onSelectionChange={(k) => go(first((b) => b.category === k && b.region === box.region) ?? first((b) => b.category === k) ?? current)} items={CATEGORY_ITEMS} styles={style({ width: 180 })}>
+        </Picker>}
+        {!narrow && <Picker aria-label="Categoria" size="S" selectedKey={box.category} onSelectionChange={(k) => go(first((b) => b.category === k && b.region === box.region) ?? first((b) => b.category === k) ?? current)} items={CATEGORY_ITEMS} styles={style({ width: 180 })}>
           {(c) => <PickerItem id={c.id}>{c.name}</PickerItem>}
-        </Picker>
+        </Picker>}
         <MenuTrigger>
-          <ActionButton size="S">Seleção</ActionButton>
+          <ActionButton size="S" styles={style({ flexShrink: 0 })}>{narrow ? 'Mais' : 'Seleção'}</ActionButton>
           <Menu aria-label="Ações de seleção" onAction={(id) => {
-            if (id === 'box') sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index)));
+            if (id === 'next') goNext();
+            else if (id === 'box') sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index)));
             else if (id === 'range') {
               const anchor = [...sel.keys].map((k) => order.indexOf(k)).filter((i) => i >= 0).sort((x, y) => x - y)[0];
               const lastKey = boxKeys(layout, current + count - 1).at(-1);
               if (anchor !== undefined && lastKey) sel.add(rangeKeys(order, order[anchor]!, lastKey));
             } else sel.clear();
           }}>
+            {narrow ? <MenuItem id="next" isDisabled={nextMatch === null}>{nextBoxLabel}</MenuItem> : null}
             <MenuItem id="box">{count > 1 ? `Selecionar ${count} caixas` : 'Selecionar caixa'}</MenuItem>
             {sel.keys.size > 0 ? <MenuItem id="range">Selecionar intervalo até aqui</MenuItem> : null}
             {sel.keys.size > 0 ? <MenuItem id="clear">Limpar seleção ({sel.keys.size})</MenuItem> : null}
@@ -228,7 +234,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
               <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
               <h2 id={`h-${b.index}`} className={style({ font: 'title-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>{b.name}</h2>
               {progress[b.index]!.total > 0 && progress[b.index]!.done === progress[b.index]!.total && <Badge variant="positive" fillStyle="subtle">Completa</Badge>}
-              <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />
+              {narrow ? <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{`${progress[b.index]!.done}/${progress[b.index]!.total}`}</span> : <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />}
             </div>
             <div
               role="grid"
@@ -257,7 +263,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           );
         })}
       </div>
-      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
+      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, overflowX: { default: 'auto', sm: 'visible' }, whiteSpace: { default: 'nowrap', sm: 'normal' }, gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
         <li className={LEGEND_ITEM}>Sprite claro: faltante</li>
         <li className={LEGEND_ITEM}><ProgressIcon state="obtained" /> Obtido</li>
         <li className={LEGEND_ITEM}><ProgressIcon state="registration_confirmed" /> No HOME</li>

@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v0.21.2
+
+- Origin Living Dex · Celular: o topo ficou bem mais compacto. Título e Ocultar na mesma linha, faltantes e progresso na seguinte, e a visualização virou um seletor ao lado da busca.
+- Origin Living Dex · Celular: Seleção rápida, Somente faltantes e Etapa passaram para o botão Filtros. A navegação das caixas cabe numa linha, com o menu Mais (próxima caixa com faltantes e seleção).
+- Origin Living Dex · Celular: o cabeçalho da caixa mostra só o contador, e a legenda rola na horizontal. A caixa inteira aparece sem rolar a tela.
+- Origin Living Dex · Interface: removida a borda retangular que aparecia em volta da barra de navegação das caixas.
+- Origin Living Dex · Interface: nas células compactas, o sprite desce para não ficar sob a marca de origem.
+
 ## v0.21.1
 
 - Origin Living Dex · Interface: os cantos voltaram ao raio padrão do Spectrum, iguais aos dos chips de marca e ícones, nas células, caixas, legenda e painel.
