@@ -94,3 +94,12 @@ Regra mantida: dado de terceiro sem licença verificável não é copiado; fica 
 | pogoapi.net (`/api/v1/released_pokemon.json`) | segunda fonte de lançamento | CORS aberto; `Last-Modified` 31/01/2026 — **defasada**; só números usados |
 | pvpoke (`pvpoke/pvpoke`, `src/data/gamemaster/pokemon.json`) | fonte principal de lançamento (`released` por forma) | CORS aberto (raw.githubusercontent.com); commit de 09/12/2026; licença MIT; só números usados. Cobre as 1025 espécies; marca como lançadas Minior, Mimikyu, Toxel etc. que o pogoapi.net omite, e não lista Arceus, Phione, Manaphy. Pode marcar como não lançadas espécies sem relevância em batalha (Ditto, Shedinja, Spewpa, Cosmog), cobertas pelo ícone + pogoapi.net |
 | ScrapedDuck (`bigfoott/ScrapedDuck`, branch `data`: raids/eggs/events) | reides, ovos e eventos atuais/futuros (LeekDuck) | CORS aberto; termos **não verificados**; só número nacional (da URL do ícone), datas e nome do evento são mantidos |
+
+## Pokémon GO → HOME: bloqueios de transferência (Serebii, consultado em 2026-12-19; Bulbapedia não consultada)
+Fonte: https://www.serebii.net/pokemongo/pokemonhometransfer.shtml (página editorial, sem API/licença de dados verificada; só fatos usados). A transferência é só de ida.
+- **Espécies inteiras bloqueadas:** #0327 Spinda; #0890 Eternatus.
+- **Formas bloqueadas (a espécie base transfere):** #0150 Mewtwo (Armored Mewtwo); #0483 Dialga (Origin Forme); #0484 Palkia (Origin Forme); #0646 Kyurem (Black Kyurem e White Kyurem); #0718 Zygarde (10%, 50% e Complete Forme); #0800 Necrozma (Dusk Mane e Dawn Wings); #0888 Zacian (Crowned Sword); #0889 Zamazenta (Crowned Shield).
+- **Bloqueios por condição do exemplar (não por espécie):** Mega Evoluídos, Shadow, capazes de Gigantamax (redação da página), capturados em Safari Ball do GO e com Hyper Training.
+- **Mudam de forma ao transferir:** Castform (Sunny/Rainy/Snowy → Normal); Cherrim (Sunshine → Overcast); Giratina (Origin → Altered); Darmanitan (Zen, e Zen de Galar → Standard e Galar); Keldeo (Resolute → Ordinary); Meloetta (Pirouette → Aria); Genesect (drives → Normal).
+- Custo de energia do GO Transporter (padrão 10; lendário 1000; Ultra Beast/Mítico 2000; adicionais por shiny e CP) não é usado pelo app.
+- Lacuna: a página não indica data de revisão por item; espécies recentes do GO podem não estar cobertas. Não integrado ao app ainda.
