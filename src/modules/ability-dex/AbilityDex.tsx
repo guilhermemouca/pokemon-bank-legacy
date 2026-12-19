@@ -1,3 +1,4 @@
+import { useRowCompletion } from '../rowCompletion';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -39,6 +40,7 @@ const pretty = (s: string) => s.split('-').map((w) => w.charAt(0).toUpperCase() 
 
 /** Ability Dex: checklist de habilidades com preenchimento reutilizado da Move Dex (RegistryStore + FillControls). */
 export default function AbilityDex() {
+  const completion = useRowCompletion();
   const { abilityDex, methodPrefs, store, fillPrefs, setFillPrefs } = useApp();
   const { data, error: dataError } = useBootstrap();
   const version = useSyncExternalStore(abilityDex.subscribe, abilityDex.getVersion);
@@ -169,7 +171,7 @@ export default function AbilityDex() {
       {wide ? <div className={style({ paddingX: 12, paddingY: 4 })}>{fillBar}</div> : <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>Preenchimento e marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>}
       {!wide ? <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
-        <section aria-label="Checklist de habilidades" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>
+        <section {...completion.handlers(abilityDex, id => keys.includes(id) ? [id] : [])} aria-label="Checklist de habilidades" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>
           <TableView aria-label="Checklist da Ability Dex" density="compact" overflowMode="truncate" selectionMode="multiple"
             selectedKeys={selected} onSelectionChange={(k) => setSelected(k === 'all' ? new Set(keys) : new Set([...k].map(String)))}
             styles={style({ width: 'full', height: 'full' })}>
@@ -185,8 +187,8 @@ export default function AbilityDex() {
             </TableHeader>
             <TableBody items={rows} dependencies={[version, mode]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>Nenhuma habilidade corresponde à busca e aos filtros.</div>}>
               {({ v }) => (
-                <Row id={v.key} textValue={v.name}>
-                  <Cell><ActionButton isQuiet size="S" onPress={() => setOpen(v.key)} aria-label={`Abrir guia de ${v.name}`}>{v.name}</ActionButton></Cell>
+                <Row data-completion-id={v.key} id={v.key} textValue={v.name}>
+                  <Cell><ActionButton isQuiet size="S" onPress={e => completion.openGuide(() => setOpen(v.key), e.pointerType === 'mouse')} aria-label={`Abrir guia de ${v.name}`}>{v.name}</ActionButton></Cell>
                   <Cell><Checkbox aria-label={`${controlLabel(mode)}: ${v.name}`} isSelected={controlChecked(statusOf(v.key), mode)} onChange={() => toggle(v)} /></Cell>
                   <Cell>{CATEGORY_LABEL[v.category]}</Cell>
                   <Cell>{v.row.generationId}</Cell>

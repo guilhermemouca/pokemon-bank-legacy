@@ -1,3 +1,4 @@
+import { useRowCompletion } from '../rowCompletion';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -37,6 +38,7 @@ const pick = (id: string | number | null) => (id === 'all' || id === null ? null
 const MAX_NAME_MATCHES = 3;
 
 export default function MoveDex() {
+  const completion = useRowCompletion();
   const { moveDex, methodPrefs, store, fillPrefs, setFillPrefs } = useApp();
   const { data, error: dataError } = useBootstrap();
   const version = useSyncExternalStore(moveDex.subscribe, moveDex.getVersion);
@@ -169,7 +171,7 @@ export default function MoveDex() {
       {wide ? <div className={style({ paddingX: 12, paddingY: 4 })}>{fillBar}</div> : <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>Preenchimento e marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>}
       {!wide ? <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
-        <section aria-label="Checklist de movimentos" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>
+        <section {...completion.handlers(moveDex, id => keys.includes(id) ? [id] : [])} aria-label="Checklist de movimentos" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>
           <TableView aria-label="Checklist da Move Dex" density="compact" overflowMode="truncate" selectionMode="multiple"
             selectedKeys={selected} onSelectionChange={(k) => setSelected(k === 'all' ? new Set(keys) : new Set([...k].map(String)))}
             styles={style({ width: 'full', height: 'full' })}>
@@ -186,8 +188,8 @@ export default function MoveDex() {
             </TableHeader>
             <TableBody items={rows} dependencies={[version, mode]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>Nenhum movimento corresponde à busca e aos filtros.</div>}>
               {({ v }) => (
-                <Row id={v.key} textValue={v.row.name}>
-                  <Cell><ActionButton isQuiet size="S" onPress={() => setOpen(v.key)} aria-label={`Abrir guia de ${v.row.name}`}>{v.row.name}</ActionButton></Cell>
+                <Row data-completion-id={v.key} id={v.key} textValue={v.row.name}>
+                  <Cell><ActionButton isQuiet size="S" onPress={e => completion.openGuide(() => setOpen(v.key), e.pointerType === 'mouse')} aria-label={`Abrir guia de ${v.row.name}`}>{v.row.name}</ActionButton></Cell>
                   <Cell><Checkbox aria-label={`${controlLabel(mode)}: ${v.row.name}`} isSelected={controlChecked(statusOf(v.key), mode)} onChange={() => toggle(v)} /></Cell>
                   <Cell>{TYPE_NAME[v.row.typeId] ?? v.row.typeId}</Cell>
                   <Cell>{CLASS_NAME[v.row.classId] ?? v.row.classId}</Cell>

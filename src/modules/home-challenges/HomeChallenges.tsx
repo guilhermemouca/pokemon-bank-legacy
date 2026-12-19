@@ -1,3 +1,4 @@
+import { useRowCompletion } from '../rowCompletion';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -32,6 +33,7 @@ type Seed = Awaited<ReturnType<typeof loadSeed>>;
 const all = <T extends string>(label: string, ids: readonly T[], names: Record<string, string>) => [{ id: 'all', name: label }, ...ids.map((i) => ({ id: i as string, name: names[i] ?? i }))];
 
 export default function HomeChallenges() {
+  const completion = useRowCompletion();
   const { store, challenges, methodPrefs, fillPrefs } = useApp();
   const onlyMissing = fillPrefs.modules['home-challenges'].onlyMissing;
   const { data, error: dataError } = useBootstrap();
@@ -161,7 +163,10 @@ export default function HomeChallenges() {
       </div>
       {narrow ? <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
-        <section aria-label="Lista de desafios" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>
+        <section {...completion.handlers(challenges.registry, id => {
+          const row = rows.find(r => r.id === id);
+          return row ? tiersOf(row.c).map(t => hcKey(id, t)) : [];
+        })} aria-label="Lista de desafios" className={style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' })}>
           <TableView aria-label="Checklist de HOME Challenges" density="compact" overflowMode="truncate" selectionMode="multiple" selectionStyle="highlight"
             selectedKeys={multi.size > 0 ? multi : selected ? new Set([selected]) : new Set()}
             onSelectionChange={(k) => {
@@ -169,7 +174,7 @@ export default function HomeChallenges() {
               const keys = k === 'all' ? rows.map((r) => r.id) : ([...k] as string[]);
               if (!wide || keys.length >= 2) { setMulti(new Set(keys)); return; } // sem painel lateral o painel é modal: só a ação da linha o abre
               setMulti(new Set());
-              setSelected(keys[0] ?? null);
+              completion.openGuide(() => setSelected(keys[0] ?? null));
             }}
             onAction={(k) => { setMulti(new Set()); setSelected(String(k)); }}
             styles={style({ width: 'full', height: 'full' })}>
@@ -181,10 +186,10 @@ export default function HomeChallenges() {
               <Column id="bank" width={270} minWidth={150}>Bank</Column>
               <Column id="done" width={190} minWidth={130}>Conclusão</Column>
             </TableHeader>
-            <TableBody items={rows} dependencies={[dexVersion, hcVersion]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>Nenhum desafio corresponde à busca e aos filtros.</div>}>
+            <TableBody items={rows} dependencies={[dexVersion, hcVersion, wide]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>Nenhum desafio corresponde à busca e aos filtros.</div>}>
               {(r) => (
-                <Row id={r.id} textValue={r.label}>
-                  <Cell>{r.label}</Cell><Cell>{r.category}</Cell><Cell>{r.life}</Cell><Cell>{r.req}</Cell><Cell>{r.bank}</Cell><Cell>{r.done}</Cell>
+                <Row data-completion-id={r.id} id={r.id} textValue={r.label}>
+                  <Cell>{wide ? r.label : <ActionButton isQuiet size="S" onPress={e => completion.openGuide(() => setSelected(r.id), e.pointerType === 'mouse')}>{r.label}</ActionButton>}</Cell><Cell>{r.category}</Cell><Cell>{r.life}</Cell><Cell>{r.req}</Cell><Cell>{r.bank}</Cell><Cell>{r.done}</Cell>
                 </Row>
               )}
             </TableBody>
