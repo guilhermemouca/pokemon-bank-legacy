@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.25.1
+
+- Visão geral · Próximas capturas ocupa o lugar do trio fixo. Escolha a geração, percorra os faltantes de três em três e abra cada ficha pela ilustração. Os planejados aparecem primeiro.
+
 ## v0.25.0
 
 - Navegação · Barra lateral à esquerda no computador e menu à direita no celular, com os mesmos ícones, avatar, nickname e contagem regressiva do Bank.

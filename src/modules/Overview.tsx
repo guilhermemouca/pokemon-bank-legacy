@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '@react-spectrum/s2/Avatar';
 import { Button } from '@react-spectrum/s2/Button';
-import { Sprite } from './origin-dex/Sprite';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
+import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import { spriteUrl } from '../data/catalog';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Badge } from '@react-spectrum/s2/Badge';
@@ -33,7 +36,11 @@ export default function Overview() {
   useEffect(() => { let alive = true; void db?.getSetting<unknown>(PLANNER_TASKS_KEY).then((v) => alive && setTasks(normalizeTasks(v).tasks.filter((t) => !t.done).slice(0, 5)), () => undefined); return () => { alive = false; }; }, [db]);
   const { data, error } = useBootstrap();
   const version = useProgressVersion();
-  const spriteIds = useMemo(() => new Set(data?.sprites.defaultFront ?? []), [data]);
+  const [choice, setChoice] = useState(() => {
+    try { return Number(sessionStorage.getItem('pbl-overview-generation')); }
+    catch { return 0; }
+  });
+  const [page, setPage] = useState(0);
   const [partial, setPartial] = useState<boolean | null>(null);
   useEffect(() => { loadCoverage().then((c) => setPartial(c.completeness !== 'complete'), () => setPartial(null)); }, []);
 
@@ -47,8 +54,12 @@ export default function Overview() {
       const g = gens.get(s.generationId) ?? { total: 0, done: 0, missing: [] };
       g.total++;
       if (isObtainedState(st)) g.done++;
-      else if (g.missing.length < 3) g.missing.push(s);
+      else g.missing.push(s);
       gens.set(s.generationId, g);
+    }
+    for (const group of gens.values()) {
+      group.missing.sort((a, b) => Number(store.stateOf(b.identifier) === 'planned')
+        - Number(store.stateOf(a.identifier) === 'planned') || a.id - b.id);
     }
     return { byState, gens, modules: [
       { id: 'home-challenges', title: 'HOME Challenges', ...tally(challenges.registry) }, { id: 'move-dex', title: 'Move Dex', ...tally(moveDex) },
@@ -63,6 +74,13 @@ export default function Overview() {
     const rid = data.core.generations.find((g) => g.id === genId)?.regionId;
     return data.core.regions.find((r) => r.id === rid)?.name ?? '';
   };
+  const generations = [...stats.gens.keys()].sort((a, b) => a - b);
+  const gen = stats.gens.has(choice) ? choice : generations.find(id => stats.gens.get(id)!.missing.length) ?? generations[0]!;
+  const group = stats.gens.get(gen)!;
+  const lastPage = Math.max(0, Math.ceil(group.missing.length / 3) - 1);
+  const currentPage = Math.min(page, lastPage);
+  const start = currentPage * 3;
+  const region = regionName(gen) || 'geração ' + gen;
   const days = daysToBankEnd(new Date().toISOString());
   const hasData = stats.byState.pending! < data.species.length || stats.modules.some((m) => m.reg + m.pend > 0);
   const backupDue = reminderDue(getLastBackup(), getReminderDays(), new Date(), hasData);
@@ -95,47 +113,55 @@ export default function Overview() {
             {done < data.species.length && <Link href="#/origin-living-dex?missing=all">Ver faltantes</Link>}
           </div>
         </div>
-        <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', alignItems: 'end' })}>
-          {[1, 4, 7].map(id => {
-            const species = data.species.find(s => s.id === id);
-            if (!species) return null;
-            return <Link key={id} href={originEntryHref(species.identifier)} aria-label={species.name}>
-              <img alt={species.name} width="160" height="160" className={style({ display: 'block', width: 'full', height: 'auto', objectFit: 'contain' })}
-                src={spriteUrl(data.sprites, id).replace('/pokemon/', '/pokemon/other/official-artwork/')}
-                onError={event => {
-                  if (event.currentTarget.src.includes('/other/')) event.currentTarget.src = spriteUrl(data.sprites, id);
-                  else event.currentTarget.hidden = true;
-                }} />
-            </Link>;
-          })}
-        </div>
+        <section aria-labelledby="ov-next-captures" className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
+          <div className={row}>
+            <h3 id="ov-next-captures" className={style({ font: 'title', margin: 0, flexGrow: 1 })}>Próximas capturas</h3>
+            <Picker aria-label="Geração das próximas capturas" size="S" selectedKey={gen}
+              styles={style({ width: 172, maxWidth: 'full' })} onSelectionChange={key => {
+                setChoice(Number(key));
+                setPage(0);
+                try { sessionStorage.setItem('pbl-overview-generation', String(key)); }
+                catch { /* A escolha continua válida nesta tela. */ }
+              }}>
+              {generations.map(id => <PickerItem key={id} id={id}>{'Geração ' + id + ' · ' + regionName(id)}</PickerItem>)}
+            </Picker>
+          </div>
+          <Meter size="S" label={'Obtidas em ' + region} value={group.done} maxValue={group.total}
+            valueLabel={group.done + ' de ' + group.total} styles={style({ width: 'full' })} />
+          {group.missing.length ? <>
+            <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 })}>
+              {group.missing.slice(start, start + 3).map(species => (
+                <Link key={species.identifier} isStandalone isQuiet variant="secondary" href={originEntryHref(species.identifier)} aria-label={'Abrir ' + species.name}>
+                  <span className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, font: 'body-sm', textAlign: 'center' })}>
+                    <img alt="" width="120" height="120" className={style({ width: 'full', maxWidth: 120, height: 'auto', objectFit: 'contain' })}
+                      src={spriteUrl(data.sprites, species.id).replace('/pokemon/', '/pokemon/other/official-artwork/')}
+                      onError={event => {
+                        if (event.currentTarget.src.includes('/other/')) event.currentTarget.src = spriteUrl(data.sprites, species.id);
+                        else event.currentTarget.hidden = true;
+                      }} />
+                    <span className={style({ maxWidth: 'full', truncate: true })}>{species.name}</span>
+                    {store.stateOf(species.identifier) === 'planned' && <Badge variant="informative" fillStyle="subtle">Planejado</Badge>}
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <div className={row}>
+              <Link href={'#/origin-living-dex?generation=' + gen + '&missing=all'} variant="secondary">Ver faltantes de {region}</Link>
+              {lastPage > 0 && <div className={style({ display: 'flex', alignItems: 'center', gap: 8, marginStart: 'auto' })}>
+                <ActionButton size="S" aria-label="Capturas anteriores" isDisabled={!currentPage} onPress={() => setPage(currentPage - 1)}><ChevronLeft /></ActionButton>
+                <span role="status">{currentPage + 1} / {lastPage + 1}</span>
+                <ActionButton size="S" aria-label="Próximas três capturas" isDisabled={currentPage === lastPage} onPress={() => setPage(currentPage + 1)}><ChevronRight /></ActionButton>
+              </div>}
+            </div>
+          </> : <div className={row}>
+            <Badge variant="positive">Geração completa</Badge>
+            <Link variant="secondary" href={'#/origin-living-dex?generation=' + gen}>Rever {region}</Link>
+          </div>}
+        </section>
       </section>
       <div className={row}>
         {GOAL_STATE_ORDER.map(s => <Badge key={s} variant={s === 'pending' ? 'neutral' : 'informative'} fillStyle="subtle">{STATE_LABEL[s]} · {stats.byState[s]}</Badge>)}
       </div>
-      <section aria-labelledby="ov-regions" className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
-        <h2 id="ov-regions" className={heading}>Próximas capturas por geração</h2>
-        <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 248px), 1fr))', gap: 12 })}>
-          {[...stats.gens].sort((a, b) => a[0] - b[0]).map(([gen, g]) => (
-            <section key={gen} className={panel}>
-              <div className={row}>
-                <strong className={style({ font: 'title', flexGrow: 1 })}>{regionName(gen) || 'Geração ' + gen}</strong>
-                <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>Geração {gen}</span>
-              </div>
-              <Meter size="S" label="Obtidas" value={g.done} minValue={0} maxValue={g.total} valueLabel={g.done + ' de ' + g.total} styles={style({ width: 'full' })} />
-              <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-around', minHeight: 72 })}>
-                {g.missing.map(s => <Link key={s.id} href={originEntryHref(s.identifier)} aria-label={'Abrir ' + s.name}>
-                  <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={s.id} size={72} />
-                </Link>)}
-                {!g.missing.length && <Badge variant="positive">Completa</Badge>}
-              </div>
-              <Link href={'#/origin-living-dex?generation=' + gen + (g.missing.length ? '&missing=all' : '')}>
-                {g.missing.length ? 'Ver faltantes de ' + (regionName(gen) || 'geração ' + gen) : 'Rever geração ' + gen}
-              </Link>
-            </section>
-          ))}
-        </div>
-      </section>
       <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 12 })}>
       <section aria-labelledby="ov-bank" className={panel}>
         <h2 id="ov-bank" className={style({ font: 'heading', margin: 0 })}>Encerramento do Pokémon Bank</h2>
