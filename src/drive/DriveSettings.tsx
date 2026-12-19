@@ -1,11 +1,11 @@
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Button} from '@react-spectrum/s2/Button';
 import {TextField} from '@react-spectrum/s2/TextField';
 import {style} from '@react-spectrum/s2/style' with { type: 'macro' };
 import {useApp} from '../app/context';
 import type {Backup} from '../progress/backup';
 import {loadGoogle} from './api';
-import {clientId,disconnect,download,enable,login,saveCopy,sync,useDrive} from './sync';
+import {clientId,download,enable,forget,login,savedAccount,saveCopy,getState,sync,useDrive} from './sync';
 
 export default function DriveSettings(){
   const ctx=useApp(),s=useDrive();
@@ -20,6 +20,21 @@ export default function DriveSettings(){
     catch(e){setNotice(String(e));}
     finally{setLoading(false);}
   }
+  // Ao abrir as configurações: carrega o login do Google (para o clique abrir o pop-up sem bloqueio) e, se há conta lembrada,
+  // tenta reconectar sem janela nem seletor de conta. Nunca guarda o token.
+  const auto=useRef(false);
+  useEffect(()=>{
+    if(auto.current||s.account||!clientId()||!ctx.db) return;
+    auto.current=true;
+    let alive=true;
+    void loadGoogle().then(()=>{
+      if(!alive) return;
+      setReady(true);
+      if(savedAccount()&&!getState().account) void login(clientId(),{silent:true,ctx});
+    }).catch(()=>{auto.current=false;});
+    return ()=>{alive=false;};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[ctx.db]);
   async function recovery(){
     const rows=await ctx.db?.getAll<{key:string;value:Backup}>('meta');
     const copy=rows?.find(m=>m.key==='drive-recovery')?.value;
@@ -37,13 +52,13 @@ export default function DriveSettings(){
         <p>Use o mesmo ID de cliente OAuth de aplicativo da Web em todos os dispositivos. Origem autorizada <code>{location.origin}</code>. Nunca informe um segredo ou uma senha.</p>
         <TextField label="ID público do cliente OAuth" value={id} onChange={setId} styles={style({width:'full'})}/>
       </details>
-      <div><Button variant="accent" isDisabled={disabled||!ok} onPress={()=>void (ready?login(id.trim()):prepare())}>{loading?'Carregando…':ready?'Entrar com Google':'Preparar login do Google'}</Button></div>
+      <div><Button variant="accent" isDisabled={disabled||!ok} onPress={()=>void (ready?login(id.trim(),{ctx}):prepare())}>{loading?'Carregando…':ready?'Entrar com Google':'Preparar login do Google'}</Button></div>
     </>}
     {s.account && <div>Conta · <strong>{s.account}</strong></div>}
     <div className={style({display:'flex',flexWrap:'wrap',gap:8})}>
       {s.account && !s.enabled && <Button variant="accent" isDisabled={disabled} onPress={()=>enable(ctx)}>Ativar sincronização nesta conta</Button>}
       {s.enabled && <Button variant="accent" isDisabled={disabled} onPress={()=>void sync(ctx)}>Sincronizar agora</Button>}
-      {s.account && <Button variant="secondary" isDisabled={s.busy} onPress={disconnect}>Desconectar</Button>}
+      {s.account && <Button variant="secondary" isDisabled={s.busy} onPress={forget}>Desconectar</Button>}
     </div>
     {s.conflicts && <div role="alert">
       <p>As escolhas abaixo afetam apenas os registros divergentes. As outras alterações serão combinadas.</p>

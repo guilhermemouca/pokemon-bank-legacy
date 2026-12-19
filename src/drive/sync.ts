@@ -4,7 +4,7 @@ import { authorize, Drive, heads, type Version } from './api';
 import { checked,merge,signature } from './merge';
 import { useSyncExternalStore } from 'react';
 
-const CLIENT='pbl-drive-client-v1', GAMES='pbl-capture-games-off-v1';
+const CLIENT='pbl-drive-client-v1', ACCOUNT='pbl-drive-account-v1', GAMES='pbl-capture-games-off-v1';
 // Public browser client ID. Only offer it on the authorized Pages origin.
 const defaultClient = import.meta.env.VITE_DRIVE_CLIENT_ID ||
   (typeof location !== 'undefined' && location.origin === 'https://guilhermemouca.github.io'
@@ -23,6 +23,7 @@ function publish(patch:Partial<State>){
 }
 const subscribe=(fn:()=>void)=>{listeners.add(fn);return ()=>{listeners.delete(fn);};};
 export const useDrive=()=>useSyncExternalStore(subscribe,()=>state);
+export const getState=()=>state;
 function error(e:unknown) {
   publish({busy:false,alert:true,message:e instanceof Error?e.message:'Falha na sincronização.'});
 }
@@ -31,12 +32,27 @@ export function disconnect(){
   window.clearTimeout(timer);
   state={busy:false,message:'Desconectado',files:[]};publish({});
 }
-export async function login(id:string){
+// Conta lembrada neste dispositivo (só o e-mail e se a sincronização estava ativa; nunca o token).
+type Saved={name:string;enabled:boolean};
+export function savedAccount():Saved|undefined{
+  try { const v=JSON.parse(localStorage.getItem(ACCOUNT)||'null'); return v&&typeof v.name==='string'?{name:v.name,enabled:!!v.enabled}:undefined; } catch { return undefined; }
+}
+function remember(patch:Partial<Saved>&{name?:string}){
+  try { const cur=savedAccount(); const name=patch.name??cur?.name; if(name) localStorage.setItem(ACCOUNT,JSON.stringify({name,enabled:patch.enabled??cur?.enabled??false})); } catch { /* armazenamento indisponível */ }
+}
+/** Desconexão pedida pelo usuário: esquece a conta lembrada. */
+export function forget(){
+  try { localStorage.removeItem(ACCOUNT); } catch { /* ignore */ }
+  disconnect();
+}
+/** `silent`: tenta reconectar sem abrir janela (conta lembrada); em falha volta a "Reconectar" sem alarme. */
+export async function login(id:string,opts:{silent?:boolean;ctx?:AppCtx}={}){
+  const before=savedAccount();
   disconnect();
   const signal=controller.signal;
-  publish({busy:true,message:'Aguardando o Google…'});
+  publish({busy:true,message:opts.silent?'Reconectando ao Drive…':'Aguardando o Google…'});
   try {
-    const token=await authorize(id);
+    const token=await authorize(id,{hint:before?.name.includes('@')?before.name:undefined,silent:opts.silent});
     if(signal.aborted) return;
     const drive=new Drive(token.access_token,signal);
     const account=await drive.account();
@@ -45,11 +61,19 @@ export async function login(id:string){
     expires=Date.now()+Number(token.expires_in)*1000-30000;
     anchor='drive-base:'+id+':'+account.id;
     api=drive;
+    const same=before?.name===account.name;
+    remember({name:account.name,enabled:same?before.enabled:false});
     publish({account:account.name,busy:false,message:'Confirme a conta para sincronizar.'});
-  } catch(e){if(!signal.aborted)error(e);}
+    if(same&&before.enabled&&opts.ctx) enable(opts.ctx);
+  } catch(e){
+    if(signal.aborted) return;
+    if(opts.silent) publish({busy:false,alert:false,message:'Reconectar'});
+    else error(e);
+  }
 }
 export function enable(ctx:AppCtx){
   if(!api||state.busy) return;
+  remember({enabled:true});
   publish({enabled:true});void sync(ctx);
 }
 const keys=(files:Version[])=>files.map(f=>f.id).sort().join(',');
@@ -57,7 +81,12 @@ export async function sync(ctx:AppCtx,choice?:'local'|'remote'){
   const db=ctx.db, drive=api,signal=controller.signal;
   if(!state.enabled||!drive||!db||state.busy||ctx.dbProblem) return;
   if(!navigator.onLine) return publish({message:'Offline · salvo neste dispositivo'});
-  if(Date.now()>=expires){disconnect();publish({message:'Autorização expirada. Reconecte o Drive.',alert:true});return;}
+  if(Date.now()>=expires){
+    // Token de 1 h expirou: renova em silêncio e retoma; só pede ação do usuário se o Google exigir interação.
+    await login(clientId(),{silent:true,ctx});
+    if(!api||!state.enabled){publish({message:'Autorização expirada. Reconecte o Drive.',alert:true});}
+    return;
+  }
   const revision=dirty;
   publish({busy:true,message:'Sincronizando…',alert:false});
   try {

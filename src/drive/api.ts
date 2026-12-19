@@ -57,6 +57,7 @@ export class Drive {
 
 type Token={access_token:string;expires_in:number;error?:string};
 type GoogleWindow=Window & {google?:{accounts:{oauth2:{initTokenClient:(args:Record<string,unknown>)=>{requestAccessToken:()=>void}}}}};
+// Token só na memória (nunca em armazenamento): a conta lembrada serve apenas como dica de login.
 const gis=()=> (window as GoogleWindow).google?.accounts.oauth2;
 export function loadGoogle(){
   if(gis()) return Promise.resolve();
@@ -67,12 +68,14 @@ export function loadGoogle(){
     document.head.append(s);
   });
 }
-export function authorize(client_id:string){
+/** `hint` (e-mail já usado) evita o seletor de conta; `silent` não abre nenhuma janela e falha se o Google exigir interação. */
+export function authorize(client_id:string,opts:{hint?:string;silent?:boolean}={}){
   return new Promise<Token>((resolve,reject)=>{
-    const fail=()=>reject(new Error('Login cancelado ou bloqueado. Confira as janelas pop-up e o ID OAuth.'));
+    const fail=()=>reject(new Error(opts.silent?'Reconexão automática indisponível.':'Login cancelado ou bloqueado. Confira as janelas pop-up e o ID OAuth.'));
     const api=gis();
     if(!api) return fail();
-    api.initTokenClient({client_id,scope,include_granted_scopes:false,prompt:'select_account',
+    const prompt=opts.silent?'none':opts.hint?'':'select_account';
+    api.initTokenClient({client_id,scope,include_granted_scopes:false,prompt,...(opts.hint?{login_hint:opts.hint}:{}),
       callback:(r:Token)=>r.error||!r.access_token?fail():resolve(r),error_callback:fail}).requestAccessToken();
   });
 }
