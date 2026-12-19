@@ -148,7 +148,7 @@ export default function OriginLivingDex() {
     else if ((mod && k === 'y') || (mod && ev.shiftKey && k === 'z')) { ev.preventDefault(); const l = store.redo(); ToastQueue.info(l ? `Refeito: ${l}` : 'Nada a refazer.'); }
     else if (mod && k === 'a' && layout) {
       ev.preventDefault();
-      const boxes = view === 'boxes' ? layout.boxes.slice(prefs.box, prefs.box + prefs.boxCount).flatMap((b) => boxKeys(layout, b.index)) : flat.map((e) => e.key);
+      const boxes = view === 'boxes' ? layout.boxes.slice(prefs.box, prefs.box + (document.querySelectorAll('[data-box]').length || prefs.boxCount || 1)).flatMap((b) => boxKeys(layout, b.index)) : flat.map((e) => e.key);
       setSelState(replaceKeys(boxes));
     }
     else if (ev.key === 'Escape') { if (selState.keys.size > 0) setSelState(EMPTY_SELECTION); else if (quick) setQuick(false); else if (selected) setSelected(null); }

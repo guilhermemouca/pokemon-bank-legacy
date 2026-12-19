@@ -7,7 +7,7 @@ import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/Segme
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
-import { useApp } from '../../app/context';
+import { useApp, type Prefs } from '../../app/context';
 import { useProgressVersion } from '../../app/hooks';
 import { BOX_COLUMNS, BOX_ROWS, REGIONS } from '../../catalog/boxspec';
 import { boxProgress, locationText, primaryLocation, type Box, type BoxEntry, type BoxLayout, type Category } from '../../domain/boxes';
@@ -50,6 +50,7 @@ function useWidth<T extends HTMLElement>() {
 }
 
 const MIN_BOX_WIDTH = 440;
+const BOX_CAP = style({ maxWidth: 760 });
 const NAV = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' });
 const NAV_STICKY = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'base', paddingY: 4 });
 const boxHeader = style({ display: 'flex', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, borderRadius: 'default', backgroundColor: 'gray-100' });
@@ -66,8 +67,10 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
   const total = layout.boxes.length;
   const current = Math.min(Math.max(prefs.box, 0), total - 1);
   const fit = Math.max(1, Math.floor((width + 12) / (MIN_BOX_WIDTH + 12)));
-  const count = Math.min(prefs.boxCount, fit, total - current);
-  const compact = (width - (Math.min(prefs.boxCount, fit) - 1) * 12) / Math.min(prefs.boxCount, fit) < 520;
+  const auto = prefs.boxCount === 0;
+  const wanted = Math.min(auto ? fit : prefs.boxCount, fit);
+  const count = Math.min(wanted, total - current);
+  const compact = (width - (wanted - 1) * 12) / wanted < 520;
   const [active, setActive] = useState<Record<number, number>>({});
   const gridsRef = useRef<HTMLDivElement>(null);
 
@@ -145,10 +148,9 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
           if (anchor !== undefined && lastKey) sel.add(rangeKeys(order, order[anchor]!, lastKey));
         }}>Selecionar intervalo até aqui</ActionButton>
         {fit > 1 && (
-          <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(prefs.boxCount)} onSelectionChange={(k) => setPref('boxCount', Number(k) as 1 | 2 | 3)}>
-            <SegmentedControlItem id="1">1</SegmentedControlItem>
-            <SegmentedControlItem id="2">2</SegmentedControlItem>
-            {fit > 2 ? <SegmentedControlItem id="3">3</SegmentedControlItem> : null}
+          <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(prefs.boxCount)} onSelectionChange={(k) => setPref('boxCount', Number(k) as Prefs['boxCount'])}>
+            <SegmentedControlItem id="0">Auto</SegmentedControlItem>
+            {Array.from({ length: Math.min(fit, 6) }, (_, i) => <SegmentedControlItem key={i + 1} id={String(i + 1)}>{String(i + 1)}</SegmentedControlItem>)}
           </SegmentedControl>
         )}
       </div>
@@ -166,7 +168,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, selectedKey, 
 
       <div ref={gridsRef} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
         {layout.boxes.slice(current, current + count).map((b) => (
-          <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 4 })}>
+          <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }) + (auto ? '' : ' ' + BOX_CAP)}>
             <div className={boxHeader}>
               <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
               <h2 id={`h-${b.index}`} className={style({ font: 'heading-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>{b.name}</h2>

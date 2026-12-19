@@ -16,10 +16,10 @@ export interface DexFilters { generation: number | null; region: string | null; 
 export interface Prefs {
   theme: ThemePref; view: ViewPref; familyCounters?:boolean; navCollapsed: boolean | null;
   /** Último índice de caixa visto (global e estável) e quantas caixas mostrar lado a lado. */
-  box: number; boxCount: 1 | 2 | 3; filters: DexFilters;
+  box: number; boxCount: 0 | 1 | 2 | 3 | 4 | 5 | 6; /* 0 = automático: ocupa toda a largura */ filters: DexFilters;
 }
 export const DEFAULT_FILTERS: DexFilters = { generation: null, region: null, state: null, onlyMissing: false, desiredMark: null, obtainedMark: null };
-export const DEFAULT_PREFS: Prefs = { theme: 'auto', view: 'boxes', navCollapsed: null, box: 0, boxCount: 2, filters: DEFAULT_FILTERS };
+export const DEFAULT_PREFS: Prefs = { theme: 'auto', view: 'boxes', navCollapsed: null, box: 0, boxCount: 0, filters: DEFAULT_FILTERS };
 
 export interface AppCtx {
   store: ProgressStore;
