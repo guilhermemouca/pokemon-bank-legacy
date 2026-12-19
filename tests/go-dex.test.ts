@@ -48,6 +48,19 @@ describe('go-dex: destilação', () => {
     const sent = { ...EMPTY_STATE, sent: [327] };
     expect(planGoBulk(sent, open, { kind: 'sent', on: false }, [327]).changed).toBe(1);
   });
+  it('não lançada com pré-evolução lançada fica disponível (evolui fora do GO); correção manual e bloqueio prevalecem', () => {
+    const c = cacheWith({ released2: Array.from({ length: 100 }, (_, i) => i + 1) });
+    const evo = new Map([[500, 5], [501, 500], [502, 400]]); // 5 é lançado ("likely"/released); 400 não
+    const r = releaseOf(500, c, EMPTY_STATE, evo);
+    expect(r).toMatchObject({ status: 'unreleased', viaEvolution: 5 });
+    expect(isAvailable(r)).toBe(true);
+    expect(releaseOf(501, c, EMPTY_STATE, evo).viaEvolution).toBe(5); // linha de duas evoluções
+    expect(isAvailable(releaseOf(502, c, EMPTY_STATE, evo))).toBe(false);
+    expect(isAvailable(releaseOf(500, c, EMPTY_STATE))).toBe(false); // sem o mapa, comportamento anterior
+    expect(isAvailable(releaseOf(500, c, { ...EMPTY_STATE, overrides: { '500': 'unreleased' } }, evo))).toBe(false);
+    expect(planGoBulk(EMPTY_STATE, c, { kind: 'sent', on: true }, [500], evo)).toMatchObject({ changed: 1, skipped: 0 });
+    expect(goProgress([{ dex: 500, name: 'Novo', known: true }], c, EMPTY_STATE, evo).available).toBe(1);
+  });
   it('rejeita respostas inválidas ou pequenas', () => {
     expect(() => distillPokedex({})).toThrow();
     expect(() => distillPokedex([gm(1, true)])).toThrow();

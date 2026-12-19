@@ -68,9 +68,9 @@ const GoCell = memo(function GoCell({ entry, idx, info, sent, live, seen, select
   const key = String(entry.dex);
   const multi = sel.keys.has(key);
   const blocked = !!info.blocked;
-  const unavailable = info.status === 'unreleased' || blocked;
-  const label = `${entry.name}, número ${entry.dex}. ${sent ? 'No HOME. ' : 'Falta. '}${blocked ? 'Bloqueado: o GO não transfere esta espécie ao HOME. ' : unavailable ? 'Não lançado no GO. ' : info.status === 'likely' ? 'Provavelmente lançado. ' : ''}${info.overridden ? 'Lançamento corrigido por você. ' : ''}${seen ? `Visto por último em ${shortDate(seen.last)}.` : ''}`;
-  const text = sent ? '✓ HOME' : blocked ? 'bloqueado' : unavailable ? 'não lançado' : live ? 'em jogo' : seen ? shortDate(seen.last) : info.status === 'likely' ? 'provável' : 'Falta';
+  const unavailable = !isAvailable(info);
+  const label = `${entry.name}, número ${entry.dex}. ${sent ? 'No HOME. ' : 'Falta. '}${blocked ? 'Bloqueado: o GO não transfere esta espécie ao HOME. ' : info.viaEvolution ? 'Não lançado no GO, mas pode vir de uma pré-evolução evoluída fora do GO. ' : unavailable ? 'Não lançado no GO. ' : info.status === 'likely' ? 'Provavelmente lançado. ' : ''}${info.overridden ? 'Lançamento corrigido por você. ' : ''}${seen ? `Visto por último em ${shortDate(seen.last)}.` : ''}`;
+  const text = sent ? '✓ HOME' : blocked ? 'bloqueado' : info.viaEvolution ? 'evolui fora do GO' : unavailable ? 'não lançado' : live ? 'em jogo' : seen ? shortDate(seen.last) : info.status === 'likely' ? 'provável' : 'Falta';
   return (
     <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(key); } }} title={seen ? `Visto por último (${SRC[seen.src]}) em ${shortDate(seen.last)}` : undefined} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
@@ -97,7 +97,7 @@ const GoCell = memo(function GoCell({ entry, idx, info, sent, live, seen, select
 
 type Layout = 'boxes' | 'grid' | 'list';
 const STEP = 120;
-const RELEASE_TEXT = (r: ReleaseInfo) => r.blocked ? 'Bloqueado no GO→HOME' : `${r.status === 'unreleased' ? 'Não lançado' : r.status === 'likely' ? 'Provável' : 'Lançado'}${r.overridden ? ' (corrigido)' : ''}`;
+const RELEASE_TEXT = (r: ReleaseInfo) => r.blocked ? 'Bloqueado no GO→HOME' : r.viaEvolution ? 'Não lançado (evolui fora do GO)' : `${r.status === 'unreleased' ? 'Não lançado' : r.status === 'likely' ? 'Provável' : 'Lançado'}${r.overridden ? ' (corrigido)' : ''}`;
 
 /** Grade contínua com renderização progressiva (como a GridView da Origin Living Dex): não monta centenas de células de uma vez. */
 function GoGrid({ items, resetKey, children, empty }: { items: readonly GoEntry[]; resetKey: string; children: (e: GoEntry, i: number) => ReactNode; empty: string }) {
@@ -190,8 +190,9 @@ export default function GoLivingDex() {
   const entries = useMemo(() => (data ? buildEntries(data.species, cache.species) : []), [data, cache.species]);
   const spriteIds = useMemo(() => new Set(data?.sprites.defaultFront ?? []), [data]);
   const sent = useMemo(() => new Set(state.sent), [state.sent]);
-  const info = useMemo(() => new Map<number, ReleaseInfo>(entries.map((e) => [e.dex, releaseOf(e.dex, cache, state)])), [entries, cache, state]);
-  const progress = useMemo(() => goProgress(entries, cache, state), [entries, cache, state]);
+  const evo = useMemo(() => new Map<number, number>((data?.species ?? []).filter((s) => s.evolvesFromId > 0).map((s) => [s.id, s.evolvesFromId])), [data]);
+  const info = useMemo(() => new Map<number, ReleaseInfo>(entries.map((e) => [e.dex, releaseOf(e.dex, cache, state, evo)])), [entries, cache, state, evo]);
+  const progress = useMemo(() => goProgress(entries, cache, state, evo), [entries, cache, state, evo]);
   const boxes = useMemo(() => chunkBoxes(entries), [entries]);
   const names = useMemo(() => new Map(entries.map((e) => [e.dex, e.name])), [entries]);
   const q = query.trim().toLowerCase();
@@ -229,14 +230,14 @@ export default function GoLivingDex() {
   const visibleKeys = useCallback(() => (layout === 'boxes' ? boxes.slice(current, current + count).flat() : flat).map((e) => String(e.dex)), [layout, boxes, current, count, flat]);
 
   const runBulk = useCallback((label: string, op: GoBulkOp, dexes: readonly number[]) => {
-    const r = planGoBulk(go.state, go.cache, op, dexes);
+    const r = planGoBulk(go.state, go.cache, op, dexes, evo);
     go.act(label, r.state);
-    ToastQueue.info(r.changed === 0 && r.skipped === 0 ? 'Nada a alterar.' : `${label}: ${r.changed} alterada(s)${r.skipped ? `, ${r.skipped} ignorada(s) por não estarem lançadas` : ''}. Ctrl/Cmd+Z desfaz.`);
-  }, [go]);
+    ToastQueue.info(r.changed === 0 && r.skipped === 0 ? 'Nada a alterar.' : `${label}: ${r.changed} alterada(s)${r.skipped ? `, ${r.skipped} ignorada(s) por não estarem disponíveis` : ''}. Ctrl/Cmd+Z desfaz.`);
+  }, [go, evo]);
   const onToggleSent = useCallback((dex: number, on: boolean) => {
-    const r = planGoBulk(go.state, go.cache, { kind: 'sent', on }, [dex]);
+    const r = planGoBulk(go.state, go.cache, { kind: 'sent', on }, [dex], evo);
     go.act(on ? 'Marcar no HOME' : 'Desmarcar do HOME', r.state);
-  }, [go]);
+  }, [go, evo]);
   const bulkKeys = (): number[] => [...selState.keys].map(Number);
 
   const onShortcut = (ev: KeyboardEvent) => {
@@ -389,7 +390,7 @@ export default function GoLivingDex() {
           })}
         </section>}
         <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 16, margin: 0, padding: 0, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-          <li>Cinza: ainda não lançado no GO ou bloqueado na transferência para o HOME</li><li>✓ No HOME: já enviado</li><li>Contorno laranja: lançamento corrigido por você</li><li>Ctrl/Cmd+clique alterna · Shift+clique seleciona intervalo · Ctrl/Cmd+A seleciona tudo o que está visível · Ctrl/Cmd+Z desfaz</li>
+          <li>Cinza: ainda não lançado no GO ou bloqueado na transferência para o HOME</li><li>«evolui fora do GO»: não lançado, mas a pré-evolução pode ser enviada e evoluída em outro jogo (conta como disponível)</li><li>✓ No HOME: já enviado</li><li>Contorno laranja: lançamento corrigido por você</li><li>Ctrl/Cmd+clique alterna · Shift+clique seleciona intervalo · Ctrl/Cmd+A seleciona tudo o que está visível · Ctrl/Cmd+Z desfaz</li>
         </ul>
 
         <Disclosure>

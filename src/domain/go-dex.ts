@@ -184,15 +184,27 @@ export const GO_HOME_NOTES: readonly string[] = [
   'Mudam de forma ao transferir: Castform (Sunny/Rainy/Snowy → Normal), Cherrim Sunshine → Overcast, Giratina Origin → Altered, Darmanitan Zen → Standard (inclui Galar), Keldeo Resolute → Ordinary, Meloetta Pirouette → Aria, Genesect (Drives → Normal).',
 ];
 
-export interface ReleaseInfo { status: GoRelease; overridden: boolean; reason: string; /** transferência GO → HOME bloqueada para a espécie inteira */ blocked?: boolean }
+export interface ReleaseInfo { status: GoRelease; overridden: boolean; reason: string; /** transferência GO → HOME bloqueada para a espécie inteira */ blocked?: boolean;
+  /** Não lançada no GO, mas uma pré-evolução disponível pode ser enviada e evoluída fora do GO (ex.: Duraludon → Archaludon); guarda o nº dessa pré-evolução. */
+  viaEvolution?: number }
 /**
  * Lançado = pvpoke indica lançada; ou (ícone no Game Master E presente no pogoapi) → released; só um dos dois → likely (hipótese, mostrado como lançado);
  * Mítico só com ícone (fora do pogoapi) → unreleased; visto em reide/ovo/evento → released; nenhum → unreleased. Sem a segunda fonte, o ícone sozinho vale released.
  * A correção do usuário sempre prevalece.
  */
-export function releaseOf(dex: number, cache: GoCache, state: GoState): ReleaseInfo {
+/** `evo`: nº da espécie → nº da pré-evolução (catálogo do app). Sem ele, não há exceção por evolução. */
+export type EvoMap = ReadonlyMap<number, number>;
+export function releaseOf(dex: number, cache: GoCache, state: GoState, evo?: EvoMap): ReleaseInfo {
   const r = releaseBase(dex, cache, state);
-  return isHomeBlocked(dex) ? { ...r, blocked: true } : r;
+  if (isHomeBlocked(dex)) return { ...r, blocked: true };
+  if (r.status === 'unreleased' && !r.overridden && evo) {
+    // Uma pré-evolução lançada e transferível basta: envia-se a forma inicial e evolui-se em outro jogo.
+    let p = evo.get(dex);
+    for (let i = 0; p && i < 8; i++, p = evo.get(p)) {
+      if (releaseBase(p, cache, state).status !== 'unreleased' && !isHomeBlocked(p)) return { ...r, viaEvolution: p, reason: `Não lançado no GO, mas pode vir da pré-evolução #${p} evoluída fora do GO` };
+    }
+  }
+  return r;
 }
 function releaseBase(dex: number, cache: GoCache, state: GoState): ReleaseInfo {
   const o = state.overrides[String(dex)];
@@ -210,7 +222,7 @@ function releaseBase(dex: number, cache: GoCache, state: GoState): ReleaseInfo {
   return { status: 'unreleased', overridden: false, reason: 'Nenhuma fonte indica lançamento' };
 }
 /** Disponível para enviar ao HOME: lançado (ou provável) e não bloqueado pelo GO. */
-export const isAvailable = (r: ReleaseInfo) => r.status !== 'unreleased' && !r.blocked;
+export const isAvailable = (r: ReleaseInfo) => (r.status !== 'unreleased' || r.viaEvolution !== undefined) && !r.blocked;
 
 /** Ciclo do editor de lançamento: automático → lançado → não lançado → automático. */
 export function nextOverride(cur: GoOverride | undefined): GoOverride | undefined {
@@ -224,10 +236,10 @@ export const chunkBoxes = <T>(list: readonly T[], size = GO_BOX_SIZE): T[][] => 
 };
 
 export interface GoProgress { sent: number; available: number; total: number; missing: number }
-export function goProgress(entries: readonly GoEntry[], cache: GoCache, state: GoState): GoProgress {
+export function goProgress(entries: readonly GoEntry[], cache: GoCache, state: GoState, evo?: EvoMap): GoProgress {
   const sent = new Set(state.sent);
   let available = 0, done = 0;
-  for (const e of entries) { if (isAvailable(releaseOf(e.dex, cache, state))) { available++; if (sent.has(e.dex)) done++; } }
+  for (const e of entries) { if (isAvailable(releaseOf(e.dex, cache, state, evo))) { available++; if (sent.has(e.dex)) done++; } }
   return { sent: done, available, total: entries.length, missing: available - done };
 }
 
@@ -239,7 +251,7 @@ export interface GoBulkResult { state: GoState; changed: number; skipped: number
  * Aplica uma operação a várias espécies (chaves = número nacional). Marcar no HOME ignora (não altera) as não lançadas,
  * como a Origin Living Dex ignora itens não elegíveis; o restante é idempotente. Função pura.
  */
-export function planGoBulk(state: GoState, cache: GoCache, op: GoBulkOp, dexes: readonly number[]): GoBulkResult {
+export function planGoBulk(state: GoState, cache: GoCache, op: GoBulkOp, dexes: readonly number[], evo?: EvoMap): GoBulkResult {
   const sent = new Set(state.sent);
   const overrides = { ...state.overrides };
   let changed = 0, skipped = 0;
@@ -247,7 +259,7 @@ export function planGoBulk(state: GoState, cache: GoCache, op: GoBulkOp, dexes: 
     if (op.kind === "sent") {
       if (op.on) {
         if (sent.has(d)) continue;
-        if (!isAvailable(releaseOf(d, cache, state))) { skipped++; continue; }
+        if (!isAvailable(releaseOf(d, cache, state, evo))) { skipped++; continue; }
         sent.add(d); changed++;
       } else if (sent.delete(d)) changed++;
     } else {

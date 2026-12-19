@@ -273,3 +273,8 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 ## GO Living Dex: espécies bloqueadas na transferência GO → HOME
 - Spinda, Zygarde (todas as formas do GO) e Eternatus não transferem (Serebii, 2026-12-19; ver DATA_SOURCES.md). `releaseOf` devolve `blocked: true`; `isAvailable` os exclui da contagem de disponíveis, da visão «Faltam», da marcação «No HOME» (inclusive em massa, contada como ignorada) e da leitura de leitor de tela («Bloqueado»). Desmarcar o que já estava marcado continua permitido; o progresso salvo nunca é apagado.
 - Bloqueios de forma/exemplar e formas que mudam ao transferir ficam só como texto informativo (`GO_HOME_NOTES`), pois a Living Dex guarda uma espécie por vaga. Lista estática: revisar se o GO mudar a regra.
+
+## GO Living Dex: exceção por pré-evolução
+- Espécie não lançada no GO é **disponível** se alguma pré-evolução (`evolvesFromId` do catálogo, qualquer profundidade) está lançada e não bloqueada: envia-se a forma inicial e evolui-se em outro jogo. `ReleaseInfo.viaEvolution` guarda a pré-evolução; `status` continua `unreleased` (o fato de lançamento não muda), mas `isAvailable` passa a ser verdadeiro. Rótulo «evolui fora do GO»; entra em «Faltam», nas contagens e na marcação (em massa também).
+- Correção manual «não lançado» prevalece; espécie bloqueada nunca é liberada. Com os dados de 2026-12-19 vale para Archaludon (← Duraludon), Farigiraf (← Girafarig) e Basculegion (← Basculin).
+- Limitação: o catálogo não distingue forma da pré-evolução. Basculegion evolui da forma Basculin-White-Striped; se ela não existir no GO, a exceção não vale e o ajuste manual é necessário. Não verificado nesta sessão.
