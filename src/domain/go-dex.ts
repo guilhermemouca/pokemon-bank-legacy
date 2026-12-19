@@ -15,6 +15,8 @@ export type SeenSource = 'raid' | 'egg' | 'event';
 /** Espécie vista pela API: `a` = há ícone no Game Master; `m` = classe Mítico (só presente quando verdadeiro). */
 export interface GoApiSpecies { d: number; n: string; a: boolean; m?: true }
 export interface Upcoming { dex: number; date: string; event: string }
+/** Onde a espécie aparece agora (fonte ScrapedDuck): `detail` = nível da reide, tipo de ovo ou nome do evento; `end` = fim da janela (eventos). */
+export interface Source { dex: number; src: SeenSource; detail: string; end?: string }
 export interface GoCache {
   version: 1;
   /** ISO do último download do Game Master / das fontes de aparições. */
@@ -28,8 +30,10 @@ export interface GoCache {
   /** Espécies em reides, ovos ou eventos neste momento / nos próximos eventos. */
   active: number[];
   upcoming: Upcoming[];
+  /** Detalhe de cada aparição atual (para «como obter»). */
+  sources: Source[];
 }
-export const EMPTY_CACHE: GoCache = { version: 1, catalogAt: null, sightingsAt: null, species: [], released2: null, released3: null, active: [], upcoming: [] };
+export const EMPTY_CACHE: GoCache = { version: 1, catalogAt: null, sightingsAt: null, species: [], released2: null, released3: null, active: [], upcoming: [], sources: [] };
 
 export type SeenMap = Record<string, { last: string; src: SeenSource }>;
 export interface GoState { version: 1; sent: number[]; overrides: Record<string, GoOverride>; seen: SeenMap }
@@ -55,10 +59,11 @@ export function normalizeCache(raw: unknown): GoCache {
   const species = raw.species.filter((s): s is GoApiSpecies => isObj(s) && Number.isInteger(s.d) && typeof s.n === 'string' && typeof s.a === 'boolean' && (s.m === undefined || s.m === true));
   const nums = (x: unknown) => (Array.isArray(x) ? x.filter((n): n is number => Number.isInteger(n)) : []);
   const upcoming = Array.isArray(raw.upcoming) ? raw.upcoming.filter((u): u is Upcoming => isObj(u) && Number.isInteger(u.dex) && typeof u.date === 'string' && typeof u.event === 'string') : [];
+  const sources = Array.isArray(raw.sources) ? raw.sources.filter((u): u is Source => isObj(u) && Number.isInteger(u.dex) && typeof u.detail === 'string' && (u.src === 'raid' || u.src === 'egg' || u.src === 'event') && (u.end === undefined || typeof u.end === 'string')) : [];
   return {
     version: 1, catalogAt: typeof raw.catalogAt === 'string' ? raw.catalogAt : null, sightingsAt: typeof raw.sightingsAt === 'string' ? raw.sightingsAt : null,
     species, released2: raw.released2 === null ? null : Array.isArray(raw.released2) ? nums(raw.released2) : null,
-    released3: Array.isArray(raw.released3) ? nums(raw.released3) : null, active: nums(raw.active), upcoming,
+    released3: Array.isArray(raw.released3) ? nums(raw.released3) : null, active: nums(raw.active), upcoming, sources,
   };
 }
 
@@ -117,17 +122,22 @@ function collectDex(node: unknown, out: Set<number>, depth = 0) {
 }
 const day = (s: unknown) => (typeof s === 'string' && DATE.test(s.slice(0, 10)) ? s.slice(0, 10) : null);
 
-export interface Sightings { seen: { dex: number; date: string; src: SeenSource }[]; active: number[]; upcoming: Upcoming[] }
+export interface Sightings { seen: { dex: number; date: string; src: SeenSource }[]; active: number[]; upcoming: Upcoming[]; sources: Source[] }
 
 /** ScrapedDuck: reides e ovos = agora; eventos = janela [início, fim] (início ausente → data do `eventID`). Eventos futuros viram "em breve". */
 export function sightingsFrom(raids: unknown, eggs: unknown, events: unknown, today: string): Sightings {
   const seen: Sightings['seen'] = [];
   const active = new Set<number>();
   const upcoming = new Map<number, Upcoming>();
-  const now = (dexes: Iterable<number>, src: SeenSource) => { for (const d of dexes) { seen.push({ dex: d, date: today, src }); active.add(d); } };
-  const fromList = (list: unknown) => { const s = new Set<number>(); if (Array.isArray(list)) for (const r of list) if (isObj(r)) { const d = dexFromImage(r.image); if (d) s.add(d); } return s; };
-  now(fromList(raids), 'raid');
-  now(fromList(eggs), 'egg');
+  const sources: Source[] = [];
+  const now = (dexes: Iterable<number>, src: SeenSource, detail: string, end?: string) => {
+    for (const d of dexes) { seen.push({ dex: d, date: today, src }); active.add(d); if (!sources.some((x) => x.dex === d && x.src === src && x.detail === detail)) sources.push(end ? { dex: d, src, detail, end } : { dex: d, src, detail }); }
+  };
+  const fromList = (list: unknown, detailOf: (r: Record<string, unknown>) => string) => {
+    if (Array.isArray(list)) for (const r of list) if (isObj(r)) { const d = dexFromImage(r.image); if (d) now([d], list === raids ? 'raid' : 'egg', detailOf(r)); }
+  };
+  fromList(raids, (r) => `Reide: ${typeof r.tier === 'string' ? r.tier : 'nível não informado'}`);
+  fromList(eggs, (r) => `Ovo de ${typeof r.eggType === 'string' ? r.eggType : 'distância não informada'}`);
   if (Array.isArray(events)) for (const e of events) {
     if (!isObj(e) || !isObj(e.extraData)) continue;
     const id = typeof e.eventID === 'string' ? /(\d{4}-\d{2}-\d{2})$/.exec(e.eventID)?.[1] : undefined;
@@ -140,10 +150,10 @@ export function sightingsFrom(raids: unknown, eggs: unknown, events: unknown, to
     const name = typeof e.name === 'string' ? e.name : 'Evento';
     if (start > today) {
       for (const d of dexes) { const u = upcoming.get(d); if (!u || start < u.date) upcoming.set(d, { dex: d, date: start, event: name }); }
-    } else if (end >= today) now(dexes, 'event');
+    } else if (end >= today) now(dexes, 'event', name, end);
     else for (const d of dexes) seen.push({ dex: d, date: end, src: 'event' });
   }
-  return { seen, active: [...active].sort((a, b) => a - b), upcoming: [...upcoming.values()].sort((a, b) => a.date.localeCompare(b.date) || a.dex - b.dex) };
+  return { seen, sources, active: [...active].sort((a, b) => a - b), upcoming: [...upcoming.values()].sort((a, b) => a.date.localeCompare(b.date) || a.dex - b.dex) };
 }
 
 /** Acumula "última vez visto"; nunca regride uma data já registrada. */
@@ -302,4 +312,62 @@ export function nextSlot(now: Date): Date {
 export function isDue(lastIso: string | null, now: Date = new Date()): boolean {
   const t = lastIso ? Date.parse(lastIso) : NaN;
   return Number.isNaN(t) || t < lastSlot(now).getTime();
+}
+
+// ------------------------------------------------------------------ faltantes em jogo, notificações e «como obter»
+
+/** Faltantes = disponíveis e ainda não enviadas ao HOME. */
+export function missingDexes(entries: readonly GoEntry[], cache: GoCache, state: GoState, evo?: EvoMap): Set<number> {
+  const sent = new Set(state.sent);
+  return new Set(entries.filter((e) => !sent.has(e.dex) && isAvailable(releaseOf(e.dex, cache, state, evo))).map((e) => e.dex));
+}
+
+export interface NotifyMemory { keys: string[]; /** disponíveis na última avaliação; `null` = ainda sem linha de base (primeira vez, sem avisar "novos"). */ available: number[] | null }
+export const EMPTY_NOTIFY: NotifyMemory = { keys: [], available: null };
+export function normalizeNotify(raw: unknown): NotifyMemory {
+  if (!isObj(raw)) return EMPTY_NOTIFY;
+  return {
+    keys: Array.isArray(raw.keys) ? raw.keys.filter((k): k is string => typeof k === 'string').slice(-2000) : [],
+    available: Array.isArray(raw.available) ? raw.available.filter((n): n is number => Number.isInteger(n)) : null,
+  };
+}
+export interface NotifyPlan { lines: string[]; memory: NotifyMemory }
+/**
+ * Avisos (sem repetir): faltante agora em reide/ovo/evento; faltante com evento futuro anunciado; espécie nova no jogo (passou a disponível).
+ * `names` = nº → nome. Só considera faltantes; o que já está no HOME nunca avisa.
+ */
+export function planNotifications(missing: ReadonlySet<number>, availableAll: ReadonlySet<number>, cache: GoCache, memory: NotifyMemory, names: ReadonlyMap<number, string>): NotifyPlan {
+  const seenKeys = new Set(memory.keys);
+  const keys = [...memory.keys];
+  const lines: string[] = [];
+  const nm = (d: number) => names.get(d) ?? `#${d}`;
+  const add = (key: string, line: string) => { if (!seenKeys.has(key)) { seenKeys.add(key); keys.push(key); lines.push(line); } };
+  if (memory.available) {
+    const before = new Set(memory.available);
+    for (const d of [...availableAll].sort((a, b) => a - b)) if (!before.has(d) && missing.has(d)) add(`new:${d}`, `${nm(d)} (#${d}) foi adicionado ao jogo`);
+  }
+  for (const s of cache.sources) if (missing.has(s.dex)) add(`now:${s.dex}:${s.src}:${s.detail}`, `${nm(s.dex)} está disponível agora — ${s.detail}`);
+  for (const u of cache.upcoming) if (missing.has(u.dex)) add(`soon:${u.dex}:${u.event}:${u.date}`, `${nm(u.dex)} chega em ${u.date.slice(8, 10)}/${u.date.slice(5, 7)} — ${u.event}`);
+  return { lines, memory: { keys, available: [...availableAll].sort((a, b) => a - b) } };
+}
+
+/** Pré-evoluções (da espécie para trás) a partir do mapa do catálogo. */
+export function evolutionChain(dex: number, evo: EvoMap): number[] {
+  const out: number[] = [];
+  for (let p = evo.get(dex), i = 0; p && i < 8; p = evo.get(p), i++) out.push(p);
+  return out;
+}
+
+const flat = (t: string) => t.toUpperCase().replace(/[^A-Z0-9]/g, '');
+/** Custo de evolução do pokemon-go-api (`/api/pokedex/id/{pré-evolução}.json` → `evolutions`): localiza o filho pelo nome em inglês (ex.: `VAPOREON`). */
+export interface EvoCost { candies: number | null; item: string | null; quests: string[] }
+export function evolutionCost(parentJson: unknown, childName: string): EvoCost | null {
+  if (!isObj(parentJson) || !Array.isArray(parentJson.evolutions)) return null;
+  for (const e of parentJson.evolutions) {
+    if (!isObj(e) || typeof e.id !== 'string' || flat(e.id) !== flat(childName)) continue;
+    const item = typeof e.item === 'string' ? e.item : isObj(e.item) && isObj(e.item.names) && typeof e.item.names.English === 'string' ? e.item.names.English : isObj(e.item) && typeof e.item.id === 'string' ? e.item.id : null;
+    const quests = Array.isArray(e.quests) ? e.quests.map((q) => (isObj(q) && isObj(q.names) && typeof q.names.English === 'string' ? q.names.English : null)).filter((x): x is string => !!x) : [];
+    return { candies: typeof e.candies === 'number' ? e.candies : null, item, quests };
+  }
+  return null;
 }

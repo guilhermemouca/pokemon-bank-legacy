@@ -25,9 +25,11 @@ import { SelectionContext, useSelection, type SelectionApi } from '../origin-dex
 import { EMPTY_SELECTION, addKeys, applyPick, extendTo, rangeKeys, replaceKeys, toggleKey, type SelState } from '../../domain/selection';
 import type { Sprites } from '../../data/catalog';
 import {
-  GO_BOX_SIZE, GO_HOME_BLOCKED, GO_HOME_NOTES, buildEntries, chunkBoxes, goMissingSearch, goProgress, isAvailable, nextSlot, planGoBulk, releaseOf, type GoBulkOp, type GoEntry, type ReleaseInfo, type SeenMap,
+  GO_BOX_SIZE, GO_HOME_BLOCKED, GO_HOME_NOTES, buildEntries, chunkBoxes, goMissingSearch, goProgress, isAvailable, missingDexes, nextSlot, planGoBulk, planNotifications, releaseOf, type GoBulkOp, type GoEntry, type ReleaseInfo, type SeenMap,
 } from '../../domain/go-dex';
 import { useGoData } from './useGoData';
+import { ObtainPanel } from './ObtainPanel';
+import { notifyEnabled, notifySupported, readNotifyMemory, setNotifyEnabled, showNotice, writeNotifyMemory } from './notify';
 
 const COLS = 6;
 const ROWS = GO_BOX_SIZE / COLS;
@@ -213,6 +215,25 @@ export default function GoLivingDex() {
   const pos = useMemo(() => new Map(entries.map((e, i) => [e.dex, i])), [entries]);
   const changeLayout = (l: Layout) => { setLayout(l); setActive(0); if (l !== 'boxes' && view === 'all') setView('missing'); };
   const activeSet = useMemo(() => new Set(cache.active), [cache.active]);
+  const missing = useMemo(() => missingDexes(entries, cache, state, evo), [entries, cache, state, evo]);
+  const [notifyOn, setNotifyOn] = useState(notifyEnabled);
+  // Avisos: avaliados quando os dados mudam (abrir a página / atualização diária); sem polling nem execução em segundo plano.
+  useEffect(() => {
+    if (!notifyOn || !go.ready || entries.length === 0 || cache.species.length === 0) return;
+    const available = new Set(entries.filter((e) => isAvailable(info.get(e.dex)!)).map((e) => e.dex));
+    const plan = planNotifications(missing, available, cache, readNotifyMemory(), new Map(entries.map((e) => [e.dex, e.name])));
+    writeNotifyMemory(plan.memory);
+    void showNotice(plan.lines);
+  }, [notifyOn, go.ready, entries, cache, info, missing]);
+  const openObtain = (d: number) => { setSelected(String(d)); requestAnimationFrame(() => document.querySelector('section[aria-label^="Como obter"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' })); };
+  const toggleNotify = async () => {
+    if (notifyOn) { setNotifyEnabled(false); setNotifyOn(false); ToastQueue.info('Notificações desativadas.'); return; }
+    if (!notifySupported()) { ToastQueue.negative('Este navegador não oferece notificações.'); return; }
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (perm !== 'granted') { ToastQueue.negative('Permissão de notificação negada no navegador.'); return; }
+    setNotifyEnabled(true); setNotifyOn(true);
+    ToastQueue.positive('Notificações ativadas: avisam ao abrir o app ou na atualização diária (não há servidor para avisar com o app fechado).');
+  };
 
   const selApi = useMemo<SelectionApi>(() => ({
     quick, keys: selState.keys,
@@ -309,8 +330,9 @@ export default function GoLivingDex() {
     return <GoCell key={e.dex} entry={e} idx={idx} info={info.get(e.dex)!} sent={sent.has(e.dex)} live={activeSet.has(e.dex)} seen={state.seen[key]} selected={selected === key} dim={layout === 'boxes' && filtering && !matches(e)} active={active === idx}
       sprites={data.sprites} spriteIds={spriteIds} onSelect={(k) => { setActive(idx); if (!quick) setSelected(k); }} onToggleSent={onToggleSent} />;
   };
-  const nowList = cache.active.map((d) => names.get(d) ?? `#${d}`);
-  const upcoming = cache.upcoming.slice(0, 40);
+  const nowList = cache.active.filter((d) => missing.has(d));
+  const upcoming = cache.upcoming.filter((u) => missing.has(u.dex)).slice(0, 40);
+  const selDex = selected !== null && missing.has(Number(selected)) ? Number(selected) : null;
   const boxItems = boxes.map((b, i) => ({ id: String(i), name: `Caixa ${i + 1} — #${pad(b[0]!.dex)}–#${pad(b.at(-1)!.dex)}` }));
   const nSel = selState.keys.size;
 
@@ -372,6 +394,7 @@ export default function GoLivingDex() {
         {layout === 'boxes' && filtering && <p className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>Filtros apenas esmaecem as espécies; as posições nunca mudam.</p>}
         {layout !== 'boxes' && <p role="status" className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>{flat.length} de {entries.length} espécies{view === 'missing' ? ' (só as que faltam)' : ''}.</p>}
 
+        {selDex !== null && <ObtainPanel dex={selDex} name={names.get(selDex) ?? `#${selDex}`} info={info.get(selDex)!} cache={cache} evo={evo} names={names} onClose={() => setSelected(null)} />}
         {layout === 'list' && <GoList rows={flat} info={info} sent={sent} seen={state.seen} live={activeSet} pos={pos} sprites={data.sprites} spriteIds={spriteIds} empty="Nenhuma espécie corresponde à busca e ao filtro." />}
         {layout === 'grid' && (
           <div ref={gridsRef} onKeyDown={onKey} onMouseDownCapture={(ev) => { if (ev.button === 0 && ev.shiftKey) ev.preventDefault(); }} style={{ userSelect: 'none' }}>
@@ -413,13 +436,22 @@ export default function GoLivingDex() {
           </DisclosurePanel>
         </Disclosure>
         <Disclosure>
-          <DisclosureTitle>Em jogo agora e em breve ({nowList.length} agora · {upcoming.length} em breve)</DisclosureTitle>
+          <DisclosureTitle>Em jogo agora e em breve — só faltantes ({nowList.length} agora · {upcoming.length} em breve)</DisclosureTitle>
           <DisclosurePanel>
-            <p className={style({ margin: 0, font: 'body-sm' })}><strong>Agora</strong> (reides, ovos e eventos em andamento na última atualização): {nowList.length ? nowList.join(', ') : 'sem dados'}.</p>
+            <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
+              <Switch isSelected={notifyOn} onChange={() => void toggleNotify()}>Notificar quando um faltante estiver em jogo ou chegar novo</Switch>
+            </div>
+            <p className={style({ margin: 0, font: 'detail-sm' }) + ' ' + MUTED}>Clique numa espécie para ver como obtê-la. Os avisos são gerados quando o app é aberto ou na atualização diária (a partir das 10h01); sem servidor, não há aviso com o app fechado.</p>
+            <p className={style({ margin: 0, font: 'body-sm' })}><strong>Agora</strong> (reides, ovos e eventos na última atualização):</p>
+            <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
+              {nowList.length === 0 ? <span className={style({ font: 'body-sm' })}>nenhum faltante em jogo</span> : nowList.map((d) => <ActionButton key={d} size="S" onPress={() => openObtain(d)}>{`${names.get(d) ?? '#' + d} #${pad(d)}`}</ActionButton>)}
+            </div>
             <p className={style({ margin: 0, font: 'body-sm', marginTop: 8 })}><strong>Em breve</strong>:</p>
-            <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
-              {upcoming.length === 0 ? <li>sem eventos futuros listados</li> : upcoming.map((u) => <li key={u.dex}>{names.get(u.dex) ?? `#${u.dex}`} — {shortDate(u.date)} ({u.event})</li>)}
-            </ul>
+            {upcoming.length === 0 ? <p className={style({ margin: 0, font: 'body-sm' })}>nenhum faltante em eventos futuros listados</p> : (
+              <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm', listStyleType: 'none' })}>
+                {upcoming.map((u) => <li key={u.dex}><ActionButton isQuiet size="S" onPress={() => openObtain(u.dex)}>{`${names.get(u.dex) ?? '#' + u.dex} — ${shortDate(u.date)} (${u.event})`}</ActionButton></li>)}
+              </ul>
+            )}
           </DisclosurePanel>
         </Disclosure>
         <Disclosure>

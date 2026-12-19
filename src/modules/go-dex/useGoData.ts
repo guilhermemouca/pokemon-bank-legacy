@@ -99,7 +99,7 @@ export function useGoData() {
     const cur = readCache();
     const needCatalog = force || cur.species.length === 0 || !cur.species.some((x) => x.m) || isDue(cur.catalogAt); // cache sem marca de Mítico = formato antigo: baixa de novo
     const needThird = needCatalog || cur.released3 === null; // pvpoke novo no cache ou indisponível: tenta só ele (arquivo pequeno)
-    const needSight = force || isDue(cur.sightingsAt);
+    const needSight = force || isDue(cur.sightingsAt) || (cur.active.length > 0 && cur.sources.length === 0); // cache sem detalhes de origem: relê
     if (!needCatalog && !needSight && !needThird) return;
     if (!navigator.onLine) { setProblems(['Sem conexão: usando os dados em cache.']); return; }
     setBusy(true);
@@ -118,7 +118,7 @@ export function useGoData() {
     if (needSight) {
       tasks.push(Promise.all([getJson(GO_SOURCES.raids, s), getJson(GO_SOURCES.eggs, s), getJson(GO_SOURCES.events, s)]).then(([raids, eggs, events]) => {
         const r = sightingsFrom(raids, eggs, events, localToday());
-        next.active = r.active; next.upcoming = r.upcoming; next.sightingsAt = now;
+        next.active = r.active; next.upcoming = r.upcoming; next.sources = r.sources; next.sightingsAt = now;
         update((st) => ({ ...st, seen: mergeSeen(st.seen, r.seen) }));
       }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`Reides, ovos e eventos (ScrapedDuck): ${e.message}`); }));
     }

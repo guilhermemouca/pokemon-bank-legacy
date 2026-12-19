@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_CACHE, EMPTY_STATE, GO_HOME_BLOCKED, goMissingSearch, distillPvpoke, isAvailable, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom,
+  EMPTY_CACHE, EMPTY_STATE, GO_HOME_BLOCKED, goMissingSearch, distillPvpoke, isAvailable, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom, planNotifications, evolutionCost, missingDexes, EMPTY_NOTIFY,
   type GoCache,
 } from '../src/domain/go-dex';
 
@@ -178,5 +178,30 @@ describe("go-dex: atualização diária às 10h01", () => {
     expect(isDue(at(9, 59).toISOString(), at(10, 0))).toBe(false);
     expect(isDue(at(10, 2, 17).toISOString(), at(10, 2))).toBe(true);
     expect(isDue("lixo", at(12, 0))).toBe(true);
+  });
+});
+
+describe('go-dex: faltantes em jogo, avisos e como obter', () => {
+  const names = new Map([[1, 'A'], [2, 'B'], [3, 'C']]);
+  const cache = cacheWith({ sources: [{ dex: 1, src: 'raid', detail: 'Reide: 5-Star Raids' }, { dex: 2, src: 'event', detail: 'Evento X', end: '2026-12-20' }], upcoming: [{ dex: 3, date: '2026-12-30', event: 'Evento Y' }] });
+  it('avisa só faltantes, sem repetir; espécie nova só depois da linha de base', () => {
+    const p1 = planNotifications(new Set([1, 3]), new Set([1, 2, 3]), cache, EMPTY_NOTIFY, names);
+    expect(p1.lines).toHaveLength(2);
+    expect(p1.lines[0]).toContain('A está disponível agora');
+    expect(p1.lines[1]).toContain('C chega em 30/12');
+    expect(planNotifications(new Set([1, 3]), new Set([1, 2, 3]), cache, p1.memory, names).lines).toEqual([]);
+    const p3 = planNotifications(new Set([1, 3, 4]), new Set([1, 2, 3, 4]), cache, p1.memory, names);
+    expect(p3.lines).toEqual(['#4 (#4) foi adicionado ao jogo']);
+  });
+  it('sightingsFrom registra a origem (tier, ovo, evento)', () => {
+    const r = sightingsFrom([{ tier: '5-Star Raids', image: 'https://c/pm1.icon.png' }], [{ eggType: '10 km', image: 'https://c/pm4.icon.png' }], [], '2026-12-18');
+    expect(r.sources).toEqual([{ dex: 1, src: 'raid', detail: 'Reide: 5-Star Raids' }, { dex: 4, src: 'egg', detail: 'Ovo de 10 km' }]);
+  });
+  it('evolutionCost encontra o filho pelo nome', () => {
+    const j = { evolutions: [{ id: 'MR_MIME', candies: 50, item: null, quests: [] }, { id: 'ESPEON', candies: 25, item: null, quests: [{ names: { English: 'Walk 10 km' } }] }] };
+    expect(evolutionCost(j, 'Espeon')).toEqual({ candies: 25, item: null, quests: ['Walk 10 km'] });
+    expect(evolutionCost(j, 'Mr. Mime')?.candies).toBe(50);
+    expect(evolutionCost(j, 'Zzz')).toBeNull();
+    expect(missingDexes([{ dex: 1, name: 'A', known: true }], cache, { ...EMPTY_STATE, sent: [1] }).size).toBe(0);
   });
 });

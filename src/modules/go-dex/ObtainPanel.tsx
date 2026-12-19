@@ -1,0 +1,67 @@
+import { useEffect, useState } from 'react';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { evolutionCost, type EvoCost, type GoCache, type ReleaseInfo } from '../../domain/go-dex';
+
+const API = 'https://pokemon-go-api.github.io/pokemon-go-api/api/pokedex/id';
+const pad = (n: number) => String(n).padStart(3, '0');
+const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
+const MUTED = style({ color: 'neutral-subdued' });
+const memo = new Map<number, Promise<unknown>>(); // requisições em voo/concluídas deduplicadas por sessão
+const fetchSpecies = (dex: number, signal: AbortSignal) => {
+  let p = memo.get(dex);
+  if (!p) {
+    p = fetch(`${API}/${dex}.json`, { signal }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() as Promise<unknown>; });
+    memo.set(dex, p);
+    p.catch(() => memo.delete(dex));
+  }
+  return p;
+};
+
+type Evo = { state: 'idle' } | { state: 'loading' } | { state: 'error'; msg: string } | { state: 'done'; cost: EvoCost | null };
+
+/** Como obter uma espécie que falta: aparições atuais e futuras (ScrapedDuck/LeekDuck, no cache) + evolução (pokemon-go-api, sob demanda). */
+export function ObtainPanel({ dex, name, info, cache, evo, names, onClose }: {
+  dex: number; name: string; info: ReleaseInfo; cache: GoCache; evo: ReadonlyMap<number, number>; names: ReadonlyMap<number, string>; onClose: () => void;
+}) {
+  const parent = evo.get(dex);
+  const [ev, setEv] = useState<Evo>({ state: 'idle' });
+  useEffect(() => {
+    if (!parent) { setEv({ state: 'idle' }); return; }
+    const ctl = new AbortController();
+    setEv({ state: 'loading' });
+    fetchSpecies(parent, ctl.signal).then((j) => { if (!ctl.signal.aborted) setEv({ state: 'done', cost: evolutionCost(j, name) }); },
+      (e: Error) => { if (e.name !== 'AbortError') setEv({ state: 'error', msg: e.message }); });
+    return () => ctl.abort();
+  }, [parent, name]);
+
+  const now = cache.sources.filter((s) => s.dex === dex);
+  const soon = cache.upcoming.filter((u) => u.dex === dex);
+  const pn = parent ? names.get(parent) ?? `#${parent}` : null;
+  const none = now.length === 0 && soon.length === 0;
+  return (
+    <section aria-label={`Como obter ${name}`} className={style({ display: 'flex', flexDirection: 'column', gap: 4, padding: 12, borderRadius: 'lg', backgroundColor: 'informative-subtle', minWidth: 0 })}>
+      <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+        <h2 className={style({ font: 'heading-sm', margin: 0, flexGrow: 1 })}>Como obter: {name} (#{pad(dex)})</h2>
+        <ActionButton size="S" onPress={onClose}>Fechar</ActionButton>
+      </div>
+      {info.blocked && <p className={style({ margin: 0, font: 'body-sm' })}><strong>Bloqueado:</strong> {info.reason}</p>}
+      <p className={style({ margin: 0, font: 'body-sm' })}><strong>Em jogo agora</strong> (Confirmado, ScrapedDuck/LeekDuck{cache.sightingsAt ? `, lido em ${new Date(cache.sightingsAt).toLocaleDateString('pt-BR')}` : ''}):</p>
+      <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{now.length === 0 ? <li>nenhuma aparição atual em reide, ovo ou evento</li> : now.map((s) => <li key={s.src + s.detail}>{s.detail}{s.end ? ` (até ${shortDate(s.end)})` : ''}</li>)}</ul>
+      <p className={style({ margin: 0, font: 'body-sm' })}><strong>Em breve</strong> (eventos anunciados):</p>
+      <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{soon.length === 0 ? <li>nenhum evento futuro listado</li> : soon.map((u) => <li key={u.event + u.date}>{shortDate(u.date)} — {u.event}</li>)}</ul>
+      {parent && (
+        <p className={style({ margin: 0, font: 'body-sm' })}>
+          <strong>Evolução</strong> (pokemon-go-api): evolui de {pn}.{' '}
+          {ev.state === 'loading' && 'Consultando o custo…'}
+          {ev.state === 'error' && `Não foi possível consultar o custo (${ev.msg}).`}
+          {ev.state === 'done' && (ev.cost
+            ? `Custo: ${ev.cost.candies !== null ? `${ev.cost.candies} doces` : 'doces não informados'}${ev.cost.item ? ` + ${ev.cost.item}` : ''}${ev.cost.quests.length ? `; condição: ${ev.cost.quests.join('; ')}` : ''}.`
+            : 'A API não traz o custo desta evolução.')}
+        </p>
+      )}
+      {none && !parent && <p className={style({ margin: 0, font: 'body-sm' }) + ' ' + MUTED}>Nenhuma fonte consultada indica como obter agora. As APIs não informam aparições selvagens, pesquisas ou trocas; verifique no jogo.</p>}
+      <p className={style({ margin: 0, font: 'detail-sm' }) + ' ' + MUTED}>Lançamento: {info.reason}. Só aparece o que as fontes listam; ausência não prova indisponibilidade.</p>
+    </section>
+  );
+}
