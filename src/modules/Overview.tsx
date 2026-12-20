@@ -18,7 +18,7 @@ import { CheckboxGroup, Checkbox } from '@react-spectrum/s2/CheckboxGroup';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { STATE_LABEL, GOAL_STATE_ORDER, isObtainedState } from '../data/origins-view';
 import { Loading } from '../app/App';
-import { BANK_DEADLINE } from '../domain/special';
+import BankTimer from './BankTimer';
 import { PLANNER_TASKS_KEY, normalizeTasks, type PlannerTask } from '../progress/planner-store';
 import { getLastBackup, getReminderDays, reminderDue } from '../progress/backup-reminder';
 import type { RegistryStore } from '../progress/registry-store';
@@ -29,47 +29,6 @@ const tally = (r: RegistryStore) => { let reg = 0, pend = 0; for (const k of r.k
 const row = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 });
 const heading = style({ font: 'heading', margin: 0 });
 const panel = style({ backgroundColor: 'layer-1', padding: 16, borderRadius: 'lg', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 });
-
-function BankTimer() {
-  const deadline = Date.parse(BANK_DEADLINE);
-  const [minutes, setMinutes] = useState(() => Math.ceil((deadline - Date.now()) / 60000));
-  useEffect(() => {
-    let timer: number;
-    function refresh() {
-      window.clearTimeout(timer);
-      if (document.hidden) return;
-      const remaining = deadline - Date.now();
-      setMinutes(Math.ceil(remaining / 60000));
-      if (remaining > 0) timer = window.setTimeout(refresh, remaining % 60000 + 1);
-    }
-    refresh();
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, [deadline]);
-  const days = Math.floor(minutes / 1440);
-  return (
-    <section aria-labelledby="ov-bank" className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', backgroundColor: 'layer-1', padding: 16, gap: 8, borderRadius: 'lg', textAlign: 'center' })}>
-      <h2 id="ov-bank" className={heading}>Encerramento do Pokémon Bank</h2>
-      {minutes > 0 ? (
-        <div role="timer" className={style({ display: 'flex', gap: { default: 20, sm: 40 }, justifyContent: 'center', paddingY: 16 })}>
-          {[[days, days === 1 ? 'dia' : 'dias'], [Math.floor(minutes / 60) % 24, 'h'], [minutes % 60, 'min']].map(([value, unit]) => (
-            <div key={unit} className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 })}>
-              <strong className={style({ font: 'heading-xl' })}>{String(value).padStart(2, '0')}</strong>
-              <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{unit}</span>
-            </div>
-          ))}
-        </div>
-      ) : <strong>Encerrado</strong>}
-      <div className={row}>
-        <time dateTime={BANK_DEADLINE}>{new Date(deadline).toLocaleDateString('pt-BR')}</time>
-        <Link href="#/capture-planner">{minutes > 0 ? 'Ver oportunidades' : 'Ver alternativas'}</Link>
-      </div>
-    </section>
-  );
-}
 
 function Planner() {
   const { db } = useApp();
@@ -102,10 +61,12 @@ function Registries() {
   );
 }
 
-function Collection() {
+function CollectionWidgets({ enabled }: { enabled: string[] }) {
+  const captures = enabled.includes('captures');
+  const recent = enabled.includes('recent');
   const { store } = useApp();
   const { data, error } = useBootstrap();
-  const spriteIds = useMemo(() => new Set(data?.sprites.defaultFront), [data]);
+  const spriteIds = useMemo(() => new Set(captures || recent ? data?.sprites.defaultFront : []), [data, captures, recent]);
   const version = useProgressVersion();
   const [choice, setChoice] = useState(() => {
     try { return Number(sessionStorage.getItem('pbl-overview-generation')); }
@@ -122,16 +83,20 @@ function Collection() {
       const g = gens.get(s.generationId) ?? { total: 0, done: 0, missing: [] };
       g.total++;
       if (isObtainedState(st)) g.done++;
-      else g.missing.push(s);
+      else if (captures) g.missing.push(s);
       gens.set(s.generationId, g);
     }
-    for (const group of gens.values()) {
+    for (const group of captures ? gens.values() : []) {
       group.missing.sort((a, b) => Number(store.stateOf(b.identifier) === 'planned')
         - Number(store.stateOf(a.identifier) === 'planned') || a.id - b.id);
     }
-    return { byState, gens };
+    const updates = recent ? data.species.flatMap(species => {
+      const goal = store.get(species.identifier);
+      return goal ? [{ species, goal }] : [];
+    }).sort((a, b) => Date.parse(b.goal.updatedAt) - Date.parse(a.goal.updatedAt)).slice(0, 5) : [];
+    return { byState, gens, updates };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, store, version]);
+  }, [data, store, version, captures, recent]);
 
   if (error) return <div className={style({ padding: 16 })}><InlineAlert variant="negative"><Heading>Falha ao carregar os dados</Heading><Content>{error}</Content></InlineAlert></div>;
   if (!data || !stats) return <Loading />;
@@ -148,8 +113,8 @@ function Collection() {
   const region = regionName(gen) || 'geração ' + gen;
   const done = stats.byState.obtained! + stats.byState.transferred! + stats.byState.registration_confirmed!;
   return (
-      <section aria-labelledby="ov-prog" className={style({ display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], sm: ['minmax(0, 1fr)', 'minmax(0, 1fr)'] }, alignItems: 'center', backgroundColor: 'informative-subtle', borderRadius: 'lg', padding: { default: 16, sm: 24 }, gap: 12 })}>
-        <div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: 12 })}>
+    <>
+      {enabled.includes('collection') && <section aria-labelledby="ov-prog" className={panel}>
           <h2 id="ov-prog" className={heading}>Origin Living Dex</h2>
           <div className={row}>
             <strong className={style({ font: 'heading-xl' })}>{done.toLocaleString('pt-BR')}</strong>
@@ -160,12 +125,15 @@ function Collection() {
             <Button variant="accent" onPress={() => { window.location.hash = '#/origin-living-dex'; }}>Abrir coleção</Button>
             {done < data.species.length && <Link href="#/origin-living-dex?missing=all">Ver faltantes</Link>}
           </div>
+        <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>
+          {GOAL_STATE_ORDER.filter(s => stats.byState[s]).map(s => <Badge key={s} variant="neutral" fillStyle="subtle">{STATE_LABEL[s]} · {stats.byState[s]}</Badge>)}
         </div>
-        <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
+      </section>}
+      {captures && <section aria-labelledby="ov-next-captures" className={panel}>
           <div className={row}>
-            <h3 id="ov-next-captures" className={style({ font: 'title', margin: 0, flexGrow: 1 })}>Próximas capturas</h3>
+            <h2 id="ov-next-captures" className={style({ font: 'title', margin: 0, flexGrow: 1 })}>Próximas capturas</h2>
             <Picker aria-label="Geração das próximas capturas" size="S" selectedKey={gen}
-              styles={style({ width: 172, maxWidth: 'full' })} onSelectionChange={key => {
+              styles={style({ width: 196, maxWidth: 'full' })} onSelectionChange={key => {
                 setChoice(Number(key));
                 setPage(0);
                 try { sessionStorage.setItem('pbl-overview-generation', String(key)); }
@@ -200,11 +168,31 @@ function Collection() {
             <Badge variant="positive">Geração completa</Badge>
             <Link variant="secondary" href={'#/origin-living-dex?generation=' + gen}>Rever {region}</Link>
           </div>}
-        </div>
-        <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, gridColumn: '1 / -1' })}>
-          {GOAL_STATE_ORDER.filter(s => stats.byState[s]).map(s => <Badge key={s} variant="neutral" fillStyle="subtle">{STATE_LABEL[s]} · {stats.byState[s]}</Badge>)}
-        </div>
-      </section>
+      </section>}
+      {enabled.includes('generations') && <section aria-labelledby="ov-generations" className={panel}>
+        <h2 id="ov-generations" className={heading}>Progresso por geração</h2>
+        {generations.map(id => {
+          const { done, total } = stats.gens.get(id)!;
+          return <Meter key={id} size="S" label={regionName(id) || 'Geração ' + id}
+            value={done} maxValue={total} valueLabel={done + ' / ' + total} styles={style({ width: 'full' })} />;
+        })}
+      </section>}
+      {recent && <section aria-labelledby="ov-recent" className={panel}>
+        <h2 id="ov-recent" className={heading}>Atividade recente</h2>
+        {!stats.updates.length && <span>Nenhuma espécie editada.</span>}
+        {stats.updates.map(({ species, goal }) => (
+          <div key={species.identifier} className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+            <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={40} />
+            <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 })}>
+              <Link href={originEntryHref(species.identifier)}>{species.name}</Link>
+              <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                {STATE_LABEL[goal.state]} · <time dateTime={goal.updatedAt}>{new Date(goal.updatedAt).toLocaleDateString('pt-BR')}</time>
+              </span>
+            </div>
+          </div>
+        ))}
+      </section>}
+    </>
   );
 }
 
@@ -212,6 +200,9 @@ const widgets = [
   ['bank', 'Encerramento do Pokémon Bank'],
   ['planner', 'Capture Planner'],
   ['collection', 'Origin Living Dex'],
+  ['captures', 'Próximas capturas'],
+  ['generations', 'Progresso por geração'],
+  ['recent', 'Atividade recente'],
   ['registries', 'Registros por módulo'],
 ] as const;
 
@@ -233,13 +224,12 @@ export default function Overview() {
         </DisclosurePanel>
       </Disclosure>
       {backupDue && <Link href="#/settings">Backup pendente</Link>}
-      {(enabled.includes('bank') || enabled.includes('planner')) && (
-        <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: 12 })}>
+        <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', alignItems: 'start', gap: 12 })}>
           {enabled.includes('bank') && <BankTimer />}
           {enabled.includes('planner') && <Planner />}
+          {['collection', 'captures', 'generations', 'recent'].some(id => enabled.includes(id)) &&
+            <CollectionWidgets enabled={enabled} />}
         </div>
-      )}
-      {enabled.includes('collection') && <Collection />}
       {enabled.includes('registries') && <Registries />}
       {!widgets.some(([id]) => enabled.includes(id)) && <p>Selecione um widget em Personalizar.</p>}
     </div>

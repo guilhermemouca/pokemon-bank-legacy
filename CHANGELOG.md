@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.30.0
+
+- O contador do Bank ganhou anéis para dias, horas e minutos.
+- Em Personalizar, escolha Origin Living Dex e Próximas capturas separadamente. Adicione Progresso por geração e Atividade recente.
+
 ## v0.29.0
 
 - A Visão geral abre com a contagem regressiva do Pokémon Bank. Em Personalizar, escolha quais widgets mostrar.
