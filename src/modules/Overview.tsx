@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Avatar } from '@react-spectrum/s2/Avatar';
 import { Button } from '@react-spectrum/s2/Button';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
-import { spriteUrl } from '../data/catalog';
+import { Sprite } from './origin-dex/Sprite';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Link } from '@react-spectrum/s2/Link';
@@ -31,10 +30,11 @@ const heading = style({ font: 'heading', margin: 0 });
 const panel = style({ backgroundColor: 'layer-1', padding: 16, borderRadius: 'lg', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 });
 
 export default function Overview() {
-  const { store, challenges, moveDex, abilityDex, special, db, profiles } = useApp();
+  const { store, challenges, moveDex, abilityDex, special, db } = useApp();
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
   useEffect(() => { let alive = true; void db?.getSetting<unknown>(PLANNER_TASKS_KEY).then((v) => alive && setTasks(normalizeTasks(v).tasks.filter((t) => !t.done).slice(0, 5)), () => undefined); return () => { alive = false; }; }, [db]);
   const { data, error } = useBootstrap();
+  const spriteIds = useMemo(() => new Set(data?.sprites.defaultFront), [data]);
   const version = useProgressVersion();
   const [choice, setChoice] = useState(() => {
     try { return Number(sessionStorage.getItem('pbl-overview-generation')); }
@@ -88,15 +88,7 @@ export default function Overview() {
   return (
     <div className={style({ padding: { default: 12, sm: 24 }, display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 1160, width: 'full', boxSizing: 'border-box', marginX: 'auto' })}>
       <div className={row}>
-        <span className={style({ display: { default: 'flex', md: 'none' } })}>
-          <Avatar src={profiles.avatar ?? import.meta.env.BASE_URL + 'icons/icon-192.png?v=2'} alt="" size={48} />
-        </span>
-        <div className={style({ flexGrow: 1, minWidth: 0 })}>
-          <h1 className={style({ font: 'heading-lg', margin: 0 })}>Visão geral</h1>
-          <span className={style({ display: { default: 'block', md: 'none' } })}>
-            <Link href="#/profile">{profiles.nickname || 'Meu perfil'}</Link>
-          </span>
-        </div>
+        <h1 className={style({ font: 'heading-lg', margin: 0, flexGrow: 1 })}>Visão geral</h1>
         <Link href="#/changelog">Novidades da v{__APP_VERSION__}</Link>
       </div>
       {backupDue && <p role="note" className={style({ font: 'body-sm', margin: 0 })}>Backup pendente. <Link href="#/settings">Abrir opções de backup</Link></p>}
@@ -132,13 +124,8 @@ export default function Overview() {
             <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 })}>
               {group.missing.slice(start, start + 3).map(species => (
                 <Link key={species.identifier} isStandalone isQuiet variant="secondary" href={originEntryHref(species.identifier)} aria-label={'Abrir ' + species.name}>
-                  <span className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, font: 'body-sm', textAlign: 'center' })}>
-                    <img alt="" width="120" height="120" className={style({ width: 'full', maxWidth: 120, height: 'auto', objectFit: 'contain' })}
-                      src={spriteUrl(data.sprites, species.id).replace('/pokemon/', '/pokemon/other/official-artwork/')}
-                      onError={event => {
-                        if (event.currentTarget.src.includes('/other/')) event.currentTarget.src = spriteUrl(data.sprites, species.id);
-                        else event.currentTarget.hidden = true;
-                      }} />
+                  <span className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, width: 'full', minWidth: 0, font: 'body-sm', textAlign: 'center' })}>
+                    <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={72} />
                     <span className={style({ maxWidth: 'full', truncate: true })}>{species.name}</span>
                     {store.stateOf(species.identifier) === 'planned' && <Badge variant="informative" fillStyle="subtle">Planejado</Badge>}
                   </span>

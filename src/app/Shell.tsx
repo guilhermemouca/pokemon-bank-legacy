@@ -31,6 +31,13 @@ const ICON: Record<RouteId, typeof Home> = {
   overview: Home, profile: User, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings, changelog: FileText,
 };
 
+const shortcuts = ['overview', 'origin-living-dex', 'capture-planner'] as const;
+const mobileItem = style({
+  display: 'flex', alignItems: 'center', justifyContent: 'center', width: 'full',
+  height: 44, borderRadius: 'full', color: 'neutral',
+  backgroundColor: { default: 'transparent', ':hover': 'gray-100', isCurrent: 'gray-200' },
+});
+
 const navItem = style({
   display: 'flex', alignItems: 'center', gap: 12, borderRadius: 'lg', paddingX: 12,
   minHeight: { default: 40, md: 48 }, boxSizing: 'border-box', width: 'full',
@@ -102,11 +109,12 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       })}
     </nav>
   );
+  const avatar = profiles.avatar ?? import.meta.env.BASE_URL + 'icons/icon-192.png?v=2';
   const account = (
     <Link isStandalone isQuiet variant="secondary" styles={style({ minWidth: 0, maxWidth: 200 })} href="#/profile" aria-label={'Perfil de ' + (profiles.nickname || 'treinador')}
       onPress={() => setMenuOpen(false)}>
       <span className={style({ display: 'flex', alignItems: 'center', gap: 12, paddingY: 12, paddingX: 4, borderRadius: 'lg', backgroundColor: { default: 'transparent', ':hover': 'gray-100' } })}>
-        <Avatar size={40} src={profiles.avatar ?? import.meta.env.BASE_URL + 'icons/icon-192.png?v=2'} alt="" />
+        <Avatar size={40} src={avatar} alt="" />
         {!collapsed && <span className={style({ display: 'flex', flexDirection: 'column', minWidth: 0, gap: 4 })}>
           <strong className={style({ truncate: true })}>{profiles.nickname || 'Meu perfil'}</strong>
           <BankCountdown />
@@ -121,9 +129,10 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       gridTemplateColumns: { default: ['minmax(0, 1fr)'], md: ['auto', 'minmax(0, 1fr)'] },
       gridTemplateRows: { default: ['minmax(0, 1fr)', 'auto'], md: ['auto', 'minmax(0, 1fr)'] },
     })}>
-      <header className={style({ gridArea: 'header', display: 'flex', alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 4, sm: 16 }, minHeight: 48, paddingBottom: { default: '[env(safe-area-inset-bottom, 0px)]', md: 0 }, backgroundColor: 'layer-1' })}>
-        {dexBar ? <div ref={setToolbar} className={style({ flexGrow: 1, minWidth: 0 })} /> : <>
-        {!narrow && <img src={import.meta.env.BASE_URL + 'icons/icon-192.png?v=2'} alt="" width="28" height="28" />}
+      <header className={style({ gridArea: 'header', display: 'flex', flexDirection: { default: 'column', md: 'row' }, alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 12, md: 16 }, paddingTop: { default: 4, md: 0 }, minHeight: 48, paddingBottom: { default: '[calc(8px + env(safe-area-inset-bottom, 0px))]', md: 0 }, backgroundColor: 'layer-1' })}>
+        {dexBar && <div ref={setToolbar} className={style({ width: 'full' })} />}
+        {!narrow && <>
+        <img src={import.meta.env.BASE_URL + 'icons/icon-192.png?v=2'} alt="" width="28" height="28" />
         <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>Pokémon Bank Legacy</span>
         <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
           <Suspense fallback={null}><DriveStatus/></Suspense>
@@ -132,21 +141,41 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         </div>
         </>}
         {narrow && (
-          <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
-            <ActionButton isQuiet aria-label="Abrir menu de navegação"><MenuHamburger /></ActionButton>
-            <Popover placement="top end" size="S" aria-label="Navegação" styles={style({ width: 288 })}>
-              <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', height: '[calc(var(--app-height) - 84px - env(safe-area-inset-bottom, 0px))]' })}>
-                <div className={style({ minHeight: 0, overflowY: 'auto', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 12, padding: 4 })}>
-                  {navigation}
-                  <InstallApp />
-                  {dexBar && <Suspense fallback={null}><DriveStatus /></Suspense>}
-                  {dexBar && !pwa.online && <span role="status">Offline</span>}
-                  {dexBar && pwa.updateReady && <Button variant="accent" onPress={() => void update()}>Atualizar app</Button>}
+          <nav aria-label="Atalhos" className={style({
+            display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', alignItems: 'center',
+            width: 'full', maxWidth: 480, backgroundColor: 'layer-2', borderRadius: 'full', padding: 4, boxSizing: 'border-box',
+          })}>
+            {shortcuts.map(id => {
+              const item = ROUTES.find(r => r.id === id)!;
+              const Icon = ICON[id];
+              const active = route.id === id;
+              return <Link key={id} href={hrefFor(item)} aria-label={item.title} aria-current={active ? 'page' : undefined}
+                isStandalone isQuiet variant="secondary" styles={style({ width: 'full' })}>
+                <span className={mobileItem({ isCurrent: active })}>
+                  <IconContext.Provider value={{ styles: style({ size: 24 }) }}><Icon /></IconContext.Provider>
+                </span>
+              </Link>;
+            })}
+            <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
+              <ActionButton isQuiet size="L" styles={style({ width: 'full' })} aria-label="Abrir menu de navegação"><MenuHamburger /></ActionButton>
+              <Popover placement="top end" size="S" aria-label="Navegação" styles={style({ width: 288 })}>
+                <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', height: '[calc(var(--app-height) - 84px - env(safe-area-inset-bottom, 0px))]' })}>
+                  <div className={style({ minHeight: 0, overflowY: 'auto', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 12, padding: 4 })}>
+                    {navigation}
+                    <InstallApp />
+                    <Suspense fallback={null}><DriveStatus /></Suspense>
+                    {!pwa.online && <span role="status">Offline</span>}
+                    {pwa.updateReady && <Button variant="accent" onPress={() => void update()}>Atualizar app</Button>}
+                  </div>
+                  {account}
                 </div>
-                {account}
-              </div>
-            </Popover>
-          </DialogTrigger>
+              </Popover>
+            </DialogTrigger>
+            <Link href="#/profile" aria-label={'Perfil de ' + (profiles.nickname || 'treinador')}
+              aria-current={route.id === 'profile' ? 'page' : undefined} isStandalone isQuiet styles={style({ width: 'full' })}>
+              <span className={mobileItem({ isCurrent: route.id === 'profile' })}><Avatar src={avatar} size={32} alt="" /></span>
+            </Link>
+          </nav>
         )}
         {!narrow && <Suspense fallback={<span className={style({ width: 168, flexShrink: 0 })} />}><ThemePicker value={prefs.theme} onChange={(t) => setPref('theme', t)} /></Suspense>}
       </header>

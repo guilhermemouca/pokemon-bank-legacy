@@ -344,3 +344,4 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - v0.25.0: links Spectrum independentes compartilham os ícones e a seleção da rota entre a barra retrátil e o menu móvel ancorado à direita. O perfil fica fora da rolagem, com a contagem do prazo compartilhado do Bank.
 - v0.25.2: a janela usa a altura dinâmica limitada à área visível sem zoom. No Firefox, a instalação é confirmada pelo navegador e pelo sistema.
 - v0.25.1: a visão geral abre a primeira geração incompleta, mantém a escolha na sessão e ordena os faltantes por planejamento e número nacional.
+- v0.26.0: no celular, os títulos permanecem acessíveis sem ocupar uma linha. A barra reúne Visão geral, Origin Living Dex, Capture Planner, menu e perfil. A inicial reutiliza Sprite das caixas.

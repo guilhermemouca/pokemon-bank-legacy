@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.26.0
+
+- Visão geral · Próximas capturas usa os mesmos sprites das caixas.
+- Celular · Barra inferior com atalhos, menu e avatar. Os títulos de página ficam disponíveis para leitores de tela.
+
 ## v0.25.2
 
 - Celular · A navegação inferior acompanha a altura visível quando as barras do navegador ou o teclado aparecem.
