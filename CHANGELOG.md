@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.32.0
+
+- Organize os widgets em Personalizar. Os cartões dividem o espaço e alinham as bordas em cada linha.
+- O contador do Pokémon Bank mostra segundos e uma faixa animada. É possível pausar o movimento.
+
 ## v0.31.0
 
 - Pokémon GO com tons de céu e navegação arredondada. Pokémon HOME com verde-menta, detalhes amarelos e grade nas caixas.

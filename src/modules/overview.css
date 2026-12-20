@@ -1,0 +1,28 @@
+.overview-widgets,
+.overview-registers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.overview-widgets:empty { display: none; }
+.overview-widgets > section,
+.overview-registers > li {
+  box-sizing: border-box;
+  flex: 1 1 350px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.overview-widgets > [aria-labelledby="ov-reg"] { flex-basis: 100%; }
+.overview-registers > li { flex-basis: 232px; }
+.overview-widgets > [aria-labelledby="ov-next"] > a,
+.overview-widgets > [aria-labelledby="ov-next-captures"] > :last-child {
+  margin-top: auto;
+}
+.overview-widgets > [aria-labelledby="ov-prog"],
+.overview-widgets > [aria-labelledby="ov-generations"] {
+  justify-content: space-between;
+}

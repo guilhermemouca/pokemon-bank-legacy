@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from '@react-spectrum/s2/Link';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { BANK_DEADLINE } from '../domain/special';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import Pause from '@react-spectrum/s2/icons/Pause';
+import Play from '@react-spectrum/s2/icons/Play';
+import BankFlow from './BankFlow';
 
 const deadline = Date.parse(BANK_DEADLINE);
 const endDate = new Date(deadline).toLocaleDateString('pt-BR');
@@ -15,6 +19,7 @@ function parts(seconds: number) {
 }
 
 export default function BankTimer() {
+  const [paused, setPaused] = useState(false);
   const [{ seconds, previous }, setClock] = useState(() => ({ seconds: readClock(), previous: 0 }));
   useEffect(() => {
     let timer: number;
@@ -36,29 +41,43 @@ export default function BankTimer() {
   const before = parts(previous === seconds + 1 ? previous : seconds);
   const units = [values[0] === 1 ? 'dia' : 'dias', 'h', 'min', 's'];
   return (
-    <section aria-labelledby="ov-bank" className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', backgroundColor: 'layer-1', padding: 16, gap: 8, borderRadius: 'lg', textAlign: 'center' })}>
-      <h2 id="ov-bank" className={style({ font: 'heading', margin: 0 })}>Encerramento do Pokémon Bank</h2>
+    <section aria-labelledby="ov-bank" data-flow={paused ? 'paused' : 'running'} className={style({
+      '--flow-start': { type: 'color', value: 'blue-800' },
+      '--flow-end': { type: 'color', value: 'turquoise-700' },
+      '--flow-text': { type: 'color', value: 'blue-1000' },
+      '--flow-muted': { type: 'color', value: 'gray-500' },
+      minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', backgroundColor: 'layer-1', padding: 16, gap: 8, borderRadius: 'lg', textAlign: 'center' })}>
+      <div className={style({ display: 'flex', width: 'full', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
+        <h2 id="ov-bank" className={style({ font: 'heading', margin: 0, textAlign: 'start' })}>Pokémon Bank</h2>
+        {seconds > 0 && <span className="bank-motion">
+          <ActionButton size="S" isQuiet aria-label={paused ? 'Retomar animação' : 'Pausar animação'} onPress={() => setPaused(!paused)}>
+            {paused ? <Play /> : <Pause />}
+          </ActionButton>
+        </span>}
+      </div>
       {seconds > 0 ? (
-        <div role="timer" aria-label={values.map((v, i) => v + ' ' + units[i]).join(' ')}
-          className={style({ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', width: 'full', maxWidth: 420, paddingY: 8 })}>
-          {values.map((value, i) => {
-            const old = String(before[i]).padStart(2, '0');
-            return <div key={i} aria-hidden="true" className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 })}>
-              <strong className={style({ font: { default: 'heading-xl', sm: 'heading-2xl' }, display: 'flex' })}>
-                {[...String(value).padStart(2, '0')].map((digit, j) =>
-                  <span className="bank-digit" key={j + '-' + digit}>
-                    {old[j] !== digit && <span>{old[j]}</span>}
-                    <span>{digit}</span>
-                  </span>
-                )}
-              </strong>
-              <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{units[i]}</span>
-            </div>;
-          })}
+        <div className="bank-clock">
+          <div role="timer" aria-label={values.map((v, i) => v + ' ' + units[i]).join(' ')}>
+            {values.map((value, i) => {
+              const old = String(before[i]).padStart(2, '0');
+              return <div key={i} aria-hidden="true" className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 })}>
+                <strong className={style({ display: 'flex' })}>
+                  {[...String(value).padStart(2, '0')].map((digit, j) =>
+                    <span className="bank-digit" key={j + '-' + digit}>
+                      {old[j] !== digit && <span>{old[j]}</span>}
+                      <span>{digit}</span>
+                    </span>
+                  )}
+                </strong>
+                <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{units[i]}</span>
+              </div>;
+            })}
+          </div>
+          <BankFlow seconds={seconds} />
         </div>
       ) : <strong>Encerrado</strong>}
-      <div className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 })}>
-        <time dateTime={BANK_DEADLINE}>{endDate}</time>
+      <div className={style({ display: 'flex', flexWrap: 'wrap', width: 'full', justifyContent: 'space-between', gap: 8, font: 'body-sm' })}>
+        <time dateTime={BANK_DEADLINE}>{seconds > 0 ? 'Até ' : ''}{endDate}</time>
         <Link href="#/capture-planner">{seconds > 0 ? 'Ver oportunidades' : 'Ver alternativas'}</Link>
       </div>
     </section>

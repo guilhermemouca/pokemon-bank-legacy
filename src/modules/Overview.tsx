@@ -15,11 +15,15 @@ import { useApp } from '../app/context';
 import { PLANNER_TASKS_HREF, originEntryHref } from '../app/routes';
 import { useBootstrap } from '../app/useCatalog';
 import { useProgressVersion } from '../app/hooks';
-import { CheckboxGroup, Checkbox } from '@react-spectrum/s2/CheckboxGroup';
+import { Checkbox } from '@react-spectrum/s2/Checkbox';
+import ChevronUp from '@react-spectrum/s2/icons/ChevronUp';
+import ChevronDown from '@react-spectrum/s2/icons/ChevronDown';
+import { Fragment, type ReactNode } from 'react';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { STATE_LABEL, GOAL_STATE_ORDER, isObtainedState } from '../data/origins-view';
 import { Loading } from '../app/App';
 import BankTimer from './BankTimer';
+import './overview.css';
 import { PLANNER_TASKS_KEY, normalizeTasks, type PlannerTask } from '../progress/planner-store';
 import { getLastBackup, getReminderDays, reminderDue } from '../progress/backup-reminder';
 import type { RegistryStore } from '../progress/registry-store';
@@ -55,18 +59,19 @@ function Registries() {
   return (
       <section aria-labelledby="ov-reg" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <h2 id="ov-reg" className={style({ font: 'heading', margin: 0 })}>Registros por módulo</h2>
-        <ul className={style({ display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], sm: 'repeat(auto-fill, minmax(220px, 1fr))' }, gap: 8, margin: 0, padding: 0, listStyleType: 'none' })}>
+        <ul className="overview-registers">
           {modules.map((m) => <li key={m.id} className={panel}><Link href={`#/${m.id}`}>{m.title}</Link>{m.reg} registrados · {m.pend} pendentes</li>)}
         </ul>
       </section>
   );
 }
 
-function CollectionWidgets({ enabled }: { enabled: string[] }) {
+function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, ReactNode>> {
+  const needsCatalog = enabled.some(id => ['collection', 'captures', 'generations', 'recent'].includes(id));
   const captures = enabled.includes('captures');
   const recent = enabled.includes('recent');
   const { store } = useApp();
-  const { data, error } = useBootstrap();
+  const { data, error } = useBootstrap(needsCatalog);
   const spriteIds = useMemo(() => new Set(captures || recent ? data?.sprites.defaultFront : []), [data, captures, recent]);
   const version = useProgressVersion();
   const [choice, setChoice] = useState(() => {
@@ -75,7 +80,7 @@ function CollectionWidgets({ enabled }: { enabled: string[] }) {
   });
   const [page, setPage] = useState(0);
   const stats = useMemo(() => {
-    if (!data) return null;
+    if (!needsCatalog || !data) return null;
     const byState = Object.fromEntries(GOAL_STATE_ORDER.map((s) => [s, 0])) as Record<string, number>;
     const gens = new Map<number, { total: number; done: number; missing: typeof data.species }>();
     for (const s of data.species) {
@@ -97,10 +102,13 @@ function CollectionWidgets({ enabled }: { enabled: string[] }) {
     }).sort((a, b) => Date.parse(b.goal.updatedAt) - Date.parse(a.goal.updatedAt)).slice(0, 5) : [];
     return { byState, gens, updates };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, store, version, captures, recent]);
+  }, [data, store, version, captures, recent, needsCatalog]);
 
-  if (error) return <div className={style({ padding: 16 })}><InlineAlert variant="negative"><Heading>Falha ao carregar os dados</Heading><Content>{error}</Content></InlineAlert></div>;
-  if (!data || !stats) return <Loading />;
+  if (!needsCatalog) return {};
+  if (!data || !stats) {
+    const first = enabled.find(id => ['collection', 'captures', 'generations', 'recent'].includes(id))!;
+    return { [first]: error ? <InlineAlert variant="negative"><Heading>Falha ao carregar os dados</Heading><Content>{error}</Content></InlineAlert> : <Loading /> };
+  }
   const regionName = (genId: number) => {
     const rid = data.core.generations.find((g) => g.id === genId)?.regionId;
     return data.core.regions.find((r) => r.id === rid)?.name ?? '';
@@ -113,9 +121,8 @@ function CollectionWidgets({ enabled }: { enabled: string[] }) {
   const start = currentPage * 3;
   const region = regionName(gen) || 'geração ' + gen;
   const done = stats.byState.obtained! + stats.byState.transferred! + stats.byState.registration_confirmed!;
-  return (
-    <>
-      {enabled.includes('collection') && <section aria-labelledby="ov-prog" className={panel}>
+  return {
+    collection: enabled.includes('collection') && <section aria-labelledby="ov-prog" className={panel}>
           <h2 id="ov-prog" className={heading}>Origin Living Dex</h2>
           <div className={row}>
             <strong className={style({ font: 'heading-xl' })}>{done.toLocaleString('pt-BR')}</strong>
@@ -129,10 +136,10 @@ function CollectionWidgets({ enabled }: { enabled: string[] }) {
         <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>
           {GOAL_STATE_ORDER.filter(s => stats.byState[s]).map(s => <Badge key={s} variant="neutral" fillStyle="subtle">{STATE_LABEL[s]} · {stats.byState[s]}</Badge>)}
         </div>
-      </section>}
-      {captures && <section aria-labelledby="ov-next-captures" className={panel}>
+      </section>,
+    captures: captures && <section aria-labelledby="ov-next-captures" className={panel}>
           <div className={row}>
-            <h2 id="ov-next-captures" className={style({ font: 'title', margin: 0, flexGrow: 1 })}>Próximas capturas</h2>
+            <h2 id="ov-next-captures" className={style({ font: 'heading', margin: 0, flexGrow: 1 })}>Próximas capturas</h2>
             <Picker aria-label="Geração das próximas capturas" size="S" selectedKey={gen}
               styles={style({ width: 196, maxWidth: 'full' })} onSelectionChange={key => {
                 setChoice(Number(key));
@@ -169,16 +176,16 @@ function CollectionWidgets({ enabled }: { enabled: string[] }) {
             <Badge variant="positive">Geração completa</Badge>
             <Link variant="secondary" href={'#/origin-living-dex?generation=' + gen}>Rever {region}</Link>
           </div>}
-      </section>}
-      {enabled.includes('generations') && <section aria-labelledby="ov-generations" className={panel}>
+      </section>,
+    generations: enabled.includes('generations') && <section aria-labelledby="ov-generations" className={panel}>
         <h2 id="ov-generations" className={heading}>Progresso por geração</h2>
         {generations.map(id => {
           const { done, total } = stats.gens.get(id)!;
           return <Meter key={id} size="S" label={regionName(id) ? <><EditionIcon id={regionName(id)} region />{regionName(id)}</> : 'Geração ' + id}
             value={done} maxValue={total} valueLabel={done + ' / ' + total} styles={style({ width: 'full' })} />;
         })}
-      </section>}
-      {recent && <section aria-labelledby="ov-recent" className={panel}>
+      </section>,
+    recent: recent && <section aria-labelledby="ov-recent" className={panel}>
         <h2 id="ov-recent" className={heading}>Atividade recente</h2>
         {!stats.updates.length && <span>Nenhuma espécie editada.</span>}
         {stats.updates.map(({ species, goal }) => (
@@ -192,9 +199,8 @@ function CollectionWidgets({ enabled }: { enabled: string[] }) {
             </div>
           </div>
         ))}
-      </section>}
-    </>
-  );
+      </section>,
+  };
 }
 
 const widgets = [
@@ -207,10 +213,27 @@ const widgets = [
   ['registries', 'Registros por módulo'],
 ] as const;
 
+type WidgetId = typeof widgets[number][0];
+
 export default function Overview() {
   const { prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
   useProgressVersion();
-  const enabled = Array.isArray(prefs.widgets) ? prefs.widgets : ['bank'];
+  const saved = Array.isArray(prefs.widgets) ? prefs.widgets : ['bank'];
+  const enabled = [...new Set(saved)].filter((id): id is WidgetId => widgets.some(([key]) => id === key));
+  const cards = { ...useCollectionWidgets(enabled), bank: <BankTimer />, planner: <Planner />, registries: <Registries /> };
+  const [notice, setNotice] = useState('');
+  const choices = [...widgets].sort(([a], [b]) => {
+    const position = (id: WidgetId) => enabled.includes(id) ? enabled.indexOf(id) : widgets.length;
+    return position(a) - position(b);
+  });
+  function move(index: number, delta: number, label: string) {
+    const next = [...enabled];
+    const target = index + delta;
+    if (target < 0 || target >= next.length) return;
+    next.splice(target, 0, ...next.splice(index, 1));
+    setPref('widgets', next);
+    setNotice(label + ', posição ' + (target + 1) + ' de ' + next.length);
+  }
   const hasData = !store.entries().next().done || [challenges.registry, moveDex, abilityDex, special].some(r => !r.keys().next().done);
   const backupDue = reminderDue(getLastBackup(), getReminderDays(), new Date(), hasData);
   return (
@@ -219,20 +242,29 @@ export default function Overview() {
       <Disclosure>
         <DisclosureTitle>Personalizar</DisclosureTitle>
         <DisclosurePanel>
-          <CheckboxGroup aria-label="Widgets" value={enabled} onChange={ids => setPref('widgets', ids)}>
-            {widgets.map(([id, label]) => <Checkbox key={id} value={id}>{label}</Checkbox>)}
-          </CheckboxGroup>
+          <div role="group" aria-label="Widgets" className={style({ maxWidth: 480 })}>
+            {choices.map(([id, label], index) => {
+              const active = enabled.includes(id);
+              return (
+                <div key={id} className={style({ display: 'flex', alignItems: 'center', gap: 4, minHeight: 36 })}>
+                  <Checkbox isSelected={active} onChange={on => setPref('widgets', on ? [...enabled, id] : enabled.filter(key => key !== id))}
+                    styles={style({ flexGrow: 1, minWidth: 0 })}>{label}</Checkbox>
+                  {active && enabled.length > 1 && <>
+                    <ActionButton isQuiet aria-label={'Subir ' + label} isDisabled={index === 0} onPress={() => move(index, -1, label)}><ChevronUp /></ActionButton>
+                    <ActionButton isQuiet aria-label={'Descer ' + label} isDisabled={index === enabled.length - 1} onPress={() => move(index, 1, label)}><ChevronDown /></ActionButton>
+                  </>}
+                </div>
+              );
+            })}
+            <span role="status" className={style({ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' })}>{notice}</span>
+          </div>
         </DisclosurePanel>
       </Disclosure>
       {backupDue && <Link href="#/settings">Backup pendente</Link>}
-        <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', alignItems: 'start', gap: 12 })}>
-          {enabled.includes('bank') && <BankTimer />}
-          {enabled.includes('planner') && <Planner />}
-          {['collection', 'captures', 'generations', 'recent'].some(id => enabled.includes(id)) &&
-            <CollectionWidgets enabled={enabled} />}
-        </div>
-      {enabled.includes('registries') && <Registries />}
-      {!widgets.some(([id]) => enabled.includes(id)) && <p>Selecione um widget em Personalizar.</p>}
+      <div className="overview-widgets">
+        {enabled.map(id => <Fragment key={id}>{cards[id]}</Fragment>)}
+      </div>
+      {!enabled.length && <p>Selecione um widget em Personalizar.</p>}
     </div>
   );
 }

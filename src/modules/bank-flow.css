@@ -1,0 +1,45 @@
+.bank-clock {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 460px;
+  margin-block: auto;
+}
+.bank-clock [role="timer"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: baseline;
+}
+.bank-clock strong {
+  font-size: clamp(1.6rem, 12cqi, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.bank-clock [role="timer"] > :first-child strong {
+  font-size: clamp(2rem, 15cqi, 4.5rem);
+  font-weight: 800;
+}
+.bank-clock [role="timer"] > :last-child strong { color: var(--flow-text); }
+.bank-clock [role="timer"] > div { position: relative; }
+.bank-clock [role="timer"] > div:nth-child(n+3)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5cqi;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--flow-muted);
+  box-shadow: 0 3cqi var(--flow-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-flow="running"] .bank-wave { animation: bank-drift 8s linear infinite; }
+  [data-flow="running"] .bank-wave:nth-child(2) { animation-duration: 12s; animation-delay: -4s; animation-direction: reverse; }
+  [data-flow="running"] .bank-wave:nth-child(3) { animation-duration: 6s; animation-delay: -2s; }
+}
+@keyframes bank-drift { to { transform: translateX(-200px); } }
+#main [data-flow="paused"] .bank-digit > span { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .bank-motion { display: none; }
+}
