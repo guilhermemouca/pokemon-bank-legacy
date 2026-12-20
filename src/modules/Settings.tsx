@@ -1,3 +1,4 @@
+import { useDrive } from '../drive/sync';
 import DriveSettings from '../drive/DriveSettings';
 import { useEffect, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
@@ -27,6 +28,7 @@ const mb = (n: number | null) => (n === null ? 'indisponível' : `${(n / 1048576
 
 export default function Settings() {
   const { db, store, challenges, moveDex, abilityDex, special, specialLinks, dbProblem, prefs, setPref } = useApp();
+  const drive = useDrive();
   const narrow = useMediaQuery('(max-width: 767px)');
   const [storage, setStorage] = useState<Storage>({ persisted: null, usage: null, quota: null });
   const [pending, setPending] = useState<{ backup: Backup; goals: number; exportedAt: string } | null>(null);
@@ -111,7 +113,7 @@ export default function Settings() {
   }
 
   return (
-    <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 })}>
+    <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 720 })}>
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, justifyContent: 'space-between' })}>
         <h1 className={style({ font: 'heading-lg', margin: 0 })}>Configurações</h1>
         {narrow && <ThemePicker value={prefs.theme} onChange={(theme) => setPref('theme', theme)} />}
@@ -125,48 +127,63 @@ export default function Settings() {
       </Picker>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
       <section aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-        <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup do progresso</h2>
-        <p className={style({ font: 'body-sm', margin: 0 })}>Último backup neste dispositivo: <strong>{lastBackup ? new Date(lastBackup).toLocaleString('pt-BR') : 'nunca'}</strong>.</p>
+        <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup</h2>
+        <p className={style({ font: 'body-sm', margin: 0 })}>Último neste dispositivo: <strong>{lastBackup ? new Date(lastBackup).toLocaleString('pt-BR') : 'nunca'}</strong>.</p>
         <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
           <Button variant="accent" isDisabled={!db || busy} onPress={() => void exportBackup()}>Exportar backup</Button>
           <FileTrigger acceptedFileTypes={['application/json', '.json']} onSelect={(f) => void chooseFile(f)}>
             <Button variant="secondary" isDisabled={!db || busy}>Restaurar de arquivo…</Button>
           </FileTrigger>
         </div>
-        <NumberField label="Lembrete de backup (dias, 0 desativa)" minValue={0} maxValue={365} value={remind} onChange={(v) => { if (Number.isFinite(v)) { setRemind(v); setReminderDays(v); } }} styles={style({ width: 280, maxWidth: 'full' })} />
         <Disclosure>
-          <DisclosureTitle>O que o backup inclui?</DisclosureTitle>
+          <DisclosureTitle>Lembrete e conteúdo do backup</DisclosureTitle>
           <DisclosurePanel>
-            <p className={style({ font: 'body-sm', margin: 0 })}>Inclui progresso, preferências, perfis, exemplares, tarefas e caixas. Para mudar de dispositivo, restaure o arquivo no destino.</p>
+            <NumberField label="Lembrete em dias (0 desativa)" minValue={0} maxValue={365} value={remind} onChange={(v) => { if (Number.isFinite(v)) { setRemind(v); setReminderDays(v); } }} styles={style({ width: 280, maxWidth: 'full' })} />
+            <p className={style({ font: 'body-sm' })}>Inclui progresso, preferências, perfis, exemplares, tarefas e caixas.</p>
           </DisclosurePanel>
         </Disclosure>
       </section>
-      <DriveSettings/>
-      <section aria-labelledby="st-store" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-        <h2 id="st-store" className={style({ font: 'heading', margin: 0 })}>Armazenamento</h2>
-        <LabeledValue label="Progresso pessoal" value={db ? 'Salvo neste navegador' : `Indisponível${dbProblem ? `: ${dbProblem}` : ''}`} />
-        <LabeledValue label="Persistência do navegador" value={storage.persisted === null ? 'Não informada pelo navegador' : storage.persisted ? 'Concedida' : 'Não concedida (o navegador pode apagar dados em pouco espaço)'} />
-        <LabeledValue label="Espaço usado / limite do navegador" value={`${mb(storage.usage)} / ${mb(storage.quota)}`} />
-        {storage.persisted === false && <div><Button variant="secondary" onPress={() => void requestPersist()}>Solicitar armazenamento persistente</Button></div>}
-        <p className={style({ font: 'body-sm', margin: 0 })}>
-          Limpar os dados do site no navegador apaga o progresso local. Atualizar o catálogo ou limpar o cache preserva esses dados.
-        </p>
-      </section>
-      <OfflineSettings />
-      <MethodSettings />
-      <Link href="#/profile">Perfil e treinadores por jogo</Link>
+      {drive.alert && <div role="alert">{drive.message}</div>}
+      <Disclosure defaultExpanded={!!drive.conflicts}>
+        <DisclosureTitle>Google Drive</DisclosureTitle>
+        <DisclosurePanel><DriveSettings /></DisclosurePanel>
+      </Disclosure>
+      <Disclosure>
+        <DisclosureTitle>Armazenamento</DisclosureTitle>
+        <DisclosurePanel>
+          <div className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+            <LabeledValue label="Progresso pessoal" value={db ? 'Salvo neste navegador' : `Indisponível${dbProblem ? `: ${dbProblem}` : ''}`} />
+            <LabeledValue label="Persistência" value={storage.persisted === null ? 'Desconhecida' : storage.persisted ? 'Concedida' : 'Não concedida (o navegador pode apagar dados em pouco espaço)'} />
+            <LabeledValue label="Uso / limite" value={`${mb(storage.usage)} / ${mb(storage.quota)}`} />
+            {storage.persisted === false && <div><Button variant="secondary" onPress={() => void requestPersist()}>Solicitar armazenamento persistente</Button></div>}
+            <p className={style({ font: 'body-sm', margin: 0 })}>
+              Limpar os dados do site apaga o progresso local. Limpar só o cache é seguro.
+            </p>
+          </div>
+        </DisclosurePanel>
+      </Disclosure>
+      <Disclosure>
+        <DisclosureTitle>Uso offline e instalação</DisclosureTitle>
+        <DisclosurePanel><OfflineSettings /></DisclosurePanel>
+      </Disclosure>
+      <Disclosure>
+        <DisclosureTitle>Métodos de obtenção</DisclosureTitle>
+        <DisclosurePanel><MethodSettings /></DisclosurePanel>
+      </Disclosure>
       <Disclosure>
         <DisclosureTitle>Atalhos de teclado</DisclosureTitle>
         <DisclosurePanel><ShortcutsReference /></DisclosurePanel>
       </Disclosure>
-      <section aria-labelledby="st-about" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
-        <h2 id="st-about" className={style({ font: 'heading', margin: 0 })}>Sobre</h2>
-        <Link href="#/changelog">Histórico de versões</Link>
-        <p className={style({ font: 'body-sm', margin: 0 })}>
-          Pokémon Bank Legacy v{__APP_VERSION__} (beta). Ferramenta não oficial e sem fins comerciais, sem afiliação com Nintendo, Game Freak ou The Pokémon Company; Pokémon e nomes relacionados são marcas dos respectivos titulares.
-          Dados derivados da PokéAPI (BSD-3-Clause). Sprites do repositório PokeAPI/sprites são carregados diretamente do GitHub, sem redistribuição neste site.
-        </p>
-      </section>
+      <Disclosure>
+        <DisclosureTitle>Sobre · v{__APP_VERSION__}</DisclosureTitle>
+        <DisclosurePanel>
+          <Link href="#/changelog">Histórico de versões</Link>
+          <p className={style({ font: 'body-sm', margin: 0 })}>
+            Pokémon Bank Legacy (beta). Ferramenta não oficial e sem fins comerciais, sem afiliação com Nintendo, Game Freak ou The Pokémon Company; Pokémon e nomes relacionados são marcas dos respectivos titulares.
+            Dados derivados da PokéAPI (BSD-3-Clause). Sprites do repositório PokeAPI/sprites são carregados diretamente do GitHub, sem redistribuição neste site.
+          </p>
+        </DisclosurePanel>
+      </Disclosure>
       <DialogContainer onDismiss={() => setPending(null)}>
         {pending && (
           <AlertDialog

@@ -42,10 +42,8 @@ export default function DriveSettings(){
     else setNotice('Ainda não houve substituição de dados locais pelo Drive.');
   }
   return <section aria-label="Google Drive" className={style({display:'flex',flexDirection:'column',gap:8})}>
-    <h2 className={style({font:'heading',margin:0})}>Google Drive</h2>
     <div role="status"><strong>{s.message}</strong> {s.last && ' · '+s.last}</div>
-    <div>Opcional. Salva progresso, perfis e configurações da coleção na pasta privada do app, sem acesso aos seus outros arquivos. Tema e navegação ficam neste dispositivo.</div>
-    <div>Sincroniza 10 segundos após as edições e ao voltar à aba ou à rede. Ao reabrir o site ou expirar a autorização, reconecte. O progresso continua disponível offline.</div>
+    <div>O Drive sincroniza progresso, perfis e preferências da coleção em uma pasta privada. Tema e navegação ficam neste dispositivo.</div>
     {!s.account && <>
       <details open={!clientId()}>
         <summary style={{cursor:'pointer'}}>Configurar o acesso ao Drive</summary>

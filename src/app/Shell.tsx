@@ -3,7 +3,6 @@ import { IconContext } from '@react-spectrum/s2/Icon';
 import { Avatar } from '@react-spectrum/s2/Avatar';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
-import { BANK_DEADLINE, daysToBankEnd } from '../domain/special';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import User from '@react-spectrum/s2/icons/User';
 import Home from '@react-spectrum/s2/icons/Home';
@@ -45,33 +44,6 @@ const navItem = style({
   backgroundColor: { default: 'transparent', ':hover': 'gray-100', isCurrent: 'accent-subtle' },
   font: 'body-lg',
 });
-
-function BankCountdown() {
-  const [days, setDays] = useState(() => daysToBankEnd(new Date().toISOString()));
-  useEffect(() => {
-    let timer: number;
-    function refresh() {
-      window.clearTimeout(timer);
-      if (document.hidden) return;
-      const now = new Date();
-      const remaining = daysToBankEnd(now.toISOString());
-      setDays(remaining);
-      if (remaining > 0) {
-        const next = Date.parse(BANK_DEADLINE) - (remaining - 1) * 86400000;
-        timer = window.setTimeout(refresh, next - now.getTime() + 50);
-      }
-    }
-    refresh();
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, []);
-  return <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-    {days > 0 ? 'Bank fecha em ' + days + (days === 1 ? ' dia' : ' dias') : 'Bank encerrado'}
-  </span>;
-}
 
 const DriveStatus=lazy(()=>import('../drive/DriveStatus'));
 const ThemePicker = lazy(() => import('./ThemePicker'));
@@ -117,7 +89,6 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         <Avatar size={40} src={avatar} alt="" />
         {!collapsed && <span className={style({ display: 'flex', flexDirection: 'column', minWidth: 0, gap: 4 })}>
           <strong className={style({ truncate: true })}>{profiles.nickname || 'Meu perfil'}</strong>
-          <BankCountdown />
         </span>}
       </span>
     </Link>

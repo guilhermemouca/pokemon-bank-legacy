@@ -43,11 +43,9 @@ export default function MethodSettings() {
   const groups = useMemo(() => ORIGIN_GROUPS.filter((g) => g.id !== 'group:go'), []);
 
   return (
-    <section aria-labelledby="st-methods" className={col}>
-      <h2 id="st-methods" className={style({ font: 'heading', margin: 0 })}>Métodos e recursos de obtenção</h2>
+    <div className={col}>
       <p className={muted}>
-        Preferências globais (reutilizáveis nos demais módulos), salvas neste navegador e incluídas nos backups. Desativar um método só muda a exibição:
-        não apaga catálogo, progresso nem exemplares, e não altera a origem efetiva dos Pokémon.
+        Desativar um método só o oculta.
       </p>
       <Accordion>
         <AccordionItem id="display">
@@ -139,6 +137,6 @@ export default function MethodSettings() {
           </AccordionItemPanel>
         </AccordionItem>
       </Accordion>
-    </section>
+    </div>
   );
 }

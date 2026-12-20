@@ -14,10 +14,11 @@ import { useApp } from '../app/context';
 import { PLANNER_TASKS_HREF, originEntryHref } from '../app/routes';
 import { useBootstrap } from '../app/useCatalog';
 import { useProgressVersion } from '../app/hooks';
-import { loadCoverage } from '../data/catalog';
+import { CheckboxGroup, Checkbox } from '@react-spectrum/s2/CheckboxGroup';
+import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { STATE_LABEL, GOAL_STATE_ORDER, isObtainedState } from '../data/origins-view';
 import { Loading } from '../app/App';
-import { BANK_DEADLINE, daysToBankEnd } from '../domain/special';
+import { BANK_DEADLINE } from '../domain/special';
 import { PLANNER_TASKS_KEY, normalizeTasks, type PlannerTask } from '../progress/planner-store';
 import { getLastBackup, getReminderDays, reminderDue } from '../progress/backup-reminder';
 import type { RegistryStore } from '../progress/registry-store';
@@ -29,10 +30,80 @@ const row = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap
 const heading = style({ font: 'heading', margin: 0 });
 const panel = style({ backgroundColor: 'layer-1', padding: 16, borderRadius: 'lg', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 });
 
-export default function Overview() {
-  const { store, challenges, moveDex, abilityDex, special, db } = useApp();
+function BankTimer() {
+  const deadline = Date.parse(BANK_DEADLINE);
+  const [minutes, setMinutes] = useState(() => Math.ceil((deadline - Date.now()) / 60000));
+  useEffect(() => {
+    let timer: number;
+    function refresh() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const remaining = deadline - Date.now();
+      setMinutes(Math.ceil(remaining / 60000));
+      if (remaining > 0) timer = window.setTimeout(refresh, remaining % 60000 + 1);
+    }
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [deadline]);
+  const days = Math.floor(minutes / 1440);
+  return (
+    <section aria-labelledby="ov-bank" className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', backgroundColor: 'layer-1', padding: 16, gap: 8, borderRadius: 'lg', textAlign: 'center' })}>
+      <h2 id="ov-bank" className={heading}>Encerramento do Pokémon Bank</h2>
+      {minutes > 0 ? (
+        <div role="timer" className={style({ display: 'flex', gap: { default: 20, sm: 40 }, justifyContent: 'center', paddingY: 16 })}>
+          {[[days, days === 1 ? 'dia' : 'dias'], [Math.floor(minutes / 60) % 24, 'h'], [minutes % 60, 'min']].map(([value, unit]) => (
+            <div key={unit} className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 })}>
+              <strong className={style({ font: 'heading-xl' })}>{String(value).padStart(2, '0')}</strong>
+              <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{unit}</span>
+            </div>
+          ))}
+        </div>
+      ) : <strong>Encerrado</strong>}
+      <div className={row}>
+        <time dateTime={BANK_DEADLINE}>{new Date(deadline).toLocaleDateString('pt-BR')}</time>
+        <Link href="#/capture-planner">{minutes > 0 ? 'Ver oportunidades' : 'Ver alternativas'}</Link>
+      </div>
+    </section>
+  );
+}
+
+function Planner() {
+  const { db } = useApp();
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
   useEffect(() => { let alive = true; void db?.getSetting<unknown>(PLANNER_TASKS_KEY).then((v) => alive && setTasks(normalizeTasks(v).tasks.filter((t) => !t.done).slice(0, 5)), () => undefined); return () => { alive = false; }; }, [db]);
+  return (
+      <section aria-labelledby="ov-next" className={panel}>
+        <h2 id="ov-next" className={style({ font: 'heading', margin: 0 })}>Capture Planner</h2>
+        {tasks.length > 0 && (
+          <ol className={style({ margin: 0, paddingStart: 20 })}>{tasks.map((t) => <li key={t.id}>{t.title}</li>)}</ol>
+        )}
+        <Link href={PLANNER_TASKS_HREF}>Abrir minha lista</Link>
+      </section>
+  );
+}
+
+function Registries() {
+  const { challenges, moveDex, abilityDex, special } = useApp();
+  const modules = [
+      { id: 'home-challenges', title: 'HOME Challenges', ...tally(challenges.registry) }, { id: 'move-dex', title: 'Move Dex', ...tally(moveDex) },
+      { id: 'ability-dex', title: 'Ability Dex', ...tally(abilityDex) }, { id: 'special-pokemon', title: 'Special Pokémon', ...tally(special) },
+  ];
+  return (
+      <section aria-labelledby="ov-reg" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+        <h2 id="ov-reg" className={style({ font: 'heading', margin: 0 })}>Registros por módulo</h2>
+        <ul className={style({ display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], sm: 'repeat(auto-fill, minmax(220px, 1fr))' }, gap: 8, margin: 0, padding: 0, listStyleType: 'none' })}>
+          {modules.map((m) => <li key={m.id} className={panel}><Link href={`#/${m.id}`}>{m.title}</Link>{m.reg} registrados · {m.pend} pendentes</li>)}
+        </ul>
+      </section>
+  );
+}
+
+function Collection() {
+  const { store } = useApp();
   const { data, error } = useBootstrap();
   const spriteIds = useMemo(() => new Set(data?.sprites.defaultFront), [data]);
   const version = useProgressVersion();
@@ -41,9 +112,6 @@ export default function Overview() {
     catch { return 0; }
   });
   const [page, setPage] = useState(0);
-  const [partial, setPartial] = useState<boolean | null>(null);
-  useEffect(() => { loadCoverage().then((c) => setPartial(c.completeness !== 'complete'), () => setPartial(null)); }, []);
-
   const stats = useMemo(() => {
     if (!data) return null;
     const byState = Object.fromEntries(GOAL_STATE_ORDER.map((s) => [s, 0])) as Record<string, number>;
@@ -61,10 +129,7 @@ export default function Overview() {
       group.missing.sort((a, b) => Number(store.stateOf(b.identifier) === 'planned')
         - Number(store.stateOf(a.identifier) === 'planned') || a.id - b.id);
     }
-    return { byState, gens, modules: [
-      { id: 'home-challenges', title: 'HOME Challenges', ...tally(challenges.registry) }, { id: 'move-dex', title: 'Move Dex', ...tally(moveDex) },
-      { id: 'ability-dex', title: 'Ability Dex', ...tally(abilityDex) }, { id: 'special-pokemon', title: 'Special Pokémon', ...tally(special) },
-    ] };
+    return { byState, gens };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, store, version]);
 
@@ -81,17 +146,8 @@ export default function Overview() {
   const currentPage = Math.min(page, lastPage);
   const start = currentPage * 3;
   const region = regionName(gen) || 'geração ' + gen;
-  const days = daysToBankEnd(new Date().toISOString());
-  const hasData = stats.byState.pending! < data.species.length || stats.modules.some((m) => m.reg + m.pend > 0);
-  const backupDue = reminderDue(getLastBackup(), getReminderDays(), new Date(), hasData);
   const done = stats.byState.obtained! + stats.byState.transferred! + stats.byState.registration_confirmed!;
   return (
-    <div className={style({ padding: { default: 12, sm: 24 }, display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 1160, width: 'full', boxSizing: 'border-box', marginX: 'auto' })}>
-      <div className={row}>
-        <h1 className={style({ font: 'heading-lg', margin: 0, flexGrow: 1 })}>Visão geral</h1>
-        <Link href="#/changelog">Novidades da v{__APP_VERSION__}</Link>
-      </div>
-      {backupDue && <p role="note" className={style({ font: 'body-sm', margin: 0 })}><Link href="#/settings">Backup pendente</Link></p>}
       <section aria-labelledby="ov-prog" className={style({ display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], sm: ['minmax(0, 1fr)', 'minmax(0, 1fr)'] }, alignItems: 'center', backgroundColor: 'informative-subtle', borderRadius: 'lg', padding: { default: 16, sm: 24 }, gap: 12 })}>
         <div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: 12 })}>
           <h2 id="ov-prog" className={heading}>Origin Living Dex</h2>
@@ -99,13 +155,13 @@ export default function Overview() {
             <strong className={style({ font: 'heading-xl' })}>{done.toLocaleString('pt-BR')}</strong>
             <span>de {data.species.length.toLocaleString('pt-BR')} espécies obtidas</span>
           </div>
-          <Meter label="Progresso da coleção" value={done} minValue={0} maxValue={data.species.length} styles={style({ width: 'full' })} />
+          <Meter aria-label="Progresso da coleção" value={done} minValue={0} maxValue={data.species.length} styles={style({ width: 'full' })} />
           <div className={row}>
             <Button variant="accent" onPress={() => { window.location.hash = '#/origin-living-dex'; }}>Abrir coleção</Button>
             {done < data.species.length && <Link href="#/origin-living-dex?missing=all">Ver faltantes</Link>}
           </div>
         </div>
-        <section aria-labelledby="ov-next-captures" className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
+        <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
           <div className={row}>
             <h3 id="ov-next-captures" className={style({ font: 'title', margin: 0, flexGrow: 1 })}>Próximas capturas</h3>
             <Picker aria-label="Geração das próximas capturas" size="S" selectedKey={gen}
@@ -133,7 +189,7 @@ export default function Overview() {
               ))}
             </div>
             <div className={row}>
-              <Link href={'#/origin-living-dex?generation=' + gen + '&missing=all'} variant="secondary">Ver faltantes de {region}</Link>
+              <Link href={'#/origin-living-dex?generation=' + gen + '&missing=all'} variant="secondary">Faltantes de {region}</Link>
               {lastPage > 0 && <div className={style({ display: 'flex', alignItems: 'center', gap: 8, marginStart: 'auto' })}>
                 <ActionButton size="S" aria-label="Capturas anteriores" isDisabled={!currentPage} onPress={() => setPage(currentPage - 1)}><ChevronLeft /></ActionButton>
                 <span role="status">{currentPage + 1} / {lastPage + 1}</span>
@@ -144,36 +200,48 @@ export default function Overview() {
             <Badge variant="positive">Geração completa</Badge>
             <Link variant="secondary" href={'#/origin-living-dex?generation=' + gen}>Rever {region}</Link>
           </div>}
-        </section>
+        </div>
+        <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, gridColumn: '1 / -1' })}>
+          {GOAL_STATE_ORDER.filter(s => stats.byState[s]).map(s => <Badge key={s} variant="neutral" fillStyle="subtle">{STATE_LABEL[s]} · {stats.byState[s]}</Badge>)}
+        </div>
       </section>
-      <div className={row}>
-        {GOAL_STATE_ORDER.map(s => <Badge key={s} variant={s === 'pending' ? 'neutral' : 'informative'} fillStyle="subtle">{STATE_LABEL[s]} · {stats.byState[s]}</Badge>)}
-      </div>
-      <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 12 })}>
-      <section aria-labelledby="ov-bank" className={panel}>
-        <h2 id="ov-bank" className={style({ font: 'heading', margin: 0 })}>Encerramento do Pokémon Bank</h2>
-        {days > 0 ? (
-          <p className={style({ margin: 0 })}><strong>{days} {days === 1 ? 'dia' : 'dias'}</strong> até {new Date(BANK_DEADLINE).toLocaleDateString('pt-BR')}. <Link href="#/capture-planner">Ver oportunidades</Link></p>
-        ) : (
-          <p className={style({ margin: 0 })}>Encerrado em {new Date(BANK_DEADLINE).toLocaleDateString('pt-BR')}. <Link href="#/capture-planner">Ver alternativas no Capture Planner</Link></p>
-        )}
-      </section>
-      <section aria-labelledby="ov-next" className={panel}>
-        <h2 id="ov-next" className={style({ font: 'heading', margin: 0 })}>Capture Planner</h2>
-        {tasks.length > 0 && (
-          <ol className={style({ margin: 0, paddingStart: 20 })}>{tasks.map((t) => <li key={t.id}>{t.title}</li>)}</ol>
-        )}
-        <Link href={PLANNER_TASKS_HREF}>Abrir minha lista</Link>
-      </section>
-      </div>
-      <section aria-labelledby="ov-reg" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-        <h2 id="ov-reg" className={style({ font: 'heading', margin: 0 })}>Registros por módulo</h2>
-        <ul className={style({ display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], sm: 'repeat(auto-fill, minmax(220px, 1fr))' }, gap: 8, margin: 0, padding: 0, listStyleType: 'none' })}>
-          {stats.modules.map((m) => <li key={m.id} className={panel}><Link href={`#/${m.id}`}>{m.title}</Link>{m.reg} registrados · {m.pend} pendentes</li>)}
-        </ul>
-      </section>
-      <Link href="#/go-living-dex">Abrir Pokémon GO Living Dex</Link>
-      {partial && <p role="note" className={style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' })}>Encontros incompletos na PokéAPI, inclusive em Scarlet/Violet e Legends: Z-A.</p>}
+  );
+}
+
+const widgets = [
+  ['bank', 'Encerramento do Pokémon Bank'],
+  ['planner', 'Capture Planner'],
+  ['collection', 'Origin Living Dex'],
+  ['registries', 'Registros por módulo'],
+] as const;
+
+export default function Overview() {
+  const { prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
+  useProgressVersion();
+  const enabled = Array.isArray(prefs.widgets) ? prefs.widgets : ['bank'];
+  const hasData = !store.entries().next().done || [challenges.registry, moveDex, abilityDex, special].some(r => !r.keys().next().done);
+  const backupDue = reminderDue(getLastBackup(), getReminderDays(), new Date(), hasData);
+  return (
+    <div className={style({ padding: { default: 12, sm: 24 }, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1160, width: 'full', boxSizing: 'border-box', marginX: 'auto' })}>
+      <h1 className={style({ font: 'heading-lg', margin: 0 })}>Visão geral</h1>
+      <Disclosure>
+        <DisclosureTitle>Personalizar</DisclosureTitle>
+        <DisclosurePanel>
+          <CheckboxGroup aria-label="Widgets" value={enabled} onChange={ids => setPref('widgets', ids)}>
+            {widgets.map(([id, label]) => <Checkbox key={id} value={id}>{label}</Checkbox>)}
+          </CheckboxGroup>
+        </DisclosurePanel>
+      </Disclosure>
+      {backupDue && <Link href="#/settings">Backup pendente</Link>}
+      {(enabled.includes('bank') || enabled.includes('planner')) && (
+        <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: 12 })}>
+          {enabled.includes('bank') && <BankTimer />}
+          {enabled.includes('planner') && <Planner />}
+        </div>
+      )}
+      {enabled.includes('collection') && <Collection />}
+      {enabled.includes('registries') && <Registries />}
+      {!widgets.some(([id]) => enabled.includes(id)) && <p>Selecione um widget em Personalizar.</p>}
     </div>
   );
 }

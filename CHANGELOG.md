@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.29.0
+
+- A Visão geral abre com a contagem regressiva do Pokémon Bank. Em Personalizar, escolha quais widgets mostrar.
+- Configurações com opções agrupadas e detalhes recolhíveis.
+
 ## v0.28.0
 
 - Em Configurações, escolha o estilo Original, Pokémon GO, Pokémon HOME ou Nintendo 3DS em qualquer modo de cores. Os sprites continuam iguais.
