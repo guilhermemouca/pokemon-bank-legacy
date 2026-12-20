@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.33.1
+
+- No celular, o fundo da página e a cor enviada ao navegador acompanham o menu inferior ao mudar o tema.
+
 ## v0.33.0
 
 - Reordene a navegação principal: segure um item por meio segundo ou use Alt + ↑/↓.
