@@ -1,3 +1,4 @@
+import { directions } from '../src/domain/area-links';
 import { expect, it } from 'vitest';
 import { areaStops, encounterPeriod, matchesClock } from '../src/domain/area-stops';
 
@@ -41,4 +42,15 @@ it('respeita minutos e faixas que atravessam a meia-noite', () => {
   expect(matchesClock('Time 21 00 To 03 59', 'clock', now)).toBe(true);
   expect(matchesClock('Time Minute 00 To 19', 'clock', now)).toBe(false);
   expect(matchesClock('Time Minute 20 To 39', 'clock', now)).toBe(true);
+});
+
+it('separa rotas homônimas e pesquisa pela região e por Rota', () => {
+  const kanto = { ...line, location: 'Route 1', locationSlug: 'kanto-route-1', mapRegion: 'Kanto' };
+  const unova = { ...kanto, locationSlug: 'unova-route-1', mapRegion: 'Unova' };
+  expect(areaStops([kanto, unova], 'rota 1', labels)).toHaveLength(2);
+  expect(areaStops([kanto, unova], 'unova', labels)[0]?.slug).toBe('unova-route-1');
+  expect(directions('kanto-route-1', 'red')).toEqual(['Viridian City','','','Pallet Town']);
+  expect(directions('unova-route-1', 'black')?.[3]).toBe('Nuvema Town');
+  expect(directions('kanto-route-23', 'crystal')?.[3]).toBe('Victory Road');
+  expect(directions('desconhecido', 'red')).toBeUndefined();
 });

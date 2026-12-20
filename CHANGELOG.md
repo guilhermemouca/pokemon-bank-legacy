@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.34.0
+
+- Em Por área, agrupe os encontros por família e confira o progresso dos objetivos visíveis.
+- Toque no botão ? ao lado do local ou passe o mouse para ver a região e as conexões conhecidas. A busca também aceita “Rota” e nomes de regiões.
+
 ## v0.33.1
 
 - No celular, o fundo da página e a cor enviada ao navegador acompanham o menu inferior ao mudar o tema.

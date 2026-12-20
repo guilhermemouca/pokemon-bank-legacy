@@ -35,6 +35,8 @@ export function matchesClock(condition: string, period: string, now: Date) {
 
 export interface AreaStop {
   name: string;
+  slug?: string;
+  region?: string;
   targets: Map<number, Set<string>>;
 }
 
@@ -48,12 +50,13 @@ export function areaStops(lines: EncounterLine[], query: string, labels: Readonl
     if (!names?.length) continue;
     const method = methodName[line.method] ?? line.method;
     const context = [method, ...line.conditions.map(conditionLabel)].join(' · ');
-    if (term && !normalizeText([name, ...names, context, line.method, ...line.conditions].join(' ')).includes(term)) continue;
-    const stop = groups.get(name) ?? { name, targets: new Map<number, Set<string>>() };
+    if (term && !normalizeText([name, name.replace(/Route /i, "Rota "), line.mapRegion, ...names, context, line.method, ...line.conditions].join(' ')).includes(term)) continue;
+    const id = JSON.stringify([line.locationSlug, name]);
+    const stop = groups.get(id) ?? { name, slug: line.locationSlug, region: line.mapRegion, targets: new Map<number, Set<string>>() };
     const contexts = stop.targets.get(line.pokemonId) ?? new Set<string>();
     contexts.add(context);
     stop.targets.set(line.pokemonId, contexts);
-    groups.set(name, stop);
+    groups.set(id, stop);
   }
-  return [...groups.values()].sort((a, b) => b.targets.size - a.targets.size || a.name.localeCompare(b.name));
+  return [...groups.values()].sort((a, b) => b.targets.size - a.targets.size || a.name.localeCompare(b.name, "pt-BR", { numeric: true }));
 }

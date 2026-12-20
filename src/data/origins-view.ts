@@ -140,6 +140,8 @@ export function filterSpecies(
 export interface EncounterLine {
   id: string;
   location: string;
+  locationSlug?: string;
+  mapRegion?: string;
   area: string;
   method: string;
   pokemonId: number;
@@ -163,6 +165,8 @@ export function encounterLines(rows: readonly EncounterRow[], versionId: number,
     const m = methods.get(r[3]);
     out.push({
       id: `${i}`,
+      locationSlug: location?.[1],
+      mapRegion: core.regions?.find(region => region.id === location?.[3])?.name ?? undefined,
       location: location ? (location[2] ?? prettify(location[1])) : `Área ${r[2]}`,
       area: area?.[2] ? prettify(area[2]) : '',
       method: m ? prettify(m.identifier) : `Método ${r[3]}`,
@@ -188,7 +192,7 @@ export function encounterLines(rows: readonly EncounterRow[], versionId: number,
 function mergeSlotLevels<T extends EncounterLine>(lines: T[]): T[] {
   const groups = new Map<string, T[]>();
   for (const l of lines) {
-    const k = [l.location, l.area, l.method, l.pokemonId, [...l.conditions].sort().join('+')].join('|');
+    const k = [l.locationSlug, l.location, l.area, l.method, l.pokemonId, [...l.conditions].sort().join('+')].join('|');
     groups.set(k, [...(groups.get(k) ?? []), l]);
   }
   return [...groups.values()].map((g) => {
