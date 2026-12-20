@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.33.0
+
+- Reordene a navegação principal: segure um item por meio segundo ou use Alt + ↑/↓.
+- O botão Tema reúne modo de cor e estilo visual em um só painel.
+
 ## v0.32.0
 
 - Organize os widgets em Personalizar. Os cartões dividem o espaço e alinham as bordas em cada linha.

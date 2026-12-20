@@ -11,8 +11,7 @@ import { LabeledValue } from '@react-spectrum/s2/LabeledValue';
 import { Link } from '@react-spectrum/s2/Link';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
-import { useApp, type Prefs } from '../app/context';
+import { useApp } from '../app/context';
 import ThemePicker from '../app/ThemePicker';
 import { useMediaQuery } from '../app/routes';
 import { loadManifest } from '../data/catalog';
@@ -27,7 +26,7 @@ interface Storage { persisted: boolean | null; usage: number | null; quota: numb
 const mb = (n: number | null) => (n === null ? 'indisponível' : `${(n / 1048576).toFixed(1)} MB`);
 
 export default function Settings() {
-  const { db, store, challenges, moveDex, abilityDex, special, specialLinks, dbProblem, prefs, setPref } = useApp();
+  const { db, store, challenges, moveDex, abilityDex, special, specialLinks, dbProblem } = useApp();
   const drive = useDrive();
   const narrow = useMediaQuery('(max-width: 767px)');
   const [storage, setStorage] = useState<Storage>({ persisted: null, usage: null, quota: null });
@@ -116,15 +115,8 @@ export default function Settings() {
     <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 720 })}>
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, justifyContent: 'space-between' })}>
         <h1 className={style({ font: 'heading-lg', margin: 0 })}>Configurações</h1>
-        {narrow && <ThemePicker value={prefs.theme} onChange={(theme) => setPref('theme', theme)} />}
+        {narrow && <ThemePicker />}
       </div>
-      <Picker label="Estilo visual" selectedKey={prefs.appearance ?? 'classic'}
-        onSelectionChange={key => setPref('appearance', key as Prefs['appearance'])}>
-        <PickerItem id="classic">Original</PickerItem>
-        <PickerItem id="go">Pokémon GO</PickerItem>
-        <PickerItem id="home">Pokémon HOME</PickerItem>
-        <PickerItem id="3ds">Nintendo 3DS</PickerItem>
-      </Picker>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
       <section aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup</h2>

@@ -14,6 +14,7 @@ export type ViewPref = 'boxes' | 'families' | 'grid' | 'list' | 'areas';
 /** Filtros persistidos da Origin Living Dex (a busca textual não persiste). */
 export interface DexFilters { speciesOnly?: boolean; generation: number | null; region: string | null; state: string | null; onlyMissing: boolean; desiredMark: string | null; obtainedMark: string | null }
 export interface Prefs {
+  navOrder?: string[];
   widgets?: string[];
   theme: ThemePref; appearance?: 'classic' | 'go' | 'home' | '3ds'; view: ViewPref; familyCounters?:boolean; navCollapsed: boolean | null;
   /** Último índice de caixa visto (global e estável) e quantas caixas mostrar lado a lado. */

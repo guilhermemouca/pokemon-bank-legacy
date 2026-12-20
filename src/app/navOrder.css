@@ -1,0 +1,24 @@
+[data-sortable-nav] a {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+[data-sortable-nav] [data-hold="waiting"]::before {
+  content: "";
+  position: absolute;
+  inset: auto 6% 0;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+  animation: nav-hold 500ms linear;
+}
+@keyframes nav-hold { from { transform: scaleX(0); } }
+[data-sortable-nav] [data-hold="ready"] > span {
+  outline: 2px dashed currentColor;
+  outline-offset: -2px;
+  cursor: grabbing;
+}
+[data-sortable-nav] [data-drop="before"] { box-shadow: 0 -3px currentColor; }
+[data-sortable-nav] [data-drop="after"] { box-shadow: 0 3px currentColor; }

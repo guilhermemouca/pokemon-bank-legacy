@@ -1,3 +1,4 @@
+import { useNavOrder } from './useNavOrder';
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconContext } from '@react-spectrum/s2/Icon';
 import { Avatar } from '@react-spectrum/s2/Avatar';
@@ -65,13 +66,15 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   useEffect(() => { if (!narrow) setMenuOpen(false); }, [narrow]);
 
   const collapsed = !narrow && !!prefs.navCollapsed;
+  const { routes, handlers } = useNavOrder(prefs.navOrder, ids => setPref('navOrder', ids));
   const navigation = (
-    <nav aria-label="Navegação principal" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
-      {ROUTES.map(r => {
+    <nav {...handlers} aria-label="Navegação principal" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+      {routes.map(r => {
         const Icon = ICON[r.id];
         const active = r.id === route.id;
         return <Link key={r.id} href={hrefFor(r)} isStandalone isQuiet variant="secondary"
           aria-label={r.title} aria-current={active ? 'page' : undefined}
+          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
           onPress={() => setMenuOpen(false)} styles={style({ width: 'full' })}>
           <span className={navItem({ isCurrent: active })} title={collapsed ? r.title : undefined}>
             <IconContext.Provider value={{ styles: style({ size: 22 }) }}><Icon /></IconContext.Provider>
@@ -153,7 +156,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
             </Link>
           </nav>
         )}
-        {!narrow && <Suspense fallback={<span className={style({ width: 168, flexShrink: 0 })} />}><ThemePicker value={prefs.theme} onChange={(t) => setPref('theme', t)} /></Suspense>}
+        {!narrow && <Suspense fallback={<span className={style({ width: 168, flexShrink: 0 })} />}><ThemePicker /></Suspense>}
       </header>
       {!narrow && (
         <aside className={style({ gridArea: 'sidebar', display: 'flex', flexDirection: 'column', minHeight: 0, padding: 8, backgroundColor: 'layer-1' })}>
