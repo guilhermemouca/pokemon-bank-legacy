@@ -10,7 +10,8 @@ import { LabeledValue } from '@react-spectrum/s2/LabeledValue';
 import { Link } from '@react-spectrum/s2/Link';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { useApp } from '../app/context';
+import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { useApp, type Prefs } from '../app/context';
 import ThemePicker from '../app/ThemePicker';
 import { useMediaQuery } from '../app/routes';
 import { loadManifest } from '../data/catalog';
@@ -115,6 +116,13 @@ export default function Settings() {
         <h1 className={style({ font: 'heading-lg', margin: 0 })}>Configurações</h1>
         {narrow && <ThemePicker value={prefs.theme} onChange={(theme) => setPref('theme', theme)} />}
       </div>
+      <Picker label="Estilo visual" selectedKey={prefs.appearance ?? 'classic'}
+        onSelectionChange={key => setPref('appearance', key as Prefs['appearance'])}>
+        <PickerItem id="classic">Original</PickerItem>
+        <PickerItem id="go">Pokémon GO</PickerItem>
+        <PickerItem id="home">Pokémon HOME</PickerItem>
+        <PickerItem id="3ds">Nintendo 3DS</PickerItem>
+      </Picker>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
       <section aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup do progresso</h2>

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.28.0
+
+- Em Configurações, escolha o estilo Original, Pokémon GO, Pokémon HOME ou Nintendo 3DS em qualquer modo de cores. Os sprites continuam iguais.
+
 ## v0.27.0
 
 - Living Dex · Famílias mais compactas e busca ativa visível no celular.

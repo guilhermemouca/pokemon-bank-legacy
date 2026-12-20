@@ -123,7 +123,10 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     </Link>
   );
   return (
-    <div className={style({
+    <div data-look={prefs.appearance} className={style({
+      '--mint': { type: 'color', value: 'green-700' }, '--sea': { type: 'color', value: 'cyan-700' },
+      '--led': { type: 'color', value: 'blue-700' }, '--plastic': { type: 'color', value: 'gray-200' },
+      '--surface': { type: 'color', value: 'gray-50' }, '--edge': { type: 'color', value: 'gray-400' },
       display: 'grid', height: 'full',
       gridTemplateAreas: { default: ['main', 'header'], md: ['header header', 'sidebar main'] },
       gridTemplateColumns: { default: ['minmax(0, 1fr)'], md: ['auto', 'minmax(0, 1fr)'] },
