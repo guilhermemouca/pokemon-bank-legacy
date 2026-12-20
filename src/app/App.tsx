@@ -126,15 +126,23 @@ function Root({boot,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}){
 function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
   const [prefs, setPrefs] = useState(b.prefs);
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
+  const mobile = useMediaQuery('(max-width: 767px)');
   const scheme = prefs.theme === 'auto' ? (systemDark ? 'dark' : 'light') : prefs.theme;
   useLayoutEffect(() => {
     document.documentElement.style.colorScheme = scheme;
-    const color = scheme === 'dark' ? '#111111' : '#ffffff';
+    // No celular o header é o menu inferior. Leia a cor após o S2 aplicar
+    // o modo de cor e o CSS resolver o color-mix do estilo selecionado.
+    const bar = mobile ? document.querySelector('[data-look] > header') : null;
+    const background = bar && getComputedStyle(bar).backgroundColor;
+    const color = background && background !== 'rgba(0, 0, 0, 0)'
+      ? background
+      : scheme === 'dark' ? '#111111' : '#ffffff';
+    document.body.style.backgroundColor = color;
     document.documentElement.style.backgroundColor = color;
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
       meta.content = color;
     });
-  }, [scheme]);
+  }, [scheme, prefs.appearance, mobile]);
   const setPref = useCallback(<K extends keyof Prefs>(k: K, v: Prefs[K]) => {
     setPrefs((p) => {
       const next = { ...p, [k]: v };
