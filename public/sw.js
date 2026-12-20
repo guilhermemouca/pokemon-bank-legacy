@@ -11,7 +11,7 @@ const scopeUrl = new URL(self.registration.scope);
 
 self.addEventListener('install', (event) => {
   // Pré-carrega só a estrutura mínima (o restante entra sob demanda ou pelos downloads escolhidos pelo usuário).
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(['./', './manifest.webmanifest?v=2', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2', './icons/icon-maskable-512.png?v=2', './icons/apple-touch-icon.png?v=2'])).catch(() => undefined));
+  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(['./', './manifest.webmanifest?v=3', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2', './icons/icon-maskable-512.png?v=2', './icons/apple-touch-icon.png?v=2'])).catch(() => undefined));
 });
 
 self.addEventListener('activate', (event) => {

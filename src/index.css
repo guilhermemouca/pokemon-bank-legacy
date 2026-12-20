@@ -1,7 +1,11 @@
 /* Altura compartilhada pela janela do app e pelos menus em portais. */
 html, body, #root { margin: 0; height: 100%; }
 :root { --app-height: min(100dvh, var(--visible-height, 100dvh)); }
-#root { height: var(--visible-height, 100%); }
+#root {
+  height: var(--visible-height, 100%);
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+}
 @supports (height: 100dvh) { #root { height: var(--app-height); } }
 
 /* Mantém o título na estrutura acessível sem ocupar espaço na tela pequena. */

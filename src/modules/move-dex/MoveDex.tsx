@@ -147,20 +147,20 @@ export default function MoveDex() {
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
           {list.length} de {views.length} movimentos{speciesMoves.loading ? ` · carregando aprendizado de ${speciesMoves.names.join(', ')}…` : speciesMoves.ids ? ` · incluindo aprendizes de ${speciesMoves.names.join(', ')}` : ''}
         </span>
-        <Meter size="S" label="Registrados (confirmados no HOME, elegíveis)" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
+        <Meter size="S" label="Registrados no HOME" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
       </div>
       <div role="search" aria-label="Buscar movimentos" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingX: 12, paddingY: 8 })}>
         <SearchField aria-label="Pesquisar por movimento ou Pokémon" placeholder="Movimento ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
-        <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing }))}>Somente faltantes</ToggleButton>
+        <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_MOVE_FILTERS); setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
-        <ActionButton isQuiet isDisabled={!moveDex.canUndo()} onPress={() => { moveDex.undo(); }}>Desfazer</ActionButton>
+        {moveDex.canUndo() && <ActionButton isQuiet onPress={() => { moveDex.undo(); }}>Desfazer</ActionButton>}
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
       <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
-        <summary style={{cursor:'pointer'}}>Filtros {filtering ? '(ativos) ' : ''}e edição em massa</summary>
+        <summary style={{cursor:'pointer'}}>Filtros e seleção{filtering ? ' · ativos' : ''}</summary>
         {searchBar}
         {fillBar}
-        <p className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Ctrl/⌘ + clique seleciona vários movimentos.</p>
+        <p className={style({ display: { default: 'none', md: 'block' }, font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Ctrl/⌘ + clique para selecionar vários itens.</p>
         <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
         <DisclosureTitle>Progresso por categoria</DisclosureTitle>
         <DisclosurePanel>

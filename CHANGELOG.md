@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v0.27.0
+
+- Living Dex · Famílias mais compactas e busca ativa visível no celular.
+- Pokémon GO · Ações de seleção contextuais e atualização em Eventos e dados.
+- Textos e controles simplificados. O fundo do tema ocupa as áreas seguras do celular.
+
 ## v0.26.1
 
 - As barras do navegador acompanham o tema claro, escuro ou automático em dispositivos compatíveis.

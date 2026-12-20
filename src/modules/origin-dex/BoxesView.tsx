@@ -273,12 +273,12 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         })}
       </div>
       <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, overflowX: { default: 'auto', sm: 'visible' }, whiteSpace: { default: 'nowrap', sm: 'normal' }, gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-        <li className={LEGEND_ITEM}>Sprite claro: faltante</li>
+        <li className={LEGEND_ITEM}>Claro: faltante</li>
         <li className={LEGEND_ITEM}><ProgressIcon state="obtained" /> Obtido</li>
         <li className={LEGEND_ITEM}><ProgressIcon state="registration_confirmed" /> No HOME</li>
-        <li className={LEGEND_ITEM}>⚠ Origem difere: obtida ≠ desejada</li>
-        <li className={LEGEND_ITEM}>Pontilhado: posição reservada</li>
-        <li className={LEGEND_ITEM}>Plano seu; não lê o HOME.</li>
+        <li className={LEGEND_ITEM}>⚠ Outra origem</li>
+        <li className={LEGEND_ITEM}>Pontilhado: reserva</li>
+        <li className={LEGEND_ITEM}>Registro manual</li>
       </ul>
     </div>
   );

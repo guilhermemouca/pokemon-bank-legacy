@@ -109,7 +109,7 @@ export default function AbilityDex() {
   const mode = prefs.mode;
   const note = (
     <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12 })} role="note">
-      Catálogo parcial ({cat.manifest.catalogVersion}). Nenhuma fonte consultada define quais habilidades o HOME registra: o denominador conta as {progress.eligible} habilidades da série principal com algum Pokémon armazenável nos dados da PokéAPI (<strong>hipótese do projeto</strong>); {unverified} (Mega/forma só de batalha, sem Pokémon ou fora da série principal) ficam fora dele, mas consultáveis. Registrar uma habilidade não é possuir todos os Pokémon que a têm. Registro é declaração sua: o aplicativo não lê o HOME. {cat.manifest.coverageNote}
+      Catálogo parcial ({cat.manifest.catalogVersion}). <strong>Hipótese do projeto</strong> · {progress.eligible} habilidades com Pokémon armazenáveis na série principal. Outras {unverified} ficam fora da contagem. O registro é manual. {cat.manifest.coverageNote}
     </p>
   );
 
@@ -151,20 +151,20 @@ export default function AbilityDex() {
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
         <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Ability Dex</h1>
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {views.length} habilidades</span>
-        <Meter size="S" label="Registradas (confirmadas no HOME, elegíveis)" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
+        <Meter size="S" label="Registradas no HOME" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
       </div>
       <div role="search" aria-label="Buscar habilidades" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingX: 12, paddingY: 8 })}>
         <SearchField aria-label="Pesquisar por habilidade ou Pokémon" placeholder="Habilidade ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
-        <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing }))}>Somente faltantes</ToggleButton>
+        <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_ABILITY_FILTERS); setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
-        <ActionButton isQuiet isDisabled={!abilityDex.canUndo()} onPress={() => { abilityDex.undo(); }}>Desfazer</ActionButton>
+        {abilityDex.canUndo() && <ActionButton isQuiet onPress={() => { abilityDex.undo(); }}>Desfazer</ActionButton>}
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
       <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
-        <summary style={{cursor:'pointer'}}>Filtros {filtering ? '(ativos) ' : ''}e edição em massa</summary>
+        <summary style={{cursor:'pointer'}}>Filtros e seleção{filtering ? ' · ativos' : ''}</summary>
         {searchBar}
         {fillBar}
-        <p className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Ctrl/⌘ + clique seleciona várias habilidades.</p>
+        <p className={style({ display: { default: 'none', md: 'block' }, font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Ctrl/⌘ + clique para selecionar vários itens.</p>
         <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
         <DisclosureTitle>Progresso por categoria</DisclosureTitle>
         <DisclosurePanel>

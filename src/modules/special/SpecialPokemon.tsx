@@ -97,7 +97,7 @@ export default function SpecialPokemon() {
 
   const note = (
     <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12 })} role="note">
-      Catálogo parcial ({cat.manifest.catalogVersion}): não lista todos os eventos existentes e é priorizado pelo encerramento do Bank (26/02/2027, 00h em Brasília). {cat.manifest.coverageNote} O denominador conta só os {progress.eligible} objetivos verificados, não opcionais e armazenáveis; opcionais, não verificados, registros exclusivos da Pokédex e formas temporárias ficam separados. Registrar é declaração sua: o aplicativo não lê o HOME e um Pokémon comum da Origin Living Dex nunca conta como exemplar especial sem a sua associação.
+      Catálogo parcial ({cat.manifest.catalogVersion}). Contam {progress.eligible} objetivos verificados, obrigatórios e armazenáveis. Associe o exemplar especial manualmente. {cat.manifest.coverageNote}
     </p>
   );
 
@@ -139,9 +139,9 @@ export default function SpecialPokemon() {
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
         <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Special Pokémon</h1>
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {entries.filter((e) => enabled.has(e.category)).length} objetivos</span>
-        <Meter size="S" label="Registrados (confirmados, elegíveis)" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
+        <Meter size="S" label="Registrados elegíveis" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
       </div>
-      {wide ? note : <Disclosure styles={style({ marginX: 12, marginTop: 4 })}><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>}
+      <Disclosure styles={style({ marginX: 12, marginTop: 4 })}><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>
       <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
         <DisclosureTitle>Categorias da coleção e progresso</DisclosureTitle>
         <DisclosurePanel>

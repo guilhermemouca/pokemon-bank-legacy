@@ -129,7 +129,7 @@ export default function Settings() {
         <Disclosure>
           <DisclosureTitle>O que o backup inclui?</DisclosureTitle>
           <DisclosurePanel>
-            <p className={style({ font: 'body-sm', margin: 0 })}>O arquivo inclui progresso e preferências de todos os módulos, além de perfis, exemplares, tarefas e layouts de caixas. Para levar esses dados a outro dispositivo ou endereço do site, exporte aqui e restaure o arquivo no destino.</p>
+            <p className={style({ font: 'body-sm', margin: 0 })}>Inclui progresso, preferências, perfis, exemplares, tarefas e caixas. Para mudar de dispositivo, restaure o arquivo no destino.</p>
           </DisclosurePanel>
         </Disclosure>
       </section>

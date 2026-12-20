@@ -286,7 +286,7 @@ export default function CapturePlanner() {
                   <Switch isSelected={prefs.includeNotAssessed} onChange={(v) => savePrefs({ ...prefs, includeNotAssessed: v })}>Incluir objetivos ainda não avaliados</Switch>
                 </DisclosurePanel>
               </Disclosure>
-              {prefs.modules.length === 0 ? <p role="status" className={muted}>Selecione um módulo para gerar o plano.</p> : stalePlan && <p role="status" className={muted}>Atualize o plano para aplicar a configuração escolhida.</p>}
+              {prefs.modules.length === 0 ? <p role="status" className={muted}>Selecione um módulo para gerar o plano.</p> : stalePlan && <p role="status" className={muted}>Atualize o plano para aplicar as mudanças.</p>}
             </section>
 
             {result && view && (<>
@@ -315,7 +315,7 @@ export default function CapturePlanner() {
                       <Filter label="Filtrar por avaliação" value={f.assessment} items={all('Avaliação: todas', (Object.keys(ASSESSMENT_LABEL) as Assessment[]).map((a) => ({ id: a, name: ASSESSMENT_LABEL[a] })))} onChange={(v) => patch({ assessment: v as Assessment | null })} />
                       <Filter label="Filtrar por módulo" value={f.module} items={all('Módulo: todos', PLANNER_MODULES.map((m) => ({ id: m, name: MODULE_LABEL[m] })))} onChange={(v) => patch({ module: v as PlannerModule | null })} />
                     </div>
-                    <p className={muted}>Filtros de jogo, geração, método e disponibilidade usam a rota calculada; oportunidades sem rota determinada saem destes filtros.</p>
+                    <p className={muted}>Filtros de jogo, geração, método e disponibilidade excluem oportunidades sem rota.</p>
                   </DisclosurePanel>
                 </Disclosure>
               </section>
@@ -350,7 +350,7 @@ export default function CapturePlanner() {
                     <Disclosure styles={style({ width: 'full' })}>
                       <DisclosureTitle>Pokémon que satisfazem vários objetivos abertos ({result.suggestions.combined.length}{result.suggestions.combinedTotal > result.suggestions.combined.length ? ` de ${result.suggestions.combinedTotal}` : ''})</DisclosureTitle>
                       <DisclosurePanel>
-                        <p className={muted}>Espécies obteníveis nos dados, ordenadas por objetivos satisfeitos e urgentes (dependência do Bank), posse e rota. Compatibilidade preliminar, não garantia: leia as ressalvas.</p>
+                        <p className={muted}>Prioridade por objetivos, urgência do Bank, posse e rota. Confira a compatibilidade antes de capturar.</p>
                         <CandidateList candidates={result.suggestions.combined} titleOf={titleOf} isSaved={savedCandidate} onSave={saveCandidate} />
                       </DisclosurePanel>
                     </Disclosure>

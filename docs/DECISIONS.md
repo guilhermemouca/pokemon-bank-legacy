@@ -346,3 +346,4 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - v0.25.1: a visão geral abre a primeira geração incompleta, mantém a escolha na sessão e ordena os faltantes por planejamento e número nacional.
 - v0.26.0: no celular, os títulos permanecem acessíveis sem ocupar uma linha. A barra reúne Visão geral, Origin Living Dex, Capture Planner, menu e perfil. A inicial reutiliza Sprite das caixas.
 - v0.26.1: os metadados do navegador usam as cores literais da base Spectrum (#111111 e #ffffff), pois não aceitam tokens CSS. O manifesto estático usa o fundo escuro durante a abertura. A propriedade color-scheme no documento segue o Provider para incluir as áreas do sistema fora dele.
+- v0.27.0: a página estende a base Spectrum até as bordas com viewport-fit=cover. O documento recebe a mesma cor dos metadados fora do Provider. O menu protege a área inferior e a raiz protege as demais. No GO, seleção e histórico só aparecem quando aplicáveis.

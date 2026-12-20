@@ -74,7 +74,7 @@ export default function Profile() {
           }}
           isInvalid={!!code && !/^(SW-?)?(\d{4}[ -]?){2}\d{4}$/i.test(code)} errorMessage="Use os 12 dígitos do código." />
       </div>
-      <span className={style({ color: 'neutral-subdued', font: 'body-sm' })}>Use o mesmo ID do Pokémon HOME. A Dex usa este perfil para OT próprio quando o jogo não tem treinador definido.</span>
+      <span className={style({ color: 'neutral-subdued', font: 'body-sm' })}>A Dex usa este perfil como OT quando o jogo não tem treinador definido.</span>
     </section>
     <TrainerSettings />
   </div>;

@@ -4,10 +4,11 @@ import { groupOf } from '../../domain/origin-equivalence';
 export const FamilyContext = createContext<FamilyIndex|null>(null);
 export const useFamily = ()=>useContext(FamilyContext);
 export function PlanLabel({plan:p}:{plan:Plan}) {
+  const detail = p.members.some(m => !m.done && m.sex !== 'any') ? ' · ' + breakdown(p) : '';
   return <div style={{display:'flex',flexWrap:'wrap',alignItems:'baseline',gap:6,fontSize:13}}>
     <strong>{p.base.label}</strong>
     <span>{groupOf(p.origin).label}</span>
-    <strong style={{marginInlineStart:'auto',fontVariantNumeric:'tabular-nums'}}>{p.count ? (p.count===1?'Falta ':'Faltam ')+p.count+' · '+breakdown(p) : '✓ Obtidos'}</strong>
+    <strong style={{marginInlineStart:'auto',fontVariantNumeric:'tabular-nums'}}>{p.count ? (p.count===1?'Falta ':'Faltam ')+p.count+detail : '✓ Obtidos'}</strong>
   </div>;
 }
 export function FamilySummary({id,onSelect}:{id:string;onSelect:(key:string)=>void}) {

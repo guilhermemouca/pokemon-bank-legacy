@@ -429,12 +429,10 @@ export default function OriginLivingDex() {
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       {narrow ? (
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingX: 8, paddingTop: 4 })}>
+          <h1>Origin Living Dex</h1>
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
-            <h1 className={style({ font: 'title', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>Origin Living Dex</h1>
-          </div>
-          <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
-            <span role="status" aria-live="polite" className={style({ font: 'detail-sm', color: 'neutral-subdued', flexShrink: 0 })}>{scope.length - doneInView} faltantes</span>
-            <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView} de ${scope.length} (${Math.round(doneInView / Math.max(scope.length, 1) * 100)}%)`} styles={style({ flexGrow: 1, minWidth: 0 })} />
+            {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
+            <Meter size="S" label={`${scope.length - doneInView} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView}/${scope.length} obtidos`} styles={style({ flexGrow: 1, minWidth: 0 })} />
           </div>
         </div>
       ) : (
@@ -535,7 +533,7 @@ export default function OriginLivingDex() {
       </div>
       {narrow && <div ref={setMobileControls} hidden={focusMode && view !== 'boxes'} className={style({ flexShrink: 0, paddingX: 8 })} />}
       {narrow && mobileToolbar && createPortal(
-        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'end', alignItems: 'center', gap: 4, paddingY: 4, flexShrink: 0, backgroundColor: 'layer-1' })}>
+        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, paddingY: 4, flexShrink: 0, backgroundColor: 'layer-1' })}>
           {focusMode ? <ActionButton onPress={() => setFocusMode(false)}>Mostrar controles</ActionButton> : <>
             <Picker aria-label="Modo de visualização" size="M" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 106 })}>
               <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem><PickerItem id="areas">Por área</PickerItem>

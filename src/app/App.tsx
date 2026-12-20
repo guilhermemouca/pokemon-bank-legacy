@@ -130,6 +130,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
   useLayoutEffect(() => {
     document.documentElement.style.colorScheme = scheme;
     const color = scheme === 'dark' ? '#111111' : '#ffffff';
+    document.documentElement.style.backgroundColor = color;
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
       meta.content = color;
     });

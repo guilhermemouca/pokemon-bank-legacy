@@ -385,14 +385,13 @@ export default function GoLivingDex() {
 
   return (
     <SelectionContext.Provider value={selApi}>
-      <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, minWidth: 0 })}>
-        <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
-          <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Pokémon GO Living Dex</h1>
-        </div>
+      <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: { default: 8, md: 12 }, minWidth: 0 })}>
+        <h1 className={style({ font: 'heading', margin: 0 })}>Pokémon GO Living Dex</h1>
         <div role="search" aria-label="Buscar na Pokémon GO Living Dex" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
           <SearchField aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onChange={(text) => { setQuery(text); if (layout === 'grid') setActive(0); }} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
-          <Picker aria-label="Mostrar" selectedKey={view} onSelectionChange={(k) => { setView(k as View); if (layout === 'grid') setActive(0); }} items={VIEWS} styles={style({ width: 208 })}>{(v) => <PickerItem id={v.id}>{v.name}</PickerItem>}</Picker>
-          {(query || view !== 'all') && <ActionButton isQuiet onPress={() => { setQuery(''); setView('all'); if (layout === 'grid') setActive(0); }}>Limpar busca e filtros</ActionButton>}
+          <Picker aria-label="Mostrar" selectedKey={view} onSelectionChange={(k) => { setView(k as View); if (layout === 'grid') setActive(0); }} items={VIEWS} styles={style({ width: 172 })}>{(v) => <PickerItem id={v.id}>{v.name}</PickerItem>}</Picker>
+          {(query || view !== 'all') && <ActionButton isQuiet onPress={() => { setQuery(''); setView('all'); if (layout === 'grid') setActive(0); }} aria-label="Limpar busca e filtros" size="S">Limpar</ActionButton>}
+          {layout !== 'boxes' && <span role="status" className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{flat.length}/{entries.length}</span>}
         </div>
         {search.active && search.hits.length > 0 && matching.length === 0 && (
           <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
@@ -405,52 +404,47 @@ export default function GoLivingDex() {
             <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
             <SegmentedControlItem id="list">Lista</SegmentedControlItem>
           </SegmentedControl>
-          <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>Seleção rápida</Switch>
-          <Meter size="S" label="No HOME / lançados" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${progress.sent} de ${progress.available} (${progress.total - progress.available} não lançados)`} styles={style({ width: 280, maxWidth: 'full' })} />
-          <Button variant="secondary" size="S" isPending={go.busy} onPress={() => void go.refresh(true)}><Refresh /> Atualizar dados</Button>
-          <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()}>Copiar busca dos faltantes ({progress.missing})</Button>
+          <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }} aria-label="Selecionar em modo rápido">Selecionar</Switch>
+          <Meter size="S" label="No HOME" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${progress.sent} de ${progress.available}`} styles={style({ flexGrow: 1, minWidth: 144, maxWidth: 360 })} />
+          <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()} aria-label={`Copiar busca dos faltantes (${progress.missing})`}>Copiar busca ({progress.missing})</Button>
         </div>
-        <p className={style({ margin: 0, font: 'body-sm' }) + ' ' + MUTED}>
-          {cache.catalogAt ? `Dados atualizados em ${fmtDateTime(cache.catalogAt)}.` : 'Dados ainda não atualizados.'}
-        </p>
 
-        {go.problems.length > 0 && (
-          <InlineAlert variant="notice"><AlertHeading>Algumas fontes não responderam</AlertHeading><AlertContent><ul className={style({ margin: 0, paddingStart: 20 })}>{go.problems.map((p) => <li key={p}>{p}</li>)}</ul>Usando os últimos dados salvos. Para tentar novamente, escolha «Atualizar dados».</AlertContent></InlineAlert>
-        )}
         {cache.species.length === 0 && !go.busy && (
-          <InlineAlert variant="notice"><AlertHeading>Sem dados do Pokémon GO</AlertHeading><AlertContent>As espécies aparecem como não lançadas. Use «Atualizar dados» com conexão ou selecione as espécies e escolha «Lançado» para corrigir manualmente.</AlertContent></InlineAlert>
+          <InlineAlert variant="notice"><AlertHeading>Sem dados do Pokémon GO</AlertHeading><AlertContent>Sem dados, as espécies aparecem como não lançadas. <Button variant="secondary" size="S" onPress={() => void go.refresh(true)}>Atualizar dados</Button></AlertContent></InlineAlert>
         )}
         {go.saveError && <div role="alert" className={style({ color: 'negative', font: 'body-sm' })}>Não foi possível salvar: {go.saveError}</div>}
 
-        <div role="group" aria-label={layout === 'boxes' ? 'Navegação entre caixas' : 'Ações da lista'} className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
+        {(layout === 'boxes' || quick || nSel > 0 || go.canUndo || go.canRedo) && <div role="group" aria-label={layout === 'boxes' ? 'Navegação entre caixas' : 'Ações da lista'} className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
           {layout === 'boxes' ? (<>
           <ActionButton aria-label="Caixa anterior" isDisabled={current <= 0} onPress={() => goBox(current - 1)}><ChevronLeft /></ActionButton>
-          <Picker aria-label="Ir para a caixa" selectedKey={String(current)} onSelectionChange={(k) => goBox(Number(k))} items={boxItems} styles={style({ width: 240, maxWidth: 'full' })}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+          <Picker aria-label="Ir para a caixa" selectedKey={String(current)} onSelectionChange={(k) => goBox(Number(k))} items={boxItems} styles={style({ width: { default: 168, md: 240 }, maxWidth: 'full' })}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
           <ActionButton aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => goBox(current + 1)}><ChevronRight /></ActionButton>
-          <ActionButton onPress={() => setSelState(replaceKeys(visibleKeys()))}>{shown.length > 1 ? `Selecionar ${shown.length} caixas` : 'Selecionar caixa'}</ActionButton>
+          {(quick || nSel > 0) && <ActionButton onPress={() => setSelState(replaceKeys(visibleKeys()))}>{shown.length > 1 ? `Selecionar ${shown.length} caixas` : 'Selecionar caixa'}</ActionButton>}
           </>) : (
-          <ActionButton isDisabled={flat.length === 0} onPress={() => setSelState(replaceKeys(visibleKeys()))}>{`Selecionar todos os listados (${flat.length})`}</ActionButton>
+          (quick || nSel > 0) && <ActionButton isDisabled={flat.length === 0} onPress={() => setSelState(replaceKeys(visibleKeys()))}>{`Selecionar todos (${flat.length})`}</ActionButton>
           )}
-          <ActionButton isDisabled={nSel === 0} onPress={() => {
+          {nSel > 0 && <ActionButton onPress={() => {
             const anchor = [...selState.keys].map((k) => order.indexOf(k)).filter((i) => i >= 0).sort((a, b) => a - b)[0];
             const lastKey = visibleKeys().at(-1);
             if (anchor !== undefined && lastKey) setSelState((s) => addKeys(s, rangeKeys(order, order[anchor]!, lastKey)));
-          }}>Selecionar intervalo até aqui</ActionButton>
+          }}>Selecionar até aqui</ActionButton>}
           {layout === 'boxes' && !narrow && (
           <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(wideCount)} onSelectionChange={(k) => setCount(Number(k) as 1 | 2 | 3)}>
             <SegmentedControlItem id="1">1</SegmentedControlItem><SegmentedControlItem id="2">2</SegmentedControlItem><SegmentedControlItem id="3">3</SegmentedControlItem>
           </SegmentedControl>)}
-          <ActionButton isDisabled={!go.canUndo} onPress={() => { const l = go.undo(); if (l) ToastQueue.info(`Desfeito: ${l}`); }}>Desfazer</ActionButton>
-          <ActionButton isDisabled={!go.canRedo} onPress={() => { const l = go.redo(); if (l) ToastQueue.info(`Refeito: ${l}`); }}>Refazer</ActionButton>
-        </div>
+          {go.canUndo && <ActionButton onPress={() => { const l = go.undo(); if (l) ToastQueue.info(`Desfeito: ${l}`); }}>Desfazer</ActionButton>}
+          {go.canRedo && <ActionButton onPress={() => { const l = go.redo(); if (l) ToastQueue.info(`Refeito: ${l}`); }}>Refazer</ActionButton>}
+        </div>}
 
         {layout === 'boxes' && filtering && <BoxSearchResults results={boxResults} count={matching.length} onLocate={locate} />}
-        {layout !== 'boxes' && <p role="status" className={style({ font: 'body-sm', margin: 0 }) + ' ' + MUTED}>{flat.length} de {entries.length} espécies{view === 'missing' ? ' (só as que faltam)' : ''}.</p>}
 
         <Disclosure>
-          <DisclosureTitle>Faltantes em jogo ({nowList.length} agora · {upcoming.length} em breve)</DisclosureTitle>
+          <DisclosureTitle>{go.problems.length ? 'Dados do GO · Falha ao atualizar' : nowList.length || upcoming.length ? `Dados · ${nowList.length} agora · ${upcoming.length} em breve` : 'Eventos e dados do GO'}</DisclosureTitle>
           <DisclosurePanel>
             <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
+              {go.problems.length > 0 && <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{go.problems.map(p => <li key={p}>{p}</li>)}</ul>}
+              <Button variant="secondary" size="S" isPending={go.busy} onPress={() => void go.refresh(true)}><Refresh /> Atualizar dados</Button>
+              <span className={MUTED}>{cache.catalogAt ? fmtDateTime(cache.catalogAt) : 'Sem atualização'} · {progress.total - progress.available} não lançados</span>
               <Switch isSelected={notifyOn} onChange={() => void toggleNotify()}>Notificar sobre faltantes em jogo</Switch>
             </div>
             <p className={style({ margin: 0, font: 'detail-sm' }) + ' ' + MUTED}>Os avisos exigem o app aberto. Selecione um Pokémon para ver como obtê-lo.</p>
@@ -500,7 +494,7 @@ export default function GoLivingDex() {
         </ul>
 
         <Disclosure>
-          <DisclosureTitle>Bloqueios na transferência do GO para o HOME ({Object.keys(GO_HOME_BLOCKED).length} espécies)</DisclosureTitle>
+          <DisclosureTitle>Transferências bloqueadas ({Object.keys(GO_HOME_BLOCKED).length})</DisclosureTitle>
           <DisclosurePanel>
             <p className={style({ margin: 0, font: 'body-sm' })}><strong>Espécie inteira bloqueada</strong> (não pode ser marcada como enviada nem entra na contagem de disponíveis): {Object.keys(GO_HOME_BLOCKED).map((d) => `${names.get(Number(d)) ?? '#' + d} (#${pad(Number(d))})`).join(', ')}.</p>
             <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{GO_HOME_NOTES.map((n) => <li key={n}>{n}</li>)}</ul>

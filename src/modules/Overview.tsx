@@ -91,7 +91,7 @@ export default function Overview() {
         <h1 className={style({ font: 'heading-lg', margin: 0, flexGrow: 1 })}>Visão geral</h1>
         <Link href="#/changelog">Novidades da v{__APP_VERSION__}</Link>
       </div>
-      {backupDue && <p role="note" className={style({ font: 'body-sm', margin: 0 })}>Backup pendente. <Link href="#/settings">Abrir opções de backup</Link></p>}
+      {backupDue && <p role="note" className={style({ font: 'body-sm', margin: 0 })}><Link href="#/settings">Backup pendente</Link></p>}
       <section aria-labelledby="ov-prog" className={style({ display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], sm: ['minmax(0, 1fr)', 'minmax(0, 1fr)'] }, alignItems: 'center', backgroundColor: 'informative-subtle', borderRadius: 'lg', padding: { default: 16, sm: 24 }, gap: 12 })}>
         <div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: 12 })}>
           <h2 id="ov-prog" className={heading}>Origin Living Dex</h2>
@@ -153,13 +153,13 @@ export default function Overview() {
       <section aria-labelledby="ov-bank" className={panel}>
         <h2 id="ov-bank" className={style({ font: 'heading', margin: 0 })}>Encerramento do Pokémon Bank</h2>
         {days > 0 ? (
-          <p className={style({ margin: 0 })}><strong>{days} {days === 1 ? 'dia' : 'dias'}</strong> até {new Date(BANK_DEADLINE).toLocaleDateString('pt-BR')}. <Link href="#/capture-planner">Ver oportunidades no Capture Planner</Link></p>
+          <p className={style({ margin: 0 })}><strong>{days} {days === 1 ? 'dia' : 'dias'}</strong> até {new Date(BANK_DEADLINE).toLocaleDateString('pt-BR')}. <Link href="#/capture-planner">Ver oportunidades</Link></p>
         ) : (
           <p className={style({ margin: 0 })}>Encerrado em {new Date(BANK_DEADLINE).toLocaleDateString('pt-BR')}. <Link href="#/capture-planner">Ver alternativas no Capture Planner</Link></p>
         )}
       </section>
       <section aria-labelledby="ov-next" className={panel}>
-        <h2 id="ov-next" className={style({ font: 'heading', margin: 0 })}>Minha lista do Capture Planner</h2>
+        <h2 id="ov-next" className={style({ font: 'heading', margin: 0 })}>Capture Planner</h2>
         {tasks.length > 0 && (
           <ol className={style({ margin: 0, paddingStart: 20 })}>{tasks.map((t) => <li key={t.id}>{t.title}</li>)}</ol>
         )}
@@ -167,13 +167,13 @@ export default function Overview() {
       </section>
       </div>
       <section aria-labelledby="ov-reg" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-        <h2 id="ov-reg" className={style({ font: 'heading', margin: 0 })}>Registros declarados por módulo</h2>
+        <h2 id="ov-reg" className={style({ font: 'heading', margin: 0 })}>Registros por módulo</h2>
         <ul className={style({ display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], sm: 'repeat(auto-fill, minmax(220px, 1fr))' }, gap: 8, margin: 0, padding: 0, listStyleType: 'none' })}>
           {stats.modules.map((m) => <li key={m.id} className={panel}><Link href={`#/${m.id}`}>{m.title}</Link>{m.reg} registrados · {m.pend} pendentes</li>)}
         </ul>
       </section>
       <Link href="#/go-living-dex">Abrir Pokémon GO Living Dex</Link>
-      {partial && <p role="note" className={style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' })}>Cobertura parcial de encontros na PokéAPI, incluindo lacunas em Scarlet/Violet e Legends: Z-A.</p>}
+      {partial && <p role="note" className={style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' })}>Encontros incompletos na PokéAPI, inclusive em Scarlet/Violet e Legends: Z-A.</p>}
     </div>
   );
 }
