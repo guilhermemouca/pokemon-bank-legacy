@@ -1,7 +1,8 @@
+import { EditionIcon, editionItem } from '../ui/Edition';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
-import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { Picker } from '@react-spectrum/s2/Picker';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import { Sprite } from './origin-dex/Sprite';
@@ -139,7 +140,7 @@ function CollectionWidgets({ enabled }: { enabled: string[] }) {
                 try { sessionStorage.setItem('pbl-overview-generation', String(key)); }
                 catch { /* A escolha continua válida nesta tela. */ }
               }}>
-              {generations.map(id => <PickerItem key={id} id={id}>{'Geração ' + id + ' · ' + regionName(id)}</PickerItem>)}
+              {generations.map(id => editionItem({ id, region: regionName(id), name: 'Geração ' + id + ' · ' + regionName(id) }))}
             </Picker>
           </div>
           <Meter size="S" label={'Obtidas em ' + region} value={group.done} maxValue={group.total}
@@ -173,7 +174,7 @@ function CollectionWidgets({ enabled }: { enabled: string[] }) {
         <h2 id="ov-generations" className={heading}>Progresso por geração</h2>
         {generations.map(id => {
           const { done, total } = stats.gens.get(id)!;
-          return <Meter key={id} size="S" label={regionName(id) || 'Geração ' + id}
+          return <Meter key={id} size="S" label={regionName(id) ? <><EditionIcon id={regionName(id)} region />{regionName(id)}</> : 'Geração ' + id}
             value={done} maxValue={total} valueLabel={done + ' / ' + total} styles={style({ width: 'full' })} />;
         })}
       </section>}

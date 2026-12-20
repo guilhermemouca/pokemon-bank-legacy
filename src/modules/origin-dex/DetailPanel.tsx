@@ -1,3 +1,4 @@
+import { EditionIcon, editionItem } from '../../ui/Edition';
 import { FamilySummary, useFamily } from './family-context';
 import { GigantamaxToggle } from './GigantamaxToggle';
 import { dexTarget, candidateFits, ancestorId, introductionGroup } from '../../domain/dex-target';
@@ -220,7 +221,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
       {methods.length > 0 && <section className={col} aria-label="Como obter">
         <h3 className={h3}>{entry.key === 'greninja/battle-bond' ? 'Battle Bond · OT fixo' : 'Como obter · prioridade ao seu OT'}</h3>
         {methods.map(({group,method},i) => <div key={i} style={{borderInlineStart:'3px solid currentColor',paddingInlineStart:10}}>
-          <strong>{label(group)}</strong>
+          <strong><EditionIcon id={group} />{label(group)}</strong>
           <p className={small}>{method}</p>
           {group !== selected && <ActionButton size="S" onPress={() => choose(group)}>Usar esta origem</ActionButton>}
         </div>)}
@@ -264,7 +265,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
             ) : (
               <InlineAlert variant="notice"><Heading>Origem desejada não definida</Heading><Content>Escolha um grupo de origem.</Content></InlineAlert>
             )}
-            {selInfo && <p className={muted}>{selInfo.platform}{selInfo.region ? ` · ${selInfo.region}` : ''}{selInfo.generation ? ` · Geração ${selInfo.generation}` : ''} · {MARKS[selInfo.mark].name}{gIdx >= 0 ? ` · grupo ${gIdx + 1} de ${groups.length}` : ''}</p>}
+            {selInfo && <p className={muted}>{selInfo.platform}{selInfo.region && <> · <EditionIcon id={selInfo.region} region />{selInfo.region}</>}{selInfo.generation ? ` · Geração ${selInfo.generation}` : ''} · {MARKS[selInfo.mark].name}{gIdx >= 0 ? ` · grupo ${gIdx + 1} de ${groups.length}` : ''}</p>}
             {goal?.desiredOriginId && !storedOk && (
               <InlineAlert variant="notice"><Heading>Origem salva fora dos candidatos</Heading><Content>A origem selecionada anteriormente ({label(groupOf(goal.desiredOriginId).id)}) não tem rota estruturada neste grupo. Seu dado salvo não foi alterado.</Content></InlineAlert>
             )}
@@ -272,7 +273,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
               <ActionButton aria-label="Grupo de origem anterior" isDisabled={gIdx <= 0} onPress={() => choose(groups[gIdx - 1]!)}><ChevronLeft /></ActionButton>
               <Picker label="Grupo de origem" selectedKey={selected ?? null} placeholder="Escolher grupo" onSelectionChange={(k) => choose(String(k))} styles={style({ flexGrow: 1, minWidth: 0, maxWidth: 'full' })}
                 items={groups.map(id => ({id, name: label(id)}))}>
-                {(g) => <PickerItem id={g.id}>{g.name}</PickerItem>}
+                {editionItem}
               </Picker>
               <ActionButton aria-label="Próximo grupo de origem" isDisabled={gIdx >= groups.length - 1} onPress={() => choose(groups[gIdx + 1]!)}><ChevronRight /></ActionButton>
             </div>
@@ -325,7 +326,7 @@ function AlternativesTab({ options, selected, choose, label }: { options: Origin
               <strong className={style({ font: 'title-sm' })}>{label(o.origin)}</strong>
               <ActionButton size="S" isQuiet={o.origin !== selected} onPress={() => choose(o.origin)} aria-pressed={o.origin === selected}>{o.origin === selected ? 'Selecionada' : 'Selecionar'}</ActionButton>
             </div>
-            <span className={muted}>{g.platform}{g.region ? ` · ${g.region}` : ''}{g.generation ? ` · Geração ${g.generation}` : ''} · {o.all.length} caminho(s) de obtenção</span>
+            <span className={muted}>{g.platform}{g.region && <> · <EditionIcon id={g.region} region />{g.region}</>}{g.generation ? ` · Geração ${g.generation}` : ''} · {o.all.length} caminho(s) de obtenção</span>
           </li>
         );
       })}
@@ -354,8 +355,8 @@ function AltPicker({ entries, altIndex, setAlt, label }: { entries: GuideEntry[]
   if (entries.length < 2) return null;
   return (
     <Picker label="Início da rota" selectedKey={String(Math.min(altIndex, entries.length - 1))} onSelectionChange={(k) => setAlt(Number(k))}
-      items={entries.map((e, i) => ({ id: String(i), name: `${label(e.start)} · ${e.directness === 'direct' ? 'direta' : 'indireta'} · ${e.steps} etapa(s)${e.bank === 'required' ? ' · Bank' : ''}` }))}>
-      {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
+      items={entries.map((e, i) => ({ id: String(i), game: e.start, name: `${label(e.start)} · ${e.directness === 'direct' ? 'direta' : 'indireta'} · ${e.steps} etapa(s)${e.bank === 'required' ? ' · Bank' : ''}` }))}>
+      {editionItem}
     </Picker>
   );
 }

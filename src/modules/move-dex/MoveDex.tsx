@@ -1,3 +1,4 @@
+import { editionItem } from '../../ui/Edition';
 import { ToggleList } from '../ToggleList';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -116,7 +117,7 @@ export default function MoveDex() {
       <Picker aria-label="Filtrar por geração de introdução" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: pick(k) === null ? null : Number(k) })} styles={style({ width: 150 })}
         items={all('Geração: todas', gens.map((g) => ({ id: String(g), name: `Geração ${g}` })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo em que algum Pokémon aprende" selectedKey={f.vg === null ? 'all' : String(f.vg)} onSelectionChange={(k) => patch({ vg: pick(k) === null ? null : Number(k) })} styles={style({ width: 220 })}
-        items={all('Jogo: todos', vgs.map((g) => ({ id: String(g.id), name: vgLabel(g.id) })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+        items={all('Jogo: todos', vgs.map((g) => ({ id: String(g.id), name: vgLabel(g.id) })))}>{editionItem}</Picker>
       <Picker aria-label="Filtrar por método de aprendizado" selectedKey={f.method === null ? 'all' : String(f.method)} onSelectionChange={(k) => patch({ method: pick(k) === null ? null : Number(k) })} styles={style({ width: 190 })}
         items={all('Método: todos', Object.entries(METHOD_LABEL).map(([id, n]) => ({ id, name: n })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por disponibilidade" selectedKey={f.availability ?? 'all'} onSelectionChange={(k) => patch({ availability: pick(k) as Availability | null })} styles={style({ width: 260 })}

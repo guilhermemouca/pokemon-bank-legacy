@@ -1,3 +1,4 @@
+import { editionItem } from '../../ui/Edition';
 import { useEffect, useMemo, useState } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -138,7 +139,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         setLimit(8);
       }}>
       {core.versions.filter(v => core.versionGroups.some(g => g.id === v.versionGroupId && g.generationId <= 8))
-        .map(v => <PickerItem key={v.id} id={v.id}>{(v.name ?? v.identifier) + (core.versions.some(other => other.id !== v.id && other.name === v.name) ? ' (' + v.identifier + ')' : '')}</PickerItem>)}
+        .map(v => editionItem({ id: v.id, game: v.identifier, name: (v.name ?? v.identifier) + (core.versions.some(other => other.id !== v.id && other.name === v.name) ? ' (' + v.identifier + ')' : '') }))}
     </Picker>
     {timed && <Picker aria-label="Horário" label={mobileControls ? undefined : 'Horário'} styles={field} selectedKey={timeFilter}
       onSelectionChange={key => { setTimeFilter(String(key)); setLimit(8); }}>

@@ -1,3 +1,4 @@
+import { editionItem } from '../../ui/Edition';
 import { setModuleFill } from '../../progress/fill-prefs';
 import { ToggleList } from '../ToggleList';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from 'react';
@@ -117,7 +118,7 @@ export default function HomeChallenges() {
       <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
         items={[{ id: 'all', name: 'Geração: todas' }, ...gens.map((g) => ({ id: String(g), name: `Geração ${g}` }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo" selectedKey={f.game ?? 'all'} onSelectionChange={(k) => patch({ game: k === 'all' ? null : String(k) })} styles={style({ width: 190 })}
-        items={[{ id: 'all', name: 'Jogo: todos' }, ...gameList.map((g) => ({ id: g, name: seed.games.get(g)?.title ?? g }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+        items={[{ id: 'all', name: 'Jogo: todos' }, ...gameList.map((g) => ({ id: g, name: seed.games.get(g)?.title ?? g }))]}>{editionItem}</Picker>
       <Picker aria-label="Filtrar por categoria" selectedKey={f.category ?? 'all'} onSelectionChange={(k) => patch({ category: k === 'all' ? null : String(k) })} styles={style({ width: 200 })}
         items={all('Categoria: todas', [...new Set(cat.challenges.map((c) => c.category))], CATEGORY_LABEL)}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por seção da fonte" selectedKey={f.section ?? 'all'} onSelectionChange={(k) => patch({ section: k === 'all' ? null : String(k) })} styles={style({ width: 160 })}

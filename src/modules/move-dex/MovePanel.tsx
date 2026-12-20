@@ -1,3 +1,4 @@
+import { editionItem } from '../../ui/Edition';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
@@ -174,7 +175,7 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
           <>
             <div className={row}>
               <Picker aria-label="Jogo" selectedKey={vgFilter} onSelectionChange={(k) => setVgFilter(String(k))} styles={style({ width: 240 })}
-                items={[{ id: 'switch', name: 'Jogos de Switch' }, { id: 'all', name: 'Todos os jogos' }, ...learnedVgs.map((v) => ({ id: String(v), name: vgName.get(v) ?? String(v) }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+                items={[{ id: 'switch', name: 'Jogos de Switch' }, { id: 'all', name: 'Todos os jogos' }, ...learnedVgs.map((v) => ({ id: String(v), name: vgName.get(v) ?? String(v) }))]}>{editionItem}</Picker>
               <Picker aria-label="Método" selectedKey={methodFilter} onSelectionChange={(k) => setMethodFilter(String(k))} styles={style({ width: 200 })}
                 items={[{ id: 'all', name: 'Todos os métodos' }, ...[...new Set(data.options.map((o) => o.method))].sort((a, b) => a - b).map((x) => ({ id: String(x), name: METHOD_LABEL[x] ?? `Método ${x}` }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
               <span role="status" aria-live="polite" className={small}>{rows.length} linha(s){rows.length > MAX_ROWS ? ` (exibindo ${MAX_ROWS})` : ''}</span>

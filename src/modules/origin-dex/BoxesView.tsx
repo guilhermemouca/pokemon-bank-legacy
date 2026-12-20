@@ -1,3 +1,4 @@
+import { EditionIcon, editionItem } from '../../ui/Edition';
 import { ProgressIcon } from './ProgressIcon';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -182,7 +183,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           focusSlot(nextMatch, slot >= 0 ? slot : nearestOccupied(next.slots, 0));
         };
 
-  const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), name: `${progress[i]!.total > 0 && progress[i]!.done === progress[i]!.total ? '✓ ' : ''}${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
+  const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), region: b.region, name: `${progress[i]!.total > 0 && progress[i]!.done === progress[i]!.total ? '✓ ' : ''}${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
   const selectionMenu = (
     <MenuTrigger>
       <ActionButton size={narrow ? 'M' : 'S'} styles={style({ flexShrink: 0 })}>{narrow ? 'Mais' : 'Seleção'}</ActionButton>
@@ -208,14 +209,14 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         <div className={style({ display: 'flex', gap: 4, alignItems: 'center', minWidth: 0, maxWidth: 'full', flexGrow: { default: 1, sm: 0 } })}>
           <ActionButton size="S" aria-label="Caixa anterior" isDisabled={current <= 0} onPress={() => go(current - 1)}><ChevronLeft /></ActionButton>
           <Picker aria-label="Ir para a caixa" size="S" selectedKey={String(current)} onSelectionChange={(k) => go(Number(k))} items={items} styles={style({ width: { default: 'auto', sm: 190 }, flexGrow: { default: 1, sm: 0 }, minWidth: 0, flexShrink: 1 })}>
-            {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+            {editionItem}
           </Picker>
           <ActionButton size="S" aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => go(current + 1)}><ChevronRight /></ActionButton>
         </div>
         {!narrow && <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{`Caixa${count > 1 ? 's' : ''} ${current + 1}${count > 1 ? `–${current + count}` : ''} de ${total}`}</span>}
         {!narrow && <ActionButton size="S" isDisabled={nextMatch === null} onPress={goNext}>{nextBoxLabel}</ActionButton>}
-        {!narrow && <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 130 })}>
-          {(r) => <PickerItem id={r.id}>{r.name}</PickerItem>}
+        {!narrow && <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 152 })}>
+          {r => editionItem({ ...r, region: r.id })}
         </Picker>}
         {!narrow && <Picker aria-label="Categoria" size="S" selectedKey={box.category} onSelectionChange={(k) => go(first((b) => b.category === k && b.region === box.region) ?? first((b) => b.category === k) ?? current)} items={CATEGORY_ITEMS} styles={style({ width: 180 })}>
           {(c) => <PickerItem id={c.id}>{c.name}</PickerItem>}
@@ -241,7 +242,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
             <div className={boxHeader({ isCurrent: selectedBox === b.index })}>
               <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
-              <h2 id={`h-${b.index}`} className={style({ font: 'title-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}>{b.name}</h2>
+              <h2 id={`h-${b.index}`} className={style({ font: 'title-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}><EditionIcon id={b.region} region />{b.name}</h2>
               {progress[b.index]!.total > 0 && progress[b.index]!.done === progress[b.index]!.total && <Badge variant="positive" fillStyle="subtle">Completa</Badge>}
               {narrow ? <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{`${progress[b.index]!.done}/${progress[b.index]!.total}`}</span> : <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />}
             </div>

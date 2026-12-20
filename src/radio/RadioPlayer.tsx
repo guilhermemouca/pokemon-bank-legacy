@@ -1,3 +1,4 @@
+import { EditionIcon } from '../ui/Edition';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Button } from '@react-spectrum/s2/Button';
@@ -232,7 +233,7 @@ export default function RadioPlayer({ onClose }: { onClose: () => void }) {
             </InlineAlert>
           )}
           <CheckboxGroup label="Jogos na playlist" value={cat ? cat.games.map((g) => g.id).filter((id) => !prefs.disabledGames.includes(id)) : []} onChange={setEnabledGames} styles={style({ width: 'full' })}>
-            {(cat?.games ?? []).map((g) => <Checkbox key={g.id} value={g.id} isDisabled={bad.has(g.id)}>{`Geração ${g.gen} · ${g.name}`}</Checkbox>)}
+            {(cat?.games ?? []).map((g) => <Checkbox key={g.id} value={g.id} isDisabled={bad.has(g.id)}><EditionIcon id={g.id} name={g.name} />{`Geração ${g.gen} · ${g.name}`}</Checkbox>)}
           </CheckboxGroup>
           <Button variant="secondary" size="S" onPress={openExternal} isDisabled={!ready}><OpenIn /><span>Ouvir em outra aba (segundo plano)</span></Button>
           <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{ids.length} faixas originais (efeitos e jingles curtos excluídos){prefs.shuffle ? ' · aleatório sem repetir até percorrer todas' : ' · ordem do jogo'}</span>

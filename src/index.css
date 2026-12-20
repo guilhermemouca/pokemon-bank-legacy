@@ -20,23 +20,26 @@ html, body, #root { margin: 0; height: 100%; }
   }
 }
 
-/* Tokens do shell acompanham o modo de cores do Provider S2. */
+/* Os motivos ficam nas superfícies do shell, fora dos controles e do foco S2. */
 [data-look="go"] {
-  --ink: var(--mint);
+  --ink: var(--led);
+  --highlight: var(--sky);
   --panel: 24px;
-  --tile: 20px;
+  --tile: 12px;
   --tab: 999px;
-  --depth: 0 4px 12px color-mix(in srgb, var(--sea) 15%, transparent);
+  --depth: 0 4px 12px color-mix(in srgb, var(--led) 14%, transparent);
 }
 [data-look="home"] {
   --ink: var(--sea);
-  --panel: 6px 20px 6px 6px;
-  --tile: 6px;
-  --tab: 4px 14px 4px 4px;
-  --depth: inset 4px 0 var(--mint);
+  --highlight: var(--mint);
+  --panel: 16px;
+  --tile: 10px;
+  --tab: 12px;
+  --depth: 0 3px var(--line);
 }
 [data-look="3ds"] {
   --ink: var(--led);
+  --highlight: var(--edge);
   --panel: 12px;
   --tile: 12px;
   --tab: 10px;
@@ -44,58 +47,87 @@ html, body, #root { margin: 0; height: 100%; }
 }
 
 :is([data-look="go"], [data-look="home"], [data-look="3ds"]) {
-  --wash: color-mix(in srgb, var(--ink) 9%, var(--surface));
-  --line: color-mix(in srgb, var(--ink) 26%, var(--surface));
+  --wash: color-mix(in srgb, var(--highlight) 16%, var(--surface));
+  --line: color-mix(in srgb, var(--ink) 30%, var(--surface));
   & > header, & > aside {
-    background-color: var(--wash);
+    background-color: var(--surface);
     box-shadow: inset 0 -2px var(--line);
   }
+  & > header nav { background-color: var(--wash); border-radius: var(--tab); }
   & nav a > span { border-radius: var(--tab); }
   & nav a[aria-current="page"] > span {
-    background-color: var(--surface);
+    background-color: var(--wash);
+    color: var(--text);
     box-shadow: inset 0 0 0 2px var(--ink);
     font-weight: bold;
   }
-  & #main { background-color: color-mix(in srgb, var(--ink) 4%, var(--surface)); }
+  & #main { background-color: var(--wash); }
   & #main :is(section[aria-labelledby^="ov-"]:not([aria-labelledby="ov-reg"]), [aria-labelledby="ov-reg"] li) {
     background-color: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--panel);
     box-shadow: var(--depth);
   }
-  & #main section[aria-labelledby="ov-prog"] { background-color: var(--wash); }
   & #main [data-dex-card] { border-radius: var(--tile); }
+  & #main [data-box] > div:first-child { border-radius: var(--tab); }
   & #main [data-box] [role="grid"] {
-    background-color: var(--wash);
+    background-color: var(--surface);
     border-radius: var(--tile);
+    border-color: var(--line);
   }
 }
 
 [data-look="go"] {
-  & > header { border-radius: 0 0 24px 24px; }
-  & #main section[aria-labelledby="ov-prog"] {
-    background-image: repeating-radial-gradient(circle at 95% 100%, transparent 0 38px, var(--line) 39px 40px);
+  --ring: color-mix(in srgb, var(--sky) 18%, transparent);
+  & > header { box-shadow: inset 0 -3px var(--sky); }
+  & > aside { border-inline-end: 1px solid var(--line); }
+  & #main {
+    background-image: linear-gradient(var(--wash), var(--surface) 75%);
   }
-  & #main h2::before {
+  & #main :is(section[aria-labelledby="ov-prog"], [data-box] [role="grid"]) {
+    background-image: repeating-radial-gradient(circle at 95% 100%, transparent 0 46px, var(--ring) 47px 48px);
+  }
+  & nav a[aria-current="page"] > span {
+    box-shadow: inset 0 -3px var(--led);
+  }
+  & #main h2:not([id^="h-"], #ov-bank)::before {
     content: "";
     display: inline-block;
-    width: .6em;
-    height: .6em;
-    margin-inline-end: .5em;
-    border: 2px solid var(--ink);
+    width: .85em;
+    aspect-ratio: 1;
+    margin-inline-end: .45em;
+    background: radial-gradient(circle, var(--surface) 0 18%, var(--text) 20% 30%, transparent 32%),
+      linear-gradient(var(--ball) 44%, var(--text) 44% 56%, var(--surface) 56%);
+    outline: 1px solid var(--text);
     border-radius: 50%;
   }
 }
 [data-look="home"] {
-  & > aside { border-inline-end: 3px solid var(--line); }
-  & #main h2 {
-    padding-inline-start: 10px;
-    border-inline-start: 4px solid var(--sea);
+  --mesh: color-mix(in srgb, var(--mint) 11%, transparent);
+  & [data-flow] {
+    --flow-start: var(--sea);
+    --flow-end: var(--mint);
+    --flow-text: color-mix(in srgb, var(--sea) 50%, var(--text));
+  }
+  & > header { background-color: var(--wash); box-shadow: inset 0 -4px var(--mint); }
+  & > aside { border-inline-end: 3px solid var(--mint); }
+  & nav a[aria-current="page"] > span {
+    background-color: color-mix(in srgb, var(--sun) 40%, var(--surface));
+    box-shadow: inset 0 -3px var(--sun);
+  }
+  & #main {
+    background-image: linear-gradient(135deg, var(--mesh), transparent 60%),
+      radial-gradient(var(--mesh) 1px, transparent 1px);
+    background-size: auto, 12px 12px;
+  }
+  & #main section[aria-labelledby^="ov-"]:not([aria-labelledby="ov-reg"], [aria-labelledby="ov-bank"]) { border-top: 5px solid var(--mint); }
+  & #main [data-box] > div:first-child {
+    background-color: color-mix(in srgb, var(--mint) 24%, var(--surface));
   }
   & #main [data-box] [role="grid"] {
-    background-image: linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 24px 24px;
+    background-image: linear-gradient(var(--mesh) 1px, transparent 1px),
+      linear-gradient(90deg, var(--mesh) 1px, transparent 1px);
+    background-size: 16px 16px;
   }
 }
 [data-look="3ds"] {
@@ -108,4 +140,31 @@ html, body, #root { margin: 0; height: 100%; }
   }
   & #main [aria-labelledby="ov-reg"] li { text-align: center; align-items: center; }
   & > header { box-shadow: inset 0 -4px var(--edge), inset 0 -7px var(--plastic); }
+}
+
+/* Uma coluna por algarismo. Só a coluna que muda recebe os dois valores. */
+.bank-digit {
+  display: grid;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  min-width: 1ch;
+  line-height: 1.2;
+}
+.bank-digit > span { grid-area: 1 / 1; }
+.bank-digit > span:first-child:not(:last-child) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .bank-digit > span:first-child:not(:last-child) {
+    animation: bank-out 440ms cubic-bezier(.22,.7,.24,1);
+  }
+  .bank-digit > span + span {
+    animation: bank-in 440ms cubic-bezier(.22,.7,.24,1);
+  }
+}
+@keyframes bank-out {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-90%); opacity: 0; }
+}
+@keyframes bank-in {
+  from { transform: translateY(90%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }

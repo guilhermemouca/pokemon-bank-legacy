@@ -1,3 +1,4 @@
+import { EditionIcon } from '../ui/Edition';
 import { useMemo } from 'react';
 import { Accordion, AccordionItem, AccordionItemTitle, AccordionItemPanel } from '@react-spectrum/s2/Accordion';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
@@ -80,7 +81,7 @@ export default function MethodSettings() {
                     </div>
                     <div className={row}>
                       {ids.map((id) => (
-                        <Checkbox key={id} isSelected={p.ownedGames.includes(id)} onChange={(v) => set({ ownedGames: v ? [...p.ownedGames, id] : p.ownedGames.filter((x) => x !== id) })}>{pretty(id)}</Checkbox>
+                        <Checkbox key={id} isSelected={p.ownedGames.includes(id)} onChange={(v) => set({ ownedGames: v ? [...p.ownedGames, id] : p.ownedGames.filter((x) => x !== id) })}><EditionIcon id={id} name={pretty(id)} />{pretty(id)}</Checkbox>
                       ))}
                     </div>
                   </div>

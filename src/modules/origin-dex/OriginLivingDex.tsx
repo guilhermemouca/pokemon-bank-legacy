@@ -1,3 +1,4 @@
+import { editionItem } from '../../ui/Edition';
 import { buildFamilies, familyGeneration } from '../../domain/families';
 import { FamilyContext } from './family-context';
 import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -341,7 +342,7 @@ export default function OriginLivingDex() {
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
     <Picker aria-label="Filtrar por região" selectedKey={f.region ?? 'all'} onSelectionChange={(k) => setFilter({ region: k === 'all' ? null : String(k) })} styles={style({ width: 160 })} items={REGION_ITEMS}>
-      {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+      {i => editionItem({ ...i, region: i.id })}
     </Picker>
     <Picker aria-label="Filtrar por marca desejada" selectedKey={f.desiredMark ?? 'all'} onSelectionChange={(k) => setFilter({ desiredMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={DESIRED_MARK_ITEMS}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}

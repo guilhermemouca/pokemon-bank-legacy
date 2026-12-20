@@ -95,7 +95,9 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   );
   return (
     <div data-look={prefs.appearance} className={style({
-      '--mint': { type: 'color', value: 'green-700' }, '--sea': { type: 'color', value: 'cyan-700' },
+      '--mint': { type: 'color', value: 'green-600' }, '--sea': { type: 'color', value: 'turquoise-700' },
+      '--sun': { type: 'color', value: 'yellow-500' }, '--ball': { type: 'color', value: 'red-600' },
+      '--sky': { type: 'color', value: 'cyan-500' }, '--text': { type: 'color', value: 'gray-900' },
       '--led': { type: 'color', value: 'blue-700' }, '--plastic': { type: 'color', value: 'gray-200' },
       '--surface': { type: 'color', value: 'gray-50' }, '--edge': { type: 'color', value: 'gray-400' },
       display: 'grid', height: 'full',

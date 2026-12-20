@@ -1,3 +1,4 @@
+import { editionItem } from '../../ui/Edition';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Button } from '@react-spectrum/s2/Button';
@@ -47,10 +48,10 @@ type Opt = { id: string; name: string };
 const all = (label: string, opts: Opt[]): Opt[] => [{ id: 'all', name: label }, ...opts];
 const pick = (id: string | number | null) => (id === 'all' || id === null ? null : String(id));
 
-function Filter({ label, value, items, onChange }: { label: string; value: string | null; items: Opt[]; onChange: (v: string | null) => void }) {
+function Filter({ game, label, value, items, onChange }: { game?: boolean; label: string; value: string | null; items: Opt[]; onChange: (v: string | null) => void }) {
   return (
     <Picker aria-label={label} selectedKey={value ?? 'all'} onSelectionChange={(k) => onChange(pick(k))} items={items} styles={style({ width: { default: 'full', sm: 240 }, maxWidth: 'full' })}>
-      {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
+      {game ? editionItem : (i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
   );
 }
@@ -306,7 +307,7 @@ export default function CapturePlanner() {
                     <div className={row}>
                       <Filter label="Ordenar por" value={prefs.sort} items={(Object.keys(SORT_LABEL) as PlannerSort[]).map((s) => ({ id: s, name: `Ordenar: ${SORT_LABEL[s]}` }))} onChange={(v) => savePrefs({ ...prefs, sort: (v ?? 'urgency') as PlannerSort })} />
                       <Filter label="Agrupar por" value={prefs.group} items={(Object.keys(GROUP_LABEL) as PlannerGroup[]).map((g) => ({ id: g, name: `Agrupar: ${GROUP_LABEL[g]}` }))} onChange={(v) => savePrefs({ ...prefs, group: (v ?? 'urgency') as PlannerGroup })} />
-                      <Filter label="Filtrar por jogo de início" value={f.game} items={all('Jogo: todos', games)} onChange={(v) => patch({ game: v })} />
+                      <Filter game label="Filtrar por jogo de início" value={f.game} items={all('Jogo: todos', games)} onChange={(v) => patch({ game: v })} />
                       <Filter label="Filtrar por geração" value={f.generation === null ? null : String(f.generation)} items={all('Geração: todas', gens.map((g) => ({ id: String(g), name: `Geração ${g}` })))} onChange={(v) => patch({ generation: v === null ? null : Number(v) })} />
                       <Filter label="Filtrar por método" value={f.method} items={all('Método: todos', methods.map((m) => ({ id: m, name: CATEGORY_LABEL[m as keyof typeof CATEGORY_LABEL] ?? m })))} onChange={(v) => patch({ method: v })} />
                       <Filter label="Filtrar por disponibilidade" value={f.availability} items={all('Disponibilidade: todas', (Object.keys(METHOD_STATUS_LABEL) as MethodStatus[]).map((s) => ({ id: s, name: METHOD_STATUS_LABEL[s] })))} onChange={(v) => patch({ availability: v as MethodStatus | null })} />

@@ -1,3 +1,4 @@
+import { EditionIcon } from '../../ui/Edition';
 import { useMemo, useState } from 'react';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
@@ -7,21 +8,6 @@ import { levelText } from '../../data/origins-view';
 import { times, methodName, rankSpots, type Spot } from '../../domain/rank-spots';
 import type { GuideEntry } from '../../domain/guide';
 
-const gameColors:Record<string,string>={
-  red:'#b82029',blue:'#2558ac',yellow:'#e6b819',gold:'#c28d13',silver:'#929dab',crystal:'#26afc7',
-  ruby:'#ac2347',sapphire:'#274da1',emerald:'#0e9860',firered:'#eb5420',leafgreen:'#62b22d',
-  diamond:'#81acdd',pearl:'#de90b2',platinum:'#818793',heartgold:'#c49428',soulsilver:'#8695b1',
-  black:'#31303a',white:'#f4f4f6','black-2':'#263259','white-2':'#fadfdf',x:'#2457ac',y:'#b81f3b',
-  'omega-ruby':'#ce3326','alpha-sapphire':'#284ca6',sun:'#fa8527',moon:'#634d9b','ultra-sun':'#ee681b','ultra-moon':'#543584',
-  'lets-go-pikachu':'#f4c429','lets-go-eevee':'#b47842',sword:'#1896ce',shield:'#da2366',
-  'brilliant-diamond':'#63aedd','shining-pearl':'#eaa3c4','legends-arceus':'#628481',scarlet:'#be3224',violet:'#8233aa',
-};
-function GameTag({id,name}:{id:string;name:string}){
-  const color=gameColors[id.split(':')[1]?.replace(/-vc$/,'') ?? ''] ?? '#82919d';
-  return <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'1px 5px',borderRadius:4,background:'color-mix(in srgb,'+color+' 13%,transparent)'}}>
-    <span aria-hidden="true" style={{width:9,height:9,borderRadius:3,background:color,boxShadow:'0 0 0 1px color-mix(in srgb,currentColor 35%,transparent)'}}/>{name}
-  </span>;
-}
 const pref = 'pbl-capture-games-off-v1';
 function readOff(): Set<string> {
   try {
@@ -57,7 +43,7 @@ export function CaptureLocations({spots, label, target, hideChance, showRoute}: 
         const next = new Set(off);
         if (on) next.delete(g); else next.add(g);
         update(next);
-      }}><GameTag id={g} name={label(g)}/></Checkbox>)}
+      }}><EditionIcon id={g} name={label(g)} />{label(g)}</Checkbox>)}
     </div>
     <div className={row}>
       <ActionButton size="S" isDisabled={count===games.length} onPress={()=>update(new Set([...off].filter(g=>!games.includes(g))))}>Todos</ActionButton>
@@ -73,7 +59,7 @@ export function CaptureLocations({spots, label, target, hideChance, showRoute}: 
             {!hideChance && <strong style={{fontVariantNumeric:'tabular-nums'}}>{l.chance===null?'—':l.chance+'%'}</strong>}
           </div>
           <div className={row} style={{justifyContent:'space-between'}}>
-            <span><GameTag id={e.start} name={label(e.start)}/> · {methodName[l.method] ?? l.method} · Nv. {levelText(l)}</span>
+            <span><EditionIcon id={e.start} name={label(e.start)} />{label(e.start)} · {methodName[l.method] ?? l.method} · Nv. {levelText(l)}</span>
             <ActionButton size="S" isQuiet aria-label={'Ver rota de '+l.location+' em '+label(e.start)} onPress={()=>showRoute(e)}>
               {e.methodIds.includes('amethod:time-capsule')?'Time Capsule →':e.directness==='direct'?'Direta →':'Indireta →'}
             </ActionButton>

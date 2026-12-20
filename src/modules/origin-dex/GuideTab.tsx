@@ -1,3 +1,4 @@
+import { editionItem } from '../../ui/Edition';
 import { CaptureLocations } from './CaptureLocations';
 import { canRank, type Spot } from '../../domain/rank-spots';
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
@@ -151,7 +152,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
       <h4 className={style({font:'title-sm',margin:0})}>Métodos e rotas por jogo</h4>
       <div className={row}>
         <Picker aria-label="Ordenar o guia" selectedKey={sort} onSelectionChange={(k) => setSort(k as GuideSort)} styles={style({ width: 200 })} items={SORT_ITEMS}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
-        <Picker aria-label="Filtrar por jogo" selectedKey={game} onSelectionChange={(k) => setGame(String(k))} styles={style({ width: 160 })} items={gameItems}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
+        <Picker aria-label="Filtrar por jogo" selectedKey={game} onSelectionChange={(k) => setGame(String(k))} styles={style({ width: 160 })} items={gameItems}>{editionItem}</Picker>
         <Picker aria-label="Filtrar por método" selectedKey={cat} onSelectionChange={(k) => setCat(String(k))} styles={style({ width: 170 })} items={catItems}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
         <SearchField aria-label="Filtrar locais e condições" placeholder="Local ou condição" value={text} onChange={setText} styles={style({ width: 170 })} />
       </div>

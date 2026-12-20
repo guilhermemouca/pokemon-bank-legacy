@@ -1,3 +1,4 @@
+import { editionItem } from '../../ui/Edition';
 import { ProgressIcon } from './ProgressIcon';
 import { dexTarget } from '../../domain/dex-target';
 import { useEffect, useMemo, useState } from 'react';
@@ -93,9 +94,9 @@ function BulkDialog({ kind, keys, layout, onDone }: { kind: Kind; keys: Readonly
             {kind === 'home' && <><span>→</span><ProgressIcon state="registration_confirmed" size={24} /> No HOME</>}
           </div>}
           {kind === 'home' && <p>Inclui a obtenção automaticamente. Jogo, OT e rota permanecem como você informou.</p>}
-          {kind === 'transfer' && <Picker label="Jogo de origem da transferência" selectedKey={game || null} onSelectionChange={(k) => setGame(String(k))} items={GAME_ITEMS}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>}
-          {kind === 'desired' && <Picker label="Origem desejada (grupo)" selectedKey={group} onSelectionChange={(k) => setGroup(String(k))} items={ORIGIN_GROUPS.map((g) => ({ id: g.id, name: g.label }))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>}
-          {kind === 'obtained-origin' && <Picker label="Origem efetivamente obtida" selectedKey={origin} onSelectionChange={(k) => { const id = String(k); setOrigin(id); }} items={ALL_ORIGIN_ITEMS}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>}
+          {kind === 'transfer' && <Picker label="Jogo de origem da transferência" selectedKey={game || null} onSelectionChange={(k) => setGame(String(k))} items={GAME_ITEMS}>{editionItem}</Picker>}
+          {kind === 'desired' && <Picker label="Origem desejada (grupo)" selectedKey={group} onSelectionChange={(k) => setGroup(String(k))} items={ORIGIN_GROUPS.map((g) => ({ id: g.id, name: g.label }))}>{editionItem}</Picker>}
+          {kind === 'obtained-origin' && <Picker label="Origem efetivamente obtida" selectedKey={origin} onSelectionChange={(k) => { const id = String(k); setOrigin(id); }} items={ALL_ORIGIN_ITEMS}>{editionItem}</Picker>}
           {kind === 'ot' && (
             <>
               <Picker label="Original Trainer" selectedKey={ot} onSelectionChange={(k) => setOt(String(k) as OtKind)} items={(Object.keys(OT_KIND_LABEL) as OtKind[]).map((k) => ({ id: k, name: OT_KIND_LABEL[k] }))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>

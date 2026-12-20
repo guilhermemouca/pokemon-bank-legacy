@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v0.31.0
+
+- Pokémon GO com tons de céu e navegação arredondada. Pokémon HOME com verde-menta, detalhes amarelos e grade nas caixas.
+- Capas e ícones nos seletores de jogos e siglas nas regiões.
+- O contador do Bank mostra segundos e anima os dígitos que mudam.
+
 ## v0.30.0
 
 - O contador do Bank ganhou anéis para dias, horas e minutos.

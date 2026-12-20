@@ -1,3 +1,4 @@
+import { editionItem } from '../../ui/Edition';
 import { useEffect, useState } from 'react';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { Switch } from '@react-spectrum/s2/Switch';
@@ -46,7 +47,7 @@ export function SpecimenForm({ goal, desired, profiles, eq, onChange }: Props) {
       {goal?.obtainedOriginSource === 'auto' && <p className={small}>Origem preenchida automaticamente ao marcar como obtido: confirme ou altere abaixo.</p>}
       <Picker label="Origem efetivamente obtida" selectedKey={obtained ? canonicalGame(obtained) : NONE} items={[{ id: NONE, name: 'Não declarada' }, ...ALL_ORIGIN_ITEMS]}
         onSelectionChange={(k) => { const id = String(k); onChange({ obtainedOriginId: id === NONE ? undefined : id }); }}>
-        {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
+        {editionItem}
       </Picker>
       <Picker label="Origin Mark do exemplar" selectedKey={goal?.obtainedMarkId ?? NONE} items={markItems} onSelectionChange={(k) => onChange({ obtainedMarkId: k === NONE ? undefined : String(k) })}>
         {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}

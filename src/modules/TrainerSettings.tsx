@@ -1,3 +1,4 @@
+import { EditionIcon } from '../ui/Edition';
 import { useState } from 'react';
 import { ButtonGroup, Content, Dialog, DialogContainer, Heading } from '@react-spectrum/s2/Dialog';
 import { trainerPortrait } from '../domain/trainer-art';
@@ -23,7 +24,7 @@ function GameSearch({ onSelect }: { onSelect: (id: string) => void }) {
   return <>
     <SearchField label="Buscar edição" styles={field} value={query} onChange={setQuery} />
     <div role="group" aria-label="Edições" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 160, overflow: 'auto', padding: 4 })}>
-      {options.map(game => <ActionButton key={game.id} onPress={() => onSelect(game.id)}>{game.name}</ActionButton>)}
+      {options.map(game => <ActionButton key={game.id} onPress={() => onSelect(game.id)}><EditionIcon id={game.id} />{game.name}</ActionButton>)}
       {!options.length && <span role="status">Nenhuma edição encontrada.</span>}
     </div>
   </>;
@@ -70,7 +71,7 @@ export default function TrainerSettings() {
         <div className={row}>
           <Portrait profile={p} />
           <div className={col}>
-            <strong>{gameTitle(p)}</strong>
+            <strong>{p.games.length === 1 && <EditionIcon id={canonicalGame(p.games[0]!)} />}{gameTitle(p)}</strong>
             <span>{p.name} {p.gender === 'male' ? '♂' : p.gender === 'female' ? '♀' : ''}</span>
             <span>{p.trainerId ? 'ID ' + p.trainerId : profiles.homeId ? 'HOME · ' + profiles.homeId : 'ID pendente'}</span>
           </div>
@@ -89,7 +90,7 @@ export default function TrainerSettings() {
           <div className={col}>
             <Portrait profile={draft} />
             {validGame ? <div className={row}>
-              <strong>{gameTitle(draft)}</strong>
+              <strong>{draft.games.length === 1 && <EditionIcon id={canonicalGame(draft.games[0]!)} />}{gameTitle(draft)}</strong>
               <ActionButton onPress={() => setDraft({ ...draft, games: [] })}>Trocar jogo</ActionButton>
             </div> : <GameSearch onSelect={id => setDraft({ ...draft, games: [id] })} />}
             {duplicate && <span role="alert">Já existe um treinador para este jogo.</span>}
