@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Provider } from '@react-spectrum/s2/Provider';
 import { LazyToastContainer, toastNegative } from './lazy-toast';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
@@ -13,7 +13,7 @@ import { DEFAULT_FILL_PREFS, FILL_PREFS_KEY, normalizeFillPrefs, type FillPrefs 
 import { EMPTY_PROFILES, TRAINER_PROFILES_KEY, normalizeProfiles, type TrainerProfiles } from '../progress/trainer-profiles';
 import { DEFAULT_METHOD_PREFS, METHOD_PREFS_KEY, normalizeMethodPrefs, type MethodPrefs } from '../progress/method-prefs';
 import { AppContext, DEFAULT_PREFS, type AppCtx, type Prefs } from './context';
-import { ROUTES, parseHash } from './routes';
+import { ROUTES, parseHash, useMediaQuery } from './routes';
 import { Shell } from './Shell';
 
 const Profile = lazy(() => import('../modules/Profile'));
@@ -125,6 +125,15 @@ function Root({boot,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}){
 }
 function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
   const [prefs, setPrefs] = useState(b.prefs);
+  const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
+  const scheme = prefs.theme === 'auto' ? (systemDark ? 'dark' : 'light') : prefs.theme;
+  useLayoutEffect(() => {
+    document.documentElement.style.colorScheme = scheme;
+    const color = scheme === 'dark' ? '#111111' : '#ffffff';
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
+      meta.content = color;
+    });
+  }, [scheme]);
   const setPref = useCallback(<K extends keyof Prefs>(k: K, v: Prefs[K]) => {
     setPrefs((p) => {
       const next = { ...p, [k]: v };
@@ -157,7 +166,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
 
   return (
     <AppContext.Provider value={ctx}>
-      <Provider background="base" locale="pt-BR" colorScheme={prefs.theme === 'auto' ? undefined : prefs.theme} styles={style({ height: 'full', overflow: 'hidden', color: 'neutral', font: 'body' })}>
+      <Provider background="base" locale="pt-BR" colorScheme={scheme} styles={style({ height: 'full', overflow: 'hidden', color: 'neutral', font: 'body' })}>
         <LazyToastContainer />
         <Shell route={route}>
           {b.dbProblem && (

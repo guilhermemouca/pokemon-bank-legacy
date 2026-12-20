@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.26.1
+
+- As barras do navegador acompanham o tema claro, escuro ou automático em dispositivos compatíveis.
+
 ## v0.26.0
 
 - Visão geral · Próximas capturas usa os mesmos sprites das caixas.
