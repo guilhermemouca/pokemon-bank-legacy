@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.36.1
+
+- No computador, o painel de busca mostra cada módulo uma vez e identifica os atalhos visitados recentemente.
+
 ## v0.36.0
 
 - A busca de módulos aceita nomes e termos como “habilidades” ou “backup”. Abra pelo menu do celular, pelo cabeçalho ou com Ctrl + K ou ⌘ + K.

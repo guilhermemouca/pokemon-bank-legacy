@@ -120,17 +120,21 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     </nav>
   );
   const matches = findModules(routes, query);
-  function links(ids: RouteId[]) {
+  const recentLinks = narrow ? recent : recent.filter(id => !pins.includes(id));
+  const others = routes.filter(r => !pins.includes(r.id) && !recent.includes(r.id));
+  function links(ids: RouteId[], markRecent = false) {
     return ids.map(id => {
       const item = ROUTES.find(r => r.id === id)!;
       const Icon = ICON[id];
       return <Link key={id} isStandalone isQuiet variant="secondary" href={hrefFor(item)}
         aria-current={id === route.id ? 'page' : undefined} onPress={() => setMenuOpen(false)}>
-        <span className="quick-link"><Icon />{item.title}</span>
+        <span className="quick-link"><Icon />{item.title}
+          {markRecent && recent.includes(id) && <small className={style({ marginStart: 'auto', font: 'detail-sm', color: 'neutral-subdued' })}>Recente</small>}
+        </span>
       </Link>;
     });
   }
-  const finder = <div className="quick-finder">
+  const finder = <div className={'quick-finder ' + style({ font: 'body-sm', color: 'neutral' })}>
     <SearchField aria-label="Buscar módulo" placeholder="Buscar módulo" autoFocus={!narrow} value={query}
       styles={style({ width: 'full', minWidth: 0 })} onChange={setQuery}
       onSubmit={() => {
@@ -142,10 +146,10 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       <span role="status">{matches.length ? matches.length === 1 ? '1 resultado' : matches.length + ' resultados' : 'Nenhum módulo encontrado. Tente outro termo.'}</span>
       {links(matches.map(r => r.id))}
     </> : <>
-      {!narrow && <><strong>Atalhos</strong>{links(pins)}</>}
-      {recent.length > 0 && <><strong>Recentes</strong>{links(recent)}</>}
-      <strong>Todos os módulos</strong>
-      {!narrow && links(routes.map(r => r.id))}
+      {!narrow && <><strong>Atalhos</strong>{links(pins, true)}</>}
+      {recentLinks.length > 0 && <><strong>Recentes</strong>{links(recentLinks)}</>}
+      <strong>{narrow ? "Todos os módulos" : "Outros módulos"}</strong>
+      {!narrow && links(others.map(r => r.id))}
     </>}
   </div>;
   const avatar = profiles.avatar ?? import.meta.env.BASE_URL + 'icons/icon-192.png?v=2';
