@@ -1,4 +1,4 @@
-import { choices, quickIds } from '../app/quick-nav';
+import { settingSection, choices, quickIds } from '../app/quick-nav';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { useDrive } from '../drive/sync';
@@ -33,6 +33,38 @@ export default function Settings() {
   const pins = quickIds(prefs.quickModules);
   const drive = useDrive();
   const narrow = useMediaQuery('(max-width: 767px)');
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(drive.conflicts ? ['drive'] : []));
+  const disclosure = (id: string) => ({
+    isExpanded: expanded.has(id),
+    onExpandedChange: (open: boolean) => setExpanded(previous => {
+      const next = new Set(previous);
+      if (open) next.add(id); else next.delete(id);
+      return next;
+    }),
+  });
+  useEffect(() => {
+    let frame = 0;
+    function jump() {
+      cancelAnimationFrame(frame);
+      const id = settingSection(window.location.hash);
+      if (!id) return;
+      setExpanded(previous => new Set(previous).add(id));
+      frame = requestAnimationFrame(() => {
+        const group = document.getElementById('section-' + id);
+        const label = group?.querySelector<HTMLElement>('h2[tabindex], button[aria-expanded]');
+        label?.focus({preventScroll:true});
+        group?.scrollIntoView({block:'start'});
+      });
+    }
+    jump();
+    window.addEventListener('hashchange', jump);
+    window.addEventListener('pbl-setting-focus', jump);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', jump);
+      window.removeEventListener('pbl-setting-focus', jump);
+    };
+  }, []);
   const [storage, setStorage] = useState<Storage>({ persisted: null, usage: null, quota: null });
   const [pending, setPending] = useState<{ backup: Backup; goals: number; exportedAt: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -122,8 +154,8 @@ export default function Settings() {
         {narrow && <ThemePicker />}
       </div>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
-      <section aria-labelledby="st-navigation" className="interface-options">
-        <h2 id="st-navigation" className={style({ font: 'heading', margin: 0 })}>Interface e navegação</h2>
+      <section id="section-navigation" aria-labelledby="st-navigation" className="interface-options">
+        <h2 tabIndex={-1} id="st-navigation" className={style({ font: 'heading', margin: 0 })}>Interface e navegação</h2>
         <Switch isSelected={prefs.compactLayout === true} onChange={on => setPref('compactLayout', on)}>Layout compacto</Switch>
         <span>Escolha os dois atalhos da barra inferior e da busca de módulos. Selecionar o outro atalho troca as posições.</span>
         <div className="shortcut-pickers">
@@ -138,8 +170,8 @@ export default function Settings() {
         </div>
         <div><Button variant="secondary" onPress={() => setPref('quickModules', quickIds(null))}>Restaurar atalhos</Button></div>
       </section>
-      <section aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-        <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup</h2>
+      <section id="section-backup" aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+        <h2 tabIndex={-1} id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup</h2>
         <p className={style({ font: 'body-sm', margin: 0 })}>Último neste dispositivo: <strong>{lastBackup ? new Date(lastBackup).toLocaleString('pt-BR') : 'nunca'}</strong>.</p>
         <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
           <Button variant="accent" isDisabled={!db || busy} onPress={() => void exportBackup()}>Exportar backup</Button>
@@ -156,11 +188,14 @@ export default function Settings() {
         </Disclosure>
       </section>
       {drive.alert && <div role="alert">{drive.message}</div>}
-      <Disclosure defaultExpanded={!!drive.conflicts}>
+      <div id="section-drive" className="settings-fold">
+        <Disclosure {...disclosure('drive')}>
         <DisclosureTitle>Google Drive</DisclosureTitle>
         <DisclosurePanel><DriveSettings /></DisclosurePanel>
-      </Disclosure>
-      <Disclosure>
+        </Disclosure>
+      </div>
+      <div id="section-storage" className="settings-fold">
+        <Disclosure {...disclosure('storage')}>
         <DisclosureTitle>Armazenamento</DisclosureTitle>
         <DisclosurePanel>
           <div className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
@@ -173,20 +208,28 @@ export default function Settings() {
             </p>
           </div>
         </DisclosurePanel>
-      </Disclosure>
-      <Disclosure>
+        </Disclosure>
+      </div>
+      <div id="section-offline" className="settings-fold">
+        <Disclosure {...disclosure('offline')}>
         <DisclosureTitle>Uso offline e instalação</DisclosureTitle>
         <DisclosurePanel><OfflineSettings /></DisclosurePanel>
-      </Disclosure>
-      <Disclosure>
+        </Disclosure>
+      </div>
+      <div id="section-methods" className="settings-fold">
+        <Disclosure {...disclosure('methods')}>
         <DisclosureTitle>Métodos de obtenção</DisclosureTitle>
         <DisclosurePanel><MethodSettings /></DisclosurePanel>
-      </Disclosure>
-      <Disclosure>
+        </Disclosure>
+      </div>
+      <div id="section-keyboard" className="settings-fold">
+        <Disclosure {...disclosure('keyboard')}>
         <DisclosureTitle>Atalhos de teclado</DisclosureTitle>
         <DisclosurePanel><p>Ctrl + K ou ⌘ + K abre a busca de módulos. Enter abre o primeiro resultado.</p><ShortcutsReference /></DisclosurePanel>
-      </Disclosure>
-      <Disclosure>
+        </Disclosure>
+      </div>
+      <div id="section-about" className="settings-fold">
+        <Disclosure {...disclosure('about')}>
         <DisclosureTitle>Sobre · v{__APP_VERSION__}</DisclosureTitle>
         <DisclosurePanel>
           <Link href="#/changelog">Histórico de versões</Link>
@@ -195,7 +238,8 @@ export default function Settings() {
             Dados derivados da PokéAPI (BSD-3-Clause). Sprites do repositório PokeAPI/sprites são carregados diretamente do GitHub, sem redistribuição neste site.
           </p>
         </DisclosurePanel>
-      </Disclosure>
+        </Disclosure>
+      </div>
       <DialogContainer onDismiss={() => setPending(null)}>
         {pending && (
           <AlertDialog

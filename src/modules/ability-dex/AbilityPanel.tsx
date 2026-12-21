@@ -63,7 +63,6 @@ export default function AbilityPanel({ view, bootstrap, cat, methodPrefs, store,
   return (
     <div className={style({ padding: 12, display: 'flex', flexDirection: 'column', gap: 12 })}>
       <div className={col}>
-        <h2 className={style({ font: 'heading-sm', margin: 0 })}>{view.name}</h2>
         <p className={small}>Identificador {view.row.identifier} (id {view.row.id}) · introduzida na geração {view.row.generationId} · {CATEGORY_LABEL[view.category]}{view.pastOnly ? ' · habilidade substituída em gerações novas' : ''}</p>
         <div className={row}>
           <Badge variant={view.eligibility === 'eligible' ? 'informative' : 'neutral'} fillStyle="subtle">{ELIGIBILITY_LABEL[view.eligibility]}</Badge>

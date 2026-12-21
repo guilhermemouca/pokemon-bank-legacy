@@ -55,7 +55,6 @@ export default function ChallengePanel({ challenge: c, bootstrap, seed, rules, c
   return (
     <div className={style({ padding: 12, display: 'flex', flexDirection: 'column', gap: 12 })}>
       <div className={col}>
-        <h2 className={style({ font: 'heading-sm', margin: 0 })}>{c.label}</h2>
         <p className={muted}>{c.officialName && isMissing(c.officialName) ? 'Nome oficial no app: não verificado.' : ''} Seção da fonte: {SECTION_LABEL[c.section]} · {CATEGORY_LABEL[c.category]}</p>
         <div className={row}>
           <Badge variant={life === 'active' ? 'positive' : life === 'legacy' ? 'notice' : 'neutral'} fillStyle="subtle">{LIFECYCLE_LABEL[life]}</Badge>

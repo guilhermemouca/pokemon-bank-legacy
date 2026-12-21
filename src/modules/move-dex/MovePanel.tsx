@@ -113,7 +113,6 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
   return (
     <div className={style({ padding: 12, display: 'flex', flexDirection: 'column', gap: 12 })}>
       <div className={col}>
-        <h2 className={style({ font: 'heading-sm', margin: 0 })}>{m.name}</h2>
         <p className={small}>{TYPE_NAME[m.typeId] ?? m.typeId} · {CLASS_NAME[m.classId] ?? m.classId} · introduzido na geração {m.generationId} · {KIND_LABEL[view.kind]}</p>
         <div className={row}>
           <Badge variant={view.eligibility === 'eligible' ? 'informative' : 'neutral'} fillStyle="subtle">{ELIGIBILITY_LABEL[view.eligibility]}</Badge>

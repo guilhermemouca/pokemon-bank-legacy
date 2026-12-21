@@ -200,6 +200,11 @@ export default function OriginLivingDex() {
     add: (ks) => setSelState((s) => addKeys(s, ks)),
     clear: () => setSelState(EMPTY_SELECTION),
   }), [selState, order, quick]);
+  const replay = (redo: boolean) => {
+    const label = redo ? store.redo() : store.undo();
+    if (label) ToastQueue.info((redo ? 'Refeito: ' : 'Desfeito: ') + label);
+    else ToastQueue.info(redo ? 'Nada a refazer.' : 'Nada a desfazer.');
+  };
   const onShortcut = (ev: KeyboardEvent) => {
     if (isEditable(ev.target)) return; // nunca em campos editáveis, comboboxes ou diálogos
     const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
@@ -215,8 +220,8 @@ export default function OriginLivingDex() {
       else requestAnimationFrame(() => searchField.current?.focus());
       return;
     }
-    if (mod && k === 'z' && !ev.shiftKey) { ev.preventDefault(); const l = store.undo(); ToastQueue.info(l ? `Desfeito: ${l}` : 'Nada a desfazer.'); }
-    else if ((mod && k === 'y') || (mod && ev.shiftKey && k === 'z')) { ev.preventDefault(); const l = store.redo(); ToastQueue.info(l ? `Refeito: ${l}` : 'Nada a refazer.'); }
+    if (mod && k === 'z' && !ev.shiftKey) { ev.preventDefault(); replay(false); }
+    else if ((mod && k === 'y') || (mod && ev.shiftKey && k === 'z')) { ev.preventDefault(); replay(true); }
     else if (mod && k === 'a' && layout) {
       ev.preventDefault();
       const boxes = view === 'boxes' ? layout.boxes.slice(prefs.box, prefs.box + (document.querySelectorAll('[data-box]').length || prefs.boxCount || 1)).flatMap((b) => boxKeys(layout, b.index)) : flat.map((e) => e.key);
@@ -412,6 +417,16 @@ export default function OriginLivingDex() {
       </Popover>
     </DialogTrigger>
   );
+  const historyControls = <div className="dex-history" role="group" aria-label="Histórico de edições">
+    <ActionButton isQuiet aria-label={'Desfazer' + (store.nextUndo() ? ': ' + store.nextUndo() : '')}
+      isDisabled={!store.canUndo()} onPress={() => replay(false)}>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3 2.5 7.5 7 12M3 7.5h9a5 5 0 0 1 0 10H9"/></svg>
+    </ActionButton>
+    <ActionButton isQuiet aria-label={'Refazer' + (store.nextRedo() ? ': ' + store.nextRedo() : '')}
+      isDisabled={!store.canRedo()} onPress={() => replay(true)}>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M13 3 17.5 7.5 13 12M17 7.5H8a5 5 0 0 0 0 10h3"/></svg>
+    </ActionButton>
+  </div>;
   const navigation = (
     <div role="group" aria-label="Navegação dos resultados" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 })}>
       <ActionButton isQuiet aria-label="Entrada anterior" aria-keyshortcuts={wide ? '[' : undefined} isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
@@ -431,7 +446,7 @@ export default function OriginLivingDex() {
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       {narrow ? (
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingX: 8, paddingTop: 4 })}>
-          <h1>Origin Living Dex</h1>
+          <div className="dex-title"><h1>Origin Living Dex</h1>{historyControls}</div>
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
             <Meter size="S" label={`${scope.length - doneInView} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView}/${scope.length} obtidos`} styles={style({ flexGrow: 1, minWidth: 0 })} />
@@ -440,6 +455,7 @@ export default function OriginLivingDex() {
       ) : (
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingX: 12, paddingTop: 8 })}>
         <h1 className={style({ font: 'heading', margin: 0, flexGrow: 1 })}>Origin Living Dex</h1>
+        {historyControls}
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
           {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : view === 'families' ? `${familyView.families.length} ${familyView.families.length===1?'família':'famílias'} · ${flat.length} ${flat.length===1?'objetivo':'objetivos'}` : `${flat.length} de ${ordered.length} entradas`} · {scope.length - doneInView} faltantes
         </span>

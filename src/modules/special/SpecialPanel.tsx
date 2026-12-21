@@ -77,7 +77,6 @@ export default function SpecialPanel({ entry: e, bootstrap, now, mode }: Props) 
 
   return (
     <div className={col}>
-      <h2 className={style({ font: 'heading-sm', margin: 0 })}>{e.name}</h2>
       <div className={row}>
         <Badge variant="informative" fillStyle="subtle">{KIND_LABEL[e.kind]}</Badge>
         <Badge variant="neutral" fillStyle="subtle">{ACQUISITION_LABEL[e.acquisition]}</Badge>

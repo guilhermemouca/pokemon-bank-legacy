@@ -13,7 +13,7 @@ import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Close from '@react-spectrum/s2/icons/Close';
+import { GuideBar } from '../../ui/GuideBar';
 import { useApp } from '../../app/context';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
@@ -136,6 +136,8 @@ export default function MoveDex() {
   );
 
   const fillBar = <FillControls moduleId="move-dex" store={moveDex} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="movimentos" />;
+  const controls = current && <GuideBar ids={keys} current={current.key}
+    title={current.row.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
       <MovePanel key={current.key} view={current} bootstrap={data} cat={cat} seed={seed} methodPrefs={methodPrefs} store={store} moveDex={moveDex} mode={mode} />
@@ -143,12 +145,12 @@ export default function MoveDex() {
   );
   return (
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
-      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
-        <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Move Dex</h1>
+      <div className="registry-summary">
+        <div className="registry-title"><h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Move Dex</h1>
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
           {list.length} de {views.length} movimentos{speciesMoves.loading ? ` · carregando aprendizado de ${speciesMoves.names.join(', ')}…` : speciesMoves.ids ? ` · incluindo aprendizes de ${speciesMoves.names.join(', ')}` : ''}
-        </span>
-        <Meter size="S" label="Registrados no HOME" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
+        </span></div>
+        <Meter size="S" label="Registrados no HOME" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
       <div role="search" aria-label="Buscar movimentos" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingX: 12, paddingY: 8 })}>
         <SearchField aria-label="Pesquisar por movimento ou Pokémon" placeholder="Movimento ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
@@ -180,14 +182,14 @@ export default function MoveDex() {
           entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção do movimento" className={style({ width: 480, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
-            <div className={style({ display: 'flex', justifyContent: 'end', padding: 4 })}><ActionButton isQuiet aria-label="Fechar guia" onPress={() => setOpen(null)}><Close /></ActionButton></div>
+            {controls}
             {panel}
           </aside>
         )}
       </div>
       {!wide && (
         <DialogContainer onDismiss={() => setOpen(null)}>
-          {current && <Dialog isDismissible size="L"><Heading>{current.row.name}</Heading><DialogContent>{panel}</DialogContent></Dialog>}
+          {current && <Dialog isDismissible size="L"><Heading>{current.row.name}</Heading><DialogContent>{controls}{panel}</DialogContent></Dialog>}
         </DialogContainer>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { findModules, quickIds, rememberPage, shortName } from './quick-nav';
+import { settingDestination, findModules, quickIds, rememberPage, shortName } from './quick-nav';
 import Search from '@react-spectrum/s2/icons/Search';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { toastNegative } from './lazy-toast';
@@ -122,15 +122,22 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     </nav>
   );
   const matches = findModules(routes, query);
+  const destination = settingDestination(query);
+  function closeFinder(href: string) {
+    setMenuOpen(false);
+    if (destination && href === window.location.hash) window.dispatchEvent(new Event('pbl-setting-focus'));
+  }
   const recentLinks = narrow ? recent : recent.filter(id => !pins.includes(id));
   const others = routes.filter(r => !pins.includes(r.id) && !recent.includes(r.id));
   function links(ids: RouteId[], markRecent = false) {
     return ids.map(id => {
       const item = ROUTES.find(r => r.id === id)!;
       const Icon = ICON[id];
-      return <Link key={id} isStandalone isQuiet variant="secondary" href={hrefFor(item)}
-        aria-current={id === route.id ? 'page' : undefined} onPress={() => setMenuOpen(false)}>
-        <span className="quick-link"><Icon />{item.title}
+      const target = id === 'settings' ? destination : undefined;
+      const href = target?.href ?? hrefFor(item);
+      return <Link key={id} isStandalone isQuiet variant="secondary" href={href}
+        aria-current={id === route.id ? 'page' : undefined} onPress={() => closeFinder(href)}>
+        <span className="quick-link"><Icon />{item.title}{target && ' · ' + target.label}
           {markRecent && recent.includes(id) && <small className={style({ marginStart: 'auto', font: 'detail-sm', color: 'neutral-subdued' })}>Recente</small>}
         </span>
       </Link>;
@@ -141,8 +148,9 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       styles={style({ width: 'full', minWidth: 0 })} onChange={setQuery}
       onSubmit={() => {
         if (!query.trim() || !matches[0]) return;
-        window.location.hash = matches[0].path;
-        setMenuOpen(false);
+        const href = matches[0].id === 'settings' && destination ? destination.href : hrefFor(matches[0]);
+        closeFinder(href);
+        window.location.hash = href;
       }} />
     {query.trim() ? <>
       <span role="status">{matches.length ? matches.length === 1 ? '1 resultado' : matches.length + ' resultados' : 'Nenhum módulo encontrado. Tente outro termo.'}</span>

@@ -13,7 +13,7 @@ import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Close from '@react-spectrum/s2/icons/Close';
+import { GuideBar } from '../../ui/GuideBar';
 import { useApp } from '../../app/context';
 import { useMediaQuery } from '../../app/routes';
 import { useBootstrap } from '../../app/useCatalog';
@@ -133,13 +133,15 @@ export default function HomeChallenges() {
     </div>
   );
 
+  const controls = current && <GuideBar ids={list.map(c => c.id)} current={current.id}
+    title={current.label} visit={setSelected} close={wide ? () => setSelected(null) : undefined} />;
   const panel = current && <Suspense fallback={<Loading />}><ChallengePanel key={current.id} challenge={current} bootstrap={data} seed={seed} rules={rules} contexts={contexts} speciesName={speciesName} methodPrefs={methodPrefs} /></Suspense>;
   return (
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
-      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
-        <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>HOME Challenges</h1>
-        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {cat.challenges.length} desafios · {inView.done}/{inView.total} níveis confirmados na seleção</span>
-        <Meter size="S" label="Concluídos no HOME" value={totals.done} minValue={0} maxValue={Math.max(totals.total, 1)} valueLabel={`${totals.done} de ${totals.total} níveis`} styles={style({ width: 280, maxWidth: 'full' })} />
+      <div className="registry-summary">
+        <div className="registry-title"><h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>HOME Challenges</h1>
+        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {cat.challenges.length} desafios · {inView.done}/{inView.total} níveis confirmados na seleção</span></div>
+        <Meter size="S" label="Concluídos no HOME" value={totals.done} minValue={0} maxValue={Math.max(totals.total, 1)} valueLabel={`${totals.done} de ${totals.total} níveis`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
       <div role="search" aria-label="Buscar desafios" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingX: 12, paddingY: 8 })}>
         <SearchField aria-label="Pesquisar desafios" placeholder="Desafio, Pokémon ou texto" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 220, flexGrow: 1, maxWidth: 340 })} />
@@ -173,14 +175,14 @@ export default function HomeChallenges() {
             keys:tiersOf(c).map(t => hcKey(c.id,t)) }))} />
         {wide && current && (
           <aside aria-label="Detalhes do desafio selecionado" className={style({ width: 440, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
-            <div className={style({ display: 'flex', justifyContent: 'end', padding: 4 })}><ActionButton isQuiet aria-label="Fechar detalhes" onPress={() => setSelected(null)}><Close /></ActionButton></div>
+            {controls}
             {panel}
           </aside>
         )}
       </div>
       {!wide && (
         <DialogContainer onDismiss={() => setSelected(null)}>
-          {current && <Dialog isDismissible size="L"><Heading>{current.label}</Heading><DialogContent>{panel}</DialogContent></Dialog>}
+          {current && <Dialog isDismissible size="L"><Heading>{current.label}</Heading><DialogContent>{controls}{panel}</DialogContent></Dialog>}
         </DialogContainer>
       )}
     </div>

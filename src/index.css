@@ -310,3 +310,24 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 @media (forced-colors: active) {
   [data-look] nav a[aria-current] > span { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+
+.dex-title, .dex-history { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.dex-title { justify-content: space-between; }
+.dex-history button { min-width: 36px; min-height: 36px; }
+@media (pointer: coarse) {
+  .dex-history button { min-width: 44px; min-height: 44px; }
+}
+#main[data-page="settings"] [id^="section-"] {
+  scroll-margin-block-start: 12px;
+  padding: var(--space-ui);
+  background-color: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  box-shadow: none;
+  min-width: 0;
+}
+#main[data-page="settings"] .settings-fold[id] { padding-block: 4px; }
+#main .settings-fold > * { border-block: 0; }
+#main .settings-fold button[aria-expanded] { min-height: 44px; }
+#main[data-page="settings"] [id^="section-"]:focus-within { border-color: var(--accent-ui); }
+#main[data-page="settings"] h2[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

@@ -1,0 +1,36 @@
+.registry-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 32%);
+  align-items: center;
+  gap: 8px 20px;
+  padding: 12px 0;
+  margin-inline: 12px;
+  border-block-end: 1px solid var(--divider);
+}
+.registry-title { display: grid; gap: 4px; min-width: 0; }
+.registry-title [role="status"] { padding-inline-start: 14px; }
+[data-density="compact"] .registry-summary { padding-block: 6px; }
+#main[data-page]:has(.registry-summary) { container-type: inline-size; }
+@container (width < 620px) {
+  .registry-summary { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-block: 8px; }
+  .registry-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+  .registry-title [role="status"] { padding-inline-start: 0; }
+}
+.guide-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-block-end: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.guide-position { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+.guide-position h2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.guide-position span { font-size: .8125rem; }
+#main aside:has(> .guide-controls) { scroll-padding-top: 88px; border: 1px solid var(--divider); border-radius: 12px; }
+.guide-controls ~ * :focus-visible { scroll-margin-block-start: 68px; }
+@media (pointer: coarse) {
+  .guide-controls button { min-width: 44px; min-height: 44px; }
+}

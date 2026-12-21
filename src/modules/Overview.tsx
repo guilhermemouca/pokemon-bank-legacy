@@ -263,7 +263,7 @@ export default function Overview() {
           </div>
         </DisclosurePanel>
       </Disclosure>
-      {backupDue && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings">Abrir configurações</Link></div>}
+      {backupDue && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings?section=backup">Abrir backup</Link></div>}
       <div className="overview-widgets">
         {enabled.map(id => <Fragment key={id}>{cards[id]}</Fragment>)}
       </div>

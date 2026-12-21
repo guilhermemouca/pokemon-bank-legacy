@@ -13,7 +13,7 @@ import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@rea
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Close from '@react-spectrum/s2/icons/Close';
+import { GuideBar } from '../../ui/GuideBar';
 import { useApp } from '../../app/context';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
@@ -128,6 +128,8 @@ export default function SpecialPokemon() {
   );
 
   const fillBar = <FillControls moduleId="special-pokemon" store={special} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="objetivos" />;
+  const controls = current && <GuideBar ids={cats.filter(c => enabled.has(c)).flatMap(c => list.filter(e => e.category === c).map(e => e.id))} current={current.id}
+    title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
       <SpecialPanel key={current.id} entry={current} bootstrap={data} now={now} mode={mode} onClose={() => setOpen(null)} />
@@ -137,10 +139,10 @@ export default function SpecialPokemon() {
 
   return (
     <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, overflow: 'auto' })}>
-      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 8 })}>
-        <h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Special Pokémon</h1>
-        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {entries.filter((e) => enabled.has(e.category)).length} objetivos</span>
-        <Meter size="S" label="Registrados elegíveis" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 300, maxWidth: 'full' })} />
+      <div className="registry-summary">
+        <div className="registry-title"><h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Special Pokémon</h1>
+        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {entries.filter((e) => enabled.has(e.category)).length} objetivos</span></div>
+        <Meter size="S" label="Registrados elegíveis" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
       <Disclosure styles={style({ marginX: 12, marginTop: 4 })}><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>
       <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
@@ -202,14 +204,14 @@ export default function SpecialPokemon() {
         </section>
         {wide && current && (
           <aside aria-label="Guia de obtenção do objetivo" className={style({ width: 500, flexShrink: 0, maxHeight: 'screen', overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
-            <div className={style({ display: 'flex', justifyContent: 'end', padding: 4 })}><ActionButton isQuiet aria-label="Fechar guia" onPress={() => setOpen(null)}><Close /></ActionButton></div>
+            {controls}
             {panel}
           </aside>
         )}
       </div>
       {!wide && (
         <DialogContainer onDismiss={() => setOpen(null)}>
-          {current && <Dialog isDismissible size="L"><Heading>{current.name}</Heading><DialogContent>{panel}</DialogContent></Dialog>}
+          {current && <Dialog isDismissible size="L"><Heading>{current.name}</Heading><DialogContent>{controls}{panel}</DialogContent></Dialog>}
         </DialogContainer>
       )}
     </div>

@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## v0.38.0
+
+- Move Dex, Ability Dex, Special Pokémon e HOME Challenges usam a mesma disposição para títulos, resultados e progresso.
+- A barra do guia mostra a posição na lista. Avance ou volte entre os resultados sem fechar o guia.
+- A Origin Living Dex ganhou botões para desfazer e refazer edições.
+- Configurações organiza as seções com o mesmo padrão visual. Busque “backup”, “offline” ou “teclado” no menu para ir direto à seção.
+
 ## v0.37.1
 
 - Famílias ocupa mais de uma coluna quando há espaço, mantendo a contagem próxima ao grupo.
