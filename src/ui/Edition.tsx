@@ -47,7 +47,7 @@ const stripe = style({ width: 'full', height: 4 });
 export function editionItem({ id, name, region, game }: { id: string | number; name: string; region?: string; game?: string }) {
   return <PickerItem key={id} id={id} textValue={name}>
     <Text slot="label">
-      <span className={style({ display: 'inline-flex', alignItems: 'center', maxWidth: 'full' })}>
+      <span className={style({ display: 'flex', alignItems: 'center', maxWidth: 'full' })}>
         <EditionIcon id={region ?? game ?? String(id)} name={name} region={!!region} />
         <span>{name}</span>
       </span>

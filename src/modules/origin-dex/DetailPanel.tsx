@@ -186,7 +186,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   );
   const related = siblings.length > 0 && (
     <Disclosure>
-      <DisclosureTitle>Outros objetivos desta espécie ({siblings.length})</DisclosureTitle>
+      <DisclosureTitle>{`Outros objetivos desta espécie (${siblings.length})`}</DisclosureTitle>
       <DisclosurePanel><SiblingsList siblings={siblings} layout={layout} stateOf={(id) => store.stateOf(id)} onSelect={onSelect} /></DisclosurePanel>
     </Disclosure>
   );
@@ -252,7 +252,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
             </div>
             {selInfo && selInfo.members.length > 0 && (
               <Disclosure styles={style({ width: 'full' })}>
-                <DisclosureTitle>Jogos do grupo ({selInfo.members.filter((m) => !m.includes(' ')).length})</DisclosureTitle>
+                <DisclosureTitle>{`Jogos do grupo (${selInfo.members.filter((m) => !m.includes(' ')).length})`}</DisclosureTitle>
                 <DisclosurePanel>
                   <p className={small}>Estes jogos pertencem ao grupo. A disponibilidade do exemplar depende do método e da versão.</p>
                   <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
@@ -397,7 +397,7 @@ function RouteTab({ entries, cand, altIndex, setAlt, seed, label }: { entries: G
       <AltPicker entries={entries} altIndex={altIndex} setAlt={setAlt} label={label} />
       <div className={row}>
         <Badge variant={cand.routeStatus === 'rule-backed' ? 'informative' : cand.routeStatus === 'blocked' ? 'negative' : 'notice'} fillStyle="subtle">{ROUTE_LABEL[cand.routeStatus] ?? cand.routeStatus}</Badge>
-        <Badge variant="neutral" fillStyle="subtle">Veredito: {VERDICT_LABEL[cand.verdict] ?? cand.verdict}</Badge>
+        <Badge variant="neutral" fillStyle="subtle">{`Veredito: ${VERDICT_LABEL[cand.verdict] ?? cand.verdict}`}</Badge>
         <Badge variant={cand.bank === 'required' ? 'notice' : 'neutral'} fillStyle="subtle">{BANK_LABEL[cand.bank] ?? cand.bank}</Badge>
         <EvidenceBadge grade={cand.grade} />
       </div>
@@ -432,7 +432,7 @@ function RouteTab({ entries, cand, altIndex, setAlt, seed, label }: { entries: G
       )}
       {cand.pendingFacts.length > 0 && (
         <Disclosure styles={style({ width: 'full' })}>
-          <DisclosureTitle>Fatos do exemplar necessários para avaliar a rota ({cand.pendingFacts.length})</DisclosureTitle>
+          <DisclosureTitle>{`Fatos do exemplar necessários para avaliar a rota (${cand.pendingFacts.length})`}</DisclosureTitle>
           <DisclosurePanel>
             <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{cand.pendingFacts.map((x) => <li key={x}>{FACT_LABEL[x] ?? x}</li>)}</ul>
           </DisclosurePanel>

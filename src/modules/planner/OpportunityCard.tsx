@@ -46,7 +46,7 @@ export function OpportunityCard({ o, now, expanded, onExpanded, inList, onAdd, v
           {bankBadge(o, now)}
           <Badge variant={o.assessment === 'confirmed' ? 'informative' : 'neutral'} fillStyle="subtle">{ASSESSMENT_LABEL[o.assessment]}</Badge>
           {r?.status === 'resolved' && <span className={muted}>{r.startLabel} · {r.steps} etapa(s)</span>}
-          {o.specimensForSpecies > 1 && <Badge variant="notice" fillStyle="subtle">{o.specimensForSpecies} exemplares para a espécie</Badge>}
+          {o.specimensForSpecies > 1 && <Badge variant="notice" fillStyle="subtle">{`${o.specimensForSpecies} exemplares para a espécie`}</Badge>}
           {o.owned.length > 0 && <Badge variant="positive" fillStyle="subtle">Possuído relacionado</Badge>}
         </span>
       </DisclosureTitle>

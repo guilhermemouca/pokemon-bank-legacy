@@ -14,7 +14,7 @@ export default function ThemePicker() {
   return (
     <DialogTrigger>
       <ActionButton styles={style({ flexShrink: 0 })}>
-        <Text>Tema · {modes[prefs.theme]}</Text>
+        <Text>{`Tema · ${modes[prefs.theme]}`}</Text>
         <ChevronDown />
       </ActionButton>
       <Popover aria-label="Tema" placement="bottom end" styles={style({ width: 264 })}>

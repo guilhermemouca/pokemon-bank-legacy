@@ -103,9 +103,7 @@ export default function ChallengePanel({ challenge: c, bootstrap, seed, rules, c
           const st = challenges.statusOfTier(c.id, t);
           const lvlText = c.levels.length ? `Nível ${t}${lvl?.target ? ` (alvo ${lvl.target})` : ''}` : 'Desafio';
           return (
-            <Checkbox key={t} isSelected={controlChecked(st, fillMode)} onChange={() => { const r = challenges.setTierStatus(c.id, t, nextStatus(st, fillMode)); if (!r.ok) ToastQueue.negative(r.error); }}>
-              {fillMode === 'registered' ? `${lvlText} confirmado no HOME` : `${lvlText} falta no HOME (pendente)`} — situação: {st === 'registered' ? 'registrado' : st === 'pending' ? 'pendente' : 'não avaliado'}{at && st === 'registered' ? ` (em ${at})` : ''}
-            </Checkbox>
+            <Checkbox key={t} isSelected={controlChecked(st, fillMode)} onChange={() => { const r = challenges.setTierStatus(c.id, t, nextStatus(st, fillMode)); if (!r.ok) ToastQueue.negative(r.error); }}>{`${fillMode === 'registered' ? `${lvlText} confirmado no HOME` : `${lvlText} falta no HOME (pendente)`} — situação: ${st === 'registered' ? 'registrado' : st === 'pending' ? 'pendente' : 'não avaliado'}${at && st === 'registered' ? ` (em ${at})` : ''}`}</Checkbox>
           );
         })}
         {challenges.lastError && <InlineAlert variant="negative"><Heading>Falha ao gravar</Heading><Content>{challenges.lastError}</Content></InlineAlert>}

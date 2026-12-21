@@ -200,7 +200,7 @@ export default function BoxEditor({ base, data, sprites, spriteIds, onChange, on
                 const slot = b?.slots.indexOf(e.key) ?? -1;
                 return (
                   <li key={e.key}>
-                    {b ? <ActionButton isQuiet onPress={() => { setBoxId(b.id); setSel([slot]); setFocus(slot); setStatus(`${e.label}: ${b.name}, posição ${slot + 1}.`); }}>{e.label} — {b.name} · {slot + 1}</ActionButton> : <span>{e.label} — sem posição (recuperável)</span>}
+                    {b ? <ActionButton isQuiet onPress={() => { setBoxId(b.id); setSel([slot]); setFocus(slot); setStatus(`${e.label}: ${b.name}, posição ${slot + 1}.`); }}>{`${e.label} — ${b.name} · ${slot + 1}`}</ActionButton> : <span>{e.label} — sem posição (recuperável)</span>}
                   </li>
                 );
               })}

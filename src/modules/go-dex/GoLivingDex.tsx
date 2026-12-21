@@ -25,6 +25,7 @@ import { Popover } from '@react-spectrum/s2/Popover';
 import { FullscreenDialog, Content } from '@react-spectrum/s2/FullscreenDialog';
 import { ButtonGroup } from '@react-spectrum/s2/ButtonGroup';
 import Search from '@react-spectrum/s2/icons/Search';
+import Copy from '@react-spectrum/s2/icons/Copy';
 import Undo from '@react-spectrum/s2/icons/Undo';
 import Redo from '@react-spectrum/s2/icons/Redo';
 import { useBootstrap } from '../../app/useCatalog';
@@ -409,7 +410,7 @@ export default function GoLivingDex() {
   const searchField = <SearchField aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" autoFocus={phone} value={query} onChange={(text) => { setQuery(text); if (layout === 'grid') setActive(0); }} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />;
   const viewFilter = <Picker aria-label="Mostrar" selectedKey={view} onSelectionChange={(k) => { setView(k as View); if (layout === 'grid') setActive(0); }} items={VIEWS} styles={style({ width: { default: 'full', sm: 172 } })}>{(v) => <PickerItem id={v.id}>{v.name}</PickerItem>}</Picker>;
   const selectSwitch = <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }} aria-label="Selecionar em modo rápido">Selecionar</Switch>;
-  const copyButton = <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()} aria-label={`Copiar busca dos faltantes (${progress.missing})`}>Copiar busca ({progress.missing})</Button>;
+  const copyButton = <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()} aria-label={`Copiar busca dos faltantes (${progress.missing})`}>{`Copiar busca (${progress.missing})`}</Button>;
   const meter = <Meter size="S" label="No HOME" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${progress.sent} de ${progress.available}`} styles={style({ flexGrow: 1, minWidth: 144, maxWidth: 360 })} />;
   const obtain = selDex !== null && <ObtainPanel panelRef={panelRef} dex={selDex} name={names.get(selDex) ?? `#${selDex}`} info={info.get(selDex)!} cache={cache} evo={evo} names={names} onClose={closeObtain} />;
   const canSend = selDex !== null && (sent.has(selDex) || isAvailable(info.get(selDex)!));
@@ -550,7 +551,7 @@ export default function GoLivingDex() {
         </ul>
 
         <Disclosure>
-          <DisclosureTitle>Transferências bloqueadas ({Object.keys(GO_HOME_BLOCKED).length})</DisclosureTitle>
+          <DisclosureTitle>{`Transferências bloqueadas (${Object.keys(GO_HOME_BLOCKED).length})`}</DisclosureTitle>
           <DisclosurePanel>
             <p className={style({ margin: 0, font: 'body-sm' })}><strong>Espécie inteira bloqueada</strong> (não pode ser marcada como enviada nem entra na contagem de disponíveis): {Object.keys(GO_HOME_BLOCKED).map((d) => `${names.get(Number(d)) ?? '#' + d} (#${pad(Number(d))})`).join(', ')}.</p>
             <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{GO_HOME_NOTES.map((n) => <li key={n}>{n}</li>)}</ul>
@@ -594,12 +595,12 @@ export default function GoLivingDex() {
             <ActionButton aria-label={query ? 'Buscar Pokémon. Busca atual: ' + query : 'Buscar Pokémon'}><Search /></ActionButton>
             <Popover placement="top" size="S"><div className={style({ padding: 12 })}>{searchField}</div></Popover>
           </DialogTrigger>
+          <ActionButton isDisabled={progress.missing === 0} onPress={() => void copyMissing()} aria-label={`Copiar busca dos faltantes (${progress.missing})`}><Copy /></ActionButton>
           <DialogTrigger>
             <ActionButton>Filtros</ActionButton>
             <Popover placement="top end" size="S"><div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: 12, padding: 12, width: 240 })}>
               {viewFilter}
               {selectSwitch}
-              {copyButton}
             </div></Popover>
           </DialogTrigger>
         </div>, mobileToolbar)}

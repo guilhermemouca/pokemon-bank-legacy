@@ -19,7 +19,7 @@ export function BoxSearchResults({ results, count, onLocate, children }: {
       {results.length > 0 && (
         <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
           {results.map(({ id, name, location }) => (
-            <ActionButton key={id} size="S" onPress={() => onLocate(id)}>{name} · {location}</ActionButton>
+            <ActionButton key={id} size="S" onPress={() => onLocate(id)}>{`${name} · ${location}`}</ActionButton>
           ))}
         </div>
       )}

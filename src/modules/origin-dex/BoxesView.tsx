@@ -199,7 +199,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         {narrow ? <MenuItem id="next" isDisabled={nextMatch === null}>{nextBoxLabel}</MenuItem> : null}
         <MenuItem id="box">{count > 1 ? `Selecionar ${count} caixas` : 'Selecionar caixa'}</MenuItem>
         {sel.keys.size > 0 ? <MenuItem id="range">Selecionar intervalo até aqui</MenuItem> : null}
-        {sel.keys.size > 0 ? <MenuItem id="clear">Limpar seleção ({sel.keys.size})</MenuItem> : null}
+        {sel.keys.size > 0 ? <MenuItem id="clear">{`Limpar seleção (${sel.keys.size})`}</MenuItem> : null}
       </Menu>
     </MenuTrigger>
   );

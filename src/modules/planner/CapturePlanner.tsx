@@ -263,8 +263,8 @@ export default function CapturePlanner() {
 
       <Tabs aria-label="Seções do planejador" selectedKey={tab} onSelectionChange={(k) => selectTab(String(k))}>
         <TabList aria-label="Seções">
-          <Tab id="opps">Oportunidades{view ? ` (${view.filtered.length})` : ''}</Tab>
-          <Tab id="list">Minha lista ({tasks.tasks.length})</Tab>
+          <Tab id="opps">{`Oportunidades${view ? ` (${view.filtered.length})` : ''}`}</Tab>
+          <Tab id="list">{`Minha lista (${tasks.tasks.length})`}</Tab>
         </TabList>
         <TabPanel id="opps">
           <div className={col}>
@@ -281,7 +281,7 @@ export default function CapturePlanner() {
                 <DisclosureTitle>Configurar plano</DisclosureTitle>
                 <DisclosurePanel>
                   <CheckboxGroup aria-label="Módulos que participam do planejamento" value={prefs.modules} onChange={(v) => savePrefs({ ...prefs, modules: PLANNER_MODULES.filter((m) => v.includes(m)) })}>
-                    {PLANNER_MODULES.map((m) => <Checkbox key={m} value={m}>{MODULE_LABEL[m]}{counts ? ` (${counts[m].confirmed}${counts[m].notAssessed ? ` + ${counts[m].notAssessed}` : ''})` : ''}</Checkbox>)}
+                    {PLANNER_MODULES.map((m) => <Checkbox key={m} value={m}>{`${MODULE_LABEL[m]}${counts ? ` (${counts[m].confirmed}${counts[m].notAssessed ? ` + ${counts[m].notAssessed}` : ''})` : ''}`}</Checkbox>)}
                   </CheckboxGroup>
                   <Switch isSelected={prefs.includeNotAssessed} onChange={(v) => savePrefs({ ...prefs, includeNotAssessed: v })}>Incluir objetivos ainda não avaliados</Switch>
                 </DisclosurePanel>
@@ -301,7 +301,7 @@ export default function CapturePlanner() {
                   <Switch isSelected={f.ownedOriginOnly} onChange={(v) => patch({ ownedOriginOnly: v })}>Com exemplar de origem compatível</Switch>
                 </div>
                 <Disclosure styles={style({ width: 'full' })}>
-                  <DisclosureTitle>Ordenar, agrupar e filtrar{advancedFiltering ? ' (filtros ativos)' : ''}</DisclosureTitle>
+                  <DisclosureTitle>{`Ordenar, agrupar e filtrar${advancedFiltering ? ' (filtros ativos)' : ''}`}</DisclosureTitle>
                   <DisclosurePanel>
                     <div className={row}>
                       <Filter label="Ordenar por" value={prefs.sort} items={(Object.keys(SORT_LABEL) as PlannerSort[]).map((s) => ({ id: s, name: `Ordenar: ${SORT_LABEL[s]}` }))} onChange={(v) => savePrefs({ ...prefs, sort: (v ?? 'urgency') as PlannerSort })} />
@@ -320,7 +320,7 @@ export default function CapturePlanner() {
                 </Disclosure>
               </section>
 
-              {view.filtered.length === 0 && <div className={col}><InlineAlert variant="informative"><Heading>Nenhuma oportunidade{filtering ? ' com estes filtros' : ''}</Heading><Content>{opps!.length === 0 ? 'Não há pendências com espécie definida nos módulos escolhidos. Marque pendências confirmadas nos módulos ou inclua os objetivos não avaliados.' : 'Ajuste ou limpe os filtros.'}</Content></InlineAlert>
+              {view.filtered.length === 0 && <div className={col}><InlineAlert variant="informative"><Heading>{`Nenhuma oportunidade${filtering ? ' com estes filtros' : ''}`}</Heading><Content>{opps!.length === 0 ? 'Não há pendências com espécie definida nos módulos escolhidos. Marque pendências confirmadas nos módulos ou inclua os objetivos não avaliados.' : 'Ajuste ou limpe os filtros.'}</Content></InlineAlert>
               <div className={row}>
                 {filtering ? <Button variant="secondary" onPress={clearFilters}>Limpar busca e filtros</Button> : <>
                   <Button variant="accent" onPress={() => { window.location.hash = '#/origin-living-dex?missing=all'; }}>Ver faltantes na Origin Dex</Button>
@@ -343,7 +343,7 @@ export default function CapturePlanner() {
                         </li>
                       ))}
                     </ul>
-                    {b.items.length > shown && <div><Button variant="secondary" onPress={() => setLimit((l) => ({ ...l, [b.key]: shown + PAGE }))}>Mostrar mais ({b.items.length - shown})</Button></div>}
+                    {b.items.length > shown && <div><Button variant="secondary" onPress={() => setLimit((l) => ({ ...l, [b.key]: shown + PAGE }))}>{`Mostrar mais (${b.items.length - shown})`}</Button></div>}
                   </section>
                 );
               })}
@@ -354,7 +354,7 @@ export default function CapturePlanner() {
                   <p className={muted}>Movimentos e habilidades cujos Pokémon compatíveis não estão entre seus objetivos ou possuídos, ações pessoais e requisitos não verificados. O planejador sugere candidatos, mas não escolhe espécie por você.</p>
                   {result.suggestions && result.suggestions.combined.length > 0 && (
                     <Disclosure styles={style({ width: 'full' })}>
-                      <DisclosureTitle>Pokémon que satisfazem vários objetivos abertos ({result.suggestions.combined.length}{result.suggestions.combinedTotal > result.suggestions.combined.length ? ` de ${result.suggestions.combinedTotal}` : ''})</DisclosureTitle>
+                      <DisclosureTitle>{`Pokémon que satisfazem vários objetivos abertos (${result.suggestions.combined.length}${result.suggestions.combinedTotal > result.suggestions.combined.length ? ` de ${result.suggestions.combinedTotal}` : ''})`}</DisclosureTitle>
                       <DisclosurePanel>
                         <p className={muted}>Prioridade por objetivos, urgência do Bank, posse e rota. Confira a compatibilidade antes de capturar.</p>
                         <CandidateList candidates={result.suggestions.combined} titleOf={titleOf} isSaved={savedCandidate} onSave={saveCandidate} />

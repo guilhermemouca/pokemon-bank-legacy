@@ -120,9 +120,7 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
           <EvidenceBadge grade={view.grade} />
           <Badge variant={status === 'registered' ? 'positive' : 'neutral'} fillStyle="subtle">{STATUS_LABEL[status]}</Badge>
         </div>
-        <Checkbox isSelected={controlChecked(status, mode)} onChange={() => { const r = moveDex.set(view.key, nextStatus(status, mode)); if (!r.ok) ToastQueue.negative(r.error); }}>
-          {controlLabel(mode)} — declaração sua sobre a Move Dex do HOME
-        </Checkbox>
+        <Checkbox isSelected={controlChecked(status, mode)} onChange={() => { const r = moveDex.set(view.key, nextStatus(status, mode)); if (!r.ok) ToastQueue.negative(r.error); }}>{`${controlLabel(mode)} — declaração sua sobre a Move Dex do HOME`}</Checkbox>
       </div>
 
       <section aria-labelledby="mv-facts" className={col}>

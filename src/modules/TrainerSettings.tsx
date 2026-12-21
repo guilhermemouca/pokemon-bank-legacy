@@ -114,7 +114,7 @@ export default function TrainerSettings() {
     </DialogContainer>
     <DialogContainer onDismiss={() => setRemoving(null)}>
       {removing && <Dialog size="S">
-        <Heading>Remover {removing.name}?</Heading>
+        <Heading>{`Remover ${removing.name}?`}</Heading>
         <Content>{gameTitle(removing)}. Os dados declarados nos exemplares serão preservados.</Content>
         <ButtonGroup>
           <Button variant="secondary" onPress={() => setRemoving(null)}>Cancelar</Button>

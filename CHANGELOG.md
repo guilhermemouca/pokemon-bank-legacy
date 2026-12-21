@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v0.45.1
+
+- Pokémon GO no celular · “Copiar busca” virou um botão de ícone ao lado de “Filtros”.
+- Textos de botões, abas, selos e do seletor de geração voltaram a ficar centralizados.
+- Ícones da barra inferior alinhados.
+
 ## v0.45.0
 
 - Nova tela de abertura, minimalista.

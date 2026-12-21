@@ -189,6 +189,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
     gap: 3px; height: 48px; min-width: 0; width: 100%;
   }
   nav[aria-label="Atalhos"] button { height: 48px; padding: 0; }
+  nav[aria-label="Atalhos"] [data-shortcut] > :not(small) { width: 22px; height: 22px; flex: none; }
   nav[aria-label="Atalhos"] small { font-size: .72rem; line-height: 1.1; font-weight: 500; }
   nav[aria-label="Atalhos"] :is([aria-current="page"],[data-current="true"]) small { font-weight: 750; }
   nav[aria-label="Atalhos"] button:has([data-current="true"]) {

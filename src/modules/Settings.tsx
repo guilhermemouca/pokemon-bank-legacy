@@ -230,7 +230,7 @@ export default function Settings() {
       </div>
       <div id="section-about" className="settings-fold">
         <Disclosure {...disclosure('about')}>
-        <DisclosureTitle>Sobre · v{__APP_VERSION__}</DisclosureTitle>
+        <DisclosureTitle>{`Sobre · v${__APP_VERSION__}`}</DisclosureTitle>
         <DisclosurePanel>
           <Link href="#/changelog">Histórico de versões</Link>
           <p className={style({ font: 'body-sm', margin: 0 })}>

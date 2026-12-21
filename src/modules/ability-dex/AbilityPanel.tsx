@@ -70,9 +70,7 @@ export default function AbilityPanel({ view, bootstrap, cat, methodPrefs, store,
           <EvidenceBadge grade={view.grade} />
           <Badge variant={status === 'registered' ? 'positive' : 'neutral'} fillStyle="subtle">{STATUS_LABEL[status]}</Badge>
         </div>
-        <Checkbox isSelected={controlChecked(status, mode)} onChange={() => { const r = abilityDex.set(view.key, nextStatus(status, mode)); if (!r.ok) ToastQueue.negative(r.error); }}>
-          {controlLabel(mode)} — declaração sua sobre a Ability Dex do HOME
-        </Checkbox>
+        <Checkbox isSelected={controlChecked(status, mode)} onChange={() => { const r = abilityDex.set(view.key, nextStatus(status, mode)); if (!r.ok) ToastQueue.negative(r.error); }}>{`${controlLabel(mode)} — declaração sua sobre a Ability Dex do HOME`}</Checkbox>
       </div>
 
       <section aria-labelledby="ab-facts" className={col}>

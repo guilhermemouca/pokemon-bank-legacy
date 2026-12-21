@@ -140,7 +140,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
           </div>
           {next && <Link href={originEntryHref(next.identifier)}>{`Próximo faltante: #${next.id} ${next.name}`}</Link>}
         <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>
-          {GOAL_STATE_ORDER.filter(s => stats.byState[s]).map(s => <Badge key={s} variant="neutral" fillStyle="subtle">{STATE_LABEL[s]} · {stats.byState[s]}</Badge>)}
+          {GOAL_STATE_ORDER.filter(s => stats.byState[s]).map(s => <Badge key={s} variant="neutral" fillStyle="subtle">{`${STATE_LABEL[s]} · ${stats.byState[s]}`}</Badge>)}
         </div>
       </section>,
     captures: captures && <section aria-labelledby="ov-next-captures" className={panel}>
@@ -171,7 +171,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
               ))}
             </div>
             <div className={row}>
-              <Link href={'#/origin-living-dex?generation=' + gen + '&missing=all'} variant="secondary">Faltantes de {region}</Link>
+              <Link href={'#/origin-living-dex?generation=' + gen + '&missing=all'} variant="secondary">{`Faltantes de ${region}`}</Link>
               {lastPage > 0 && <div className={style({ display: 'flex', alignItems: 'center', gap: 8, marginStart: 'auto' })}>
                 <ActionButton size="S" aria-label="Capturas anteriores" isDisabled={!currentPage} onPress={() => setPage(currentPage - 1)}><ChevronLeft /></ActionButton>
                 <span role="status">{currentPage + 1} / {lastPage + 1}</span>
@@ -180,7 +180,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
             </div>
           </> : <div className={row}>
             <Badge variant="positive">Geração completa</Badge>
-            <Link variant="secondary" href={'#/origin-living-dex?generation=' + gen}>Rever {region}</Link>
+            <Link variant="secondary" href={'#/origin-living-dex?generation=' + gen}>{`Rever ${region}`}</Link>
           </div>}
       </section>,
     generations: enabled.includes('generations') && <section aria-labelledby="ov-generations" className={panel}>
@@ -246,7 +246,7 @@ export default function Overview() {
     <div className={style({ padding: { default: 12, sm: 24 }, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1160, width: 'full', boxSizing: 'border-box', marginX: 'auto' })}>
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>Visão geral</h1>
       <Disclosure>
-        <DisclosureTitle>Personalizar cartões ({enabled.length})</DisclosureTitle>
+        <DisclosureTitle>{`Personalizar cartões (${enabled.length})`}</DisclosureTitle>
         <DisclosurePanel>
           <div role="group" aria-label="Widgets" className={style({ maxWidth: 480 })}>
             {choices.map(([id, label], index) => {
