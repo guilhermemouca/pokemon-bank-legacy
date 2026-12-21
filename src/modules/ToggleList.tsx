@@ -4,7 +4,7 @@ import { ToastQueue, undoToast } from '../app/toasts';
 import './toggle-list.css';
 import { contextActions } from '../ui/context-menu';
 
-type Entry = { id: string; name: string; keys: string[]; group?: string; extra?: string };
+type Entry = { id: string; name: string; keys: string[]; group?: string; extra?: string; suggested?: boolean };
 type Props = {
   label: string; entries: Entry[]; store: RegistryStore; missing: boolean;
   selected: ReadonlySet<string>; select: (ids: Set<string>) => void; details: (id: string) => void;
@@ -26,7 +26,7 @@ export function ToggleList({label, entries, store, missing, selected, select, de
     {[...groups].map(([title, items]) => <div key={title}>
       {title && <h2 lang="en">{title} <small>· {items.length}</small></h2>}
       <div className="pbl-check-grid" data-long={!!title}>
-        {items.map(({id,name,keys,extra}) => {
+        {items.map(({id,name,keys,extra,suggested}) => {
           const count = keys.filter(k => store.statusOf(k) === target).length;
           const active = count === keys.length;
           const mixed = count > 0 && !active;
@@ -52,6 +52,7 @@ export function ToggleList({label, entries, store, missing, selected, select, de
               <span lang="en">{name}{extra && <small> · {extra}</small>}</span>
               {keys.length > 1 && <small>{count}/{keys.length}</small>}
             </button>
+            {suggested && !active && <button type="button" className="pbl-suggested" aria-label={'A confirmar: ' + name} onClick={() => details(id)}>A confirmar</button>}
             <button type="button" className="pbl-info" aria-label={'Detalhes de ' + name} title="Detalhes" onClick={() => details(id)}>
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><circle cx="8" cy="8" r="6.4"/><path d="M8 7v5M8 4v1.5"/></svg>
             </button>

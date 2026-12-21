@@ -40,6 +40,7 @@ import { MarkChip } from './knowledge';
 import { SpecimenForm } from './SpecimenForm';
 import type { SpeciesDetail } from '../../importer/types';
 import type { GoalState } from '../../progress/schema';
+import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { EvidenceBadge } from '../../ui/Evidence';
 import { FALLBACK_TEXT, Sprite, spriteSource } from './Sprite';
 import './hunt.css';
@@ -173,6 +174,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   );
   const progress = (
     <section aria-labelledby="dp-state" className={col}>
+      <CrossLinkPrompts target={`old:${key}`} />
       <div className={row}>
         <h3 id="dp-state" className={h3}>Meu progresso</h3>
         <span role="status" className={small}>{STATE_LABEL[state]}</span>

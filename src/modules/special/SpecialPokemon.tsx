@@ -30,6 +30,7 @@ import {
   ACQUISITION_LABEL, BANK_LABEL, GROUP_LABEL, KIND_LABEL, NO_SP_FILTERS, STATUS_LABEL_SP, availabilityAt, enabledCategories, fillItemsOf, filterEntries, groupOf, isEligible, isMarkable,
   progressByCategory, toggleCategory, type SpFilters, type SpGroup, type SpSort,
 } from '../../domain/special';
+import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { FillControls } from '../../ui/FillControls';
 import { setModuleFill } from '../../progress/fill-prefs';
 import { CATEGORY_ORDER, STATUS_BADGE, STATUS_LABEL } from './labels';
@@ -41,10 +42,12 @@ const pick = (id: string | number | null) => (id === 'all' || id === null ? null
 
 /** Special Pokémon: checklist de objetivos especiais, com preenchimento reutilizado (RegistryStore + FillControls) e associação explícita de exemplares. */
 export default function SpecialPokemon() {
-  const { special, specialLinks, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs } = useApp();
+  const { special, specialLinks, crossLinks, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs } = useApp();
   const { data, error: dataError } = useBootstrap();
   const version = useSyncExternalStore(special.subscribe, special.getVersion);
   useSyncExternalStore(specialLinks.subscribe, specialLinks.getVersion);
+  useSyncExternalStore(crossLinks.subscribe, crossLinks.getVersion);
+  const awaiting = crossLinks.all().length;
   const [cat, setCat] = useState<SpCatalog | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [forms, setForms] = useState<FormsIndex | null>(null);
@@ -172,6 +175,7 @@ export default function SpecialPokemon() {
           {e.bank === 'required' && av.status === 'available'
             ? <Badge size="S" variant="negative" fillStyle="subtle">Só até o Bank fechar</Badge>
             : <Badge size="S" variant={STATUS_BADGE[av.status]} fillStyle="subtle">{STATUS_LABEL_SP[av.status]}</Badge>}
+          {crossLinks.has(`sp:${e.id}`) && <Badge size="S" variant="notice">A confirmar</Badge>}
           {st === 'pending' && <Badge size="S" variant="informative" fillStyle="subtle">{STATUS_LABEL[st]}</Badge>}
         </span>
         <Checkbox aria-label={`${controlLabel(mode)}: ${e.name}`} isDisabled={!isMarkable(e)} isSelected={controlChecked(st, mode)} onChange={() => toggle(e)}>{controlLabel(mode)}</Checkbox>
@@ -197,6 +201,7 @@ export default function SpecialPokemon() {
         <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_SP_FILTERS); setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
       </div>
+      {awaiting > 0 && <Disclosure><DisclosureTitle>{`A confirmar (${awaiting})`}</DisclosureTitle><DisclosurePanel><CrossLinkPrompts /></DisclosurePanel></Disclosure>}
       <Disclosure><DisclosureTitle>{filtering ? 'Filtros (ativos)' : 'Filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure>
       <Disclosure isExpanded={bulk} onExpandedChange={(v) => { setBulk(v); if (!v) setSelected(new Set()); }}><DisclosureTitle>Marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>

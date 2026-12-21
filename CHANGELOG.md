@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.46.0
+
+- Special Pokémon · Marcações de outros módulos aparecem como “A confirmar” (Origin Living Dex, HOME Challenges e Ability Dex), e vice-versa. Nada é marcado sem você confirmar.
+- Temas GO, HOME e 3DS redesenhados, com fundos, barras, títulos, caixas e células mais próximos de cada jogo.
+
 ## v0.45.1
 
 - Pokémon GO no celular · “Copiar busca” virou um botão de ícone ao lado de “Filtros”.

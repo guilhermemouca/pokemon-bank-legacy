@@ -21,6 +21,7 @@ import type { Sprites } from '../../data/catalog';
 import type { GoalState } from '../../progress/schema';
 import { FALLBACK_TEXT, Sprite, spriteSource, type SpriteSize } from './Sprite';
 import { useSelection } from './knowledge';
+import { useSuggested } from '../../ui/CrossLink';
 
 /** Texto curto do estado do objetivo (sempre texto, nunca só cor). */
 export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Caça', obtained: 'Obtido', transferred: 'Transferido', registration_confirmed: 'No HOME' };
@@ -52,6 +53,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const summary=plan && !entry.alias && prefs.view==='boxes' && prefs.familyCounters!==false ? plan.count+' destinos pendentes · '+breakdown(plan) : '';
   const preferred = usePreferred();
   const goal = useGoal(entry.key);
+  const suggested = useSuggested(`old:${entry.key}`);
   const sel = useSelection();
   const multi = sel.keys.has(entry.key);
   const state: GoalState = goal?.state ?? 'pending';
@@ -85,7 +87,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
     ...(state !== 'pending' ? [{ id: 'reset', label: 'Voltar para faltante', run: () => quickSet('pending', `${entry.label} voltou a faltar.`) }] : []),
     { id: 'copy', label: 'Copiar nome e número', run: () => void navigator.clipboard.writeText(`#${String(entry.speciesId).padStart(4, '0')} ${entry.label}`).then(() => ToastQueue.info('Copiado.'), () => ToastQueue.info('Não foi possível copiar.')) },
   ]);
-  const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}. ${`Origem desejada: ${o.desired ? groupOf(o.desired).label : MARKS[o.desiredMark].name}`}${fallback ? '. Sprite da espécie-base' : ''}`;
+  const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}. ${`${suggested ? 'A confirmar. ' : ''}Origem desejada: ${o.desired ? groupOf(o.desired).label : MARKS[o.desiredMark].name}`}${fallback ? '. Sprite da espécie-base' : ''}`;
   const sz = spriteSize ?? (compact ? 40 : 72);
   const mark = <span className="entry-origin"><MarkChip origin={o.desired} mark={o.desiredMark} kind="desired" divergent={differs || markDiverges} /></span>;
   const extra = sel.quick || (state !== 'pending' && state !== 'obtained');
@@ -108,11 +110,11 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         {detail ? <span className="row-text"><span className={name}>{entry.label}{fallback ? ' ≈' : ''}</span>{detail.node}</span>
           : <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>}
         {compact && mark}
-        {(extra || differs || summary || (multi && !sel.quick)) &&
+        {(suggested || extra || differs || summary || (multi && !sel.quick)) &&
           <span className={'entry-detail ' + status({ isWarn: differs })} aria-hidden="true">
             {differs && <AlertTriangle />}
             {multi && !sel.quick && <span>Selecionado</span>}
-            {extra && <span>{SHORT[state]}</span>}
+            {suggested ? <span>Confirmar?</span> : extra && <span>{SHORT[state]}</span>}
             {summary && plan && <span title={summary}>×{plan.count}</span>}
           </span>}
       </AriaButton>

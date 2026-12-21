@@ -17,6 +17,7 @@ import {
 import { subjectOf as originSubject } from '../../progress/store';
 import { useApp } from '../../app/context';
 import { EvidenceBadge } from '../../ui/Evidence';
+import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { spSpecimenId } from '../../progress/special-links';
 import { OT_LABEL, QR_LABEL, STATUS_BADGE, STATUS_LABEL } from './labels';
 
@@ -77,6 +78,7 @@ export default function SpecialPanel({ entry: e, bootstrap, now, mode }: Props) 
 
   return (
     <div className={col}>
+      <CrossLinkPrompts target={`sp:${e.id}`} />
       <div className={row}>
         <Badge variant="informative" fillStyle="subtle">{KIND_LABEL[e.kind]}</Badge>
         <Badge variant="neutral" fillStyle="subtle">{ACQUISITION_LABEL[e.acquisition]}</Badge>

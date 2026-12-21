@@ -1,0 +1,6 @@
+.xlink-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.xlink { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; box-sizing: border-box;
+  border: 2px dashed light-dark(#a44a00, #f0a050); border-radius: 12px; background: var(--surface); font-size: .8125rem; line-height: 1.4; }
+.xlink p { margin: 0; display: grid; gap: 2px; min-width: 0; flex: 1 1 14rem; overflow-wrap: anywhere; }
+.xlink a { color: inherit; }
+.xlink-actions { display: flex; flex-wrap: wrap; gap: 8px; }

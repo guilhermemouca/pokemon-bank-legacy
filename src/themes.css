@@ -1,0 +1,187 @@
+/*
+ * Aparências inspiradas nas interfaces do Pokémon GO, do Pokémon HOME e do Pokémon Bank (3DS), sobre Spectrum 2.
+ * Só superfícies, molduras e formas: componentes, foco e tipografia continuam os do S2. Formas em CSS, sem arte dos jogos.
+ * Cores próprias em light-dark() são a exceção registrada em docs/DECISIONS.md.
+ */
+:is([data-look="go"], [data-look="home"], [data-look="3ds"]) {
+  --wash: color-mix(in srgb, var(--accent-ui) 14%, var(--surface));
+  --line: color-mix(in srgb, var(--accent-ui) 40%, var(--surface));
+}
+:is([data-look="go"], [data-look="home"], [data-look="3ds"]) #main { background-color: var(--page); }
+:is([data-look="go"], [data-look="home"], [data-look="3ds"]) #main :is(.overview-widgets > section[aria-labelledby]:not([aria-labelledby="ov-reg"]),
+  .overview-registers > li, aside[aria-label]:has(.guide-controls), .interface-options, .area-hint, .family-sheet, .area-card, .overview-backup,
+  .settings-fold[id], .sp-tiles li:not([data-done]), .game-progress li button:not([aria-pressed="true"])) {
+  background-color: var(--card);
+  border-color: var(--card-line);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-depth);
+}
+:is([data-look="go"], [data-look="home"], [data-look="3ds"]) #main [data-box] [role="grid"] {
+  background: var(--box-bg);
+  border: var(--box-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-depth);
+  padding: 6px;
+}
+:is([data-look="go"], [data-look="home"], [data-look="3ds"]) #main [data-box] > div:first-child {
+  background: var(--plate);
+  border: var(--plate-border);
+  border-radius: var(--plate-radius);
+  box-shadow: var(--plate-depth);
+}
+
+/* ───────── Pokémon GO: branco e verde-água, cartões flutuantes, botão central de Poké Bola ───────── */
+[data-look="go"] {
+  --accent-ui: light-dark(#0f7c74, #5fe0c0);
+  --page: light-dark(#e9f8ef, #0b1f22);
+  --card: light-dark(#ffffff, #142c30);
+  --card-line: transparent;
+  --card-depth: 0 6px 18px light-dark(rgb(22 92 86 / .14), rgb(0 0 0 / .45));
+  --box-bg: var(--card);
+  --box-border: 1px solid transparent;
+  --plate: var(--card);
+  --plate-border: 1px solid transparent;
+  --plate-radius: 999px;
+  --plate-depth: var(--card-depth);
+  --ink-go: light-dark(#1f5257, #c4f3e4);
+}
+[data-look="go"] #main {
+  --card-radius: 22px;
+  background-image: radial-gradient(130% 55% at 50% 0, light-dark(#c3efdd, #12403c), transparent 70%),
+    radial-gradient(circle at 100% 100%, light-dark(#d7efff, #10303f), transparent 45%);
+}
+[data-look="go"] > :is(header, aside) { background: light-dark(#ffffff, #10262a); }
+[data-look="go"] #main h1 {
+  border: 0;
+  padding: 0 0 6px;
+  color: var(--ink-go);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  background: linear-gradient(90deg, #35c98f, #1aa5b8) left bottom / 44px 4px no-repeat;
+}
+[data-look="go"] > aside nav a[aria-current="page"] > span {
+  border-radius: 999px;
+  color: light-dark(#06312d, #06201d);
+  background: linear-gradient(90deg, light-dark(#a5ecb8, #7fe0a0), light-dark(#86e3d6, #5fd6cc));
+}
+[data-look="go"] > aside nav a[aria-current="page"] > span::before { content: none; }
+[data-look="go"] #main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry:not([data-active], [data-done]) {
+  box-shadow: none;
+  background: radial-gradient(34% 9% at 50% 56%, light-dark(rgb(31 110 100 / .2), rgb(150 240 220 / .2)), transparent 100%);
+}
+[data-look="go"] #main .sp-tiles li { border-radius: 22px; }
+[data-look="go"] .game-track { height: 8px; }
+[data-look="go"] .game-track > span { border-radius: 8px; background: linear-gradient(90deg, #35c98f, #1aa5b8); }
+[data-look="go"] > header nav[aria-label="Atalhos"] { background: var(--card); border-color: transparent; border-radius: 999px; box-shadow: var(--card-depth); }
+[data-look="go"] > header nav[aria-label="Atalhos"] button [data-shortcut] > :not(small) { width: 26px; height: 26px; }
+/* Botão do menu em forma de Poké Bola, como o botão principal do GO. O nome acessível e a legenda permanecem. */
+[data-look="go"] > header nav[aria-label="Atalhos"] button [data-shortcut] svg {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  outline: 2px solid light-dark(#1f2b2e, #e8fff8);
+  color: transparent;
+  fill: transparent;
+  background: radial-gradient(circle, #fff 0 17%, #1f2b2e 19% 27%, transparent 29%),
+    linear-gradient(#e5453c 44%, #1f2b2e 44% 56%, #fff 56%);
+}
+[data-look="go"] > header nav[aria-label="Atalhos"] button [data-shortcut] svg * { fill: transparent; }
+
+/* ───────── Pokémon HOME: menta, faixa verde-azulada, caixas claras com casas arredondadas ───────── */
+[data-look="home"] {
+  --accent-ui: light-dark(#087b6c, #62e0c6);
+  --page: light-dark(#dff5ee, #0a2523);
+  --card: light-dark(#ffffff, #11332f);
+  --card-line: light-dark(#b9e6da, #1f5a52);
+  --card-depth: 0 3px 0 light-dark(#b4e0d4, #06191a);
+  --box-bg: var(--card);
+  --box-border: 3px solid light-dark(#8fdcca, #23705f);
+  --plate: linear-gradient(90deg, light-dark(#b5efdb, #155047), light-dark(#bfe9f6, #14485a));
+  --plate-border: 2px solid light-dark(#6fcdb8, #2a8070);
+  --plate-radius: 999px;
+  --plate-depth: none;
+  --band: linear-gradient(100deg, light-dark(#a9ecd4, #0f463d), light-dark(#a6e1ef, #0f3d4e));
+}
+[data-look="home"] [data-flow] {
+  --flow-start: var(--sea);
+  --flow-end: var(--mint);
+  --flow-text: color-mix(in srgb, var(--sea) 50%, var(--text));
+}
+[data-look="home"] #main {
+  --card-radius: 16px;
+  background-image: radial-gradient(circle at 88% 8%, transparent 0 70px, light-dark(rgb(255 255 255 / .7), rgb(255 255 255 / .04)) 71px 104px, transparent 105px),
+    radial-gradient(circle at 4% 78%, light-dark(rgb(255 255 255 / .65), rgb(255 255 255 / .04)) 0 130px, transparent 131px);
+}
+[data-look="home"] > header { background: var(--band); box-shadow: inset 0 -3px light-dark(#63c7b2, #2a8070); }
+[data-look="home"] > aside { background: var(--card); border-inline-end: 3px solid light-dark(#8fdcca, #23705f); }
+[data-look="home"] > aside nav a[aria-current="page"] > span { border-radius: 999px; background: var(--band); box-shadow: inset 0 0 0 2px var(--accent-ui); }
+[data-look="home"] > aside nav a[aria-current="page"] > span::before { content: none; }
+[data-look="home"] #main h1 {
+  border: 0;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 22px 4px 14px;
+  border-radius: 999px;
+  background: var(--band);
+  box-shadow: inset 0 0 0 2px light-dark(#6fcdb8, #2a8070);
+}
+[data-look="home"] #main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry:not([data-active], [data-done]) {
+  border-radius: 14px;
+  background: light-dark(#e9f8f4, #174039);
+  box-shadow: none;
+}
+[data-look="home"] #main .sp-tiles li { border-radius: 16px; }
+[data-look="home"] .game-track { height: 6px; }
+[data-look="home"] > header nav[aria-label="Atalhos"] { background: var(--card); border: 2px solid light-dark(#8fdcca, #23705f); border-radius: 18px; }
+
+/* ───────── Nintendo 3DS (Pokémon Bank): listras, placas em relevo, caixa quadriculada e cursor de seleção ───────── */
+[data-look="3ds"] {
+  --accent-ui: light-dark(#1765ad, #7cc4ff);
+  --page: light-dark(#e8eef3, #15191e);
+  --card: light-dark(#fbfdff, #232a31);
+  --card-line: light-dark(#9fb2c2, #47545f);
+  --card-depth: inset 0 1px light-dark(#fff, #3a444d), 0 2px 0 light-dark(#9fb2c2, #090b0d);
+  --gloss: linear-gradient(light-dark(#ffffff, #3a454f) 0 48%, light-dark(#e3edf5, #2b343c) 50%, light-dark(#cfdde9, #252d34));
+  --box-bg: repeating-conic-gradient(light-dark(#d2ecdf, #173a31) 0 25%, light-dark(#c3e4d4, #133129) 0 50%) 0 0 / 24px 24px;
+  --box-border: 3px solid light-dark(#5a9c86, #3b7a66);
+  --plate: linear-gradient(light-dark(#e6f4ff, #264864) 0 48%, light-dark(#c4e3fb, #1e3d58) 50%, light-dark(#a9d3f5, #19344c));
+  --plate-border: 2px solid light-dark(#4d8fc4, #4d8fc4);
+  --plate-radius: 8px;
+  --plate-depth: 0 2px 0 light-dark(#4d8fc4, #090b0d);
+}
+[data-look="3ds"] #main {
+  --card-radius: 8px;
+  background-image: repeating-linear-gradient(transparent 0 3px, light-dark(rgb(90 120 145 / .09), rgb(255 255 255 / .035)) 3px 6px);
+}
+[data-look="3ds"] > header { background: var(--gloss); box-shadow: inset 0 -2px light-dark(#8ba0b2, #0b0d0f), inset 0 -5px light-dark(#c5d4e0, #333d46); }
+[data-look="3ds"] > aside { background: light-dark(#dbe5ed, #1b2127); border-inline-end: 2px solid var(--card-line); }
+[data-look="3ds"] > aside nav a > span { border-radius: 8px; background: var(--gloss); box-shadow: var(--card-depth), inset 0 0 0 1px var(--card-line); }
+[data-look="3ds"] > aside nav a[aria-current="page"] > span { background: var(--plate); box-shadow: 0 0 0 3px light-dark(#d4570f, #ff9d4d); }
+[data-look="3ds"] > aside nav a[aria-current="page"] > span::before { content: none; }
+[data-look="3ds"] #main h1 {
+  border: var(--plate-border);
+  border-radius: 8px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 3px 14px;
+  background: var(--plate);
+  box-shadow: var(--plate-depth);
+}
+[data-look="3ds"] #main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry:not([data-done]) {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  box-shadow: inset 0 0 0 1px light-dark(#8fbfab, #3b7a66);
+}
+[data-look="3ds"] #main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry[data-active] { box-shadow: inset 0 0 0 3px light-dark(#d4570f, #ff9d4d); }
+[data-look="3ds"] #main [aria-labelledby="ov-reg"] li { text-align: center; align-items: center; }
+[data-look="3ds"] > header nav[aria-label="Atalhos"] { background: light-dark(#dbe5ed, #1b2127); border: 2px solid var(--card-line); border-radius: 10px; }
+[data-look="3ds"] > header nav[aria-label="Atalhos"] [data-shortcut] { width: 100%; min-width: 44px; border-radius: 8px; background: var(--gloss); box-shadow: var(--card-depth), inset 0 0 0 1px var(--card-line); }
+[data-look="3ds"] > header nav[aria-label="Atalhos"] a[aria-current] > span,
+[data-look="3ds"] > header nav[aria-label="Atalhos"] button:has([data-current="true"]) [data-shortcut] { border-radius: 8px; background: var(--plate); box-shadow: inset 0 0 0 3px light-dark(#d4570f, #ff9d4d); }
+
+@media (forced-colors: active) {
+  :is([data-look="go"], [data-look="home"]) #main h1 { background: none; }
+  [data-look="go"] > header nav[aria-label="Atalhos"] button [data-shortcut] svg, [data-look="go"] > header nav[aria-label="Atalhos"] button [data-shortcut] svg * { color: ButtonText; fill: currentColor; background: none; outline: 0; }
+}

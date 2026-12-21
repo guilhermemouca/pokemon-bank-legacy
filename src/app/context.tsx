@@ -8,6 +8,7 @@ import type { FillPrefs } from '../progress/fill-prefs';
 import type { RegistryStore } from '../progress/registry-store';
 import type { SpecialLinks } from '../progress/special-links';
 import type { SpecialPrefs } from '../progress/special-prefs';
+import type { CrossLinks } from '../progress/cross-links';
 
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type ViewPref = 'boxes' | 'families' | 'grid' | 'list' | 'areas';
@@ -36,6 +37,8 @@ export interface AppCtx {
   /** Objetivos do Special Pokémon (Tarefa 011), exemplares associados e categorias ativas. */
   special: RegistryStore;
   specialLinks: SpecialLinks;
+  /** Sugestões "a confirmar" entre módulos. */
+  crossLinks: CrossLinks;
   specialPrefs: SpecialPrefs;
   setSpecialPrefs: (update: (p: SpecialPrefs) => SpecialPrefs) => void;
   /** Preferências de preenchimento por módulo (só apresentação; entram nos backups). */

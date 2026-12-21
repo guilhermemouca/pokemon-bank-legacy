@@ -43,7 +43,8 @@ const pretty = (s: string) => s.split('-').map((w) => w.charAt(0).toUpperCase() 
 /** Ability Dex: checklist de habilidades com preenchimento reutilizado da Move Dex (RegistryStore + FillControls). */
 export default function AbilityDex() {
 
-  const { abilityDex, methodPrefs, store, fillPrefs, setFillPrefs } = useApp();
+  const { abilityDex, methodPrefs, store, fillPrefs, setFillPrefs, crossLinks } = useApp();
+  useSyncExternalStore(crossLinks.subscribe, crossLinks.getVersion);
   const { data, error: dataError } = useBootstrap();
   const version = useSyncExternalStore(abilityDex.subscribe, abilityDex.getVersion);
   const storeVersion = useSyncExternalStore(store.subscribe, store.getVersion);
@@ -191,7 +192,7 @@ export default function AbilityDex() {
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="Ability Dex" store={abilityDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
-          entries={list.map(v => ({ id:v.key, name:v.name, keys:[v.key], extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
+          entries={list.map(v => ({ id:v.key, name:v.name, keys:[v.key], extra:v.eligibility === 'eligible' ? '' : 'fora da contagem', suggested:crossLinks.has(`ab:${v.key}`) }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção da habilidade" className={style({ width: 500, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             {controls}

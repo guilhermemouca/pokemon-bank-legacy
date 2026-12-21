@@ -9,6 +9,7 @@ import { ProgressStore } from '../progress/store';
 import { ChallengeStore } from '../progress/challenge-store';
 import { ABILITY_DEX_CONFIG, MOVE_DEX_CONFIG, RegistryStore, SPECIAL_CONFIG } from '../progress/registry-store';
 import { SpecialLinks } from '../progress/special-links';
+import { CrossLinks } from '../progress/cross-links';
 import { DEFAULT_SPECIAL_PREFS, SPECIAL_PREFS_KEY, normalizeSpecialPrefs, type SpecialPrefs } from '../progress/special-prefs';
 import { DEFAULT_FILL_PREFS, FILL_PREFS_KEY, normalizeFillPrefs, type FillPrefs } from '../progress/fill-prefs';
 import { EMPTY_PROFILES, TRAINER_PROFILES_KEY, normalizeProfiles, type TrainerProfiles } from '../progress/trainer-profiles';
@@ -30,7 +31,7 @@ const Settings = lazy(() => import('../modules/Settings'));
 const Changelog = lazy(() => import('../modules/Changelog'));
 const ComingSoon = lazy(() => import('../modules/ComingSoon'));
 
-interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; moveDex: RegistryStore; abilityDex: RegistryStore; special: RegistryStore; specialLinks: SpecialLinks; specialPrefs: SpecialPrefs; fillPrefs: FillPrefs; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
+interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; moveDex: RegistryStore; abilityDex: RegistryStore; special: RegistryStore; specialLinks: SpecialLinks; crossLinks: CrossLinks; specialPrefs: SpecialPrefs; fillPrefs: FillPrefs; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
 
 async function boot(): Promise<Boot> {
   let db: ProgressDb | null = null;
@@ -47,6 +48,7 @@ async function boot(): Promise<Boot> {
   const abilityDex = new RegistryStore(ABILITY_DEX_CONFIG, db);
   const special = new RegistryStore(SPECIAL_CONFIG, db);
   const specialLinks = new SpecialLinks(db);
+  const crossLinks = new CrossLinks({ store, challenges, abilityDex, special, specialLinks }, db, () => import('../data/cross-links').then((m) => m.loadCrossLinks()));
   let specialPrefs = DEFAULT_SPECIAL_PREFS;
   let fillPrefs = DEFAULT_FILL_PREFS;
   let prefs = DEFAULT_PREFS;
@@ -60,6 +62,7 @@ async function boot(): Promise<Boot> {
       await abilityDex.load();
       await special.load();
       await specialLinks.load();
+      await crossLinks.load();
       specialPrefs = normalizeSpecialPrefs(await db.getSetting<unknown>(SPECIAL_PREFS_KEY));
       fillPrefs = normalizeFillPrefs(await db.getSetting<unknown>(FILL_PREFS_KEY));
       const saved = (await db.getSetting<Partial<Prefs>>('prefs')) ?? {};
@@ -70,7 +73,7 @@ async function boot(): Promise<Boot> {
       dbProblem = `Falha ao ler o progresso salvo: ${e instanceof Error ? e.message : String(e)}`;
     }
   }
-  return { db, store, challenges, moveDex, abilityDex, special, specialLinks, specialPrefs, fillPrefs, prefs, methodPrefs, profiles, dbProblem };
+  return { db, store, challenges, moveDex, abilityDex, special, specialLinks, crossLinks, specialPrefs, fillPrefs, prefs, methodPrefs, profiles, dbProblem };
 }
 
 /** Estado persistido em `settings` (classe A, incluído nos backups); a gravação nunca é silenciosa. */
@@ -157,7 +160,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
   const [fillPrefs, setFillPrefs] = usePersisted(b.db, FILL_PREFS_KEY, b.fillPrefs, 'as preferências de preenchimento');
   const [specialPrefs, setSpecialPrefs] = usePersisted(b.db, SPECIAL_PREFS_KEY, b.specialPrefs, 'as categorias do Special Pokémon');
   const [profiles, setProfiles] = usePersisted(b.db, TRAINER_PROFILES_KEY, b.profiles, 'os perfis de treinador');
-  const ctx = useMemo<AppCtx>(() => ({ store: b.store, challenges: b.challenges, moveDex: b.moveDex, abilityDex: b.abilityDex, special: b.special, specialLinks: b.specialLinks, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles }), [b, prefs, setPref, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs, methodPrefs, setMethodPrefs, profiles, setProfiles]);
+  const ctx = useMemo<AppCtx>(() => ({ store: b.store, challenges: b.challenges, moveDex: b.moveDex, abilityDex: b.abilityDex, special: b.special, specialLinks: b.specialLinks, crossLinks: b.crossLinks, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs, db: b.db, dbProblem: b.dbProblem, prefs, setPref, methodPrefs, setMethodPrefs, profiles, setProfiles }), [b, prefs, setPref, specialPrefs, setSpecialPrefs, fillPrefs, setFillPrefs, methodPrefs, setMethodPrefs, profiles, setProfiles]);
   useEffect(()=>{
     const refresh=()=>{void boot().then(next=>{
       if(next.dbProblem){next.db?.close();toastNegative('Reabra o aplicativo para atualizar o progresso.');return;}

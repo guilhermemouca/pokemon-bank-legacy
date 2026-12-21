@@ -1,3 +1,4 @@
+import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { useMemo, useSyncExternalStore } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
@@ -62,6 +63,7 @@ export default function AbilityPanel({ view, bootstrap, cat, methodPrefs, store,
 
   return (
     <div className={style({ padding: 12, display: 'flex', flexDirection: 'column', gap: 12 })}>
+      <CrossLinkPrompts target={`ab:${view.key}`} />
       <div className={col}>
         <p className={small}>Identificador {view.row.identifier} (id {view.row.id}) · introduzida na geração {view.row.generationId} · {CATEGORY_LABEL[view.category]}{view.pastOnly ? ' · habilidade substituída em gerações novas' : ''}</p>
         <div className={row}>

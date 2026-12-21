@@ -23,6 +23,7 @@ import type { MethodPrefs } from '../../progress/method-prefs';
 import type { TransferRule } from '../../catalog/schema';
 import { STATE_LABEL } from '../../data/origins-view';
 import { controlChecked, nextStatus } from '../../domain/fill';
+import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { EvidenceBadge } from '../../ui/Evidence';
 import { COMPLETION_LABEL, CONTINUITY_LABEL, LIFECYCLE_HELP, LIFECYCLE_LABEL, SECTION_LABEL, CATEGORY_LABEL } from './labels';
 
@@ -54,6 +55,7 @@ export default function ChallengePanel({ challenge: c, bootstrap, seed, rules, c
 
   return (
     <div className={style({ padding: 12, display: 'flex', flexDirection: 'column', gap: 12 })}>
+      <CrossLinkPrompts target={`hc:${c.id}`} />
       <div className={col}>
         <p className={muted}>{c.officialName && isMissing(c.officialName) ? 'Nome oficial no app: não verificado.' : ''} Seção da fonte: {SECTION_LABEL[c.section]} · {CATEGORY_LABEL[c.category]}</p>
         <div className={row}>

@@ -15,3 +15,4 @@
 .pbl-entry:has([aria-pressed=true]){background:color-mix(in srgb,var(--mark) 14%,transparent)}
 .pbl-check[aria-pressed=true] .pbl-check-icon,.pbl-check[aria-pressed=mixed] .pbl-check-icon{background:var(--mark);color:white;border-color:var(--mark)}
 @media(forced-colors:active){.pbl-entry{border:1px solid ButtonText}}
+.pbl-entry .pbl-suggested{flex:none;align-self:center;min-height:28px;padding:2px 8px;border:2px dashed light-dark(#a44a00,#f0a050);border-radius:999px;font-size:12px}

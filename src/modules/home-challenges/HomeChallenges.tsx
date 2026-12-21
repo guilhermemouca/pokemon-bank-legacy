@@ -2,7 +2,7 @@ import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { setModuleFill } from '../../progress/fill-prefs';
 import { ToggleList } from '../ToggleList';
-import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
@@ -38,7 +38,8 @@ const all = <T extends string>(label: string, ids: readonly T[], names: Record<s
 
 export default function HomeChallenges() {
 
-  const { store, challenges, methodPrefs, fillPrefs, setFillPrefs } = useApp();
+  const { store, challenges, methodPrefs, fillPrefs, setFillPrefs, crossLinks } = useApp();
+  useSyncExternalStore(crossLinks.subscribe, crossLinks.getVersion);
   const mode = fillPrefs.modules['home-challenges'].mode;
   const onlyMissing = fillPrefs.modules['home-challenges'].onlyMissing;
   const { data, error: dataError } = useBootstrap();
@@ -180,7 +181,7 @@ export default function HomeChallenges() {
           selected={multi} select={setMulti} details={setSelected}
           entries={list.map(c => ({ id:c.id, name:c.label, group:SECTION_LABEL[c.section] ?? c.section,
             extra:lifecycleOf(c) === 'unverified' ? 'Unverified' : c.levels.map(l => l.target).filter(Boolean).join(' / '),
-            keys:tiersOf(c).map(t => hcKey(c.id,t)) }))} />
+            keys:tiersOf(c).map(t => hcKey(c.id,t)), suggested:crossLinks.has(`hc:${c.id}`) }))} />
         {wide && current && (
           <aside aria-label="Detalhes do desafio selecionado" className={style({ width: 440, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             {controls}
