@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Provider } from '@react-spectrum/s2/Provider';
+import { ContextMenuHost } from '../ui/context-menu';
 import { LazyToastContainer, toastNegative } from './lazy-toast';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
@@ -177,6 +178,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
     <AppContext.Provider value={ctx}>
       <Provider background="base" locale="pt-BR" colorScheme={scheme} styles={style({ height: 'full', overflow: 'hidden', color: 'neutral', font: 'body' })}>
         <LazyToastContainer />
+        <ContextMenuHost />
         <Shell route={route}>
           {b.dbProblem && (
             <div role="alert" className={style({ paddingX: 12, paddingY: 4, font: 'body-sm', color: 'negative', backgroundColor: 'negative-subtle' })}>

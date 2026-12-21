@@ -170,3 +170,9 @@
   box-shadow: inset 0 0 0 2px light-dark(#05834e, #2fb574);
   background-color: color-mix(in srgb, light-dark(#05834e, #2fb574) 14%, var(--surface));
 }
+
+/* Na caça (planejado): contorno tracejado, além do texto de estado. */
+#main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry[data-planned]:not([data-active]) { outline: 2px dashed var(--accent-ui); outline-offset: -3px; }
+
+.box-count { display: inline-grid; min-width: 56px; gap: 3px; text-align: end; font-size: .75rem; font-variant-numeric: tabular-nums; background: linear-gradient(var(--divider), var(--divider)) bottom / 100% 4px no-repeat; padding-bottom: 6px; position: relative; }
+.box-count > span { position: absolute; left: 0; bottom: 0; height: 4px; background: light-dark(#05834e, #2fb574); }

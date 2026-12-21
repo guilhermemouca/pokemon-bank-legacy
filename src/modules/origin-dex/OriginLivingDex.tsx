@@ -10,6 +10,7 @@ import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
 import { ActionButton, Text } from '@react-spectrum/s2/ActionButton';
 import { Switch } from '@react-spectrum/s2/Switch';
+import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Popover } from '@react-spectrum/s2/Popover';
 import { DialogContainer, DialogTrigger, Dialog, Heading, Footer, Content as DialogContent } from '@react-spectrum/s2/Dialog';
@@ -402,6 +403,9 @@ export default function OriginLivingDex() {
       : `Sem treinador cadastrado para ${originGroup.label}.`}</span>
     <Link href="#/profile">{trainers.length ? 'Editar' : 'Cadastrar OT'}</Link>
   </div>;
+  const hunting = ordered.reduce((n, e) => n + (store.stateOf(e.key) === 'planned' ? 1 : 0), 0);
+  const huntButton = (hunting > 0 || f.state === 'planned') && <ToggleButton styles={style({ flexShrink: 0 })} size={narrow ? 'M' : 'S'} isSelected={f.state === 'planned'}
+    onChange={(on) => { setFilter({ state: on ? 'planned' : null, onlyMissing: false }); if (on && view === 'boxes') setPref('view', 'grid'); }}>{narrow ? `Caça (${hunting})` : `Minha caça (${hunting})`}</ToggleButton>;
   const clearCriteria = () => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); };
   const activeFilters = advancedFiltering && <div role="group" aria-label="Filtros ativos" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
     {filterTags.map((tag, i) => tag && <ActionButton key={i} size="S" aria-label={`Remover filtro: ${tag.label}`} onPress={() => { setFilter(tag.clear); if (!narrow) searchField.current?.focus(); }}>
@@ -482,7 +486,7 @@ export default function OriginLivingDex() {
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
             <Meter size="S" label={`${scope.length - doneInView} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView}/${scope.length} obtidos`} styles={style({ flexGrow: 1, minWidth: 0 })} />
           </div>
-          {!focusMode && <div className={style({ paddingBottom: 4 })}>{originPicker}</div>}
+          {!focusMode && <div className={style({ display: 'flex', gap: 8, paddingBottom: 4 })}><div className={style({ flexGrow: 1, minWidth: 0 })}>{originPicker}</div>{huntButton}</div>}
           {!focusMode && trainerHint}
         </div>
       ) : (
@@ -522,7 +526,7 @@ export default function OriginLivingDex() {
             </div>
           <div role="search" aria-label="Buscar na Origin Living Dex" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, gap: 8, alignItems: 'center', flexGrow: { default: 1, sm: 0 } })}>
             <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo (/)" value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: { default: 'auto', sm: 280 }, flexGrow: { default: 1, sm: 0 }, minWidth: { default: 80, sm: 280 }, maxWidth: 'full' })} />
-            {originPicker}{missingSwitch}{stagePicker}
+            {originPicker}{huntButton}{missingSwitch}{stagePicker}
             {(query || filtering) && <ActionButton isQuiet onPress={clearCriteria}>Limpar busca e filtros</ActionButton>}
             {filterMenu}
           </div>
@@ -579,7 +583,7 @@ export default function OriginLivingDex() {
               <div className={style({ flexGrow: 1, minWidth: 0 })}>{navigation}</div>
               <ActionButton isQuiet aria-label="Fechar detalhes (Esc)" onPress={closeDetails}><Close /></ActionButton>
             </div>
-            <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} onSelect={select} onLocate={locate} /></Suspense>
+            <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} onSelect={select} onLocate={locate} onNextMissing={neighbors.nextMissing ? () => select(neighbors.nextMissing!) : undefined} /></Suspense>
           </aside>
         )}
       </div>
@@ -613,7 +617,7 @@ export default function OriginLivingDex() {
             <Dialog isDismissible size="L">
               <Heading>{entry!.label}</Heading>
               <DialogContent>
-                <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense>
+                <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} onNextMissing={neighbors.nextMissing ? () => select(neighbors.nextMissing!) : undefined} /></Suspense>
               </DialogContent>
               <Footer>{navigation}</Footer>
             </Dialog>

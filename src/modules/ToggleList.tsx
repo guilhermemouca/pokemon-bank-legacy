@@ -2,6 +2,7 @@ import type { RegistryStore } from '../progress/registry-store';
 import { toggleCompletion } from '../progress/row-completion';
 import { ToastQueue } from '../app/toasts';
 import './toggle-list.css';
+import { contextActions } from '../ui/context-menu';
 
 type Entry = { id: string; name: string; keys: string[]; group?: string; extra?: string };
 type Props = {
@@ -25,7 +26,12 @@ export function ToggleList({label, entries, store, missing, selected, select, de
           const count = keys.filter(k => store.statusOf(k) === target).length;
           const active = count === keys.length;
           const mixed = count > 0 && !active;
-          return <div key={id} className="pbl-entry" data-selected={selected.has(id)}>
+          const menu = contextActions(name, () => [
+            { id: 'toggle', label: active ? 'Desmarcar' : missing ? 'Marcar como falta' : 'Marcar como concluído', run: () => { if (toggleCompletion(store, keys, target).length) ToastQueue.negative('Falha ao atualizar o registro.'); } },
+            { id: 'details', label: 'Ver detalhes', run: () => details(id) },
+            { id: 'select', label: selected.has(id) ? 'Tirar da seleção' : 'Selecionar', run: () => { const ids = new Set(selected); if (!ids.delete(id)) ids.add(id); select(ids); } },
+          ]);
+          return <div key={id} className="pbl-entry" data-selected={selected.has(id)} {...menu}>
             <button type="button" className="pbl-check" aria-pressed={mixed ? 'mixed' : active}
               aria-label={(missing ? 'Falta · ' : 'Concluído · ') + name}
               onClick={e => {

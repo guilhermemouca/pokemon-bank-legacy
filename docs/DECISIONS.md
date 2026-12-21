@@ -356,3 +356,5 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - v0.32.0 — A ordem de prefs.widgets define a ordem visual e de teclado. Os cartões flexíveis crescem por linha. No Bank, o marcador percorre os últimos 100 dias, com ondas SVG no trecho restante. A animação respeita movimento reduzido e pode ser pausada sem interromper o relógio.
 - v0.41.0: o filtro de origem desejada usa o grupo (não a marca, que une origens como Kanto VC e Johto VC) e conta faltantes por grupo. O treinador exibido segue applicableProfiles.
 - v0.41.0: o progresso por jogo usa o rótulo de jogo do catálogo (Special; intervalos não são expandidos). Nas demais ferramentas um item conta em cada jogo que o cita.
+
+- v0.42.0 · Menu de contexto: um único `MenuTrigger`/`Menu` S2 ancorado no ponto do clique (`ui/context-menu.tsx`); `contextmenu` cobre botão direito e teclado, temporizador de 500 ms cobre o toque (iOS). Toda ação do menu também existe por outro caminho na tela ou na ficha, exceto cópias e atalhos de filtro. “Caça” é o estado `planned` existente, sem mudança de esquema.

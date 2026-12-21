@@ -244,7 +244,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
               <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
               <h2 id={`h-${b.index}`} className={style({ font: 'title-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}><EditionIcon id={b.region} region />{b.name}</h2>
               {progress[b.index]!.total > 0 && progress[b.index]!.done === progress[b.index]!.total && <Badge variant="positive" fillStyle="subtle">Completa</Badge>}
-              {narrow ? <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{`${progress[b.index]!.done}/${progress[b.index]!.total}`}</span> : <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />}
+              {narrow ? <span className="box-count">{`${progress[b.index]!.done}/${progress[b.index]!.total}`}<span aria-hidden="true" style={{ width: `${progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100}%` }} /></span> : <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />}
             </div>
             <div
               role="grid"

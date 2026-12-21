@@ -1,0 +1,5 @@
+.hunt-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.hunt-summary > div { padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--divider); min-width: 0; }
+.hunt-summary dt { font-size: .75rem; opacity: .75; }
+.hunt-summary dd { margin: 2px 0 0; font-size: .875rem; font-weight: 700; overflow-wrap: anywhere; }
+.hunt-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 6px; width: 100%; }

@@ -1,0 +1,3 @@
+.context-anchor { position: fixed; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+[data-context] { -webkit-touch-callout: none; }
+@media (pointer: coarse) { [data-context] { user-select: none; -webkit-user-select: none; } }

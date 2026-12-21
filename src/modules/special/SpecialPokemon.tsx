@@ -15,6 +15,7 @@ import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@rea
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { contextActions } from '../../ui/context-menu';
 import { GameGrid, type GameRow } from '../../ui/GameProgress';
 import { GuideBar } from '../../ui/GuideBar';
 import { useApp } from '../../app/context';
@@ -47,7 +48,8 @@ export default function SpecialPokemon() {
   const [cat, setCat] = useState<SpCatalog | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [forms, setForms] = useState<FormsIndex | null>(null);
-  const [f, setF] = useState<SpFilters>(NO_SP_FILTERS);
+  const [f, setF] = useState<SpFilters>(() => { try { return { ...NO_SP_FILTERS, game: sessionStorage.getItem('pbl-sp-game') || null }; } catch { return NO_SP_FILTERS; } });
+  useEffect(() => { try { sessionStorage.setItem('pbl-sp-game', f.game ?? ''); } catch { /* vale só nesta tela */ } }, [f.game]);
   const [open, setOpen] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState<Set<string>>(new Set(['species-forms']));
@@ -156,15 +158,20 @@ export default function SpecialPokemon() {
     const av = availabilityAt(e, now);
     const st = statusOf(e.id);
     return (
-      <li key={e.id} data-done={st === 'registered' || undefined}>
+      <li key={e.id} data-done={st === 'registered' || undefined} {...contextActions(e.name, () => [
+        { id: 'open', label: 'Abrir guia', run: () => setOpen(e.id) },
+        ...(isMarkable(e) ? [{ id: 'mark', label: controlChecked(st, mode) ? `Desmarcar: ${controlLabel(mode)}` : `Marcar: ${controlLabel(mode)}`, run: () => toggle(e) }] : []),
+        ...e.games.map((game, i) => ({ id: 'game' + i, label: `Ver só ${game}`, run: () => { setByGame(true); patch({ game }); } })),
+      ])}>
         {bulk && <span className="sp-select"><Checkbox aria-label={`Selecionar ${e.name}`} isSelected={selected.has(e.id)} onChange={(on) => setSelected((s) => { const n = new Set(s); if (on) n.add(e.id); else n.delete(e.id); return n; })} /></span>}
         <button type="button" className="sp-open" onClick={() => setOpen(e.id)} aria-label={`Abrir guia de ${e.name}`}>
           <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={spriteIdOf(e)} fallbackId={e.dex} size={72} formKey={e.form} />
           <span className="sp-name">{e.name}</span>
         </button>
         <span className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 4 })}>
-          {e.bank === 'required' && <Badge size="S" variant="negative" fillStyle="subtle">{BANK_LABEL[e.bank]}</Badge>}
-          <Badge size="S" variant={STATUS_BADGE[av.status]} fillStyle="subtle">{STATUS_LABEL_SP[av.status]}</Badge>
+          {e.bank === 'required' && av.status === 'available'
+            ? <Badge size="S" variant="negative" fillStyle="subtle">Só até o Bank fechar</Badge>
+            : <Badge size="S" variant={STATUS_BADGE[av.status]} fillStyle="subtle">{STATUS_LABEL_SP[av.status]}</Badge>}
           {st === 'pending' && <Badge size="S" variant="informative" fillStyle="subtle">{STATUS_LABEL[st]}</Badge>}
         </span>
         <Checkbox aria-label={`${controlLabel(mode)}: ${e.name}`} isDisabled={!isMarkable(e)} isSelected={controlChecked(st, mode)} onChange={() => toggle(e)}>{controlLabel(mode)}</Checkbox>

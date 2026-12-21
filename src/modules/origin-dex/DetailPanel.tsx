@@ -11,6 +11,9 @@ import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { Link } from '@react-spectrum/s2/Link';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
+import { Button } from '@react-spectrum/s2/Button';
+import { applicableProfiles } from '../../progress/trainer-profiles';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { Tabs, TabList, Tab, TabPanel } from '@react-spectrum/s2/Tabs';
 import { ToastQueue } from '../../app/toasts';
@@ -39,6 +42,7 @@ import type { SpeciesDetail } from '../../importer/types';
 import type { GoalState } from '../../progress/schema';
 import { EvidenceBadge } from '../../ui/Evidence';
 import { FALLBACK_TEXT, Sprite, spriteSource } from './Sprite';
+import './hunt.css';
 
 type Seed = typeof import('../../data/seed');
 
@@ -52,9 +56,9 @@ const small = style({ font: 'body-sm', margin: 0 });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 const pickedLine = style({ font: 'body', margin: 0, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' });
 
-interface PanelProps { entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootstrap; layout: BoxLayout; inDialog?: boolean; onSelect: (key: string) => void; onLocate: (key: string) => void }
+interface PanelProps { entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootstrap; layout: BoxLayout; inDialog?: boolean; onSelect: (key: string) => void; onLocate: (key: string) => void; onNextMissing?: () => void }
 
-export default function DetailPanel({ entry, species, bootstrap, layout, inDialog, onSelect, onLocate }: PanelProps) {
+export default function DetailPanel({ entry, species, bootstrap, layout, inDialog, onSelect, onLocate, onNextMissing }: PanelProps) {
   const { store, methodPrefs, profiles } = useApp();
   const key = entry.key;
   const preferred = dexTarget(entry);
@@ -122,19 +126,18 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
 
   const header = (
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderRadius: 'lg', backgroundColor: 'layer-2', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
-    <div className={style({ display: 'flex', gap: 12, alignItems: 'center', flexWrap: { default: 'wrap', sm: 'nowrap' } })}>
-      <div className={col}>
-        <div className={style({ padding: 8, borderRadius: 'full', backgroundColor: 'base' })}><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 56 : 96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
+    <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', textAlign: 'center' })}>
+      <div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 })}>
+        <div className={style({ padding: 8, borderRadius: 'full', backgroundColor: 'base' })}><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 72 : 96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
         {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
       </div>
-      <div className={col}>
+      <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' })}>
         {inDialog ? <span className={muted}>{dexNumber}</span> : <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={muted}>{dexNumber}</span></h2>}
         <div className={row}>
           <Badge variant="gray" fillStyle="subtle">{`Geração ${species.generationId}`}</Badge>
           {species.flags & 1 ? <Badge variant="gray" fillStyle="subtle">Bebê</Badge> : null}
           {species.flags & 2 ? <Badge variant="gray" fillStyle="subtle">Lendário</Badge> : null}
           {species.flags & 4 ? <Badge variant="gray" fillStyle="subtle">Mítico</Badge> : null}
-          <Badge variant={isObtainedState(state) ? 'positive' : state === 'planned' ? 'informative' : 'neutral'} fillStyle="subtle">{STATE_LABEL[state]}</Badge>
         </div>
         {primary && (
           <div className={row}>
@@ -151,10 +154,19 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
         {evolvesFrom && <p className={muted}>Evolui de {evolvesFrom}</p>}
       </div>
     </div>
-      <div className={row} role="group" aria-label="Registrar progresso">
-        {state === 'pending' && <ActionButton size="S" onPress={() => changeState('planned')}>Planejar obtenção</ActionButton>}
-        <ActionButton size="S" isDisabled={isObtainedState(state)} onPress={() => changeState('obtained')}><ProgressIcon state="obtained"/><span>Registrar obtenção</span></ActionButton>
-        <ActionButton size="S" isDisabled={state === 'registration_confirmed'} onPress={() => changeState('registration_confirmed')}><ProgressIcon state="registration_confirmed"/><span>Registrar no HOME</span></ActionButton>
+      <div className="hunt-steps" role="group" aria-label="Etapa da caça">
+        {([['pending', 'Falta'], ['planned', 'Caçando'], ['obtained', 'Obtido'], ['registration_confirmed', 'HOME']] as const).map(([id, name]) =>
+          <ToggleButton key={id} isEmphasized isSelected={id === (state === 'transferred' ? 'obtained' : state)} onChange={() => { if (id !== state) changeState(id); }}>{name}</ToggleButton>)}
+      </div>
+      <div className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 })}>
+        {onNextMissing && <Button variant="accent" onPress={() => {
+          if (!isObtainedState(state)) {
+            const r = store.setState(key, 'obtained');
+            if (!r.ok) { apply(r); return; }
+            ToastQueue.positive(`${entry.label} obtido.`, { actionLabel: 'Desfazer', shouldCloseOnAction: true, timeout: 6000, onAction: () => { store.undo(); } });
+          }
+          onNextMissing();
+        }}>{isObtainedState(state) ? 'Próximo faltante' : 'Peguei! Próximo'}</Button>}
         {entry.gigantamaxEligible && <GigantamaxToggle entry={entry} expanded />}
       </div>
     </div>
@@ -213,10 +225,20 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   const ev = isObtainedState(state) ? evaluateOrigin(selected, obtained, methodPrefs.equivalences) : null;
   const eo = entryOrigin(goal, preferred ?? null, methodPrefs.equivalences);
   const choose = (origin: string) => { setAltIndex(0); apply(store.selectOrigin(key, origin)); };
+  const first = guide.entries[0];
+  const trainers = selected ? applicableProfiles(profiles, selected) : [];
+  const trainer = trainers[0]?.name ?? profiles.nickname;
+  const summary = !isObtainedState(state) && selInfo && <dl className="hunt-summary" aria-label="Resumo da caça">
+    <div><dt>Onde</dt><dd><EditionIcon id={first?.start ?? selected!} name={label(first?.start ?? selected!)} />{label(first?.start ?? selected!)}</dd></div>
+    <div><dt>Caminho</dt><dd>{first ? `${first.directness === 'direct' ? 'Direto' : 'Indireto'} · ${first.steps} ${first.steps === 1 ? 'etapa' : 'etapas'}` : 'Sem rota no catálogo'}</dd></div>
+    <div><dt>Bank</dt><dd>{!first ? '—' : BANK_LABEL[first.bank] ?? first.bank}</dd></div>
+    <div><dt>OT</dt><dd>{trainer ?? <Link href="#/profile">Cadastrar</Link>}</dd></div>
+  </dl>;
 
   return (
     <div className={style({ padding: 16, paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 16 })}>
       {header}
+      {summary}
       {speciesNote}
       {methods.length > 0 && <section className={col} aria-label="Como obter">
         <h3 className={h3}>{entry.key === 'greninja/battle-bond' ? 'Battle Bond · OT fixo' : 'Como obter · prioridade ao seu OT'}</h3>

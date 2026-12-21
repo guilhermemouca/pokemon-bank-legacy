@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { gameArt } from './gameArt';
 import './game-progress.css';
+import { contextActions } from './context-menu';
 
 export interface GameRow { id: string; name: string; done: number; total: number }
 /** Primeiro os jogos com mais faltantes; completos vão para o fim. */
@@ -17,7 +18,10 @@ export function GameGrid({ rows, selected, onSelect }: { rows: readonly GameRow[
     <ul aria-label="Progresso por jogo">
       {shown.map((r) => {
         const art = gameArt(r.id, r.name)[0];
-        return <li key={r.id}>
+        return <li key={r.id} {...contextActions(r.name, () => [
+          { id: 'only', label: selected === r.id ? 'Mostrar todos os jogos' : 'Ver só este jogo', run: () => onSelect(selected === r.id ? null : r.id) },
+          { id: 'copy', label: 'Copiar progresso', run: () => void navigator.clipboard.writeText(`${r.name}: ${r.done}/${r.total}`).catch(() => undefined) },
+        ])}>
           <button type="button" aria-pressed={selected === r.id} onClick={() => onSelect(selected === r.id ? null : r.id)}>
             {art ? <img src={art} alt="" width="40" height="40" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <span />}
             <span className="game-name">{r.name}</span>

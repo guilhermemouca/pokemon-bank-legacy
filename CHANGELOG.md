@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## v0.42.0
+
+- Ficha do Pokémon · Sprite em destaque, etapas da caça em um toque, resumo (onde, caminho, Bank e OT) e “Peguei! Próximo”.
+- Origin Living Dex · “Minha caça” mostra só o que você está caçando; marcações rápidas oferecem Desfazer; caixas com barra de progresso no celular e contorno tracejado nos planejados.
+- Special Pokémon · Um selo de situação por cartão e o jogo escolhido é lembrado.
+- Botão direito ou toque longo abre ações em Pokémon, cartões de jogo e listas de registro.
+
 ## v0.41.0
 
 - Origin Living Dex · Escolha a origem desejada direto na tela e veja quantos faltam em cada uma. O treinador cadastrado para a origem aparece junto.

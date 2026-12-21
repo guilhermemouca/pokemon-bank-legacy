@@ -5,6 +5,7 @@ import { GigantamaxToggle } from './GigantamaxToggle';
 import { memo } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import './entry.css';
+import { contextActions } from '../../ui/context-menu';
 import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
@@ -22,7 +23,7 @@ import { FALLBACK_TEXT, Sprite, spriteSource, type SpriteSize } from './Sprite';
 import { useSelection } from './knowledge';
 
 /** Texto curto do estado do objetivo (sempre texto, nunca só cor). */
-export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Planejado', obtained: 'Obtido', transferred: 'Transferido', registration_confirmed: 'No HOME' };
+export const SHORT: Record<GoalState, string> = { pending: 'Falta', planned: 'Caça', obtained: 'Obtido', transferred: 'Transferido', registration_confirmed: 'No HOME' };
 
 const name = style({ font: 'ui-sm', maxWidth: 'full', truncate: true });
 const status = style({ font: 'detail-sm', color: { default: 'neutral-subdued', isWarn: 'orange-900' } });
@@ -59,16 +60,29 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const markDiverges = done && o.markStatus === 'divergent';
   const fallback = entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own';
 
+  /** Toque errado é comum no celular: toda marcação rápida oferece desfazer. */
+  const quickSet = (next: GoalState, message: string) => {
+    const r = store.setState(entry.key, next);
+    if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`);
+    else ToastQueue.positive(message, { actionLabel: 'Desfazer', shouldCloseOnAction: true, timeout: 6000, onAction: () => { store.undo(); } });
+  };
   const toggle = (on: boolean) => {
     if (on) {
-      const r = store.setState(entry.key, 'obtained');
-      if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`);
+      quickSet('obtained', `${entry.label} obtido.`);
     } else if (state === 'obtained' || state === 'planned') {
       store.setState(entry.key, 'pending');
     } else {
       ToastQueue.info(`Estado atual: ${SHORT[state]}. Para desmarcar, altere o estado no painel de detalhes.`);
     }
   };
+  const menu = contextActions(entry.label, () => [
+    { id: 'open', label: 'Abrir ficha', run: () => onSelect(entry.key) },
+    ...(state === 'pending' ? [{ id: 'plan', label: 'Adicionar à caça', run: () => quickSet('planned', `${entry.label} na sua caça.`) }] : []),
+    ...(!done ? [{ id: 'got', label: 'Marcar como obtido', run: () => quickSet('obtained', `${entry.label} obtido.`) }] : []),
+    ...(state !== 'registration_confirmed' ? [{ id: 'home', label: 'Registrar no HOME', run: () => quickSet('registration_confirmed', `${entry.label} no HOME.`) }] : []),
+    ...(state !== 'pending' ? [{ id: 'reset', label: 'Voltar para faltante', run: () => quickSet('pending', `${entry.label} voltou a faltar.`) }] : []),
+    { id: 'copy', label: 'Copiar nome e número', run: () => void navigator.clipboard.writeText(`#${String(entry.speciesId).padStart(4, '0')} ${entry.label}`).then(() => ToastQueue.info('Copiado.'), () => ToastQueue.info('Não foi possível copiar.')) },
+  ]);
   const label = `${entry.label}, número ${entry.speciesId}${entry.alias ? ', mesma entrada de outra caixa' : ''}. ${SHORT[state]}${differs ? ', origem obtida diferente da desejada' : ''}. ${`Origem desejada: ${o.desired ? groupOf(o.desired).label : MARKS[o.desiredMark].name}`}${fallback ? '. Sprite da espécie-base' : ''}`;
   const sz = spriteSize ?? (compact ? 40 : 72);
   const mark = <span className="entry-origin"><MarkChip origin={o.desired} mark={o.desiredMark} kind="desired" divergent={differs || markDiverges} /></span>;
@@ -76,7 +90,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   return (
     <div role={slot == null ? 'group' : 'gridcell'} aria-selected={slot == null ? undefined : selected || multi}
       className="dex-entry" data-small={compact || undefined} data-dim={dim || undefined}
-      data-active={selected || multi || undefined} data-missing={missing || undefined} data-done={done || undefined}
+      data-active={selected || multi || undefined} data-missing={missing || undefined} data-done={done || undefined} data-planned={state === 'planned' || undefined} {...menu}
       onKeyDownCapture={ev => {
         if (ev.key === ' ' && sel.keys.size > 0 && (ev.target as HTMLElement).closest('[data-dex-card]')) {
           ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key);
