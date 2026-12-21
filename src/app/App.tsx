@@ -111,11 +111,7 @@ export function App() {
   }, []);
   useEffect(() => { void boot().then(setB); }, []);
   if (!b) {
-    return (
-      <Provider background="base" locale="pt-BR" styles={style({ height: 'full', display: 'flex', alignItems: 'center', justifyContent: 'center' })}>
-        <ProgressCircle isIndeterminate aria-label="Carregando aplicativo" />
-      </Provider>
-    );
+    return null; // a tela de abertura está no index.html
   }
   return <Root boot={b} setBoot={setB} />;
 }
@@ -126,6 +122,12 @@ function Root({boot,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}){
 }
 function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
   const [prefs, setPrefs] = useState(b.prefs);
+  useEffect(() => {
+    const splash = document.getElementById('splash');
+    if (!splash) return;
+    splash.classList.add('done');
+    window.setTimeout(() => splash.remove(), 220);
+  }, []);
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
   const mobile = useMediaQuery('(max-width: 767px)');
   const scheme = prefs.theme === 'auto' ? (systemDark ? 'dark' : 'light') : prefs.theme;

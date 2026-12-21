@@ -20,10 +20,14 @@ const fetchSpecies = (dex: number, signal: AbortSignal) => {
 };
 
 type Evo = { state: 'idle' } | { state: 'loading' } | { state: 'error'; msg: string } | { state: 'done'; cost: EvoCost | null };
+const panel = style({ display: 'flex', flexDirection: 'column', gap: 4, padding: { default: 12, isBare: 0 }, borderRadius: 'lg', backgroundColor: { default: 'informative-subtle', isBare: 'transparent' }, minWidth: 0 });
+
 
 /** Como obter uma espécie que falta: aparições atuais e futuras (ScrapedDuck/LeekDuck, no cache) + evolução (pokemon-go-api, sob demanda). */
-export function ObtainPanel({ panelRef, dex, name, info, cache, evo, names, onClose }: {
+export function ObtainPanel({ panelRef, dex, name, info, cache, evo, names, onClose, bare }: {
   panelRef: Ref<HTMLElement>; dex: number; name: string; info: ReleaseInfo; cache: GoCache; evo: ReadonlyMap<number, number>; names: ReadonlyMap<number, string>; onClose: () => void;
+  /** Dentro do diálogo: título e botão de fechar já vêm do diálogo. */
+  bare?: boolean;
 }) {
   const parent = evo.get(dex);
   const [ev, setEv] = useState<Evo>({ state: 'idle' });
@@ -42,11 +46,11 @@ export function ObtainPanel({ panelRef, dex, name, info, cache, evo, names, onCl
   const pn = parent ? names.get(parent) ?? `#${parent}` : null;
   const none = now.length === 0 && soon.length === 0;
   return (
-    <section ref={panelRef} tabIndex={-1} aria-label={`Como obter ${name}`} className={style({ display: 'flex', flexDirection: 'column', gap: 4, padding: 12, borderRadius: 'lg', backgroundColor: 'informative-subtle', minWidth: 0 })}>
-      <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+    <section ref={panelRef} tabIndex={-1} aria-label={`Como obter ${name}`} className={panel({ isBare: bare })}>
+      {!bare && <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
         <h2 className={style({ font: 'heading-sm', margin: 0, flexGrow: 1 })}>Como obter: {name} (#{pad(dex)})</h2>
         <ActionButton size="S" onPress={onClose}>Fechar</ActionButton>
-      </div>
+      </div>}
       {info.blocked && <p className={style({ margin: 0, font: 'body-sm' })}><strong>Bloqueado:</strong> {info.reason}</p>}
       <p className={style({ margin: 0, font: 'body-sm' })}><strong>Em jogo agora</strong> (Confirmado, ScrapedDuck/LeekDuck{cache.sightingsAt ? `, lido em ${new Date(cache.sightingsAt).toLocaleDateString('pt-BR')}` : ''}):</p>
       <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{now.length === 0 ? <li>nenhuma aparição atual em reide, ovo ou evento</li> : now.map((s) => <li key={s.src + s.detail + (s.via ?? '')}>{s.detail}{s.end ? ` (até ${shortDate(s.end)})` : ''}{viaTxt(s.via)}</li>)}</ul>

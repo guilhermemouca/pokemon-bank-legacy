@@ -1,5 +1,5 @@
 import { useMediaQuery } from '../../app/routes';
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { cloneElement, memo, useCallback, useContext, type ReactElement, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -16,7 +16,17 @@ import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import Refresh from '@react-spectrum/s2/icons/Refresh';
 import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
-import { ToastQueue } from '../../app/toasts';
+import { ToastQueue, undoToast } from '../../app/toasts';
+import { contextActions } from '../../ui/context-menu';
+import { MobileToolbar } from '../../app/context';
+import { createPortal } from 'react-dom';
+import { DialogContainer, DialogTrigger, Heading } from '@react-spectrum/s2/Dialog';
+import { Popover } from '@react-spectrum/s2/Popover';
+import { FullscreenDialog, Content } from '@react-spectrum/s2/FullscreenDialog';
+import { ButtonGroup } from '@react-spectrum/s2/ButtonGroup';
+import Search from '@react-spectrum/s2/icons/Search';
+import Undo from '@react-spectrum/s2/icons/Undo';
+import Redo from '@react-spectrum/s2/icons/Redo';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
 import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
@@ -79,8 +89,14 @@ const GoCell = memo(function GoCell({ entry, idx, info, sent, live, seen, select
   const unavailable = !isAvailable(info);
   const label = `${entry.name}, número ${entry.dex}. ${sent ? 'No HOME. ' : 'Falta. '}${blocked ? 'Bloqueado: o GO não transfere esta espécie ao HOME. ' : info.viaEvolution ? 'Não lançado no GO, mas pode vir de uma pré-evolução evoluída fora do GO. ' : unavailable ? 'Não lançado no GO. ' : info.status === 'likely' ? 'Provavelmente lançado. ' : ''}${info.overridden ? 'Lançamento corrigido por você. ' : ''}${seen ? `Visto por último em ${shortDate(seen.last)}.` : ''}`;
   const text = sent ? '✓ HOME' : blocked ? 'bloqueado' : info.viaEvolution ? 'evolui fora do GO' : unavailable ? 'não lançado' : live ? 'em jogo' : seen ? shortDate(seen.last) : info.status === 'likely' ? 'provável' : 'Falta';
+  const menu = contextActions(entry.name, () => [
+    { id: 'open', label: 'Como obter', run: () => onSelect(key) },
+    ...(sent || !unavailable ? [{ id: 'sent', label: sent ? 'Desmarcar do HOME' : 'Marcar no HOME', run: () => onToggleSent(entry.dex, !sent) }] : []),
+    { id: 'select', label: multi ? 'Tirar da seleção' : 'Selecionar', run: () => sel.toggle(key) },
+    { id: 'copy', label: 'Copiar nome e número', run: () => void navigator.clipboard.writeText(`#${pad(entry.dex)} ${entry.name}`).then(() => ToastQueue.info('Copiado.'), () => ToastQueue.info('Não foi possível copiar.')) },
+  ]);
   return (
-    <div role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(key); } }} title={seen ? `Visto por último (${SRC[seen.src]}) em ${shortDate(seen.last)}` : undefined} className={style({ position: 'relative', minWidth: 0 })}>
+    <div {...menu} role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(key); } }} title={seen ? `Visto por último (${SRC[seen.src]}) em ${shortDate(seen.last)}` : undefined} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
         data-go-card="" data-i={idx} aria-pressed={sel.quick ? multi : undefined} aria-label={label} excludeFromTabOrder={!active}
         onPress={(e) => { if (sel.quick && !e.shiftKey) sel.toggle(key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(key); }}
@@ -191,6 +207,8 @@ export default function GoLivingDex() {
   const [layout, setLayout] = useState<Layout>('grid');
   const [box, setBox] = useState(0);
   const narrow = useMediaQuery('(max-width: 767px)');
+  const mobileToolbar = useContext(MobileToolbar);
+  const phone = useMediaQuery('(max-width: 599px)');
   const [wideCount, setCount] = useState<1 | 2 | 3>(2);
   const count = narrow ? 1 : wideCount; // celular: uma caixa por vez (a grade de 6 colunas não cabe em duas)
   const [active, setActive] = useState(0);
@@ -285,7 +303,13 @@ export default function GoLivingDex() {
   const onToggleSent = useCallback((dex: number, on: boolean) => {
     const r = planGoBulk(go.state, go.cache, { kind: 'sent', on }, [dex], evo);
     go.act(on ? 'Marcar no HOME' : 'Desmarcar do HOME', r.state);
-  }, [go, evo]);
+    if (r.changed) undoToast(`${names.get(dex) ?? '#' + dex} ${on ? 'no HOME' : 'desmarcado'}.`, () => { go.undo(); });
+  }, [go, evo, names]);
+  /** Próxima espécie que falta e já pode ser enviada, a partir da atual. */
+  const nextMissingAfter = (dex: number) => {
+    const i = pos.get(dex) ?? 0;
+    return [...entries.slice(i + 1), ...entries.slice(0, i)].find((e) => missing.has(e.dex))?.dex;
+  };
   /** Busca de números dos faltantes para colar na caixa de busca do GO; sem permissão de área de transferência, mostra o texto para copiar. */
   const copyMissing = async () => {
     const text = goMissingSearch(entries, go.cache, go.state, evo);
@@ -382,39 +406,61 @@ export default function GoLivingDex() {
   }) : [];
   const boxItems = boxes.map((b, i) => ({ id: String(i), name: `Caixa ${i + 1} — #${pad(b[0]!.dex)}–#${pad(b.at(-1)!.dex)}` }));
   const nSel = selState.keys.size;
+  const searchField = <SearchField aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" autoFocus={phone} value={query} onChange={(text) => { setQuery(text); if (layout === 'grid') setActive(0); }} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />;
+  const viewFilter = <Picker aria-label="Mostrar" selectedKey={view} onSelectionChange={(k) => { setView(k as View); if (layout === 'grid') setActive(0); }} items={VIEWS} styles={style({ width: { default: 'full', sm: 172 } })}>{(v) => <PickerItem id={v.id}>{v.name}</PickerItem>}</Picker>;
+  const selectSwitch = <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }} aria-label="Selecionar em modo rápido">Selecionar</Switch>;
+  const copyButton = <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()} aria-label={`Copiar busca dos faltantes (${progress.missing})`}>Copiar busca ({progress.missing})</Button>;
+  const meter = <Meter size="S" label="No HOME" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${progress.sent} de ${progress.available}`} styles={style({ flexGrow: 1, minWidth: 144, maxWidth: 360 })} />;
+  const obtain = selDex !== null && <ObtainPanel panelRef={panelRef} dex={selDex} name={names.get(selDex) ?? `#${selDex}`} info={info.get(selDex)!} cache={cache} evo={evo} names={names} onClose={closeObtain} />;
+  const canSend = selDex !== null && (sent.has(selDex) || isAvailable(info.get(selDex)!));
+  const sendAndNext = () => {
+    if (selDex === null) return;
+    const next = nextMissingAfter(selDex);
+    if (!sent.has(selDex)) onToggleSent(selDex, true);
+    if (next !== undefined) setSelected(String(next)); else closeObtain();
+  };
 
   return (
     <SelectionContext.Provider value={selApi}>
       <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingY: { default: 8, md: 12 }, minWidth: 0 })}>
-        <h1 className={style({ font: 'heading', margin: 0 })}>Pokémon GO Living Dex</h1>
-        <div role="search" aria-label="Buscar na Pokémon GO Living Dex" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
-          <SearchField aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onChange={(text) => { setQuery(text); if (layout === 'grid') setActive(0); }} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
-          <Picker aria-label="Mostrar" selectedKey={view} onSelectionChange={(k) => { setView(k as View); if (layout === 'grid') setActive(0); }} items={VIEWS} styles={style({ width: 172 })}>{(v) => <PickerItem id={v.id}>{v.name}</PickerItem>}</Picker>
-          {(query || view !== 'all') && <ActionButton isQuiet onPress={() => { setQuery(''); setView('all'); if (layout === 'grid') setActive(0); }} aria-label="Limpar busca e filtros" size="S">Limpar</ActionButton>}
-          {layout !== 'boxes' && <span role="status" className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{flat.length}/{entries.length}</span>}
-        </div>
-        {search.active && search.hits.length > 0 && matching.length === 0 && (
-          <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
-            <span>Há Pokémon fora do filtro.</span><ActionButton isQuiet onPress={() => setView('all')}>Buscar em todos</ActionButton>
+        {phone ? <>
+          <div className="dex-title"><h1>Pokémon GO Living Dex</h1>
+            <div className="dex-history" role="group" aria-label="Histórico de edições">
+              <ActionButton isQuiet aria-label="Desfazer" isDisabled={!go.canUndo} onPress={() => { go.undo(); }}><Undo /></ActionButton>
+              <ActionButton isQuiet aria-label="Refazer" isDisabled={!go.canRedo} onPress={() => { go.redo(); }}><Redo /></ActionButton>
+            </div>
           </div>
-        )}
-        <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
-          <SegmentedControl aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(k as Layout)}>
-            <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
-            <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
-            <SegmentedControlItem id="list">Lista</SegmentedControlItem>
-          </SegmentedControl>
-          <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }} aria-label="Selecionar em modo rápido">Selecionar</Switch>
-          <Meter size="S" label="No HOME" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${progress.sent} de ${progress.available}`} styles={style({ flexGrow: 1, minWidth: 144, maxWidth: 360 })} />
-          <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()} aria-label={`Copiar busca dos faltantes (${progress.missing})`}>Copiar busca ({progress.missing})</Button>
-        </div>
+          <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+            {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => setQuery('')}>{`${query} ×`}</ActionButton>}
+            {meter}
+          </div>
+          <span role="status" className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{VIEWS.find((v) => v.id === view)!.name} · {matching.length} de {entries.length}</span>
+        </> : <>
+          <h1 className={style({ font: 'heading', margin: 0 })}>Pokémon GO Living Dex</h1>
+          <div role="search" aria-label="Buscar na Pokémon GO Living Dex" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
+            {searchField}
+            {viewFilter}
+            {(query || view !== 'all') && <ActionButton isQuiet onPress={() => { setQuery(''); setView('all'); if (layout === 'grid') setActive(0); }} aria-label="Limpar busca e filtros" size="S">Limpar</ActionButton>}
+            {layout !== 'boxes' && <span role="status" className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{flat.length}/{entries.length}</span>}
+          </div>
+          <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
+            <SegmentedControl aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(k as Layout)}>
+              <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
+              <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
+              <SegmentedControlItem id="list">Lista</SegmentedControlItem>
+            </SegmentedControl>
+            {selectSwitch}
+            {meter}
+            {copyButton}
+          </div>
+        </>}
 
         {cache.species.length === 0 && !go.busy && (
           <InlineAlert variant="notice"><AlertHeading>Sem dados do Pokémon GO</AlertHeading><AlertContent>Sem dados, as espécies aparecem como não lançadas. <Button variant="secondary" size="S" onPress={() => void go.refresh(true)}>Atualizar dados</Button></AlertContent></InlineAlert>
         )}
         {go.saveError && <div role="alert" className={style({ color: 'negative', font: 'body-sm' })}>Não foi possível salvar: {go.saveError}</div>}
 
-        {(layout === 'boxes' || quick || nSel > 0 || go.canUndo || go.canRedo) && <div role="group" aria-label={layout === 'boxes' ? 'Navegação entre caixas' : 'Ações da lista'} className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
+        {(layout === 'boxes' || quick || nSel > 0 || (!phone && (go.canUndo || go.canRedo))) && <div role="group" aria-label={layout === 'boxes' ? 'Navegação entre caixas' : 'Ações da lista'} className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
           {layout === 'boxes' ? (<>
           <ActionButton aria-label="Caixa anterior" isDisabled={current <= 0} onPress={() => goBox(current - 1)}><ChevronLeft /></ActionButton>
           <Picker aria-label="Ir para a caixa" selectedKey={String(current)} onSelectionChange={(k) => goBox(Number(k))} items={boxItems} styles={style({ width: { default: 168, md: 240 }, maxWidth: 'full' })}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
@@ -432,8 +478,8 @@ export default function GoLivingDex() {
           <SegmentedControl aria-label="Caixas visíveis ao mesmo tempo" selectedKey={String(wideCount)} onSelectionChange={(k) => setCount(Number(k) as 1 | 2 | 3)}>
             <SegmentedControlItem id="1">1</SegmentedControlItem><SegmentedControlItem id="2">2</SegmentedControlItem><SegmentedControlItem id="3">3</SegmentedControlItem>
           </SegmentedControl>)}
-          {go.canUndo && <ActionButton onPress={() => { const l = go.undo(); if (l) ToastQueue.info(`Desfeito: ${l}`); }}>Desfazer</ActionButton>}
-          {go.canRedo && <ActionButton onPress={() => { const l = go.redo(); if (l) ToastQueue.info(`Refeito: ${l}`); }}>Refazer</ActionButton>}
+          {!phone && go.canUndo && <ActionButton onPress={() => { const l = go.undo(); if (l) ToastQueue.info(`Desfeito: ${l}`); }}>Desfazer</ActionButton>}
+          {!phone && go.canRedo && <ActionButton onPress={() => { const l = go.redo(); if (l) ToastQueue.info(`Refeito: ${l}`); }}>Refazer</ActionButton>}
         </div>}
 
         {layout === 'boxes' && filtering && <BoxSearchResults results={boxResults} count={matching.length} onLocate={locate} />}
@@ -460,7 +506,17 @@ export default function GoLivingDex() {
             )}
           </DisclosurePanel>
         </Disclosure>
-        {selDex !== null && <ObtainPanel panelRef={panelRef} dex={selDex} name={names.get(selDex) ?? `#${selDex}`} info={info.get(selDex)!} cache={cache} evo={evo} names={names} onClose={closeObtain} />}
+        {!narrow && obtain}
+        {narrow && <DialogContainer onDismiss={closeObtain}>
+          {selDex !== null && <FullscreenDialog variant="fullscreenTakeover">
+            <Heading slot="title">{names.get(selDex) ?? `#${selDex}`}</Heading>
+            <Content>{cloneElement(obtain as ReactElement<{ bare?: boolean }>, { bare: true })}</Content>
+            <ButtonGroup>
+              <Button variant="secondary" onPress={closeObtain}>Voltar</Button>
+              <Button variant="accent" isDisabled={!canSend} onPress={sendAndNext}>{sent.has(selDex) ? 'Próximo faltante' : 'Enviei! Próximo'}</Button>
+            </ButtonGroup>
+          </FullscreenDialog>}
+        </DialogContainer>}
         {layout === 'list' && <GoList rows={flat} info={info} sent={sent} seen={state.seen} live={activeSet} pos={pos} sprites={data.sprites} spriteIds={spriteIds} empty="Nenhuma espécie corresponde à busca e ao filtro." onOpen={openObtain} />}
         {layout === 'grid' && (
           <div ref={gridsRef} onKeyDown={onKey} onMouseDownCapture={(ev) => { if (ev.button === 0 && ev.shiftKey) ev.preventDefault(); }} style={{ userSelect: 'none' }}>
@@ -490,7 +546,7 @@ export default function GoLivingDex() {
           })}
         </section>}
         <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 16, margin: 0, padding: 0, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-          <li>Cinza: ainda não lançado no GO ou bloqueado na transferência para o HOME</li><li>«evolui fora do GO»: não lançado, mas a pré-evolução pode ser enviada e evoluída em outro jogo (conta como disponível)</li><li>✓ No HOME: já enviado</li><li>Contorno laranja: lançamento corrigido por você</li><li>Ctrl/Cmd+clique alterna · Shift+clique seleciona intervalo · Ctrl/Cmd+A seleciona tudo o que está visível · Ctrl/Cmd+Z desfaz</li>
+          <li>Cinza: ainda não lançado no GO ou bloqueado na transferência para o HOME</li><li>«evolui fora do GO»: não lançado, mas a pré-evolução pode ser enviada e evoluída em outro jogo (conta como disponível)</li><li>✓ No HOME: já enviado</li><li>Contorno laranja: lançamento corrigido por você</li><li>{narrow ? 'Toque longo abre as ações' : 'Botão direito abre as ações · Ctrl/Cmd+clique alterna · Shift+clique seleciona intervalo · Ctrl/Cmd+A seleciona tudo o que está visível · Ctrl/Cmd+Z desfaz'}</li>
         </ul>
 
         <Disclosure>
@@ -529,6 +585,24 @@ export default function GoLivingDex() {
           </div>
         )}
       </div>
+      {phone && mobileToolbar && createPortal(
+        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 4, paddingY: 4, backgroundColor: 'layer-1' })}>
+          <Picker aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(String(k) as Layout)} styles={style({ width: 112 })}>
+            <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem>
+          </Picker>
+          <DialogTrigger>
+            <ActionButton aria-label={query ? 'Buscar Pokémon. Busca atual: ' + query : 'Buscar Pokémon'}><Search /></ActionButton>
+            <Popover placement="top" size="S"><div className={style({ padding: 12 })}>{searchField}</div></Popover>
+          </DialogTrigger>
+          <DialogTrigger>
+            <ActionButton>Filtros</ActionButton>
+            <Popover placement="top end" size="S"><div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: 12, padding: 12, width: 240 })}>
+              {viewFilter}
+              {selectSwitch}
+              {copyButton}
+            </div></Popover>
+          </DialogTrigger>
+        </div>, mobileToolbar)}
     </SelectionContext.Provider>
   );
 }

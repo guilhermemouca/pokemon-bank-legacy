@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v0.45.0
+
+- Nova tela de abertura, minimalista.
+- Pokémon GO · Botão direito/toque longo, “Desfazer” nas marcações, ficha em tela cheia com “Enviei! Próximo” e controles no rodapé do celular.
+- Special, Move, Ability e HOME · “Desfazer” ao marcar.
+
 ## v0.44.0
 
 - Celular · “Por área” com uma só barra, encontros em lista compacta e ficha do Pokémon em tela cheia com a ação principal fixa.

@@ -13,7 +13,7 @@ import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/Segme
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
-import { ToastQueue } from '../../app/toasts';
+import { ToastQueue, undoToast } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { contextActions } from '../../ui/context-menu';
 import { GameGrid, type GameRow } from '../../ui/GameProgress';
@@ -114,7 +114,7 @@ export default function SpecialPokemon() {
   const games = [...new Set(entries.flatMap((e) => e.games))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const speciesOpts = [...new Set(entries.map((e) => e.dex).filter((d): d is number => d !== undefined))].sort((a, b) => a - b)
     .map((d) => ({ id: String(d), name: `#${d} ${speciesName(d) ?? ''}`.trim() }));
-  const toggle = (e: SpEntry) => { const r = special.set(e.id, nextStatus(statusOf(e.id), mode)); if (!r.ok) ToastQueue.negative(r.error); };
+  const toggle = (e: SpEntry) => { const r = special.set(e.id, nextStatus(statusOf(e.id), mode)); if (!r.ok) ToastQueue.negative(r.error); else undoToast(`${e.name} atualizado.`, () => { special.undo(); }); };
   const filteringText = f.query.trim().length > 0 || filtering;
 
   const note = (

@@ -73,7 +73,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
   const scheme = prefs.theme === 'auto' ? (systemDark ? 'dark' : 'light') : prefs.theme;
   const narrow = useMediaQuery('(max-width: 767px)');
-  const dexBar = useMediaQuery('(max-width: 599px)') && route.id === 'origin-living-dex';
+  const dexBar = useMediaQuery('(max-width: 599px)') && (route.id === 'origin-living-dex' || route.id === 'go-living-dex');
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const main = useRef<HTMLElement>(null);

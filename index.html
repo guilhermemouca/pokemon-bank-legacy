@@ -13,8 +13,27 @@
     <link rel="icon" type="image/png" href="./icons/icon-192.png?v=2" sizes="192x192" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2" sizes="180x180" />
     <title>Pokémon Bank Legacy</title>
+    <!-- Antes do JavaScript não há tokens do Spectrum: as cores repetem a base S2 (#fff / #111). -->
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #fff; color: #222; font: 600 1rem/1.4 adobe-clean, 'Source Sans 3', system-ui, sans-serif; transition: opacity .2s ease-out; }
+      #splash img { border-radius: 18px; }
+      #splash i { width: 120px; height: 3px; overflow: hidden; border-radius: 3px; background: #8884; }
+      #splash i::after { content: ''; display: block; width: 40%; height: 100%; border-radius: 3px; background: #3b63fb; animation: splash-run 1s ease-in-out infinite; }
+      #splash small { max-width: 260px; text-align: center; font-weight: 400; visibility: hidden; animation: splash-slow 0s 10s forwards; }
+      #splash.done { opacity: 0; pointer-events: none; }
+      @keyframes splash-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @keyframes splash-slow { to { visibility: visible; } }
+      @media (prefers-color-scheme: dark) { #splash { background: #111; color: #eee; } }
+      @media (prefers-reduced-motion: reduce) { #splash { transition: none; } #splash i::after { animation: none; width: 100%; opacity: .6; } }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status">
+      <img src="./icons/icon-192.png?v=2" width="72" height="72" alt="" />
+      <span>Bank Legacy</span>
+      <i aria-hidden="true"></i>
+      <small>Está demorando. Verifique a conexão e reabra o aplicativo.</small>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

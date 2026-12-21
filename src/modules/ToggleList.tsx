@@ -1,6 +1,6 @@
 import type { RegistryStore } from '../progress/registry-store';
 import { toggleCompletion } from '../progress/row-completion';
-import { ToastQueue } from '../app/toasts';
+import { ToastQueue, undoToast } from '../app/toasts';
 import './toggle-list.css';
 import { contextActions } from '../ui/context-menu';
 
@@ -11,6 +11,10 @@ type Props = {
 };
 export function ToggleList({label, entries, store, missing, selected, select, details}: Props) {
   const target = missing ? 'pending' : 'registered';
+  const quick = (name: string, keys: string[]) => {
+    if (toggleCompletion(store, keys, target).length) ToastQueue.negative('Falha ao atualizar o registro.');
+    else undoToast(`${name} atualizado.`, () => { store.undo(); });
+  };
   const groups = new Map<string, Entry[]>();
   for (const entry of entries) {
     const title = entry.group ?? '';
@@ -27,7 +31,7 @@ export function ToggleList({label, entries, store, missing, selected, select, de
           const active = count === keys.length;
           const mixed = count > 0 && !active;
           const menu = contextActions(name, () => [
-            { id: 'toggle', label: active ? 'Desmarcar' : missing ? 'Marcar como falta' : 'Marcar como concluído', run: () => { if (toggleCompletion(store, keys, target).length) ToastQueue.negative('Falha ao atualizar o registro.'); } },
+            { id: 'toggle', label: active ? 'Desmarcar' : missing ? 'Marcar como falta' : 'Marcar como concluído', run: () => quick(name, keys) },
             { id: 'details', label: 'Ver detalhes', run: () => details(id) },
             { id: 'select', label: selected.has(id) ? 'Tirar da seleção' : 'Selecionar', run: () => { const ids = new Set(selected); if (!ids.delete(id)) ids.add(id); select(ids); } },
           ]);
@@ -42,7 +46,7 @@ export function ToggleList({label, entries, store, missing, selected, select, de
                   return;
                 }
                 if (e.detail > 1) return;
-                if (toggleCompletion(store, keys, target).length) ToastQueue.negative('Falha ao atualizar o registro.');
+                quick(name, keys);
               }}>
               <span className="pbl-check-icon" aria-hidden="true">{mixed ? '−' : active ? '✓' : ''}</span>
               <span lang="en">{name}{extra && <small> · {extra}</small>}</span>
