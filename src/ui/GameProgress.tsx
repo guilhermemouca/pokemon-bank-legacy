@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
+import { gameArt } from './gameArt';
+import './game-progress.css';
+
+export interface GameRow { id: string; name: string; done: number; total: number }
+/** Primeiro os jogos com mais faltantes; completos vão para o fim. */
+const byMissing = (a: GameRow, b: GameRow) => (b.total - b.done) - (a.total - a.done) || a.name.localeCompare(b.name, 'pt-BR');
+const FIRST = 6;
+
+/** Cartões de progresso por jogo. Poucos por vez, para a tela do celular continuar leve. */
+export function GameGrid({ rows, selected, onSelect }: { rows: readonly GameRow[]; selected: string | null; onSelect: (id: string | null) => void }) {
+  const [all, setAll] = useState(false);
+  const sorted = [...rows].sort(byMissing);
+  const shown = all ? sorted : sorted.slice(0, FIRST);
+  return <div className="game-progress">
+    <ul aria-label="Progresso por jogo">
+      {shown.map((r) => {
+        const art = gameArt(r.id, r.name)[0];
+        return <li key={r.id}>
+          <button type="button" aria-pressed={selected === r.id} onClick={() => onSelect(selected === r.id ? null : r.id)}>
+            {art ? <img src={art} alt="" width="40" height="40" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <span />}
+            <span className="game-name">{r.name}</span>
+            <span className="game-count">{!r.total ? 'Só extras' : r.done === r.total ? '✓ Completo' : `${r.total - r.done === 1 ? 'Falta 1' : `Faltam ${r.total - r.done}`} de ${r.total}`}</span>
+            <span className="game-track" aria-hidden="true"><span style={{ width: `${r.total ? (r.done / r.total) * 100 : 0}%` }} /></span>
+          </button>
+        </li>;
+      })}
+    </ul>
+    {sorted.length > FIRST && <button type="button" className="game-more" aria-expanded={all} onClick={() => setAll((v) => !v)}>{all ? 'Mostrar menos jogos' : `Ver todos os ${sorted.length} jogos`}</button>}
+  </div>;
+}
+
+/** Versão recolhida para as ferramentas em que o jogo é um recorte secundário. Só calcula ao abrir. */
+export function GameDisclosure({ rows, selected, onSelect, note }: { rows: () => GameRow[]; selected: string | null; onSelect: (id: string | null) => void; note: string }) {
+  const [open, setOpen] = useState(false);
+  const data = open ? rows() : [];
+  const current = selected && data.find((r) => r.id === selected);
+  return <div className="game-disclosure">
+    <Disclosure isExpanded={open} onExpandedChange={setOpen}>
+      <DisclosureTitle>{current ? `Por jogo · ${current.name}` : selected ? 'Por jogo (filtrado)' : 'Por jogo'}</DisclosureTitle>
+      <DisclosurePanel>
+        {open && <><p>{note}</p><GameGrid rows={data} selected={selected} onSelect={onSelect} /></>}
+      </DisclosurePanel>
+    </Disclosure>
+  </div>;
+}

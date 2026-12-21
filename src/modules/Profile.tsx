@@ -43,7 +43,7 @@ export default function Profile() {
     }
   }
   const code = profiles.friendCode ?? '';
-  return <div className={style({ display: 'flex', flexDirection: 'column', gap: 24, padding: { default: 12, sm: 24 }, maxWidth: 1080 })}>
+  return <div className={style({ display: 'flex', flexDirection: 'column', gap: 24, padding: { default: 12, sm: 24 }, maxWidth: 1080, width: 'full', marginX: 'auto', boxSizing: 'border-box' })}>
     <h1 className={style({ font: 'heading-lg', margin: 0 })}>Perfil</h1>
     <section aria-label="Pokémon HOME" className={style({ display: 'flex', flexDirection: 'column', gap: 16, backgroundColor: 'layer-1', padding: 16, borderRadius: 'lg' })}>
       <div className={row}>

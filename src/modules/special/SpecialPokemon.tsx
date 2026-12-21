@@ -4,15 +4,18 @@ import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSync
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
 import { Badge } from '@react-spectrum/s2/Badge';
+import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { GameGrid, type GameRow } from '../../ui/GameProgress';
 import { GuideBar } from '../../ui/GuideBar';
 import { useApp } from '../../app/context';
 import { useBootstrap } from '../../app/useCatalog';
@@ -49,6 +52,8 @@ export default function SpecialPokemon() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState<Set<string>>(new Set(['species-forms']));
   const deferred = useDeferredValue(f.query);
+  const [byGame, setByGame] = useState(() => { try { return sessionStorage.getItem('pbl-sp-view') !== 'category'; } catch { return true; } });
+  const [bulk, setBulk] = useState(false);
   const wide = useDetailLayout(500);
   const prefs = fillPrefs.modules['special-pokemon'];
   const now = useMemo(() => new Date().toISOString().replace(/\.\d+Z$/, 'Z'), []);
@@ -79,6 +84,20 @@ export default function SpecialPokemon() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [entries, cats, enabled, version]);
 
+  const gameRows = useMemo(() => {
+    const rows = new Map<string, GameRow>();
+    for (const e of entries) {
+      if (!enabled.has(e.category)) continue;
+      for (const game of e.games) {
+        const row = rows.get(game) ?? { id: game, name: game, done: 0, total: 0 };
+        if (isEligible(e)) { row.total++; if (statusOf(e.id) === 'registered') row.done++; }
+        rows.set(game, row);
+      }
+    }
+    return [...rows.values()];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entries, enabled, version]);
+
   if (loadError || dataError) {
     return <div className={style({ padding: 16 })}><InlineAlert variant="negative"><AlertHeading>Falha ao carregar os dados</AlertHeading><AlertContent>{loadError ?? dataError} <Button variant="secondary" onPress={() => window.location.reload()}>Tentar novamente</Button></AlertContent></InlineAlert></div>;
   }
@@ -103,8 +122,7 @@ export default function SpecialPokemon() {
   );
 
   const searchBar = (
-    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', paddingY: 12 })}>
-      <SearchField aria-label="Pesquisar objetivo, espécie ou jogo" placeholder="Objetivo, espécie ou jogo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
+    <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', paddingY: 8 })}>
       <Picker aria-label="Filtrar por espécie" selectedKey={f.dex === null ? 'all' : String(f.dex)} onSelectionChange={(k) => patch({ dex: pick(k) === null ? null : Number(k) })} styles={style({ width: 200 })}
         items={all('Espécie: todas', speciesOpts)}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo" selectedKey={f.game ?? 'all'} onSelectionChange={(k) => patch({ game: pick(k) })} styles={style({ width: 230 })}
@@ -123,7 +141,6 @@ export default function SpecialPokemon() {
         items={all('Registro: todos', Object.entries(STATUS_LABEL).map(([id, name]) => ({ id, name })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Ordenar por" selectedKey={f.sort} onSelectionChange={(k) => patch({ sort: String(k) as SpSort })} styles={style({ width: 190 })}
         items={[{ id: 'urgency', name: 'Ordem: urgência' }, { id: 'name', name: 'Ordem: nome' }, { id: 'generation', name: 'Ordem: geração' }]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
-      {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_SP_FILTERS); setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
     </div>
   );
 
@@ -135,6 +152,30 @@ export default function SpecialPokemon() {
       <SpecialPanel key={current.id} entry={current} bootstrap={data} now={now} mode={mode} onClose={() => setOpen(null)} />
     </Suspense>
   );
+  const tile = (e: SpEntry) => {
+    const av = availabilityAt(e, now);
+    const st = statusOf(e.id);
+    return (
+      <li key={e.id} data-done={st === 'registered' || undefined}>
+        {bulk && <span className="sp-select"><Checkbox aria-label={`Selecionar ${e.name}`} isSelected={selected.has(e.id)} onChange={(on) => setSelected((s) => { const n = new Set(s); if (on) n.add(e.id); else n.delete(e.id); return n; })} /></span>}
+        <button type="button" className="sp-open" onClick={() => setOpen(e.id)} aria-label={`Abrir guia de ${e.name}`}>
+          <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={spriteIdOf(e)} fallbackId={e.dex} size={72} formKey={e.form} />
+          <span className="sp-name">{e.name}</span>
+        </button>
+        <span className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 4 })}>
+          {e.bank === 'required' && <Badge size="S" variant="negative" fillStyle="subtle">{BANK_LABEL[e.bank]}</Badge>}
+          <Badge size="S" variant={STATUS_BADGE[av.status]} fillStyle="subtle">{STATUS_LABEL_SP[av.status]}</Badge>
+          {st === 'pending' && <Badge size="S" variant="informative" fillStyle="subtle">{STATUS_LABEL[st]}</Badge>}
+        </span>
+        <Checkbox aria-label={`${controlLabel(mode)}: ${e.name}`} isDisabled={!isMarkable(e)} isSelected={controlChecked(st, mode)} onChange={() => toggle(e)}>{controlLabel(mode)}</Checkbox>
+      </li>
+    );
+  };
+  const showGames = byGame && !filteringText;
+  const chooseView = (next: boolean) => {
+    setByGame(next); patch({ game: null });
+    try { sessionStorage.setItem('pbl-sp-view', next ? 'game' : 'category'); } catch { /* vale só nesta tela */ }
+  };
   const isOpen = (c: string) => filteringText || expanded.has(c);
 
   return (
@@ -144,6 +185,48 @@ export default function SpecialPokemon() {
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {entries.filter((e) => enabled.has(e.category)).length} objetivos</span></div>
         <Meter size="S" label="Registrados elegíveis" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
+      <div role="search" aria-label="Buscar objetivos especiais" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>
+        <SearchField aria-label="Pesquisar objetivo, espécie ou jogo" placeholder="Objetivo, espécie ou jogo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
+        <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing }))}>Só faltantes</ToggleButton>
+        {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_SP_FILTERS); setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
+      </div>
+      <Disclosure><DisclosureTitle>{filtering ? 'Filtros (ativos)' : 'Filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure>
+      <Disclosure isExpanded={bulk} onExpandedChange={(v) => { setBulk(v); if (!v) setSelected(new Set()); }}><DisclosureTitle>Marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>
+      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>
+        <SegmentedControl aria-label="Acompanhar" selectedKey={byGame ? 'game' : 'category'} onSelectionChange={(k) => chooseView(k === 'game')}>
+          <SegmentedControlItem id="game">Por jogo</SegmentedControlItem>
+          <SegmentedControlItem id="category">Por categoria</SegmentedControlItem>
+        </SegmentedControl>
+        {f.game && <ActionButton onPress={() => patch({ game: null })}>{`← Todos os jogos · ${f.game}`}</ActionButton>}
+      </div>
+      <div className={style({ display: 'flex', flexGrow: 1, gap: 8, paddingBottom: 8, alignItems: 'start' })}>
+        <section aria-label="Checklist de objetivos especiais" className={style({ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
+          {showGames && <GameGrid rows={gameRows} selected={f.game} onSelect={(game) => patch({ game })} />}
+          {!showGames && byGame && f.game && <ul aria-label={f.game} className="sp-tiles">{list.map(tile)}</ul>}
+          {!showGames && !(byGame && f.game) && cats.filter((c) => enabled.has(c)).map((c) => {
+            const def = cat.categories.find((x) => x.id === c)!;
+            const rows = list.filter((e) => e.category === c);
+            if (rows.length === 0 && filteringText) return null;
+            return (
+              <Disclosure key={c} isExpanded={isOpen(c)} onExpandedChange={(v) => setExpanded((s) => { const n = new Set(s); if (v) n.add(c); else n.delete(c); return n; })}>
+                <DisclosureTitle>{`${def.label} — ${rows.length} objetivo(s)`}</DisclosureTitle>
+                <DisclosurePanel>
+                  <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingBottom: 4 })}>{def.description}</p>
+                  <ul aria-label={def.label} className="sp-tiles">{rows.map(tile)}</ul>
+                </DisclosurePanel>
+              </Disclosure>
+            );
+          })}
+          {!showGames && list.length === 0 && <div className={style({ padding: 24, textAlign: 'center' })}>Nenhum objetivo corresponde à busca e aos filtros (ou todas as categorias estão desativadas).</div>}
+        </section>
+        {wide && current && (
+          <aside aria-label="Guia de obtenção do objetivo" className={style({ width: 500, flexShrink: 0, maxHeight: 'screen', overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
+            {controls}
+            {panel}
+          </aside>
+        )}
+      </div>
+      <div className={style({ flexShrink: 0, paddingBottom: 16 })}>
       <Disclosure styles={style({ marginTop: 4 })}><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>
       <Disclosure styles={style({ marginTop: 4 })}>
         <DisclosureTitle>Categorias da coleção e progresso</DisclosureTitle>
@@ -163,51 +246,6 @@ export default function SpecialPokemon() {
           </div>
         </DisclosurePanel>
       </Disclosure>
-      {wide ? <div className={style({ paddingY: 4 })}>{fillBar}</div> : <Disclosure><DisclosureTitle>Preenchimento e marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>}
-      {!wide ? <Disclosure><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
-      <div className={style({ display: 'flex', flexGrow: 1, gap: 8, paddingBottom: 8, alignItems: 'start' })}>
-        <section aria-label="Checklist de objetivos especiais" className={style({ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
-          {cats.filter((c) => enabled.has(c)).map((c) => {
-            const def = cat.categories.find((x) => x.id === c)!;
-            const rows = list.filter((e) => e.category === c);
-            if (rows.length === 0 && filteringText) return null;
-            return (
-              <Disclosure key={c} isExpanded={isOpen(c)} onExpandedChange={(v) => setExpanded((s) => { const n = new Set(s); if (v) n.add(c); else n.delete(c); return n; })}>
-                <DisclosureTitle>{`${def.label} — ${rows.length} objetivo(s)`}</DisclosureTitle>
-                <DisclosurePanel>
-                  <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingBottom: 4 })}>{def.description}</p>
-                  <ul aria-label={def.label} className={style({ listStyleType: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 2 })}>
-                    {rows.map((e) => {
-                      const av = availabilityAt(e, now);
-                      const st = statusOf(e.id);
-                      return (
-                        <li key={e.id} className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 2, paddingX: 4, borderRadius: 'default', backgroundColor: 'layer-1' })}>
-                          <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={spriteIdOf(e)} fallbackId={e.dex} size={56} formKey={e.form} />
-                          <Checkbox aria-label={`Selecionar ${e.name}`} isSelected={selected.has(e.id)} onChange={(on) => setSelected((s) => { const n = new Set(s); if (on) n.add(e.id); else n.delete(e.id); return n; })} />
-                          <Checkbox aria-label={`${controlLabel(mode)}: ${e.name}`} isDisabled={!isMarkable(e)} isSelected={controlChecked(st, mode)} onChange={() => toggle(e)}>{controlLabel(mode)}</Checkbox>
-                          <ActionButton isQuiet onPress={() => setOpen(e.id)} aria-label={`Abrir guia de ${e.name}`}>{e.name}</ActionButton>
-                          <Badge variant="neutral" fillStyle="subtle">{STATUS_LABEL[st]}</Badge>
-                          <Badge variant={STATUS_BADGE[av.status]} fillStyle="subtle">{STATUS_LABEL_SP[av.status]}</Badge>
-                          <Badge variant={e.bank === 'required' ? 'negative' : 'neutral'} fillStyle="subtle">{BANK_LABEL[e.bank]}</Badge>
-                          {groupOf(e) !== 'core' && <Badge variant="notice" fillStyle="subtle">{GROUP_LABEL[groupOf(e)]}</Badge>}
-                          {e.kind !== 'physical' && <Badge variant="informative" fillStyle="subtle">{e.kind === 'registration-only' ? 'Sem exemplar físico' : 'Forma temporária'}</Badge>}
-                          {!isEligible(e) && isMarkable(e) && <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>fora do denominador</span>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </DisclosurePanel>
-              </Disclosure>
-            );
-          })}
-          {list.length === 0 && <div className={style({ padding: 24, textAlign: 'center' })}>Nenhum objetivo corresponde à busca e aos filtros (ou todas as categorias estão desativadas).</div>}
-        </section>
-        {wide && current && (
-          <aside aria-label="Guia de obtenção do objetivo" className={style({ width: 500, flexShrink: 0, maxHeight: 'screen', overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
-            {controls}
-            {panel}
-          </aside>
-        )}
       </div>
       {!wide && (
         <DialogContainer onDismiss={() => setOpen(null)}>

@@ -76,7 +76,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   return (
     <div role={slot == null ? 'group' : 'gridcell'} aria-selected={slot == null ? undefined : selected || multi}
       className="dex-entry" data-small={compact || undefined} data-dim={dim || undefined}
-      data-active={selected || multi || undefined} data-missing={missing || undefined}
+      data-active={selected || multi || undefined} data-missing={missing || undefined} data-done={done || undefined}
       onKeyDownCapture={ev => {
         if (ev.key === ' ' && sel.keys.size > 0 && (ev.target as HTMLElement).closest('[data-dex-card]')) {
           ev.preventDefault(); ev.stopPropagation(); sel.toggle(entry.key);

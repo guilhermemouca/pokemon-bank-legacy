@@ -9,6 +9,7 @@ import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
+import { GameDisclosure } from '../../ui/GameProgress';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
@@ -159,8 +160,13 @@ export default function MoveDex() {
         {moveDex.canUndo() && <ActionButton isQuiet onPress={() => { moveDex.undo(); }}>Desfazer</ActionButton>}
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
-      <details style={{padding:'0 0 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
-        <summary style={{cursor:'pointer'}}>Filtros e seleção{filtering ? ' · ativos' : ''}</summary>
+      <GameDisclosure selected={f.vg === null ? null : String(f.vg)} onSelect={(id) => patch({ vg: id === null ? null : Number(id) })}
+        note="Movimentos que algum Pokémon aprende em cada jogo. Um movimento conta em vários jogos."
+        rows={() => vgs.map((g) => { const own = views.filter((v) => v.eligibility === 'eligible' && hasBit(v.row.vgMask, g.id - 1)); return { id: String(g.id), name: vgLabel(g.id), total: own.length, done: own.filter((v) => moveDex.statusOf(v.key) === 'registered').length }; })} />
+      <div className={style({ maxHeight: '[35vh]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
+      <Disclosure>
+        <DisclosureTitle>{filtering ? 'Filtros e seleção (ativos)' : 'Filtros e seleção'}</DisclosureTitle>
+        <DisclosurePanel>
         {searchBar}
         {fillBar}
         <p className={style({ display: { default: 'none', md: 'block' }, font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Ctrl/⌘ + clique para selecionar vários itens.</p>
@@ -175,7 +181,9 @@ export default function MoveDex() {
         </DisclosurePanel>
       </Disclosure>
         <p>{cat.manifest.coverageNote}</p>
-      </details>
+        </DisclosurePanel>
+      </Disclosure>
+      </div>
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="Move Dex" store={moveDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}

@@ -162,3 +162,11 @@
   .count-track { outline: 1px solid CanvasText; }
   .count-track > span { forced-color-adjust: none; background: Highlight; }
 }
+
+/* Sprites maiores sem mudar a geometria da célula: a arte ocupa só parte do quadro. */
+#main :is([data-box], [aria-label="Grade de entradas"]) .entry-open > img { transform: scale(1.35); }
+/* Obtido: contorno e fundo verdes, além da caixa marcada (nunca só cor). */
+#main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry[data-done]:not([data-active]) {
+  box-shadow: inset 0 0 0 2px light-dark(#05834e, #2fb574);
+  background-color: color-mix(in srgb, light-dark(#05834e, #2fb574) 14%, var(--surface));
+}

@@ -257,7 +257,7 @@ export default function CapturePlanner() {
 
   const counts = result?.counts;
   return (
-    <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 })}>
+    <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0, maxWidth: 1080, width: 'full', marginX: 'auto', boxSizing: 'border-box' })}>
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>Capture Planner</h1>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
 
@@ -270,8 +270,7 @@ export default function CapturePlanner() {
           <div className={col}>
             {dataError && <InlineAlert variant="negative"><Heading>Falha ao carregar o catálogo</Heading><Content>{dataError} <Button variant="secondary" onPress={retryData}>Tentar novamente</Button></Content></InlineAlert>}
             {result?.notes.map((n) => <InlineAlert key={n} variant="notice"><Heading>Dados incompletos</Heading><Content>{n}</Content></InlineAlert>)}
-            <section aria-labelledby="pl-mods" className={col}>
-              <h2 id="pl-mods" className={style({ font: 'heading', margin: 0 })}>Plano de captura</h2>
+            <section aria-label="Plano de captura" className={col}>
               <div className={row}>
                 <Button variant="accent" isDisabled={!data || !!busy || prefs.modules.length === 0} onPress={() => void generate(prefs)}>{result ? 'Atualizar plano' : 'Gerar plano'}</Button>
                 {!data && !dataError && <ProgressCircle isIndeterminate size="S" aria-label="Carregando catálogo" />}
@@ -321,7 +320,13 @@ export default function CapturePlanner() {
                 </Disclosure>
               </section>
 
-              {view.filtered.length === 0 && <InlineAlert variant="informative"><Heading>Nenhuma oportunidade{filtering ? ' com estes filtros' : ''}</Heading><Content>{opps!.length === 0 ? 'Não há pendências com espécie definida nos módulos escolhidos. Marque pendências confirmadas nos módulos ou inclua os objetivos não avaliados.' : 'Ajuste ou limpe os filtros.'}</Content></InlineAlert>}
+              {view.filtered.length === 0 && <div className={col}><InlineAlert variant="informative"><Heading>Nenhuma oportunidade{filtering ? ' com estes filtros' : ''}</Heading><Content>{opps!.length === 0 ? 'Não há pendências com espécie definida nos módulos escolhidos. Marque pendências confirmadas nos módulos ou inclua os objetivos não avaliados.' : 'Ajuste ou limpe os filtros.'}</Content></InlineAlert>
+              <div className={row}>
+                {filtering ? <Button variant="secondary" onPress={clearFilters}>Limpar busca e filtros</Button> : <>
+                  <Button variant="accent" onPress={() => { window.location.hash = '#/origin-living-dex?missing=all'; }}>Ver faltantes na Origin Dex</Button>
+                  {!prefs.includeNotAssessed && <Button variant="secondary" isDisabled={!data || !!busy || !prefs.modules.length} onPress={() => { const next = { ...prefs, includeNotAssessed: true }; savePrefs(next); void generate(next); }}>Incluir não avaliados</Button>}
+                </>}
+              </div></div>}
 
               {view.buckets.map((b) => {
                 const shown = limit[b.key] ?? PAGE;

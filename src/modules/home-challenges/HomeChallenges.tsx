@@ -9,6 +9,7 @@ import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
+import { GameDisclosure } from '../../ui/GameProgress';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
@@ -150,8 +151,13 @@ export default function HomeChallenges() {
         {challenges.registry.canUndo() && <ActionButton isQuiet onPress={() => { challenges.registry.undo(); }}>Desfazer</ActionButton>}
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
-      <details style={{padding:'0 0 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
-        <summary style={{cursor:'pointer'}}>Filtros e seleção{filtering ? ' · ativos' : ''}</summary>
+      <GameDisclosure selected={f.game} onSelect={(game) => patch({ game })}
+        note="Níveis de desafios que citam cada jogo."
+        rows={() => gameList.map((g) => ({ id: g, name: seed.games.get(g)?.title ?? g, ...progressOf(cat.challenges.filter((c) => gamesOf(c.requirement).includes(g)), confirmedOf) }))} />
+      <div className={style({ maxHeight: '[35vh]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
+      <Disclosure>
+        <DisclosureTitle>{filtering ? 'Filtros e seleção (ativos)' : 'Filtros e seleção'}</DisclosureTitle>
+        <DisclosurePanel>
         {searchBar}
         <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={selectedTiers} onSelect={(keys) => setMulti(new Set([...keys].map((k) => k.slice(0, k.lastIndexOf('#')))))} noun="níveis" selectable />
         <p className={style({ display: { default: 'none', md: 'block' }, font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Ctrl/⌘ + clique para selecionar vários itens.</p>
@@ -166,7 +172,9 @@ export default function HomeChallenges() {
         </DisclosurePanel>
       </Disclosure>
         <p lang="en">{cat.manifest.coverageNote}</p>
-      </details>
+        </DisclosurePanel>
+      </Disclosure>
+      </div>
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="HOME Challenges" store={challenges.registry} missing={mode === 'missing'}
           selected={multi} select={setMulti} details={setSelected}

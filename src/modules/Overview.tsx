@@ -124,6 +124,8 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
   const start = currentPage * 3;
   const region = regionName(gen) || 'geração ' + gen;
   const done = stats.byState.obtained! + stats.byState.transferred! + stats.byState.registration_confirmed!;
+  const next = enabled.includes('collection') ? data.species.filter(s => !isObtainedState(store.stateOf(s.identifier)))
+    .sort((a, b) => Number(store.stateOf(b.identifier) === 'planned') - Number(store.stateOf(a.identifier) === 'planned') || a.id - b.id)[0] : undefined;
   return {
     collection: enabled.includes('collection') && <section aria-labelledby="ov-prog" className={panel}>
           <h2 id="ov-prog" className={heading}>Origin Living Dex</h2>
@@ -136,6 +138,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
             <Button variant="accent" onPress={() => { window.location.hash = '#/origin-living-dex'; }}>Abrir coleção</Button>
             {done < data.species.length && <Link href="#/origin-living-dex?missing=all">Ver faltantes</Link>}
           </div>
+          {next && <Link href={originEntryHref(next.identifier)}>{`Próximo faltante: #${next.id} ${next.name}`}</Link>}
         <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>
           {GOAL_STATE_ORDER.filter(s => stats.byState[s]).map(s => <Badge key={s} variant="neutral" fillStyle="subtle">{STATE_LABEL[s]} · {stats.byState[s]}</Badge>)}
         </div>

@@ -8,7 +8,7 @@ import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { TextArea } from '@react-spectrum/s2/TextArea';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
-import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { ActionButton, Text } from '@react-spectrum/s2/ActionButton';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Popover } from '@react-spectrum/s2/Popover';
@@ -33,6 +33,9 @@ import { REGIONS } from '../../catalog/boxspec';
 import { dexTarget } from '../../domain/dex-target';
 import { entryOrigin } from '../../domain/entry-origin';
 import { MARKS } from '../../domain/origin-marks';
+import { ORIGIN_GROUPS } from '../../domain/origin-equivalence';
+import { applicableProfiles } from '../../progress/trainer-profiles';
+import { Link } from '@react-spectrum/s2/Link';
 import { DEFAULT_FILTERS } from '../../app/context';
 import { PreferredContext, SelectionContext, type SelectionApi } from './knowledge';
 import { EMPTY_SELECTION, boxKeys, addKeys, applyPick, extendTo, replaceKeys, selectionOrder, toggleKey, type SelState } from '../../domain/selection';
@@ -74,7 +77,7 @@ const OBTAINED_MARK_ITEMS = [{ id: 'all', name: 'Marca obtida: todas' }, ...mark
 const REGION_ITEMS = [{ id: 'all', name: 'Região: todas' }, ...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
 
 export default function OriginLivingDex() {
-  const { store, prefs, setPref, methodPrefs } = useApp();
+  const { store, prefs, setPref, methodPrefs, profiles } = useApp();
   const [areaResults, setAreaResults] = useState<BoxEntry[]>([]);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [missingList, setMissingList] = useState<string | null>(null);
@@ -137,7 +140,7 @@ export default function OriginLivingDex() {
   const preferred = useMemo(() => layout ? Object.fromEntries([...layout.entries.values()].map(e => [e.key, dexTarget(e)])) : null, [layout]);
   const ordered = useMemo(() => (layout ? [...layout.entries.values()].sort((a, b) => layout.locations.get(a.key)![0]!.boxIndex - layout.locations.get(b.key)![0]!.boxIndex || layout.locations.get(a.key)![0]!.slot - layout.locations.get(b.key)![0]!.slot) : []), [layout]);
 
-  const stateKey = f.state || f.onlyMissing || f.desiredMark || f.obtainedMark ? version : 0;
+  const stateKey = f.state || f.onlyMissing || f.desiredMark || f.obtainedMark || f.desiredGroup ? version : 0;
   /** Filtros de geração/região/estado/faltantes. Em Boxes só esmaecem; em Grade/Lista removem. Nunca alteram posições. */
   const matches = useCallback((e: BoxEntry) => {
     const sp = speciesById.get(e.speciesId);
@@ -147,6 +150,7 @@ export default function OriginLivingDex() {
     const st = store.stateOf(e.key);
     if (f.state !== null && st !== f.state) return false;
     if (f.onlyMissing && isObtainedState(st)) return false;
+    if (f.desiredGroup && entryOrigin(store.get(e.key), preferred?.[e.key] ?? null, methodPrefs.equivalences).desiredGroup !== f.desiredGroup) return false;
     if (f.desiredMark || f.obtainedMark) {
       const o = entryOrigin(store.get(e.key), preferred?.[e.key] ?? null, methodPrefs.equivalences);
       if (f.desiredMark && o.desiredMark !== f.desiredMark) return false;
@@ -154,7 +158,19 @@ export default function OriginLivingDex() {
     }
     return true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, f.speciesOnly, f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
+  }, [view, f.speciesOnly, f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, f.desiredGroup, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
+
+  /** Faltantes por origem desejada: responde “qual jogo abrir agora?”. */
+  const originItems = useMemo(() => {
+    const missing = new Map<string, number>();
+    for (const e of ordered) {
+      if (f.speciesOnly && e.kind !== 'species') continue;
+      const group = entryOrigin(store.get(e.key), preferred?.[e.key] ?? null, methodPrefs.equivalences).desiredGroup;
+      if (group) missing.set(group, (missing.get(group) ?? 0) + (isObtainedState(store.stateOf(e.key)) ? 0 : 1));
+    }
+    return [{ id: 'all', name: 'Origem: todas' }, ...ORIGIN_GROUPS.filter((g) => missing.has(g.id) || g.id === f.desiredGroup)
+      .map((g) => ({ id: g.id, name: `${g.label} · ${missing.get(g.id) ?? 0} ${missing.get(g.id) === 1 ? 'falta' : 'faltam'}` }))];
+  }, [ordered, store, version, preferred, methodPrefs.equivalences, f.speciesOnly, f.desiredGroup]);
 
   const searchIndex = useMemo(() => indexBoxEntries(ordered), [ordered]);
   const search = useMemo(() => searchDex(searchIndex, deferred), [searchIndex, deferred]);
@@ -315,13 +331,14 @@ export default function OriginLivingDex() {
   const hasPanel = !!(entry && species);
   const generations = data.core.generations;
   const emptyText = 'Nenhuma entrada corresponde à busca e aos filtros.';
-  const advancedFiltering = !!f.speciesOnly || f.generation !== null || f.region !== null || f.state !== null || f.desiredMark !== null || f.obtainedMark !== null;
+  const advancedFiltering = !!f.speciesOnly || f.generation !== null || f.region !== null || f.state !== null || f.desiredMark !== null || f.obtainedMark !== null || !!f.desiredGroup;
   const filtering = advancedFiltering || f.onlyMissing;
   const hiddenByFilters = search.active && matching.length === 0 && search.hits.length > 0;
   const filterTags = [
     f.speciesOnly && { label: 'Uma por espécie', clear: { speciesOnly: false } },
     f.generation !== null && { label: `Geração ${f.generation}`, clear: { generation: null } },
     f.region && { label: REGION_ITEMS.find((item) => item.id === f.region)?.name ?? f.region, clear: { region: null } },
+    f.desiredGroup && { label: `Origem: ${ORIGIN_GROUPS.find((g) => g.id === f.desiredGroup)?.label ?? f.desiredGroup}`, clear: { desiredGroup: null } },
     f.state && { label: STATE_LABEL[f.state as GoalState] ?? f.state, clear: { state: null } },
     f.desiredMark && { label: `Desejada: ${DESIRED_MARK_ITEMS.find((item) => item.id === f.desiredMark)?.name ?? f.desiredMark}`, clear: { desiredMark: null } },
     f.obtainedMark && { label: `Obtida: ${OBTAINED_MARK_ITEMS.find((item) => item.id === f.obtainedMark)?.name ?? f.obtainedMark}`, clear: { obtainedMark: null } },
@@ -371,10 +388,24 @@ export default function OriginLivingDex() {
               {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
             </Picker>
   );
+  const originPicker = (
+    <Picker aria-label="Origem desejada" size={narrow ? 'M' : 'S'} selectedKey={f.desiredGroup ?? 'all'} items={originItems}
+      onSelectionChange={(k) => setFilter({ desiredGroup: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 232 }, maxWidth: 'full' })}>
+      {editionItem}
+    </Picker>
+  );
+  const originGroup = ORIGIN_GROUPS.find((g) => g.id === f.desiredGroup);
+  const trainers = originGroup ? applicableProfiles(profiles, originGroup.id) : [];
+  const trainerHint = originGroup && originGroup.kind !== 'service' && <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, font: 'body-sm' })}>
+    <span>{trainers.length
+      ? `OT em ${originGroup.label}: ${trainers.map((t) => t.trainerId ? `${t.name} (ID ${t.trainerId})` : t.name).join(', ')}`
+      : `Sem treinador cadastrado para ${originGroup.label}.`}</span>
+    <Link href="#/profile">{trainers.length ? 'Editar' : 'Cadastrar OT'}</Link>
+  </div>;
   const clearCriteria = () => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); };
   const activeFilters = advancedFiltering && <div role="group" aria-label="Filtros ativos" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
     {filterTags.map((tag, i) => tag && <ActionButton key={i} size="S" aria-label={`Remover filtro: ${tag.label}`} onPress={() => { setFilter(tag.clear); if (!narrow) searchField.current?.focus(); }}>
-      <Close /><span>{tag.label}</span>
+      <Close /><Text>{tag.label}</Text>
     </ActionButton>)}
   </div>;
   const searchAll = hiddenByFilters && <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
@@ -451,6 +482,8 @@ export default function OriginLivingDex() {
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
             <Meter size="S" label={`${scope.length - doneInView} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView}/${scope.length} obtidos`} styles={style({ flexGrow: 1, minWidth: 0 })} />
           </div>
+          {!focusMode && <div className={style({ paddingBottom: 4 })}>{originPicker}</div>}
+          {!focusMode && trainerHint}
         </div>
       ) : (
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingTop: 8 })}>
@@ -489,11 +522,12 @@ export default function OriginLivingDex() {
             </div>
           <div role="search" aria-label="Buscar na Origin Living Dex" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, gap: 8, alignItems: 'center', flexGrow: { default: 1, sm: 0 } })}>
             <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo (/)" value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: { default: 'auto', sm: 280 }, flexGrow: { default: 1, sm: 0 }, minWidth: { default: 80, sm: 280 }, maxWidth: 'full' })} />
-            {missingSwitch}{stagePicker}
+            {originPicker}{missingSwitch}{stagePicker}
             {(query || filtering) && <ActionButton isQuiet onPress={clearCriteria}>Limpar busca e filtros</ActionButton>}
             {filterMenu}
           </div>
           </div>
+          {trainerHint}
           {activeFilters}
           {searchAll}
         </div>

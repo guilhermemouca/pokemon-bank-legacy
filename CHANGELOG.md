@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v0.41.0
+
+- Origin Living Dex · Escolha a origem desejada direto na tela e veja quantos faltam em cada uma. O treinador cadastrado para a origem aparece junto.
+- Origin Living Dex · Sprites maiores nas caixas e na grade; objetivos obtidos ganham contorno e fundo verdes.
+- Visão geral · Atalho para o próximo faltante.
+- Special Pokémon · Acompanhamento por jogo com cartões de progresso, objetivos em grade com sprites grandes, busca no topo e filtros recolhidos. A vista por categoria continua disponível.
+- Move Dex, Ability Dex e HOME Challenges mostram o progresso por jogo em um painel recolhido.
+- HOME Challenges, Move Dex e Ability Dex usam o mesmo painel de filtros dos outros módulos.
+- Capture Planner · A lista vazia oferece os próximos passos. Perfil e Capture Planner ficam centralizados em telas largas.
+
 ## v0.40.0
 
 - Visão geral, guias e coleções compartilham molduras e espaçamentos. Os guias acomodam títulos longos.
