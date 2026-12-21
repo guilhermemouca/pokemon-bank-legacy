@@ -4,7 +4,7 @@ import { useFamily, FamilyCount } from './family-context';
 import { AreaHelp } from './AreaHelp';
 import type { AreaStop } from '../../domain/area-stops';
 import { editionItem } from '../../ui/Edition';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -27,7 +27,6 @@ import { Chance, Method } from '../../ui/Encounter';
 const stack = style({ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, font: 'body-sm' });
 const field = style({ width: 'full', minWidth: 0 });
 const toolbar = 'area-toolbar';
-const grid = style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 120px), 1fr))', gap: 8, paddingY: 8 });
 
 const stopId = (stop: AreaStop) => JSON.stringify([stop.slug, stop.name]);
 
@@ -60,7 +59,10 @@ function useLocalClock(enabled: boolean) {
 // Mantém somente as escolhas desta sessão. Recarregar a página reinicia os filtros.
 let previous = { region: '', details: false, method: '', order: 'count', grouped: false, focus: null as string | null, game: null as number | null, query: '', timeFilter: 'now' };
 
-export default function AreaPanel({ core, mobileControls, sprites, spriteIds, catalog, targets, onSelect, onResults, selectedKeys }: {
+export default function AreaPanel({ core, mobileControls, sprites, spriteIds, catalog, targets, onSelect, onResults, selectedKeys, lead, extra }: {
+  /** Celular: seletor de visão e filtros da Dex, para haver uma única barra. */
+  lead?: ReactNode;
+  extra?: ReactNode;
   core: Bootstrap['core'];
   mobileControls: HTMLElement | null;
   sprites: Bootstrap['sprites'];
@@ -236,8 +238,17 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
       ...full.info.get(id + '|' + context)!,
     }))).sort((a, b) => (b.chance ?? -1) - (a.chance ?? -1) || a.name.localeCompare(b.name, 'pt-BR')) : [];
   }
+  const timePicker = timed && <Picker aria-label="Horário" label="Horário" styles={field} selectedKey={timeFilter}
+      onSelectionChange={key => { setFocus(null); setTimeFilter(String(key)); setLimit(8); }}>
+      <PickerItem id="now">{periods ? (mobileControls ? times[current] : 'Agora · ' + times[current]) : mobileControls ? 'Agora' : 'Agora · hora local'}</PickerItem>
+      <PickerItem id="all">Todos os horários</PickerItem>
+      {periods && <PickerItem id="Time Morning">Manhã · 04h–10h</PickerItem>}
+      {periods && <PickerItem id="Time Day">{generation === 2 ? 'Dia · 10h–18h' : 'Dia · 10h–20h'}</PickerItem>}
+      {periods && <PickerItem id="Time Night">{generation === 2 ? 'Noite · 18h–04h' : 'Noite · 20h–04h'}</PickerItem>}
+    </Picker>;
   const controls = (
     <div className={mobileControls ? style({ display: 'flex', alignItems: 'center', gap: 4, paddingY: 4 }) : toolbar}>
+    {mobileControls && lead}
     <Picker aria-label="Jogo de captura" label={mobileControls ? undefined : 'Jogo de captura'} placeholder={mobileControls ? 'Escolher jogo' : 'Escolha uma edição'} styles={field}
       selectedKey={game} onSelectionChange={key => {
         if (key === game) return;
@@ -253,23 +264,20 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
       {core.versions.filter(v => core.versionGroups.some(g => g.id === v.versionGroupId && g.generationId <= 8))
         .map(v => editionItem({ id: v.id, game: v.identifier, name: (v.name ?? v.identifier) + (core.versions.some(other => other.id !== v.id && other.name === v.name) ? ' (' + v.identifier + ')' : '') }))}
     </Picker>
-    {timed && <Picker aria-label="Horário" label={mobileControls ? undefined : 'Horário'} styles={field} selectedKey={timeFilter}
-      onSelectionChange={key => { setFocus(null); setTimeFilter(String(key)); setLimit(8); }}>
-      <PickerItem id="now">{periods ? (mobileControls ? times[current] : 'Agora · ' + times[current]) : mobileControls ? 'Agora' : 'Agora · hora local'}</PickerItem>
-      <PickerItem id="all">Todos os horários</PickerItem>
-      {periods && <PickerItem id="Time Morning">Manhã · 04h–10h</PickerItem>}
-      {periods && <PickerItem id="Time Day">{generation === 2 ? 'Dia · 10h–18h' : 'Dia · 10h–20h'}</PickerItem>}
-      {periods && <PickerItem id="Time Night">{generation === 2 ? 'Noite · 18h–04h' : 'Noite · 20h–04h'}</PickerItem>}
-    </Picker>}
+    {!mobileControls && timePicker}
     {game !== null && (mobileControls ? <DialogTrigger>
       <ActionButton aria-label={query ? 'Buscar na área: ' + query : 'Buscar na área'}><Search /></ActionButton>
       <Popover placement="top end" size="S"><div className={style({ padding: 12 })}>{areaSearch}</div></Popover>
     </DialogTrigger> : areaSearch)}
-    {mobileControls && Array.isArray(lines) && <DialogTrigger>
+    {mobileControls && <DialogTrigger>
       <ActionButton aria-label={method || region || grouped || details ? 'Opções da área (ativas)' : 'Opções da área'}><Filter /></ActionButton>
       <Popover placement="top end" size="M"><div data-area-options="" className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, font: 'body-sm' })}>
-        {options}
-        <span className={style({ color: 'neutral-subdued' })}>{hint}</span>
+        {Array.isArray(lines) && <>
+          {timePicker}
+          {options}
+          <span className={style({ color: 'neutral-subdued' })}>{hint}</span>
+        </>}
+        {extra}
       </div></Popover>
     </DialogTrigger>}
     </div>
@@ -299,7 +307,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         : focus ? 'Nenhum alvo restante nesta área para a busca atual.'
         : query || method || region ? 'Nenhum encontro para estes filtros. Experimente limpar os filtros da área.'
         : timed && timeFilter !== 'all' ? 'Sem encontros neste horário. Experimente Todos os horários.'
-        : 'Sem encontros selvagens catalogados para estes objetivos nesta edição.'}</span>
+        : 'Sem encontros selvagens catalogados para estes objetivos nesta edição.'}{mobileControls && timed && visible.length > 0 && timeFilter !== 'all' ? ' · ' + (periods ? times[period] : 'agora') : ''}</span>
       {!mobileControls && <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{hint}</span>}
       {!visible.length && timed && timeFilter !== 'all' && entries.size > 0 &&
         <ActionButton onPress={() => { setTimeFilter('all'); setLimit(8); }}>Mostrar todos os horários</ActionButton>}
@@ -316,24 +324,21 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         </header>
         <div className={grouped ? 'area-groups' : undefined}>
         {groups.map(row => <div key={row.keys[0]} className="area-family"
-          style={grouped ? { flexBasis: Math.max(164, Math.min(4, row.keys.length) * 116 + 24) } : undefined}>
+          style={grouped ? { flexBasis: 280 } : undefined}>
           {grouped && <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'baseline',paddingTop:8}}>
             <strong>{row.title}</strong>
             <FamilyCount done={row.done} total={row.keys.length}/>
           </div>}
-          <div role="list" aria-label={grouped ? row.title : stop.name} className={grid}
-            style={grouped ? {gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 108px), 1fr))'} : undefined}>
+          <div role="list" aria-label={grouped ? row.title : stop.name} className="area-list">
             {row.keys.map(key => {
               const entry = byKey.get(key)!;
-              return <div role="listitem" key={key} className={style({ minWidth: 0, textAlign: 'center' })}>
-                <EntryCell entry={entry} sprites={sprites} spriteIds={spriteIds} spriteSize={grouped ? 56 : undefined}
-                  selected={selectedKeys.has(key)} dim={false} compact={false} active onSelect={onSelect} />
-                <div className="encounter-context">
-                  {[...stop.targets.get(entry.pokemonId)!].map(context => {
+              return <div role="listitem" key={key} className={style({ minWidth: 0 })}>
+                <EntryCell entry={entry} sprites={sprites} spriteIds={spriteIds} spriteSize={56}
+                  selected={selectedKeys.has(key)} dim={false} compact={false} active onSelect={onSelect}
+                  detail={{ text: [...stop.targets.get(entry.pokemonId)!].join('; '), node: [...stop.targets.get(entry.pokemonId)!].map(context => {
                     const info = stop.info.get(entry.pokemonId + '|' + context)!;
-                    return <div key={context}><Method method={info.method} /> {info.method !== 'Fixo' && <Chance value={info.chance} />}{info.rest && <div>{info.rest}</div>}</div>;
-                  })}
-                </div>
+                    return <span className="row-line" key={context}><Method method={info.method} />{info.method !== 'Fixo' && <Chance value={info.chance} />}{info.rest && <span>{info.rest}</span>}</span>;
+                  }) }} />
               </div>;
             })}
           </div>

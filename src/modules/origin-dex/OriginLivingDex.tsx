@@ -17,6 +17,8 @@ import { DialogContainer, DialogTrigger, Dialog, Heading, Footer, Content as Dia
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { Button } from '@react-spectrum/s2/Button';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { FullscreenDialog, Content } from '@react-spectrum/s2/FullscreenDialog';
+import { ButtonGroup } from '@react-spectrum/s2/ButtonGroup';
 import Close from '@react-spectrum/s2/icons/Close';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
@@ -41,7 +43,7 @@ import { DEFAULT_FILTERS } from '../../app/context';
 import { PreferredContext, SelectionContext, type SelectionApi } from './knowledge';
 import { EMPTY_SELECTION, boxKeys, addKeys, applyPick, extendTo, replaceKeys, selectionOrder, toggleKey, type SelState } from '../../domain/selection';
 import './entry-selection.css';
-import { ToastQueue } from '../../app/toasts';
+import { ToastQueue, undoToast } from '../../app/toasts';
 import { indexBoxEntries, locationText, primaryLocation, type BoxEntry } from '../../domain/boxes';
 import { dexShortcuts, indexDexSearch, searchDex } from '../../domain/dex-search';
 import { detailNeighbors } from '../../domain/detail-navigation';
@@ -464,6 +466,21 @@ export default function OriginLivingDex() {
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M13 3 17.5 7.5 13 12M17 7.5H8a5 5 0 0 0 0 10h3"/></svg>
     </ActionButton>
   </div>;
+  const viewPicker = (
+    <Picker aria-label="Modo de visualização" size="M" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 112, flexShrink: 0 })}>
+      <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem><PickerItem id="areas">Por área</PickerItem>
+    </Picker>
+  );
+  /** Ação principal da ficha no celular, fixa no rodapé. */
+  const gotAndNext = () => {
+    if (!entry) return;
+    if (!isObtainedState(store.stateOf(entry.key))) {
+      const r = store.setState(entry.key, 'obtained');
+      if (!r.ok) { ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`); return; }
+      undoToast(`${entry.label} obtido.`, () => { store.undo(); });
+    }
+    if (neighbors.nextMissing) select(neighbors.nextMissing);
+  };
   const navigation = (
     <div role="group" aria-label="Navegação dos resultados" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 })}>
       <ActionButton isQuiet aria-label="Entrada anterior" aria-keyshortcuts={wide ? '[' : undefined} isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
@@ -569,6 +586,7 @@ export default function OriginLivingDex() {
             <Suspense fallback={<Loading />}>
               <AreaPanel mobileControls={mobileControls} core={data.core} catalog={ordered} targets={matching} onResults={setAreaResults}
                 sprites={data.sprites} spriteIds={spriteIds} onSelect={select}
+                lead={narrow ? viewPicker : undefined} extra={narrow ? filterMenu : undefined}
                 selectedKeys={quick ? selState.keys : new Set(selected ? [selected] : [])} />
             </Suspense>
           ) : view === 'families' ? (
@@ -590,12 +608,10 @@ export default function OriginLivingDex() {
         )}
       </div>
       {narrow && <div ref={setMobileControls} hidden={focusMode && view !== 'boxes'} className={style({ flexShrink: 0, minWidth: 0 })} />}
-      {narrow && mobileToolbar && createPortal(
+      {narrow && mobileToolbar && (view !== 'areas' || focusMode) && createPortal(
         <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, paddingY: 4, flexShrink: 0, backgroundColor: 'layer-1' })}>
           {focusMode ? <ActionButton onPress={() => setFocusMode(false)}>Mostrar controles</ActionButton> : <>
-            <Picker aria-label="Modo de visualização" size="M" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 106 })}>
-              <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem><PickerItem id="areas">Por área</PickerItem>
-            </Picker>
+            {viewPicker}
             <DialogTrigger isOpen={mobileSearchOpen} onOpenChange={setMobileSearchOpen}>
               <ActionButton aria-label={query ? `Buscar Pokémon. Busca atual: ${query}` : 'Buscar Pokémon'}><Search /></ActionButton>
               <Dialog isDismissible size="S">
@@ -615,7 +631,20 @@ export default function OriginLivingDex() {
       )}
       {!wide && (
         <DialogContainer onDismiss={() => setSelected(null)}>
-          {hasPanel && (
+          {hasPanel && (narrow ? (
+            <FullscreenDialog variant="fullscreenTakeover">
+              <Heading slot="title">{entry!.label}</Heading>
+              <Content>
+                <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense>
+              </Content>
+              <ButtonGroup>
+                <ActionButton aria-label="Fechar ficha" onPress={() => setSelected(null)}><Close /></ActionButton>
+                <ActionButton aria-label="Entrada anterior" isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
+                <ActionButton aria-label="Próxima entrada" isDisabled={!neighbors.next} onPress={() => neighbors.next && select(neighbors.next)}><ChevronRight /></ActionButton>
+                <Button variant="accent" onPress={gotAndNext}>{isObtainedState(store.stateOf(entry!.key)) ? 'Próximo faltante' : 'Peguei! Próximo'}</Button>
+              </ButtonGroup>
+            </FullscreenDialog>
+          ) : (
             <Dialog isDismissible size="L">
               <Heading>{entry!.label}</Heading>
               <DialogContent>
@@ -623,7 +652,7 @@ export default function OriginLivingDex() {
               </DialogContent>
               <Footer>{navigation}</Footer>
             </Dialog>
-          )}
+          ))}
         </DialogContainer>
       )}
       <DialogContainer onDismiss={() => setReviewOpen(false)}>

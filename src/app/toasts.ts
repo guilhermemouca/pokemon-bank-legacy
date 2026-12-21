@@ -19,3 +19,13 @@ export const ToastQueue = {
   negative: timed(spectrum.negative),
   info: timed(spectrum.info),
 };
+
+let closeUndo: (() => void) | undefined;
+let undoTimer: ReturnType<typeof setTimeout> | undefined;
+/** Um aviso com “Desfazer” por vez: marcar vários em sequência não empilha avisos. */
+export function undoToast(message: string, undo: () => void) {
+  clearTimeout(undoTimer);
+  closeUndo?.();
+  closeUndo = ToastQueue.positive(message, { actionLabel: 'Desfazer', shouldCloseOnAction: true, onAction: undo });
+  undoTimer = setTimeout(() => closeUndo?.(), 6000);
+}

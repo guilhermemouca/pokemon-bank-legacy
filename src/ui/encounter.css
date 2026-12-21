@@ -1,7 +1,2 @@
 .enc-method { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
 .enc-method svg { flex: none; }
-.enc-chance { display: inline-block; padding: 0 6px; border-radius: 999px; font-weight: 700; font-size: .75rem; line-height: 1.5; font-variant-numeric: tabular-nums; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
-.enc-chance[data-rarity] { border-color: transparent; }
-.enc-chance[data-rarity="common"] { color: light-dark(#055d40, #7ee2ac); background: light-dark(#d3f2e1, #12402d); }
-.enc-chance[data-rarity="medium"] { color: light-dark(#6b4a00, #ffd45c); background: light-dark(#fff0bf, #43360a); }
-.enc-chance[data-rarity="rare"] { color: light-dark(#a3140f, #ffaaa3); background: light-dark(#ffe0de, #52201d); }

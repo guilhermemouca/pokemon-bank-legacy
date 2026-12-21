@@ -2,11 +2,11 @@ import { useFamily } from './family-context';
 import { breakdown } from '../../domain/families';
 import { groupOf } from '../../domain/origin-equivalence';
 import { GigantamaxToggle } from './GigantamaxToggle';
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import './entry.css';
 import { contextActions } from '../../ui/context-menu';
-import { ToastQueue } from '../../app/toasts';
+import { ToastQueue, undoToast } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
 import AlertTriangle from '@react-spectrum/s2/icons/AlertTriangle';
@@ -41,10 +41,12 @@ export interface CellProps {
   slot?: number;
   active: boolean;
   onSelect: (key: string) => void;
+  /** Conteúdo da linha (visão por área); `text` entra no nome acessível. */
+  detail?: { node: ReactNode; text: string };
 }
 
 /** Um objetivo numa célula compacta. Só re-renderiza quando o objetivo DESTA célula (ou as props) muda. */
-export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, selected, dim, compact, spriteSize, slot, active, onSelect }: CellProps) {
+export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, selected, dim, compact, spriteSize, slot, active, onSelect, detail }: CellProps) {
   const { store, methodPrefs, prefs } = useApp();
   const plan=useFamily()?.counters.get(entry.key);
   const summary=plan && !entry.alias && prefs.view==='boxes' && prefs.familyCounters!==false ? plan.count+' destinos pendentes · '+breakdown(plan) : '';
@@ -64,7 +66,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const quickSet = (next: GoalState, message: string) => {
     const r = store.setState(entry.key, next);
     if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`);
-    else ToastQueue.positive(message, { actionLabel: 'Desfazer', shouldCloseOnAction: true, timeout: 6000, onAction: () => { store.undo(); } });
+    else undoToast(message, () => { store.undo(); });
   };
   const toggle = (on: boolean) => {
     if (on) {
@@ -98,12 +100,13 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
       }} title={summary || `${entry.label} · ${SHORT[state]}`}>
       <AriaButton data-dex-card="" data-slot={slot} className="entry-open"
         aria-pressed={sel.quick ? multi : undefined}
-        aria-label={summary ? label+'. '+summary : label}
+        aria-label={(summary ? label+'. '+summary : label) + (detail ? '. ' + detail.text : '')}
         excludeFromTabOrder={!active}
         onPress={(e) => { if (sel.quick && !e.shiftKey) sel.toggle(entry.key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
       >
         <Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} formKey={entry.formKey} />
-        <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>
+        {detail ? <span className="row-text"><span className={name}>{entry.label}{fallback ? ' ≈' : ''}</span>{detail.node}</span>
+          : <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>}
         {compact && mark}
         {(extra || differs || summary || (multi && !sel.quick)) &&
           <span className={'entry-detail ' + status({ isWarn: differs })} aria-hidden="true">

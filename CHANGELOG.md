@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v0.44.0
+
+- Celular · “Por área” com uma só barra, encontros em lista compacta e ficha do Pokémon em tela cheia com a ação principal fixa.
+- No celular, os avisos aparecem no topo para não cobrir os botões do rodapé.
+- Spectrum 2 · “?” usa Popover, chance usa Badge e Gigantamax usa ToggleButton fora dos cartões.
+
 ## v0.43.0
 
 - Por área · Ícones nos métodos, chance de aparição sempre visível em verde, amarelo ou vermelho e botão “?” com todos os encontros do local no horário.

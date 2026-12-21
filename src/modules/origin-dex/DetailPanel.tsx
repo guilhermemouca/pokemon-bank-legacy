@@ -16,7 +16,7 @@ import { Button } from '@react-spectrum/s2/Button';
 import { applicableProfiles } from '../../progress/trainer-profiles';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { Tabs, TabList, Tab, TabPanel } from '@react-spectrum/s2/Tabs';
-import { ToastQueue } from '../../app/toasts';
+import { ToastQueue, undoToast } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
@@ -126,12 +126,12 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
 
   const header = (
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderRadius: 'lg', backgroundColor: 'layer-2', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
-    <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', textAlign: 'center' })}>
+    <div className={inDialog ? 'hunt-head' : 'hunt-head hunt-head-tall'}>
       <div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 })}>
-        <div className={style({ padding: 8, borderRadius: 'full', backgroundColor: 'base' })}><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 72 : 96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
+        <div className={style({ padding: 8, borderRadius: 'full', backgroundColor: 'base' })}><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 56 : 96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
         {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
       </div>
-      <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' })}>
+      <div className="hunt-info">
         {inDialog ? <span className={muted}>{dexNumber}</span> : <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={muted}>{dexNumber}</span></h2>}
         <div className={row}>
           <Badge variant="gray" fillStyle="subtle">{`Geração ${species.generationId}`}</Badge>
@@ -163,7 +163,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
           if (!isObtainedState(state)) {
             const r = store.setState(key, 'obtained');
             if (!r.ok) { apply(r); return; }
-            ToastQueue.positive(`${entry.label} obtido.`, { actionLabel: 'Desfazer', shouldCloseOnAction: true, timeout: 6000, onAction: () => { store.undo(); } });
+            undoToast(`${entry.label} obtido.`, () => { store.undo(); });
           }
           onNextMissing();
         }}>{isObtainedState(state) ? 'Próximo faltante' : 'Peguei! Próximo'}</Button>}
@@ -225,6 +225,48 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   const ev = isObtainedState(state) ? evaluateOrigin(selected, obtained, methodPrefs.equivalences) : null;
   const eo = entryOrigin(goal, preferred ?? null, methodPrefs.equivalences);
   const choose = (origin: string) => { setAltIndex(0); apply(store.selectOrigin(key, origin)); };
+  const originSection = (
+      <section aria-labelledby="dp-origin" className={col}>
+        <h3 id="dp-origin" className={h3}>Origem desejada</h3>
+        {groups.length > 0 && (
+          <>
+            {selInfo ? (
+              <p className={pickedLine}>
+                <MarkChip origin={selected} mark={eo.desiredMark} kind="desired" /><strong>{selInfo.label}</strong>
+                {selected === preferred ? <span className={muted}>· preferencial</span> : preferred ? <span className={muted}>· preferencial: {label(preferred)}</span> : null}
+              </p>
+            ) : (
+              <InlineAlert variant="notice"><Heading>Origem desejada não definida</Heading><Content>Escolha um grupo de origem.</Content></InlineAlert>
+            )}
+            {selInfo && <p className={muted}>{selInfo.platform}{selInfo.region && <> · <EditionIcon id={selInfo.region} region />{selInfo.region}</>}{selInfo.generation ? ` · Geração ${selInfo.generation}` : ''} · {MARKS[selInfo.mark].name}{gIdx >= 0 ? ` · grupo ${gIdx + 1} de ${groups.length}` : ''}</p>}
+            {goal?.desiredOriginId && !storedOk && (
+              <InlineAlert variant="notice"><Heading>Origem salva fora dos candidatos</Heading><Content>A origem selecionada anteriormente ({label(groupOf(goal.desiredOriginId).id)}) não tem rota estruturada neste grupo. Seu dado salvo não foi alterado.</Content></InlineAlert>
+            )}
+            <div className={style({ display: 'flex', gap: 4, alignItems: 'end' })}>
+              <ActionButton aria-label="Grupo de origem anterior" isDisabled={gIdx <= 0} onPress={() => choose(groups[gIdx - 1]!)}><ChevronLeft /></ActionButton>
+              <Picker label="Grupo de origem" selectedKey={selected ?? null} placeholder="Escolher grupo" onSelectionChange={(k) => choose(String(k))} styles={style({ flexGrow: 1, minWidth: 0, maxWidth: 'full' })}
+                items={groups.map(id => ({id, name: label(id)}))}>
+                {editionItem}
+              </Picker>
+              <ActionButton aria-label="Próximo grupo de origem" isDisabled={gIdx >= groups.length - 1} onPress={() => choose(groups[gIdx + 1]!)}><ChevronRight /></ActionButton>
+            </div>
+            {selInfo && selInfo.members.length > 0 && (
+              <Disclosure styles={style({ width: 'full' })}>
+                <DisclosureTitle>Jogos do grupo ({selInfo.members.filter((m) => !m.includes(' ')).length})</DisclosureTitle>
+                <DisclosurePanel>
+                  <p className={small}>Estes jogos pertencem ao grupo. A disponibilidade do exemplar depende do método e da versão.</p>
+                  <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
+                    {selInfo.members.map((m) => <li key={m}>{m.includes(' ') ? `${m} — não verificado: não conta como membro` : label(`game:${m.endsWith(':vc') ? `${m.slice(0, -3)}-vc` : m}`)}</li>)}
+                  </ul>
+                  {selInfo.pending?.length ? <p className={muted}>Pendente de verificação: {selInfo.pending.join('; ')}.</p> : null}
+                </DisclosurePanel>
+              </Disclosure>
+            )}
+            {chosenGroup && preferred && selected !== preferred && <div><ActionButton size="S" onPress={() => apply(store.selectOrigin(key, undefined))}>Voltar à preferencial</ActionButton></div>}
+          </>
+        )}
+      </section>
+  );
   const first = guide.entries[0];
   const trainers = selected ? applicableProfiles(profiles, selected) : [];
   const trainer = trainers[0]?.name ?? profiles.nickname;
@@ -271,50 +313,11 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
           {detail && <p className={muted}>Variedades da espécie na PokéAPI: {detail.varieties.length}. Nenhuma é presumida armazenável no HOME; a seleção das caixas é uma especificação curada e não verificada.</p>}
         </TabPanel>
       </Tabs>
-      {progress}
+      {inDialog ? <Disclosure><DisclosureTitle>Meu progresso</DisclosureTitle><DisclosurePanel>{progress}</DisclosurePanel></Disclosure> : progress}
       {related}
       <FamilySummary id={entry.key} onSelect={onSelect}/>
 
-      <section aria-labelledby="dp-origin" className={col}>
-        <h3 id="dp-origin" className={h3}>Origem desejada</h3>
-        {groups.length > 0 && (
-          <>
-            {selInfo ? (
-              <p className={pickedLine}>
-                <MarkChip origin={selected} mark={eo.desiredMark} kind="desired" /><strong>{selInfo.label}</strong>
-                {selected === preferred ? <span className={muted}>· preferencial</span> : preferred ? <span className={muted}>· preferencial: {label(preferred)}</span> : null}
-              </p>
-            ) : (
-              <InlineAlert variant="notice"><Heading>Origem desejada não definida</Heading><Content>Escolha um grupo de origem.</Content></InlineAlert>
-            )}
-            {selInfo && <p className={muted}>{selInfo.platform}{selInfo.region && <> · <EditionIcon id={selInfo.region} region />{selInfo.region}</>}{selInfo.generation ? ` · Geração ${selInfo.generation}` : ''} · {MARKS[selInfo.mark].name}{gIdx >= 0 ? ` · grupo ${gIdx + 1} de ${groups.length}` : ''}</p>}
-            {goal?.desiredOriginId && !storedOk && (
-              <InlineAlert variant="notice"><Heading>Origem salva fora dos candidatos</Heading><Content>A origem selecionada anteriormente ({label(groupOf(goal.desiredOriginId).id)}) não tem rota estruturada neste grupo. Seu dado salvo não foi alterado.</Content></InlineAlert>
-            )}
-            <div className={style({ display: 'flex', gap: 4, alignItems: 'end' })}>
-              <ActionButton aria-label="Grupo de origem anterior" isDisabled={gIdx <= 0} onPress={() => choose(groups[gIdx - 1]!)}><ChevronLeft /></ActionButton>
-              <Picker label="Grupo de origem" selectedKey={selected ?? null} placeholder="Escolher grupo" onSelectionChange={(k) => choose(String(k))} styles={style({ flexGrow: 1, minWidth: 0, maxWidth: 'full' })}
-                items={groups.map(id => ({id, name: label(id)}))}>
-                {editionItem}
-              </Picker>
-              <ActionButton aria-label="Próximo grupo de origem" isDisabled={gIdx >= groups.length - 1} onPress={() => choose(groups[gIdx + 1]!)}><ChevronRight /></ActionButton>
-            </div>
-            {selInfo && selInfo.members.length > 0 && (
-              <Disclosure styles={style({ width: 'full' })}>
-                <DisclosureTitle>Jogos do grupo ({selInfo.members.filter((m) => !m.includes(' ')).length})</DisclosureTitle>
-                <DisclosurePanel>
-                  <p className={small}>Estes jogos pertencem ao grupo. A disponibilidade do exemplar depende do método e da versão.</p>
-                  <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
-                    {selInfo.members.map((m) => <li key={m}>{m.includes(' ') ? `${m} — não verificado: não conta como membro` : label(`game:${m.endsWith(':vc') ? `${m.slice(0, -3)}-vc` : m}`)}</li>)}
-                  </ul>
-                  {selInfo.pending?.length ? <p className={muted}>Pendente de verificação: {selInfo.pending.join('; ')}.</p> : null}
-                </DisclosurePanel>
-              </Disclosure>
-            )}
-            {chosenGroup && preferred && selected !== preferred && <div><ActionButton size="S" onPress={() => apply(store.selectOrigin(key, undefined))}>Voltar à preferencial</ActionButton></div>}
-          </>
-        )}
-      </section>
+      {inDialog ? <Disclosure><DisclosureTitle>Origem desejada</DisclosureTitle><DisclosurePanel>{originSection}</DisclosurePanel></Disclosure> : originSection}
 
       {isObtainedState(state) && (
         <section aria-labelledby="dp-specimen" className={col}>

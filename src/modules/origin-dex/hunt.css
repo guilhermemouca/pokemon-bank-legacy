@@ -3,3 +3,8 @@
 .hunt-summary dt { font-size: .75rem; opacity: .75; }
 .hunt-summary dd { margin: 2px 0 0; font-size: .875rem; font-weight: 700; overflow-wrap: anywhere; }
 .hunt-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 6px; width: 100%; }
+
+.hunt-head { display: flex; gap: 12px; align-items: center; }
+.hunt-head-tall { flex-direction: column; text-align: center; }
+.hunt-info { display: flex; flex-direction: column; gap: 4px; align-items: start; min-width: 0; }
+.hunt-head-tall .hunt-info { align-items: center; }

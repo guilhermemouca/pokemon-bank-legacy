@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ToggleButton, Text } from '@react-spectrum/s2/ToggleButton';
 import { useApp } from '../../app/context';
 import { useGoal } from '../../app/hooks';
 import { ToastQueue } from '../../app/toasts';
@@ -12,19 +13,19 @@ export function GigantamaxToggle({entry, active=true, expanded=false, inCard=fal
   if (!entry.gigantamaxEligible || entry.alias) return null;
   const on = store.hasGigantamax(entry.key);
   const label = 'Fator Gigantamax de ' + entry.label;
+  const toggle = () => {
+    const result = store.setGigantamax(entry.key, !on);
+    if (!result.ok) ToastQueue.negative(result.errors.join('; '));
+  };
+  const icon = failed ? <span>G</span> : <img alt="" width={16} height={16} loading="lazy" onError={()=>setFailed(true)}
+    style={{filter:on?'none':'grayscale(1)', imageRendering:'pixelated'}}
+    src={'https://raw.githubusercontent.com/msikma/pokesprite/'+MARK_ICON_REVISION+'/misc/special-attribute/gigantamax-icon.png'} />;
+  if (!inCard) return <ToggleButton size="S" isEmphasized isSelected={on} onChange={toggle} aria-label={label}>
+    {icon}{expanded && <Text>{'Gigantamax · ' + (on?'ativo':'inativo')}</Text>}
+  </ToggleButton>;
   return <button type="button" data-gmax="" aria-pressed={on} aria-label={label} tabIndex={active?0:-1}
     title={label + (on ? ' · ativo' : ' · inativo')}
-    onClick={(event) => {
-      event.stopPropagation();
-      const result = store.setGigantamax(entry.key, !on);
-      if (!result.ok) ToastQueue.negative(result.errors.join('; '));
-    }}
-    style={inCard ? undefined : {display:'inline-flex', alignItems:'center', justifyContent:'center', gap:4, minWidth:24, minHeight:24,
-      cursor:'pointer', padding:expanded?'4px 8px':2, color:on?'#961043':'#555', background:on?'#ffe0ec':'#f4f4f4',
-      borderRadius:6, border:on?'2px solid #bd1452':'1px solid #999'}}>
-    {failed ? 'G' : <img alt="" width={16} height={16} loading="lazy" onError={()=>setFailed(true)}
-      style={{filter:on?'none':'grayscale(1)', opacity:on?1:0.88, imageRendering:'pixelated'}}
-      src={'https://raw.githubusercontent.com/msikma/pokesprite/'+MARK_ICON_REVISION+'/misc/special-attribute/gigantamax-icon.png'} />}
-    {expanded && ('Gigantamax · ' + (on?'ativo':'inativo'))}
+    onClick={(event) => { event.stopPropagation(); toggle(); }}>
+    {icon}
   </button>;
 }

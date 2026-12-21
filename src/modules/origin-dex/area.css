@@ -99,24 +99,24 @@
 }
 .area-actions { row-gap: 6px; }
 @media (pointer: coarse) {
-  .area-actions button, .area-card header button:not(.area-help) { min-height: 44px; }
+  .area-actions button, .area-card header button { min-height: 44px; }
 }
 
-/* Círculo pequeno; a área de toque continua com 44px. */
-.area-help { position: relative; flex: none; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid currentColor; background: transparent; color: inherit; font: 600 13px/1 system-ui; cursor: pointer; }
-.area-help::before { content: ''; position: absolute; inset: -11px; }
+.area-spawns { list-style: none; margin: 0; padding: 0; text-align: start; }
+.area-spawns li { display: grid; grid-template-columns: 1fr auto; justify-items: start; align-items: center; column-gap: 8px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); padding-block: 4px; }
+.area-spawns li > span:last-child { grid-column: 1 / -1; }
+
+/* Encontros em lista: uma linha por Pokémon, com a marcação à direita. */
+.area-list { display: flex; flex-direction: column; gap: 4px; padding-block: 8px; }
+#main .area-list .dex-entry { flex-direction: row; align-items: center; min-height: 56px; }
+#main .area-list .dex-entry .entry-open[data-dex-card] { flex: 1; min-width: 0; flex-direction: row; justify-content: start; align-items: center; gap: 10px; text-align: start; min-height: 56px; }
+#main .area-list .entry-open > img { flex: none; transform: none; }
+.row-text { display: flex; flex-direction: column; align-items: start; gap: 2px; min-width: 0; font-size: .8125rem; }
+.row-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+#main .area-list .entry-tools { flex: none; width: auto; flex-direction: row; align-items: center; }
 
 /* Popover de opções no celular: uma coluna, sem rótulos cortados. */
 [data-area-options] { width: min(280px, calc(100vw - 64px)); }
 [data-area-options] .area-options { grid-template-columns: minmax(0,1fr); }
 [data-area-options] .area-actions { flex-direction: column; align-items: start; }
 #main .area-card > header { row-gap: 4px; padding-block: 8px; }
-
-.area-popup-head { display: flex; justify-content: center; align-items: center; position: relative; min-height: 32px; }
-.area-popup-head button { position: absolute; right: -6px; width: 44px; height: 44px; border: 0; background: transparent; color: inherit; font-size: 22px; cursor: pointer; }
-.area-location h4 { margin: 12px 0 4px; font-size: .875rem; }
-.area-spawns { list-style: none; margin: 0; padding: 0; text-align: start; }
-.area-spawns li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); padding-bottom: 6px; }
-.area-spawns li > span:last-child { grid-column: 1 / -1; font-size: .8125rem; }
-.area-spawns button { min-height: 36px; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; padding: 0; }
-.area-spawns small { margin-inline-start: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 999px; font-weight: 400; }
