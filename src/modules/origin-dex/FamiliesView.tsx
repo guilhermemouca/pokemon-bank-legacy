@@ -25,6 +25,7 @@ export default function FamiliesView({families, visible, sprites, spriteIds, sel
   },[limit,ids]);
   if(!families.length) return <p className={style({ textAlign: 'center' })}>{empty}</p>;
   return <div className={style({ paddingX: 8, paddingTop: 4, paddingBottom: 24 })}>
+    <div className="family-sheets">
     {families.slice(0,limit).map(f=>{
       const done=f.members.filter(m=>m.done).length;
       return <section key={f.id} aria-label={'Família de '+f.title} className="family-sheet">
@@ -51,6 +52,7 @@ export default function FamiliesView({families, visible, sprites, spriteIds, sel
         })}
       </section>;
     })}
+    </div>
     {limit<families.length && <div ref={ref}><Button variant="secondary" onPress={()=>setLimit(n=>n+18)}>Mostrar mais famílias</Button></div>}
     <Disclosure>
       <DisclosureTitle>Como contar as capturas</DisclosureTitle>

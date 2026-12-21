@@ -6,7 +6,15 @@
   box-shadow: none;
   min-width: 0;
 }
-.family-sheet { margin-block-end: 12px; }
+.family-sheets {
+  display: grid;
+  gap: 12px;
+  margin-block-end: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 326px), 1fr));
+  align-items: start;
+}
+.family-sheet { width: 100%; box-sizing: border-box; }
+[data-density="compact"] .family-sheets { gap: 8px; }
 .family-heading, #main .area-card > header {
   display: flex;
   flex-wrap: wrap;

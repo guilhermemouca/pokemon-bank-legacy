@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.37.1
+
+- Famílias ocupa mais de uma coluna quando há espaço, mantendo a contagem próxima ao grupo.
+
 ## v0.37.0
 
 - Famílias mostra o total no cabeçalho e agrupa os Pokémon em uma única moldura. As marcas de origem agora ficam fora da imagem.
