@@ -358,3 +358,4 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - v0.41.0: o progresso por jogo usa o rótulo de jogo do catálogo (Special; intervalos não são expandidos). Nas demais ferramentas um item conta em cada jogo que o cita.
 
 - v0.42.0 · Menu de contexto: um único `MenuTrigger`/`Menu` S2 ancorado no ponto do clique (`ui/context-menu.tsx`); `contextmenu` cobre botão direito e teclado, temporizador de 500 ms cobre o toque (iOS). Toda ação do menu também existe por outro caminho na tela ou na ficha, exceto cópias e atalhos de filtro. “Caça” é o estado `planned` existente, sem mudança de esquema.
+- v0.43.0 · Raridade por chance de encontro: verde ≥30%, amarelo 10–29%, vermelho <10% (faixas de exibição, não são dados do jogo). O número acompanha sempre a cor. Ícones de método são próprios (S2 não os oferece) e decorativos.

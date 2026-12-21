@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## v0.43.0
+
+- Por área · Ícones nos métodos, chance de aparição sempre visível em verde, amarelo ou vermelho e botão “?” com todos os encontros do local no horário.
+
 ## v0.42.0
 
 - No celular, a origem desejada e o OT passaram para “Filtros”, e as opções de “Por área” para um botão no rodapé. Botão “?” das áreas menor.

@@ -22,6 +22,7 @@ import { defaultTrainer } from '../../progress/trainer-profiles';
 import { EntryCell } from './EntryCell';
 import { times, methodName } from '../../domain/rank-spots';
 import { areaStops, encounterPeriod } from '../../domain/area-stops';
+import { Chance, Method } from '../../ui/Encounter';
 
 const stack = style({ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, font: 'body-sm' });
 const field = style({ width: 'full', minWidth: 0 });
@@ -188,7 +189,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   const count = new Set(visible.flatMap(({ stop }) => [...stop.targets.keys()])).size;
   const areaSearch = <SearchField label="Área, região, Pokémon ou método" styles={field} value={query} autoFocus={!!mobileControls}
     onChange={value => { setQuery(value); setFocus(null); setLimit(8); }} />;
-  const hint = details ? 'Chance de encontro por método e condição. Confira forma, sexo e origem no guia.' : 'Confira forma, sexo e origem no guia.';
+  const hint = details ? 'Chance e nível por método e condição. Confira forma, sexo e origem no guia.' : 'Confira forma, sexo e origem no guia.';
   const queryChip = query && <ActionButton aria-label={'Limpar busca por ' + query} onPress={() => { setQuery(''); setFocus(null); setLimit(8); }}>
     <span className={style({ truncate: true, maxWidth: 160 })}>{query} ×</span>
   </ActionButton>;
@@ -216,13 +217,25 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
       </div>
       <div className="area-actions">
         <Switch isSelected={grouped} onChange={setGrouped}>Agrupar por família</Switch>
-        <Switch isSelected={details} onChange={setDetails}>Níveis e chances</Switch>
+        <Switch isSelected={details} onChange={setDetails}>Mostrar níveis</Switch>
         {!mobileControls && queryChip}
         {(query || method || region || (timed && timeFilter !== 'all')) && <ActionButton onPress={() => {
           setQuery(''); setMethod(''); setRegion(''); setTimeFilter('all'); setFocus(null); setLimit(8);
         }}>Limpar filtros da área</ActionButton>}
       </div>
   </>;
+  /** Tudo o que aparece no local neste horário, sem os filtros de alvo, busca ou método. */
+  function spawnsAt(stop: AreaStop) {
+    if (!Array.isArray(lines)) return [];
+    const first = new Map<number, BoxEntry>();
+    for (const e of catalog) if (!first.has(e.pokemonId)) first.set(e.pokemonId, e);
+    const names = new Map([...first].map(([id, e]) => [id, [e.label]]));
+    const full = areaStops(lines, '', names, period, now, '', 'name', { details: true }).find(s => stopId(s) === stopId(stop));
+    return full ? [...full.targets].flatMap(([id, contexts]) => [...contexts].map(context => ({
+      id: id + '|' + context, key: first.get(id)!.key, name: first.get(id)!.label, wanted: stop.targets.has(id),
+      ...full.info.get(id + '|' + context)!,
+    }))).sort((a, b) => (b.chance ?? -1) - (a.chance ?? -1) || a.name.localeCompare(b.name, 'pt-BR')) : [];
+  }
   const controls = (
     <div className={mobileControls ? style({ display: 'flex', alignItems: 'center', gap: 4, paddingY: 4 }) : toolbar}>
     <Picker aria-label="Jogo de captura" label={mobileControls ? undefined : 'Jogo de captura'} placeholder={mobileControls ? 'Escolher jogo' : 'Escolha uma edição'} styles={field}
@@ -294,7 +307,8 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         className="area-card">
         <header className={style({ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: 8, backgroundColor: 'layer-1' })}>
           <h3 className={style({ font: 'title-sm', margin: 0 })}>{stop.name}</h3>
-          <AreaHelp stop={stop} game={edition?.identifier ?? ''} />
+          <AreaHelp stop={stop} game={edition?.identifier ?? ''} spawns={() => spawnsAt(stop)}
+            when={!timed || timeFilter === 'all' ? '' : periods ? times[period] ?? '' : 'Agora'} onSelect={onSelect} />
           <span className="area-meta">{stop.region && stop.region + ' · '}{stop.targets.size} Pokémon</span>
           <FamilyCount done={done} total={total} />
           {!focus && stops.length > 1 && <ActionButton size="S" aria-label={'Focar em ' + stop.name}
@@ -315,7 +329,10 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
                 <EntryCell entry={entry} sprites={sprites} spriteIds={spriteIds} spriteSize={grouped ? 56 : undefined}
                   selected={selectedKeys.has(key)} dim={false} compact={false} active onSelect={onSelect} />
                 <div className="encounter-context">
-                  {[...stop.targets.get(entry.pokemonId)!].map(context => <div key={context}>{context}</div>)}
+                  {[...stop.targets.get(entry.pokemonId)!].map(context => {
+                    const info = stop.info.get(entry.pokemonId + '|' + context)!;
+                    return <div key={context}><Method method={info.method} /> {info.method !== 'Fixo' && <Chance value={info.chance} />}{info.rest && <div>{info.rest}</div>}</div>;
+                  })}
                 </div>
               </div>;
             })}

@@ -5,6 +5,7 @@ import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { levelText } from '../../data/origins-view';
+import { Chance, Method } from '../../ui/Encounter';
 import { times, methodName, rankSpots, type Spot } from '../../domain/rank-spots';
 import type { GuideEntry } from '../../domain/guide';
 
@@ -56,10 +57,10 @@ export function CaptureLocations({spots, label, target, hideChance, showRoute}: 
         <li key={e.id+'|'+l.id} style={{borderTop:'1px solid color-mix(in srgb,currentColor 15%,transparent)',paddingBlock:9}}>
           <div style={{display:'grid',gridTemplateColumns:'1fr auto',gap:8}}>
             <strong>{l.location}{l.area ? ' · '+l.area : ''}</strong>
-            {!hideChance && <strong style={{fontVariantNumeric:'tabular-nums'}}>{l.chance===null?'—':l.chance+'%'}</strong>}
+            {!hideChance && <span><Chance value={l.chance} /></span>}
           </div>
           <div className={row} style={{justifyContent:'space-between'}}>
-            <span><EditionIcon id={e.start} name={label(e.start)} />{label(e.start)} · {methodName[l.method] ?? l.method} · Nv. {levelText(l)}</span>
+            <span><EditionIcon id={e.start} name={label(e.start)} />{label(e.start)} · <Method method={methodName[l.method] ?? l.method} /> · Nv. {levelText(l)}</span>
             <ActionButton size="S" isQuiet aria-label={'Ver rota de '+l.location+' em '+label(e.start)} onPress={()=>showRoute(e)}>
               {e.methodIds.includes('amethod:time-capsule')?'Time Capsule →':e.directness==='direct'?'Direta →':'Indireta →'}
             </ActionButton>

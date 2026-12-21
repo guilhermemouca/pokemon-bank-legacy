@@ -1,8 +1,8 @@
 import { isWildMethod, normalizeText, type EncounterLine } from '../data/origins-view';
 import type { GuideEntry } from './guide';
 
-export const methodName: Record<string,string> = {Walk:'A pé',Surf:'Surfe','Old Rod':'Vara velha','Good Rod':'Vara boa','Super Rod':'Supervara', 'Headbutt':'Cabeçada'};
-export const times: Record<string,string> = {'Time Night':'Noite','Time Morning':'Manhã','Time Day':'Dia'};
+export const methodName: Record<string,string> = {Walk:'A pé',Surf:'Surfe','Old Rod':'Vara velha','Good Rod':'Vara boa','Super Rod':'Supervara', 'Headbutt':'Cabeçada','Headbutt Low':'Cabeçada (baixa)','Headbutt Normal':'Cabeçada (normal)','Headbutt High':'Cabeçada (alta)','Static':'Fixo'};
+export const times: Record<string,string> = {'Time Night':'Noite','Time Morning':'Manhã','Time Day':'Dia','Other Virtual Console':'Só no Virtual Console'};
 export type Spot = { entry: GuideEntry; line: EncounterLine };
 export function canRank(e: GuideEntry) {
   return !e.historical && e.routeStatus !== 'blocked' && e.best.verdict !== 'denied'

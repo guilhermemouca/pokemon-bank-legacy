@@ -40,6 +40,8 @@ export interface AreaStop {
   slug?: string;
   region?: string;
   targets: Map<number, Set<string>>;
+  /** Dados de cada texto de `targets`, para exibir ícone e chance. Chave: `pokemonId|texto`. */
+  info: Map<string, { method: string; rest: string; chance: number | null }>;
 }
 
 export function areaStops(lines: EncounterLine[], query: string, labels: ReadonlyMap<number, readonly string[]>, period = 'all', now = new Date(), methodFilter = '', order = 'count', options: { region?: string; details?: boolean } = {}) {
@@ -64,13 +66,22 @@ export function areaStops(lines: EncounterLine[], query: string, labels: Readonl
       if (!words.every(word => haystack.includes(word))) continue;
     }
     const id = JSON.stringify([line.locationSlug, name]);
-    const stop = groups.get(id) ?? { name, slug: line.locationSlug, region: line.mapRegion, targets: new Map<number, Set<string>>() };
+    const stop = groups.get(id) ?? { name, slug: line.locationSlug, region: line.mapRegion, targets: new Map<number, Set<string>>(), info: new Map() };
     const contexts = stop.targets.get(line.pokemonId) ?? new Set<string>();
     if (options.details) {
       const level = line.minLevel === line.maxLevel ? String(line.minLevel) : line.minLevel + '–' + line.maxLevel;
       const rate = line.chance === null ? 'Chance desconhecida' : line.chance + '%';
-      contexts.add([context, line.minLevel > 0 ? 'Nv. ' + level : '', rate].filter(Boolean).join(' · '));
-    } else contexts.add(context);
+      const text = [context, line.minLevel > 0 ? 'Nv. ' + level : '', rate].filter(Boolean).join(' · ');
+      contexts.add(text);
+      stop.info.set(line.pokemonId + '|' + text, { method, chance: line.chance,
+        rest: [...line.conditions.map(conditionLabel), line.minLevel > 0 ? 'Nv. ' + level : ''].filter(Boolean).join(' · ') });
+    } else {
+      contexts.add(context);
+      const key = line.pokemonId + '|' + context;
+      const before = stop.info.get(key)?.chance ?? null;
+      stop.info.set(key, { method, rest: line.conditions.map(conditionLabel).join(' · '),
+        chance: line.chance === null ? before : Math.max(line.chance, before ?? 0) });
+    }
     stop.targets.set(line.pokemonId, contexts);
     groups.set(id, stop);
   }
