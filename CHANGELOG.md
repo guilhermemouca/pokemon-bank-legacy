@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.35.1
+
+- As famílias em cada área dividem a linha quando há espaço. Os encontros indicam “Com surto” ou “Sem surto”.
+- O cartão do Capture Planner distingue carregamento, lista vazia e falha de leitura.
+
 ## v0.35.0
 
 - Títulos visíveis no celular, atalhos com legenda e atalho de teclado para pular a navegação com Tab e Enter.

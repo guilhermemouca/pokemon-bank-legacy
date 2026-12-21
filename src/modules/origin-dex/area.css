@@ -18,5 +18,21 @@
 }
 .area-meta { margin-inline-end: auto; font-variant-numeric: tabular-nums; }
 .area-family { padding: 4px 12px; }
-.area-family + .area-family { border-top: 1px solid var(--divider); }
+.area-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+}
+.area-groups .area-family {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  border-radius: var(--tile, 10px);
+  border: 1px solid var(--divider);
+  background: color-mix(in srgb, var(--surface) 96%, var(--text));
+}
+.area-groups .area-family [role="listitem"] { width: 100%; max-width: 182px; justify-self: center; }
+.area-groups .area-family strong { overflow-wrap: anywhere; }
+.area-groups .area-family span { font-variant-numeric: tabular-nums; }
 .area-family [role="listitem"] { overflow-wrap: anywhere; }

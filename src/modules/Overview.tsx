@@ -37,12 +37,15 @@ const panel = style({ backgroundColor: 'layer-1', padding: 16, borderRadius: 'lg
 
 function Planner() {
   const { db } = useApp();
-  const [tasks, setTasks] = useState<PlannerTask[]>([]);
-  useEffect(() => { let alive = true; void db?.getSetting<unknown>(PLANNER_TASKS_KEY).then((v) => alive && setTasks(normalizeTasks(v).tasks.filter((t) => !t.done).slice(0, 5)), () => undefined); return () => { alive = false; }; }, [db]);
+  const [tasks, setTasks] = useState<PlannerTask[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { let alive = true; void db?.getSetting<unknown>(PLANNER_TASKS_KEY).then((v) => alive && setTasks(normalizeTasks(v).tasks.filter((t) => !t.done).slice(0, 5)), () => { if (alive) setFailed(true); }); return () => { alive = false; }; }, [db]);
   return (
       <section aria-labelledby="ov-next" className={panel}>
         <h2 id="ov-next" className={style({ font: 'heading', margin: 0 })}>Capture Planner</h2>
-        {tasks.length > 0 && (
+        {failed || !db ? <span>Não foi possível ler a lista neste dispositivo.</span>
+          : !tasks ? <span role="status">Carregando lista…</span>
+          : !tasks.length ? <span>Sem tarefas pendentes. Adicione uma captura ao seu plano para acompanhá-la aqui.</span> : (
           <ol className={style({ margin: 0, paddingStart: 20 })}>{tasks.map((t) => <li key={t.id}>{t.title}</li>)}</ol>
         )}
         <Link href={PLANNER_TASKS_HREF}>Abrir minha lista</Link>

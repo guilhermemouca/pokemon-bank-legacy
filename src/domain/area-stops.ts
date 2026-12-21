@@ -17,6 +17,8 @@ const windows: Record<string, [number, number]> = {
 };
 
 function conditionLabel(condition: string) {
+  if (condition === 'Swarm Yes') return 'Com surto';
+  if (condition === 'Swarm No') return 'Sem surto';
   const range = windows[condition];
   if (!range) return times[condition] ?? condition;
   const [start, end] = range.map(n => String(n).padStart(2, '0'));

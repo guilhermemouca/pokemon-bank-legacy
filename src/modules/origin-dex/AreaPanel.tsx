@@ -227,13 +227,15 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
           {!focus && stops.length > 1 && <ActionButton size="S" aria-label={'Focar em ' + stop.name}
             onPress={() => setFocus(stopId(stop))}>Só esta área</ActionButton>}
         </header>
-        {groups.map(row => <div key={row.keys[0]} className="area-family">
+        <div className={grouped ? 'area-groups' : undefined}>
+        {groups.map(row => <div key={row.keys[0]} className="area-family"
+          style={grouped ? { flexBasis: Math.max(164, Math.min(4, row.keys.length) * 116 + 24) } : undefined}>
           {grouped && <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'baseline',paddingTop:8}}>
             <strong>{row.title}</strong>
             <span style={{marginInlineStart:'auto'}}>{row.done}/{row.keys.length} obtidos</span>
           </div>}
           <div role="list" aria-label={grouped ? row.title : stop.name} className={grid}
-            style={grouped ? {gridTemplateColumns:'repeat(auto-fill, minmax(min(100%, 96px), 1fr))'} : undefined}>
+            style={grouped ? {gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 108px), 1fr))'} : undefined}>
             {row.keys.map(key => {
               const entry = byKey.get(key)!;
               return <div role="listitem" key={key} className={style({ minWidth: 0, textAlign: 'center' })}>
@@ -246,6 +248,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
             })}
           </div>
         </div>)}
+        </div>
       </section>)}
       {!focus && limit < stops.length && <ActionButton onPress={() => setLimit(limit + 8)}>Mostrar mais áreas</ActionButton>}
     </>)}
