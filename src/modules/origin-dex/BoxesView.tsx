@@ -1,5 +1,5 @@
 import { EditionIcon, editionItem } from '../../ui/Edition';
-import { ProgressIcon } from './ProgressIcon';
+
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
@@ -274,10 +274,10 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         })}
       </div>
       <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, overflowX: { default: 'auto', sm: 'visible' }, whiteSpace: { default: 'nowrap', sm: 'normal' }, gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-        <li className={LEGEND_ITEM}>Claro: faltante</li>
-        <li className={LEGEND_ITEM}><ProgressIcon state="obtained" /> Obtido</li>
-        <li className={LEGEND_ITEM}><ProgressIcon state="registration_confirmed" /> No HOME</li>
-        <li className={LEGEND_ITEM}>⚠ Outra origem</li>
+        <li className={LEGEND_ITEM}>Desmarcado: pendente</li>
+        <li className={LEGEND_ITEM}>Marcado: obtido</li>
+        <li className={LEGEND_ITEM}>No HOME: registro confirmado</li>
+        <li className={LEGEND_ITEM}>Alerta: outra origem</li>
         <li className={LEGEND_ITEM}>Pontilhado: reserva</li>
         <li className={LEGEND_ITEM}>Registro manual</li>
       </ul>

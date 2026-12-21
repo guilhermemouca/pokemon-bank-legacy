@@ -5,7 +5,7 @@ import { ToastQueue } from '../../app/toasts';
 import type { BoxEntry } from '../../domain/boxes';
 import { MARK_ICON_REVISION } from '../../domain/origin-marks';
 
-export function GigantamaxToggle({entry, active=true, expanded=false}: {entry:BoxEntry; active?:boolean; expanded?:boolean}) {
+export function GigantamaxToggle({entry, active=true, expanded=false, inCard=false}: {entry:BoxEntry; active?:boolean; expanded?:boolean; inCard?:boolean}) {
   const {store} = useApp();
   useGoal(entry.key);
   const [failed, setFailed] = useState(false);
@@ -19,11 +19,11 @@ export function GigantamaxToggle({entry, active=true, expanded=false}: {entry:Bo
       const result = store.setGigantamax(entry.key, !on);
       if (!result.ok) ToastQueue.negative(result.errors.join('; '));
     }}
-    style={{display:'inline-flex', alignItems:'center', justifyContent:'center', gap:4, minWidth:24, minHeight:24,
+    style={inCard ? undefined : {display:'inline-flex', alignItems:'center', justifyContent:'center', gap:4, minWidth:24, minHeight:24,
       cursor:'pointer', padding:expanded?'4px 8px':2, color:on?'#961043':'#555', background:on?'#ffe0ec':'#f4f4f4',
-      borderRadius:expanded?6:12, border:on?'2px solid #bd1452':'1px solid #999'}}>
+      borderRadius:6, border:on?'2px solid #bd1452':'1px solid #999'}}>
     {failed ? 'G' : <img alt="" width={16} height={16} loading="lazy" onError={()=>setFailed(true)}
-      style={{filter:on?'none':'grayscale(1)', opacity:on?1:0.65, imageRendering:'pixelated'}}
+      style={{filter:on?'none':'grayscale(1)', opacity:on?1:0.88, imageRendering:'pixelated'}}
       src={'https://raw.githubusercontent.com/msikma/pokesprite/'+MARK_ICON_REVISION+'/misc/special-attribute/gigantamax-icon.png'} />}
     {expanded && ('Gigantamax · ' + (on?'ativo':'inativo'))}
   </button>;

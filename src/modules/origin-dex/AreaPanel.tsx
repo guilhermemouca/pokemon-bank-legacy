@@ -1,6 +1,6 @@
 import './area.css';
 import { Switch } from '@react-spectrum/s2/Switch';
-import { useFamily } from './family-context';
+import { useFamily, FamilyCount } from './family-context';
 import { AreaHelp } from './AreaHelp';
 import type { AreaStop } from '../../domain/area-stops';
 import { editionItem } from '../../ui/Edition';
@@ -232,7 +232,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
           style={grouped ? { flexBasis: Math.max(164, Math.min(4, row.keys.length) * 116 + 24) } : undefined}>
           {grouped && <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'baseline',paddingTop:8}}>
             <strong>{row.title}</strong>
-            <span style={{marginInlineStart:'auto'}}>{row.done}/{row.keys.length} obtidos</span>
+            <FamilyCount done={row.done} total={row.keys.length}/>
           </div>}
           <div role="list" aria-label={grouped ? row.title : stop.name} className={grid}
             style={grouped ? {gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 108px), 1fr))'} : undefined}>

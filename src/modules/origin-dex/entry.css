@@ -1,0 +1,136 @@
+/* Uma moldura por grupo. A mesma geometria para os controles de cada célula. */
+#main .family-sheet, #main .area-card {
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+  min-width: 0;
+}
+.family-sheet { margin-block-end: 12px; }
+.family-heading, #main .area-card > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--divider);
+  background-color: transparent;
+}
+#main .area-card > header { align-items: center; }
+.family-count { margin-inline-start: auto; font-size: .8125rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.family-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-inline: 4px; font-size: .8125rem; }
+.family-plan > :last-child:not(:first-child) { margin-inline-start: auto; }
+[data-family-member] { overflow-wrap: anywhere; }
+.dex-entry {
+  --control: 28px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 8px;
+  color: var(--text);
+  container-type: inline-size;
+}
+#main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry {
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--divider);
+}
+#main .dex-entry[data-active] {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 2px var(--accent-ui);
+}
+.dex-entry[data-dim] { opacity: .55; }
+.entry-tools, .entry-actions, .entry-origin, .entry-detail, .entry-selection {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.entry-tools {
+  order: -1;
+  flex-wrap: wrap;
+  padding: 3px 2px 0;
+  min-height: var(--control);
+}
+.entry-actions, .entry-selection { margin-inline-start: auto; flex-wrap: wrap; justify-content: end; }
+.entry-origin:empty { display: none; }
+#main .entry-origin > span {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  font-size: 11px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  border-radius: 0;
+  background: transparent;
+}
+.entry-origin img { flex-shrink: 0; }
+[data-scheme="dark"] .entry-origin img:not([style*="background"]) { filter: brightness(0) invert(.85); }
+#main .dex-entry .entry-open[data-dex-card] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  width: 100%;
+  padding: 2px 2px 4px;
+  box-sizing: border-box;
+  gap: 2px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 6px;
+}
+.entry-open > img { max-width: 100%; }
+.entry-detail { flex-wrap: wrap; justify-content: center; max-width: 100%; overflow-wrap: anywhere; }
+#main .entry-actions :is(.entry-check, [data-gmax]) {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border: 1px solid color-mix(in srgb, var(--text) 48%, var(--surface));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.entry-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.entry-check svg { pointer-events: none; visibility: hidden; }
+.entry-check:has(:checked) svg { visibility: visible; }
+#main .entry-actions :is(.entry-check:has(:checked), [data-gmax][aria-pressed="true"]) {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--surface);
+}
+#main .entry-actions [data-gmax] img { filter: brightness(0); }
+#main .entry-actions [data-gmax][aria-pressed="true"] img { filter: brightness(0) invert(1); }
+[data-scheme="dark"] #main .entry-actions [data-gmax] img { filter: brightness(0) invert(1); }
+[data-scheme="dark"] #main .entry-actions [data-gmax][aria-pressed="true"] img { filter: brightness(0); }
+.entry-check:has(:focus-visible), .dex-entry .entry-open[data-focus-visible] { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (hover: hover) {
+  #main .dex-entry .entry-open[data-hovered] { background: var(--tint); }
+  .entry-actions :is(label,button):hover { outline: 1px solid currentColor; }
+}
+@container (width < 100px) {
+  .entry-tools { --control: 24px; gap: 2px; }
+  .entry-actions { gap: 2px; }
+}
+@container (width < 54px) {
+  .entry-tools { padding-inline: 0; }
+  .entry-actions { gap: 0; }
+}
+@media (forced-colors: active) {
+  .entry-check:has(:checked) svg { color: ButtonText; }
+  #main .dex-entry[data-active] { outline: 2px solid Highlight; }
+}

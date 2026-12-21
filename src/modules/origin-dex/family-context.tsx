@@ -3,12 +3,16 @@ import { breakdown, type FamilyIndex, type Plan } from '../../domain/families';
 import { groupOf } from '../../domain/origin-equivalence';
 export const FamilyContext = createContext<FamilyIndex|null>(null);
 export const useFamily = ()=>useContext(FamilyContext);
-export function PlanLabel({plan:p}:{plan:Plan}) {
+export function FamilyCount({done,total}:{done:number;total:number}) {
+  return <span className="family-count">{done}/{total} {done === 1 ? 'obtido' : 'obtidos'}</span>;
+}
+export function PlanLabel({plan:p, single=false}:{plan:Plan;single?:boolean}) {
   const detail = p.members.some(m => !m.done && m.sex !== 'any') ? ' · ' + breakdown(p) : '';
-  return <div style={{display:'flex',flexWrap:'wrap',alignItems:'baseline',gap:6,fontSize:13}}>
-    <strong>{p.base.label}</strong>
+  return <div className="family-plan">
+    {!single && <strong>{p.base.label}</strong>}
     <span>{groupOf(p.origin).label}</span>
-    <strong style={{marginInlineStart:'auto',fontVariantNumeric:'tabular-nums'}}>{p.count ? (p.count===1?'Falta ':'Faltam ')+p.count+detail : '✓ Obtidos'}</strong>
+    {!single && p.count > 0 && <span>{p.count===1?'Falta ':'Faltam '}{p.count}{detail}</span>}
+    {single && detail && <span>{breakdown(p)}</span>}
   </div>;
 }
 export function FamilySummary({id,onSelect}:{id:string;onSelect:(key:string)=>void}) {
@@ -18,7 +22,7 @@ export function FamilySummary({id,onSelect}:{id:string;onSelect:(key:string)=>vo
   return <section aria-label="Plano da família" style={{border:'1px solid color-mix(in srgb,currentColor 20%,transparent)',padding:10,borderRadius:10}}>
     <PlanLabel plan={current}/>
     <details style={{marginTop:6}}>
-      <summary style={{cursor:'pointer',fontSize:13}}>Família completa · {f.members.filter(m=>m.done).length}/{f.members.length} obtidos</summary>
+      <summary style={{cursor:'pointer',fontSize:13}}>Família completa · <FamilyCount done={f.members.filter(m=>m.done).length} total={f.members.length}/></summary>
       {f.plans.map(p=><div style={{marginTop:10}} key={p.base.key+p.origin}>
         {p!==current && <PlanLabel plan={p}/>}
         {p.members.map(m=><button type="button" key={m.entry.key} disabled={m.entry.key===id}

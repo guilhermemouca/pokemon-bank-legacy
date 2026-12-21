@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v0.37.0
+
+- Famílias mostra o total no cabeçalho e agrupa os Pokémon em uma única moldura. As marcas de origem agora ficam fora da imagem.
+- Os controles de captura e Gigantamax usam a mesma geometria nas vistas Famílias, Por área, Grade e Caixas.
+- A marcação indica a captura sem repetir o estado com fundo verde e Poké Bola. Planejamento, transferência e registro no HOME continuam identificados por texto.
+
 ## v0.36.1
 
 - No computador, o painel de busca mostra cada módulo uma vez e identifica os atalhos visitados recentemente.

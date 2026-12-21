@@ -28,9 +28,9 @@
   flex: 1 1 auto;
   box-sizing: border-box;
   min-width: 0;
-  border-radius: var(--tile, 10px);
+  border-radius: 8px;
   border: 1px solid var(--divider);
-  background: color-mix(in srgb, var(--surface) 96%, var(--text));
+  background: transparent;
 }
 .area-groups .area-family [role="listitem"] { width: 100%; max-width: 182px; justify-self: center; }
 .area-groups .area-family strong { overflow-wrap: anywhere; }

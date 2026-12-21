@@ -70,6 +70,8 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       setSaving(false);
     }
   };
+  const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
+  const scheme = prefs.theme === 'auto' ? (systemDark ? 'dark' : 'light') : prefs.theme;
   const narrow = useMediaQuery('(max-width: 767px)');
   const dexBar = useMediaQuery('(max-width: 599px)') && route.id === 'origin-living-dex';
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
@@ -165,7 +167,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     </Link>
   );
   return (
-    <div data-look={prefs.appearance ?? 'classic'} data-density={prefs.compactLayout === true ? 'compact' : 'regular'} className={style({
+    <div data-scheme={scheme} data-look={prefs.appearance ?? 'classic'} data-density={prefs.compactLayout === true ? 'compact' : 'regular'} className={style({
       '--mint': { type: 'color', value: 'green-600' }, '--sea': { type: 'color', value: 'turquoise-700' },
       '--sun': { type: 'color', value: 'yellow-500' }, '--ball': { type: 'color', value: 'red-600' },
       '--sky': { type: 'color', value: 'cyan-500' }, '--text': { type: 'color', value: 'gray-900' },
