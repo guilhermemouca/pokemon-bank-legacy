@@ -218,7 +218,7 @@ type WidgetId = typeof widgets[number][0];
 export default function Overview() {
   const { prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
   useProgressVersion();
-  const saved = Array.isArray(prefs.widgets) ? prefs.widgets : ['bank'];
+  const saved = Array.isArray(prefs.widgets) ? prefs.widgets : ['bank', 'captures', 'collection', 'planner'];
   const enabled = [...new Set(saved)].filter((id): id is WidgetId => widgets.some(([key]) => id === key));
   const cards = { ...useCollectionWidgets(enabled), bank: <BankTimer />, planner: <Planner />, registries: <Registries /> };
   const [notice, setNotice] = useState('');
@@ -240,7 +240,7 @@ export default function Overview() {
     <div className={style({ padding: { default: 12, sm: 24 }, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1160, width: 'full', boxSizing: 'border-box', marginX: 'auto' })}>
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>Visão geral</h1>
       <Disclosure>
-        <DisclosureTitle>Personalizar</DisclosureTitle>
+        <DisclosureTitle>Personalizar cartões ({enabled.length})</DisclosureTitle>
         <DisclosurePanel>
           <div role="group" aria-label="Widgets" className={style({ maxWidth: 480 })}>
             {choices.map(([id, label], index) => {
@@ -260,11 +260,15 @@ export default function Overview() {
           </div>
         </DisclosurePanel>
       </Disclosure>
-      {backupDue && <Link href="#/settings">Backup pendente</Link>}
+      {backupDue && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings">Abrir configurações</Link></div>}
       <div className="overview-widgets">
         {enabled.map(id => <Fragment key={id}>{cards[id]}</Fragment>)}
       </div>
-      {!enabled.length && <p>Selecione um widget em Personalizar.</p>}
+      {!enabled.length && <div className={panel}>
+        <strong>Quais cartões você quer acompanhar?</strong>
+        <span>Escolha em Personalizar ou comece com a contagem, as capturas, a coleção e o plano.</span>
+        <Button variant="secondary" onPress={() => setPref('widgets', ['bank', 'captures', 'collection', 'planner'])}>Usar seleção inicial</Button>
+      </div>}
     </div>
   );
 }

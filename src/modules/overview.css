@@ -26,3 +26,21 @@
 .overview-widgets > [aria-labelledby="ov-generations"] {
   justify-content: space-between;
 }
+
+.overview-widgets { gap: 16px; }
+.overview-widgets > section:not([aria-labelledby="ov-reg"]), .overview-registers > li {
+  border: 1px solid var(--divider);
+  border-radius: var(--panel, 16px);
+  padding: clamp(14px, 1.4vw, 20px);
+}
+.overview-widgets > section > h2, .overview-widgets > section > div:first-child h2 { line-height: 1.25; }
+.overview-backup {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 12px 16px; background: var(--surface);
+  border: 1px solid var(--divider); border-inline-start: 4px solid var(--sun);
+  border-radius: var(--tile, 10px);
+}
+@media (max-width: 767px) {
+  .overview-widgets { gap: 12px; }
+  .overview-widgets button[aria-label] { min-width: 40px; min-height: 40px; }
+}

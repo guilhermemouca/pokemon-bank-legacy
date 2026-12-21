@@ -1,3 +1,4 @@
+import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { ToggleList } from '../ToggleList';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -14,7 +15,6 @@ import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
 import { useApp } from '../../app/context';
-import { useMediaQuery } from '../../app/routes';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
 import { loadMvCatalog, type MvCatalog } from '../../catalog/mv';
@@ -52,7 +52,7 @@ export default function MoveDex() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [speciesMoves, setSpeciesMoves] = useState<{ ids: Set<number> | null; loading: boolean; names: string[] }>({ ids: null, loading: false, names: [] });
   const deferred = useDeferredValue(f.query);
-  const wide = useMediaQuery('(min-width: 1100px)');
+  const wide = useDetailLayout(480);
   const prefs = fillPrefs.modules['move-dex'];
 
   useEffect(() => {

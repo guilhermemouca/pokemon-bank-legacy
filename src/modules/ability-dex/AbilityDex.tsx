@@ -1,3 +1,4 @@
+import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { ToggleList } from '../ToggleList';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -16,7 +17,6 @@ import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
 import { useApp } from '../../app/context';
-import { useMediaQuery } from '../../app/routes';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
 import { loadAbCatalog, type AbCatalog } from '../../catalog/ab';
@@ -53,7 +53,7 @@ export default function AbilityDex() {
   const [open, setOpen] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const deferred = useDeferredValue(f.query);
-  const wide = useMediaQuery('(min-width: 1100px)');
+  const wide = useDetailLayout(500);
   const prefs = fillPrefs.modules['ability-dex'];
 
   useEffect(() => {

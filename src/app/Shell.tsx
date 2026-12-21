@@ -1,3 +1,4 @@
+import { toastNegative } from './lazy-toast';
 import { useNavOrder } from './useNavOrder';
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconContext } from '@react-spectrum/s2/Icon';
@@ -53,7 +54,19 @@ const ThemePicker = lazy(() => import('./ThemePicker'));
 export function Shell({ route, children }: { route: RouteDef; children: ReactNode }) {
   const { profiles, prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
   const pwa = usePwa();
-  const update = async () => { await Promise.all([store.flush(), challenges.flush(), moveDex.flush(), abilityDex.flush(), special.flush()]).catch(() => undefined); applyUpdate(); };
+  const [saving, setSaving] = useState(false);
+  const update = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await Promise.all([store.flush(), challenges.flush(), moveDex.flush(), abilityDex.flush(), special.flush()]);
+      applyUpdate();
+    } catch {
+      toastNegative('Não foi possível salvar o progresso. A atualização foi pausada. Tente novamente.');
+    } finally {
+      setSaving(false);
+    }
+  };
   const narrow = useMediaQuery('(max-width: 767px)');
   const dexBar = useMediaQuery('(max-width: 599px)') && route.id === 'origin-living-dex';
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
@@ -65,7 +78,8 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   }, [route.id]);
   useEffect(() => { if (!narrow) setMenuOpen(false); }, [narrow]);
 
-  const collapsed = !narrow && !!prefs.navCollapsed;
+  const compact = useMediaQuery('(max-width: 1023px)');
+  const collapsed = !narrow && (prefs.navCollapsed ?? compact);
   const { routes, handlers } = useNavOrder(prefs.navOrder, ids => setPref('navOrder', ids));
   const navigation = (
     <nav {...handlers} aria-label="Navegação principal" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
@@ -108,6 +122,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       gridTemplateColumns: { default: ['minmax(0, 1fr)'], md: ['auto', 'minmax(0, 1fr)'] },
       gridTemplateRows: { default: ['minmax(0, 1fr)', 'auto'], md: ['auto', 'minmax(0, 1fr)'] },
     })}>
+      <button className="skip-main" onClick={() => main.current?.focus()}>Ir para o conteúdo</button>
       <header className={style({ gridArea: 'header', display: 'flex', flexDirection: { default: 'column', md: 'row' }, alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 12, md: 16 }, paddingTop: { default: 4, md: 0 }, minHeight: 48, paddingBottom: { default: '[calc(8px + env(safe-area-inset-bottom, 0px))]', md: 0 }, backgroundColor: 'layer-1' })}>
         {dexBar && <div ref={setToolbar} className={style({ width: 'full' })} />}
         {!narrow && <>
@@ -116,7 +131,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
           <Suspense fallback={null}><DriveStatus/></Suspense>
           {!pwa.online && <span role="status" className={style({ font: 'detail', color: 'neutral-subdued' })}>Offline</span>}
-          {pwa.updateReady && <Button variant="accent" size="S" onPress={() => void update()}>Atualizar app</Button>}
+          {pwa.updateReady && <Button variant="accent" size="S" isDisabled={saving} onPress={() => void update()}>{saving ? "Salvando…" : "Atualizar app"}</Button>}
         </div>
         </>}
         {narrow && (
@@ -128,23 +143,24 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
               const item = ROUTES.find(r => r.id === id)!;
               const Icon = ICON[id];
               const active = route.id === id;
+              const label = {overview:'Início', 'origin-living-dex':'Dex', 'capture-planner':'Plano'}[id];
               return <Link key={id} href={hrefFor(item)} aria-label={item.title} aria-current={active ? 'page' : undefined}
                 isStandalone isQuiet variant="secondary" styles={style({ width: 'full' })}>
-                <span className={mobileItem({ isCurrent: active })}>
+                <span data-shortcut="" className={mobileItem({ isCurrent: active })}>
                   <IconContext.Provider value={{ styles: style({ size: 24 }) }}><Icon /></IconContext.Provider>
                 </span>
               </Link>;
             })}
             <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
-              <ActionButton isQuiet size="L" styles={style({ width: 'full' })} aria-label="Abrir menu de navegação"><MenuHamburger /></ActionButton>
+              <ActionButton isQuiet size="L" styles={style({ width: 'full' })} aria-label="Abrir menu de navegação"><span data-shortcut="" data-current={!shortcuts.some(id => id === route.id) && route.id !== 'profile'}><MenuHamburger /><small>Menu</small></span></ActionButton>
               <Popover placement="top end" size="S" aria-label="Navegação" styles={style({ width: 288 })}>
-                <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', height: '[calc(var(--app-height) - 84px - env(safe-area-inset-bottom, 0px))]' })}>
+                <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', maxHeight: '[calc(var(--app-height) - 96px - env(safe-area-inset-bottom, 0px))]' })}>
                   <div className={style({ minHeight: 0, overflowY: 'auto', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 12, padding: 4 })}>
                     {navigation}
                     <InstallApp />
                     <Suspense fallback={null}><DriveStatus /></Suspense>
                     {!pwa.online && <span role="status">Offline</span>}
-                    {pwa.updateReady && <Button variant="accent" onPress={() => void update()}>Atualizar app</Button>}
+                    {pwa.updateReady && <Button variant="accent" isDisabled={saving} onPress={() => void update()}>{saving ? "Salvando…" : "Atualizar app"}</Button>}
                   </div>
                   {account}
                 </div>
@@ -152,7 +168,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
             </DialogTrigger>
             <Link href="#/profile" aria-label={'Perfil de ' + (profiles.nickname || 'treinador')}
               aria-current={route.id === 'profile' ? 'page' : undefined} isStandalone isQuiet styles={style({ width: 'full' })}>
-              <span className={mobileItem({ isCurrent: route.id === 'profile' })}><Avatar src={avatar} size={32} alt="" /></span>
+              <span data-shortcut="" className={mobileItem({ isCurrent: route.id === 'profile' })}><Avatar src={avatar} size={24} alt="" /><small>Perfil</small></span>
             </Link>
           </nav>
         )}
@@ -171,7 +187,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
           </div>
         </aside>
       )}
-      <main id="main" ref={main} className={style({ gridArea: 'main', minWidth: 0, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' })}>
+      <main id="main" tabIndex={-1} aria-label={route.title} data-page={route.id} ref={main} className={style({ gridArea: 'main', minWidth: 0, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' })}>
         <MobileToolbar.Provider value={toolbar}>{children}</MobileToolbar.Provider>
       </main>
     </div>

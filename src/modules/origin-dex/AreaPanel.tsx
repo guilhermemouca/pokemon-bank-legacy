@@ -1,3 +1,4 @@
+import './area.css';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { useFamily } from './family-context';
 import { AreaHelp } from './AreaHelp';
@@ -24,7 +25,7 @@ import { areaStops, encounterPeriod } from '../../domain/area-stops';
 const stack = style({ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, font: 'body-sm' });
 const field = style({ width: 'full', minWidth: 0 });
 const toolbar = style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, maxWidth: 840 });
-const grid = style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 8, paddingY: 8 });
+const grid = style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 120px), 1fr))', gap: 8, paddingY: 8 });
 
 const stopId = (stop: AreaStop) => JSON.stringify([stop.slug, stop.name]);
 
@@ -54,6 +55,9 @@ function useLocalClock(enabled: boolean) {
   return now;
 }
 
+// Mantém somente as escolhas desta sessão. Recarregar a página reinicia os filtros.
+let previous = { grouped: false, focus: null as string | null, game: null as number | null, query: '', timeFilter: 'now' };
+
 export default function AreaPanel({ core, mobileControls, sprites, spriteIds, catalog, targets, onSelect, onResults, selectedKeys }: {
   core: Bootstrap['core'];
   mobileControls: HTMLElement | null;
@@ -66,13 +70,16 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   onSelect: (key: string) => void;
 }) {
   const families = useFamily();
-  const [grouped, setGrouped] = useState(false);
-  const [focus, setFocus] = useState<string | null>(null);
-  const [game, setGame] = useState<number | null>(null);
-  const [query, setQuery] = useState('');
+  const [grouped, setGrouped] = useState(previous.grouped);
+  const [focus, setFocus] = useState(previous.focus);
+  const [game, setGame] = useState(previous.game);
+  const [query, setQuery] = useState(previous.query);
   const [limit, setLimit] = useState(8);
   const [lines, setLines] = useState<EncounterLine[] | 'error' | null>(null);
-  const [timeFilter, setTimeFilter] = useState('now');
+  const [timeFilter, setTimeFilter] = useState(previous.timeFilter);
+  useEffect(() => {
+    previous = { grouped, focus, game, query, timeFilter };
+  }, [grouped, focus, game, query, timeFilter]);
   const { profiles } = useApp();
   const edition = core.versions.find(v => v.id === game);
   const trainer = defaultTrainer(profiles, edition && 'game:' + edition.identifier);
@@ -183,6 +190,10 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   );
   return <div className={stack}>
     {mobileControls ? createPortal(controls, mobileControls) : controls}
+    {game === null && <div className="area-hint">
+      <strong>Escolha um jogo para começar</strong>
+      <span>Veja os encontros de cada área e filtre por local, região, Pokémon ou método.</span>
+    </div>}
     {game !== null && (lines === 'error' ? <>
       <span role="alert">Falha ao carregar os encontros.</span>
       <ActionButton onPress={() => { setLines(null); setRetry(retry + 1); }}>Tentar novamente</ActionButton>
@@ -190,7 +201,13 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
       {(trainer.name || trainer.trainerId) && <span className={style({ font: 'body-sm' })}>
         {[trainer.source, trainer.name, trainer.trainerId && 'ID ' + trainer.trainerId].filter(Boolean).join(' · ')}
       </span>}
-      <Switch isSelected={grouped} onChange={setGrouped}>Agrupar por família</Switch>
+      <div className="area-actions">
+        <Switch isSelected={grouped} onChange={setGrouped}>Agrupar por família</Switch>
+        {query && <ActionButton aria-label={'Limpar busca por ' + query} onPress={() => { setQuery(''); setFocus(null); setLimit(8); }}>
+          <span className={style({ truncate: true, maxWidth: 160 })}>{query} ×</span>
+        </ActionButton>}
+        {focus && <ActionButton onPress={() => setFocus(null)}>Ver todas as áreas</ActionButton>}
+      </div>
       <span role="status">{visible.length > 0
         ? count + (count === 1 ? ' Pokémon em ' : ' Pokémon distintos em ') + visible.length + ' de ' + stops.length + (stops.length === 1 ? ' área' : ' áreas')
         : !entries.size ? 'Nenhum objetivo corresponde aos filtros da Dex.'
@@ -199,22 +216,24 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         : timed && timeFilter !== 'all' ? 'Sem encontros neste horário. Experimente Todos os horários.'
         : 'Sem encontros selvagens catalogados para estes objetivos nesta edição.'}</span>
       <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>Confira forma, sexo e origem no guia.</span>
-      {focus && <ActionButton onPress={() => setFocus(null)}>Ver todas as áreas</ActionButton>}
+      {!visible.length && timed && timeFilter !== 'all' && entries.size > 0 &&
+        <ActionButton onPress={() => { setTimeFilter('all'); setLimit(8); }}>Mostrar todos os horários</ActionButton>}
       {visible.map(({stop, groups}) => <section key={stopId(stop)} aria-label={stop.name}
-        style={grouped ? {border:'1px solid color-mix(in srgb, currentColor 18%, transparent)',borderRadius:14,overflow:'hidden'} : undefined}>
+        className="area-card">
         <header className={style({ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: 8, backgroundColor: 'layer-1' })}>
-          <h3 className={style({ font: 'title-sm', margin: 0 })}>{stop.name} ({stop.targets.size})</h3>
+          <h3 className={style({ font: 'title-sm', margin: 0 })}>{stop.name}</h3>
           <AreaHelp stop={stop} game={edition?.identifier ?? ''} />
+          <span className="area-meta">{stop.region && stop.region + ' · '}{stop.targets.size} Pokémon</span>
           {!focus && stops.length > 1 && <ActionButton size="S" aria-label={'Focar em ' + stop.name}
             onPress={() => setFocus(stopId(stop))}>Só esta área</ActionButton>}
         </header>
-        {groups.map(row => <div key={row.keys[0]} style={{paddingInline:8}}>
+        {groups.map(row => <div key={row.keys[0]} className="area-family">
           {grouped && <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'baseline',paddingTop:8}}>
             <strong>{row.title}</strong>
             <span style={{marginInlineStart:'auto'}}>{row.done}/{row.keys.length} obtidos</span>
           </div>}
           <div role="list" aria-label={grouped ? row.title : stop.name} className={grid}
-            style={grouped ? {gridTemplateColumns:'repeat(auto-fill, minmax(92px, 1fr))'} : undefined}>
+            style={grouped ? {gridTemplateColumns:'repeat(auto-fill, minmax(min(100%, 96px), 1fr))'} : undefined}>
             {row.keys.map(key => {
               const entry = byKey.get(key)!;
               return <div role="listitem" key={key} className={style({ minWidth: 0, textAlign: 'center' })}>

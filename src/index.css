@@ -8,18 +8,6 @@ html, body, #root { margin: 0; height: 100%; }
 }
 @supports (height: 100dvh) { #root { height: var(--app-height); } }
 
-/* Mantém o título na estrutura acessível sem ocupar espaço na tela pequena. */
-@media (max-width: 767px) {
-  #main h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
 /* Os motivos ficam nas superfícies do shell, fora dos controles e do foco S2. */
 [data-look="go"] {
   --ink: var(--led);
@@ -167,4 +155,55 @@ html, body, #root { margin: 0; height: 100%; }
 @keyframes bank-in {
   from { transform: translateY(90%); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
+}
+
+/* A hierarquia e as medidas são compartilhadas pelas quatro aparências. */
+#main {
+  --page-gap: clamp(12px, 1.6vw, 24px);
+  --divider: var(--line, color-mix(in srgb, currentColor 16%, transparent));
+  scroll-padding-block: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="changelog"],[data-page="capture-planner"]) > div:has(h1) {
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--page-gap);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  gap: 16px;
+}
+#main[data-page="capture-planner"] > div:has(h1) { max-width: 1280px; }
+#main[data-page="changelog"] section + section { border-top: 1px solid var(--divider); padding-top: 16px; }
+#main h1 { margin: 0; line-height: 1.22; text-wrap: balance; }
+#main h2, #main h3 { text-wrap: pretty; overflow-wrap: anywhere; }
+#main aside[aria-label] { border-radius: var(--panel, 14px); scroll-padding-block: 12px; }
+#main [role="search"] { min-width: 0; }
+#main [role="status"] { overflow-wrap: anywhere; }
+.skip-main {
+  position: fixed; inset: 8px auto auto 8px; z-index: 1000; transform: translateY(-160%);
+  padding: 10px 16px; font: inherit; background: Canvas; color: CanvasText;
+  border: 2px solid currentColor; border-radius: 10px;
+}
+.skip-main:focus { transform: none; }
+#main:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 767px) {
+  #main h1 { font-size: 1.15rem; margin-block: 4px; }
+  nav[aria-label="Atalhos"] [data-shortcut] {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; height: 48px; min-width: 0; width: 100%;
+  }
+  nav[aria-label="Atalhos"] button { height: 48px; padding: 0; }
+  nav[aria-label="Atalhos"] small { font-size: .72rem; line-height: 1.1; font-weight: 500; }
+  nav[aria-label="Atalhos"] :is([aria-current="page"],[data-current="true"]) small { font-weight: 750; }
+  nav[aria-label="Atalhos"] button:has([data-current="true"]) {
+    border-radius: var(--tab, 24px); box-shadow: inset 0 -3px var(--ink, currentColor);
+  }
+  nav[aria-label="Navegação principal"] a > span { min-height: 44px; }
+  #main [aria-label="Widgets"] button, #main .area-card header button { min-height: 44px; min-width: 44px; }
+}
+@media (max-height: 480px) and (max-width: 767px) {
+  nav[aria-label="Atalhos"] small { display: none; }
+  nav[aria-label="Atalhos"] [data-shortcut], nav[aria-label="Atalhos"] button { height: 40px; }
 }

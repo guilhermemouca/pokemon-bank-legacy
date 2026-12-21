@@ -1,3 +1,4 @@
+import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { setModuleFill } from '../../progress/fill-prefs';
 import { ToggleList } from '../ToggleList';
@@ -49,7 +50,7 @@ export default function HomeChallenges() {
   const [selected, setSelected] = useState<string | null>(null);
   const [multi, setMulti] = useState<ReadonlySet<string>>(new Set());
   const deferred = useDeferredValue(f.query);
-  const wide = useMediaQuery('(min-width: 1100px)');
+  const wide = useDetailLayout(440);
   const narrow = useMediaQuery('(max-width: 767px)');
 
   useEffect(() => {

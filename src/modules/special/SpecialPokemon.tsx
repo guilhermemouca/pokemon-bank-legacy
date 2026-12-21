@@ -1,3 +1,4 @@
+import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -14,7 +15,6 @@ import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
 import { useApp } from '../../app/context';
-import { useMediaQuery } from '../../app/routes';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
 import { loadForms } from '../../data/catalog';
@@ -49,7 +49,7 @@ export default function SpecialPokemon() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState<Set<string>>(new Set(['species-forms']));
   const deferred = useDeferredValue(f.query);
-  const wide = useMediaQuery('(min-width: 1100px)');
+  const wide = useDetailLayout(500);
   const prefs = fillPrefs.modules['special-pokemon'];
   const now = useMemo(() => new Date().toISOString().replace(/\.\d+Z$/, 'Z'), []);
 

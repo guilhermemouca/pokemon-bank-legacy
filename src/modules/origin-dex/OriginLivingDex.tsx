@@ -1,3 +1,4 @@
+import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { buildFamilies, familyGeneration } from '../../domain/families';
 import { FamilyContext } from './family-context';
@@ -82,7 +83,7 @@ export default function OriginLivingDex() {
   const bl = useBoxLayout(baseLayout);
   const layout = bl.layout;
   const [editing, setEditing] = useState(false);
-  const wide = useMediaQuery('(min-width: 1100px)');
+  const wide = useDetailLayout(400);
   const narrow = useMediaQuery('(max-width: 599px)');
   const version = useProgressVersion();
   const [query, setQuery] = useState('');

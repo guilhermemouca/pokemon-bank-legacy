@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v0.35.0
+
+- Títulos visíveis no celular, atalhos com legenda e atalho de teclado para pular a navegação com Tab e Enter.
+- A barra lateral começa recolhida em telas intermediárias se você ainda não escolheu uma posição. Os guias usam a largura disponível ao lado da lista.
+- A Visão geral passou a abrir com quatro cartões para quem ainda não personalizou a tela. As escolhas anteriores foram mantidas.
+- Em Por área, o jogo, a busca, o horário, o agrupamento e a área em foco são mantidos ao alternar de vista até recarregar a página.
+- A busca de áreas oferece ações para limpar o termo e ampliar os horários. A atualização do app é interrompida se houver erro ao salvar o progresso.
+
 ## v0.34.0
 
 - Em Por área, agrupe os encontros por família e confira o progresso dos objetivos visíveis.
