@@ -47,12 +47,57 @@
 .area-options > *, .area-actions > *, .area-card h3 { min-width: 0; overflow-wrap: anywhere; }
 .area-toolbar:has(> :only-child) { grid-template-columns: minmax(0,1fr); max-width: 414px; }
 @container (width >= 660px) {
-  .area-toolbar:has(> :nth-child(3)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  :is(.area-options,.area-toolbar):has(> :nth-child(3)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @container (330px <= width < 660px) {
-  .area-toolbar > :nth-child(3) { grid-column: 1/-1; }
+  :is(.area-options,.area-toolbar) > :nth-child(3) { grid-column: 1/-1; }
 }
 @container (width < 330px) { .area-options, .area-toolbar { grid-template-columns: minmax(0,1fr); } }
 #main .area-card .family-count { margin-inline-start: 0; }
 #main .area-groups { gap: var(--column-gap); padding: 12px; }
 #main .area-groups .area-family { padding-inline: 8px; }
+
+.area-location { container-type: inline-size; overflow-wrap: anywhere; }
+.area-compass {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-areas: "n n n" "w center e" "s s s";
+  align-items: center;
+  gap: 6px;
+  margin-block: 6px;
+}
+.area-compass b { display: block; font-size: .8125rem; }
+.area-compass strong {
+  grid-area: center;
+  padding: 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb,currentColor 9%,transparent);
+}
+.area-compass .north { grid-area: n; }
+.area-compass .south { grid-area: s; }
+.area-compass .west { grid-area: w; }
+.area-compass .east { grid-area: e; }
+.area-compass:not(:has(.west,.east)) strong { grid-column: 1/-1; }
+@container (width < 340px) {
+  .area-compass {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-areas: "n n" "center center" "w e" "s s";
+  }
+}
+.area-family [role="listitem"] { display: flex; flex-direction: column; gap: 6px; }
+.encounter-context {
+  margin-block-start: auto;
+  font-size: .8125rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+.encounter-context > div + div {
+  border-block-start: 1px solid var(--divider);
+  margin-block-start: 4px;
+  padding-block-start: 4px;
+}
+.area-actions { row-gap: 6px; }
+@media (pointer: coarse) {
+  .area-actions button, .area-card header button { min-height: 44px; }
+}

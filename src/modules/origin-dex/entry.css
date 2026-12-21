@@ -142,3 +142,23 @@
   .entry-check:has(:checked) svg { color: ButtonText; }
   #main .dex-entry[data-active] { outline: 2px solid Highlight; }
 }
+
+.family-count { display: inline-grid; max-width: 100%; gap: 4px; vertical-align: middle; }
+.count-track {
+  display: block;
+  height: 4px;
+  background: var(--divider);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.count-track > span { display: block; height: 100%; background: var(--accent-ui,currentColor); }
+.family-hidden { border-block-start: 1px solid var(--divider); font-size: .875rem; }
+.family-hidden summary { cursor: pointer; padding: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.family-hidden summary:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.family-hidden ul { list-style: none; padding: 0 12px 8px; margin: 0; }
+.family-hidden li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; padding-block: 4px; overflow-wrap: anywhere; }
+.family-hidden li > :last-child { font-weight: 600; }
+@media (forced-colors: active) {
+  .count-track { outline: 1px solid CanvasText; }
+  .count-track > span { forced-color-adjust: none; background: Highlight; }
+}

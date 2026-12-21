@@ -56,7 +56,7 @@ function useLocalClock(enabled: boolean) {
 }
 
 // Mantém somente as escolhas desta sessão. Recarregar a página reinicia os filtros.
-let previous = { method: '', order: 'count', grouped: false, focus: null as string | null, game: null as number | null, query: '', timeFilter: 'now' };
+let previous = { region: '', details: false, method: '', order: 'count', grouped: false, focus: null as string | null, game: null as number | null, query: '', timeFilter: 'now' };
 
 export default function AreaPanel({ core, mobileControls, sprites, spriteIds, catalog, targets, onSelect, onResults, selectedKeys }: {
   core: Bootstrap['core'];
@@ -70,6 +70,8 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   onSelect: (key: string) => void;
 }) {
   const families = useFamily();
+  const [region, setRegion] = useState(previous.region);
+  const [details, setDetails] = useState(previous.details);
   const [method, setMethod] = useState(previous.method);
   const [order, setOrder] = useState(previous.order);
   const [grouped, setGrouped] = useState(previous.grouped);
@@ -82,8 +84,8 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   const [lines, setLines] = useState<EncounterLine[] | 'error' | null>(null);
   const [timeFilter, setTimeFilter] = useState(previous.timeFilter);
   useEffect(() => {
-    previous = { method, order, grouped, focus, game, query, timeFilter };
-  }, [method, order, grouped, focus, game, query, timeFilter]);
+    previous = { region, details, method, order, grouped, focus, game, query, timeFilter };
+  }, [region, details, method, order, grouped, focus, game, query, timeFilter]);
   const { profiles } = useApp();
   const edition = core.versions.find(v => v.id === game);
   const trainer = defaultTrainer(profiles, edition && 'game:' + edition.identifier);
@@ -126,6 +128,10 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
     return () => { active = false; };
   }, [core, catalog, game, retry]);
 
+  const regions = useMemo(() => Array.isArray(lines)
+    ? [...new Set(lines.filter(line => isWildMethod(line.method)).flatMap(line => line.mapRegion ? [line.mapRegion] : []))]
+        .sort((a,b) => a.localeCompare(b,'pt-BR'))
+    : [], [lines]);
   const methods = useMemo(() => Array.isArray(lines)
     ? [...new Set(lines.map(line => line.method).filter(isWildMethod))]
         .sort((a, b) => (methodName[a] ?? a).localeCompare(methodName[b] ?? b, 'pt-BR'))
@@ -133,8 +139,8 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   const stops = useMemo(() => {
     if (!Array.isArray(lines)) return [];
     const labels = new Map([...entries].map(([id, names]) => [id, [...names.values()]]));
-    return areaStops(lines, query, labels, period, now, method, order);
-  }, [lines, query, entries, period, now, method, order]);
+    return areaStops(lines, query, labels, period, now, method, order, { region, details });
+  }, [lines, query, entries, period, now, method, order, region, details]);
   const position = focus ? stops.findIndex(stop => stopId(stop) === focus) : -1;
   const filtered = useMemo(() => focus ? stops.filter(stop => stopId(stop) === focus) : stops, [focus, stops]);
   const sections = useMemo(() => filtered.map(stop => {
@@ -189,6 +195,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         setFocus(null);
         setTimeFilter('now');
         setMethod('');
+        setRegion('');
         setGame(Number(key));
         setLines(null);
         setQuery('');
@@ -215,7 +222,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
     {mobileControls ? createPortal(controls, mobileControls) : controls}
     {game === null && <div className="area-hint">
       <strong>Escolha um jogo para começar</strong>
-      <span>Veja os encontros de cada área e filtre por local, região, Pokémon ou método.</span>
+      <span>Combine local, região, Pokémon ou método na busca. Experimente “Rota 1 Pidgey”.</span>
     </div>}
     {game !== null && (lines === 'error' ? <>
       <span role="alert">Falha ao carregar os encontros.</span>
@@ -225,6 +232,11 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         {[trainer.source, trainer.name, trainer.trainerId && 'ID ' + trainer.trainerId].filter(Boolean).join(' · ')}
       </span>}
       <div className="area-options">
+        {regions.length > 1 && <Picker label="Região" styles={field} selectedKey={region || 'all'} onSelectionChange={key => {
+          setRegion(key === 'all' ? '' : String(key)); setFocus(null); setLimit(8);
+        }}>
+          {['all', ...regions].map(id => <PickerItem key={id} id={id}>{id === 'all' ? 'Todas as regiões' : id}</PickerItem>)}
+        </Picker>}
         <Picker label="Método" styles={field} selectedKey={method || 'all'} onSelectionChange={key => {
           setMethod(key === 'all' ? '' : String(key)); setFocus(null); setLimit(8);
         }}>
@@ -239,10 +251,13 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
       </div>
       <div className="area-actions">
         <Switch isSelected={grouped} onChange={setGrouped}>Agrupar por família</Switch>
+        <Switch isSelected={details} onChange={setDetails}>Níveis e chances</Switch>
         {query && <ActionButton aria-label={'Limpar busca por ' + query} onPress={() => { setQuery(''); setFocus(null); setLimit(8); }}>
           <span className={style({ truncate: true, maxWidth: 160 })}>{query} ×</span>
         </ActionButton>}
-        {method && <ActionButton onPress={() => { setMethod(''); setFocus(null); setLimit(8); }}>Limpar método</ActionButton>}
+        {(query || method || region || (timed && timeFilter !== 'all')) && <ActionButton onPress={() => {
+          setQuery(''); setMethod(''); setRegion(''); setTimeFilter('all'); setFocus(null); setLimit(8);
+        }}>Limpar filtros da área</ActionButton>}
       </div>
       {focus && <div className="area-actions">
         <ActionButton onPress={() => { restoreArea.current = focus; setLimit(Math.max(limit, position + 1)); setFocus(null); }}>Ver todas as áreas</ActionButton>
@@ -256,10 +271,10 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         ? count + (count === 1 ? ' Pokémon em ' : ' Pokémon distintos em ') + visible.length + ' de ' + stops.length + (stops.length === 1 ? ' área' : ' áreas')
         : !entries.size ? 'Nenhum objetivo corresponde aos filtros da Dex.'
         : focus ? 'Nenhum alvo restante nesta área para a busca atual.'
-        : query || method ? 'Nenhum encontro para estes filtros. Altere a busca ou o método.'
+        : query || method || region ? 'Nenhum encontro para estes filtros. Experimente limpar os filtros da área.'
         : timed && timeFilter !== 'all' ? 'Sem encontros neste horário. Experimente Todos os horários.'
         : 'Sem encontros selvagens catalogados para estes objetivos nesta edição.'}</span>
-      <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>Confira forma, sexo e origem no guia.</span>
+      <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{details ? 'Chance de encontro por método e condição. Confira forma, sexo e origem no guia.' : 'Confira forma, sexo e origem no guia.'}</span>
       {!visible.length && timed && timeFilter !== 'all' && entries.size > 0 &&
         <ActionButton onPress={() => { setTimeFilter('all'); setLimit(8); }}>Mostrar todos os horários</ActionButton>}
       {visible.map(({stop, groups, done, total}) => <section data-area-id={stopId(stop)} key={stopId(stop)} aria-label={stop.name}
@@ -286,7 +301,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
               return <div role="listitem" key={key} className={style({ minWidth: 0, textAlign: 'center' })}>
                 <EntryCell entry={entry} sprites={sprites} spriteIds={spriteIds} spriteSize={grouped ? 56 : undefined}
                   selected={selectedKeys.has(key)} dim={false} compact={false} active onSelect={onSelect} />
-                <div className={style({ font: 'detail-sm', color: 'neutral-subdued', paddingTop: 4 })}>
+                <div className="encounter-context">
                   {[...stop.targets.get(entry.pokemonId)!].map(context => <div key={context}>{context}</div>)}
                 </div>
               </div>;

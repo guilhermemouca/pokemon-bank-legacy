@@ -50,12 +50,6 @@ html, body, #root { margin: 0; height: 100%; }
     font-weight: bold;
   }
   & #main { background-color: var(--wash); }
-  & #main :is(section[aria-labelledby^="ov-"]:not([aria-labelledby="ov-reg"]), [aria-labelledby="ov-reg"] li) {
-    background-color: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--panel);
-    box-shadow: var(--depth);
-  }
   & #main [data-dex-card] { border-radius: var(--tile); }
   & #main [data-box] > div:first-child { border-radius: var(--tab); }
   & #main [data-box] [role="grid"] {
@@ -108,7 +102,6 @@ html, body, #root { margin: 0; height: 100%; }
       radial-gradient(var(--mesh) 1px, transparent 1px);
     background-size: auto, 12px 12px;
   }
-  & #main section[aria-labelledby^="ov-"]:not([aria-labelledby="ov-reg"], [aria-labelledby="ov-bank"]) { border-top: 5px solid var(--mint); }
   & #main [data-box] > div:first-child {
     background-color: color-mix(in srgb, var(--mint) 24%, var(--surface));
   }
@@ -346,3 +339,28 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 #main .settings-fold button[aria-expanded] { min-height: 44px; }
 #main[data-page="settings"] [id^="section-"]:focus-within { border-color: var(--accent-ui); }
 #main[data-page="settings"] h2[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Molduras equivalentes compartilham o raio, o contorno e a superfície do tema. */
+#main { --card-radius: 12px; }
+#main :is(.overview-widgets > section[aria-labelledby]:not([aria-labelledby="ov-reg"]), .overview-registers > li,
+  aside[aria-label]:has(.guide-controls), .interface-options, .area-hint, .family-sheet, .area-card,
+  .overview-backup, .settings-fold[id]) {
+  border-radius: var(--card-radius);
+  border: 1px solid var(--divider);
+  background-color: var(--surface);
+  box-shadow: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#main .overview-backup { border-inline-start: 4px solid var(--sun); }
+#main .overview-registers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,232px),1fr));
+}
+#main :is(.family-heading, .area-card > header) {
+  background: var(--tint);
+  border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
+  align-items: center;
+  gap: 8px 12px;
+}
+#main :is(.family-heading, .area-card > header) h3 { font-size: 1rem; line-height: 1.35; }

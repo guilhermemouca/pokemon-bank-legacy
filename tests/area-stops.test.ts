@@ -75,3 +75,27 @@ it('distingue os acessos por edição sem substituir os remakes', () => {
   expect(areaAccess('roaming-johto','gold')).toContain('itinerante');
   expect(areaAccess('johto-route-45','heartgold')).toBeUndefined();
 });
+
+it('combina local, espécie e método em qualquer ordem sem misturar rotas', () => {
+  const routes = [1,10].map(n => ({ ...line, location: 'Route ' + n, mapRegion: 'Kanto' }));
+  expect(areaStops(routes, 'alfa rota 01 kanto pé', labels).map(s => s.name)).toEqual(['Route 1 · Sul']);
+  expect(areaStops(routes, 'alfa rota 1 surfe', labels)).toHaveLength(0);
+});
+it('separa regiões e descarta encontros de outra região mesmo com nome igual', () => {
+  const rows = ['Kanto','Johto'].map(mapRegion => ({...line, mapRegion, locationSlug: mapRegion}));
+  expect(areaStops(rows, '', labels, 'all', new Date(), '', 'count', {region:'Johto'}).map(s => s.region)).toEqual(['Johto']);
+  expect(areaStops(rows, '', labels, 'all', new Date(), '', 'count', {region:''})).toHaveLength(2);
+});
+it('mantém nível, método, período e chance no mesmo encontro', () => {
+  const rows = [line, {...line, conditions:['Time Day'], method:'Surf', chance:15, minLevel:3}];
+  const areas = areaStops(rows, '', labels, 'all', new Date(), '', 'count', {details:true});
+  expect([...areas[0]!.targets.get(1)!]).toEqual(['A pé · Noite · Nv. 1–3 · Chance desconhecida','Surfe · Dia · Nv. 3 · 15%']);
+  expect([...areaStops(rows, '', labels, 'Time Night', new Date(), '', 'count', {details:true})[0]!.targets.get(1)!])
+    .toEqual(['A pé · Noite · Nv. 1–3 · Chance desconhecida']);
+});
+it('distingue chance zero de chance ausente e preserva o resumo', () => {
+  const rows = [{...line,chance:0}];
+  expect([...areaStops(rows, '', labels, 'all', new Date(), '', 'count', {details:true})[0]!.targets.get(1)!])
+    .toEqual(['A pé · Noite · Nv. 1–3 · 0%']);
+  expect([...areaStops(rows, '', labels)[0]!.targets.get(1)!]).toEqual(['A pé · Noite']);
+});

@@ -42,12 +42,14 @@ export interface AreaStop {
   targets: Map<number, Set<string>>;
 }
 
-export function areaStops(lines: EncounterLine[], query: string, labels: ReadonlyMap<number, readonly string[]>, period = 'all', now = new Date(), methodFilter = '', order = 'count') {
+export function areaStops(lines: EncounterLine[], query: string, labels: ReadonlyMap<number, readonly string[]>, period = 'all', now = new Date(), methodFilter = '', order = 'count', options: { region?: string; details?: boolean } = {}) {
   const groups = new Map<string, AreaStop>();
   const term = normalizeText(query);
-  const route = /^(?:rota|route)\s*0*(\d+)$/.exec(term);
+  const route = /\b(?:rota|route)\s*0*(\d+)\b/.exec(term);
+  const words = (route ? term.replace(route[0], ' ') : term).split(/\s+/).filter(Boolean);
   const collator = new Intl.Collator('pt-BR', { numeric: true });
   for (const line of lines) {
+    if (options.region && line.mapRegion !== options.region) continue;
     if (methodFilter && line.method !== methodFilter) continue;
     if (!isWildMethod(line.method) || !line.conditions.every(c => matchesClock(c, period, now))) continue;
     const name = [line.location, line.area].filter(Boolean).join(' · ');
@@ -56,11 +58,19 @@ export function areaStops(lines: EncounterLine[], query: string, labels: Readonl
     const method = methodName[line.method] ?? line.method;
     const context = [method, ...line.conditions.map(conditionLabel)].join(' · ');
     if (route && Number(/\bRoute\s+(\d+)\b/i.exec(line.location)?.[1]) !== Number(route[1])) continue;
-    if (!route && term && !normalizeText([name, name.replace(/Route /i, "Rota "), line.mapRegion, ...names, context, line.method, ...line.conditions].join(' ')).includes(term)) continue;
+    if (words.length) {
+      const haystack = normalizeText([name, name.replace(/Route /i, 'Rota '), line.mapRegion,
+        ...names, context, line.method, ...line.conditions].join(' '));
+      if (!words.every(word => haystack.includes(word))) continue;
+    }
     const id = JSON.stringify([line.locationSlug, name]);
     const stop = groups.get(id) ?? { name, slug: line.locationSlug, region: line.mapRegion, targets: new Map<number, Set<string>>() };
     const contexts = stop.targets.get(line.pokemonId) ?? new Set<string>();
-    contexts.add(context);
+    if (options.details) {
+      const level = line.minLevel === line.maxLevel ? String(line.minLevel) : line.minLevel + '–' + line.maxLevel;
+      const rate = line.chance === null ? 'Chance desconhecida' : line.chance + '%';
+      contexts.add([context, line.minLevel > 0 ? 'Nv. ' + level : '', rate].filter(Boolean).join(' · '));
+    } else contexts.add(context);
     stop.targets.set(line.pokemonId, contexts);
     groups.set(id, stop);
   }

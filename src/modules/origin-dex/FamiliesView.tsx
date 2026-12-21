@@ -28,6 +28,7 @@ export default function FamiliesView({families, visible, sprites, spriteIds, sel
     <div className="family-sheets">
     {families.slice(0,limit).map(f=>{
       const done=f.members.filter(m=>m.done).length;
+      const hidden = f.members.filter(m => !visible.has(m.entry.key));
       return <section key={f.id} aria-label={'Família de '+f.title} className="family-sheet">
         <header className="family-heading">
           <h3 className={style({ margin: 0, font: 'title' })}>{f.title}</h3>
@@ -50,6 +51,13 @@ export default function FamiliesView({families, visible, sprites, spriteIds, sel
             </div>
           </div>;
         })}
+        {hidden.length > 0 && <details className="family-hidden">
+          <summary>{hidden.length === 1 ? '1 membro oculto pelos filtros' : hidden.length + ' membros ocultos pelos filtros'}</summary>
+          <ul>{hidden.map(m => <li key={m.entry.key}>
+            <span>{m.entry.label}{m.sex !== 'any' && ' · ' + sexLabel[m.sex]} · Gen {m.generation}</span>
+            <span>{m.done ? 'Obtido' : 'Falta'}</span>
+          </li>)}</ul>
+        </details>}
       </section>;
     })}
     </div>

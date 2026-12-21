@@ -62,16 +62,18 @@ export function AreaHelp({ stop, game }: { stop: AreaStop; game: string }) {
       onPointerLeave={leave} onFocus={() => { cancel(); setOpen(true); }} onBlur={close}
       onClick={() => { if (pinned.current) close(); else { cancel(); pinned.current = true; setOpen(true); } }}
       style={{width:40,height:40,borderRadius:'50%',color:'inherit',background:'transparent',border:'1px solid currentColor',cursor:'pointer',fontSize:16,fontWeight:600}}>?</button>
-    {open && createPortal(<div role="tooltip" id={id} ref={popup} onPointerEnter={cancel} onPointerLeave={leave}
-      style={{position:'fixed',zIndex:10000,width:'min(280px, calc(100vw - 16px))',maxHeight:'calc(100dvh - 16px)',overflow:'auto',
+    {open && createPortal(<div className="area-location" role="tooltip" id={id} ref={popup} onPointerEnter={cancel} onPointerLeave={leave}
+      style={{position:'fixed',zIndex:10000,width:'min(410px, calc(100vw - 24px))',maxHeight:'calc(100dvh - 16px)',overflow:'auto',
         boxSizing:'border-box',background:'Canvas',color:'CanvasText',border:'1px solid color-mix(in srgb,currentColor 26%,transparent)',borderRadius:12,
         padding:14,boxShadow:'0 6px 24px #0003',font:'14px/1.5 system-ui',textAlign:'center'}}>
       <strong>{stop.region ?? 'Região não catalogada'}</strong>
-      {n && <div>↑ Norte · {n}</div>}
-      <div style={{marginBlock:6,padding:6,borderRadius:8,background:'color-mix(in srgb, currentColor 9%, transparent)',fontWeight:700}}>{stop.name}</div>
-      {s && <div>↓ Sul · {s}</div>}
-      {w && <div>← Oeste · {w}</div>}
-      {e && <div>→ Leste · {e}</div>}
+      <div className="area-compass">
+        {n && <div className="north"><b>↑ Norte</b>{n}</div>}
+        {w && <div className="west"><b>← Oeste</b>{w}</div>}
+        <strong>{stop.name}</strong>
+        {e && <div className="east"><b>Leste →</b>{e}</div>}
+        {s && <div className="south"><b>↓ Sul</b>{s}</div>}
+      </div>
       {note && <div style={{marginTop:8}}>{note}</div>}
       {!note && !n && !s && !w && !e && <div>Conexões ainda não catalogadas.</div>}
     </div>, document.body)}

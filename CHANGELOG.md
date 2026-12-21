@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## v0.40.0
+
+- Visão geral, guias e coleções compartilham molduras e espaçamentos. Os guias acomodam títulos longos.
+- Famílias e áreas mostram uma barra junto da contagem de obtidos. Abra o resumo dos membros ocultos para conferir quem falta sem alterar os filtros.
+- Em Por área, combine termos como “Pidgey Rota 1”, selecione a região quando houver mais de uma e limpe os filtros locais sem perder o jogo escolhido.
+- Ative “Níveis e chances” para ver os dados de cada método e horário. A ajuda distribui as conexões ao redor do local conforme a direção.
+
 ## v0.39.0
 
 - A Visão geral e as coleções alinham títulos, filtros e resultados com margens adaptáveis. A densidade compacta preserva o respiro das laterais.

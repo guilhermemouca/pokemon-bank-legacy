@@ -19,18 +19,22 @@
 .guide-controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 8px 10px;
   position: sticky;
   top: 0;
   z-index: 2;
   border-block-end: 1px solid color-mix(in srgb, currentColor 16%, transparent);
 }
-.guide-position { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
-.guide-position h2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.guide-position span { font-size: .8125rem; }
-#main aside:has(> .guide-controls) { scroll-padding-top: 88px; border: 1px solid var(--divider); border-radius: 12px; }
-.guide-controls ~ * :focus-visible { scroll-margin-block-start: 68px; }
+.guide-position { flex: 1 1 12rem; display: grid; gap: 3px; min-width: 0; font-variant-numeric: tabular-nums; }
+.guide-position h2 { margin: 0; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+@media (max-height: 480px) {
+  .guide-controls { position: static; }
+}
+.guide-position span { font-size: .8125rem; line-height: 1.4; }
+#main aside:has(> .guide-controls) { scroll-padding-top: 132px; border: 1px solid var(--divider); border-radius: 12px; }
+.guide-controls ~ * :focus-visible { scroll-margin-block-start: 12px; }
 @media (pointer: coarse) {
   .guide-controls button { min-width: 44px; min-height: 44px; }
 }
