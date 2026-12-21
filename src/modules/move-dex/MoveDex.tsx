@@ -108,7 +108,7 @@ export default function MoveDex() {
   const mode = prefs.mode;
 
   const searchBar = (
-    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
+    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', paddingY: 12 })}>
       
       <Picker aria-label="Filtrar por tipo" selectedKey={f.type === null ? 'all' : String(f.type)} onSelectionChange={(k) => patch({ type: pick(k) === null ? null : Number(k) })} styles={style({ width: 140 })}
         items={all('Tipo: todos', Object.entries(TYPE_NAME).filter(([id]) => views.some((v) => v.row.typeId === Number(id))).map(([id, n]) => ({ id, name: n })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
@@ -144,7 +144,7 @@ export default function MoveDex() {
     </Suspense>
   );
   return (
-    <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
+    <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <div className="registry-summary">
         <div className="registry-title"><h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Move Dex</h1>
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
@@ -152,19 +152,19 @@ export default function MoveDex() {
         </span></div>
         <Meter size="S" label="Registrados no HOME" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
-      <div role="search" aria-label="Buscar movimentos" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingX: 12, paddingY: 8 })}>
+      <div role="search" aria-label="Buscar movimentos" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
         <SearchField aria-label="Pesquisar por movimento ou Pokémon" placeholder="Movimento ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
         <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_MOVE_FILTERS); setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
         {moveDex.canUndo() && <ActionButton isQuiet onPress={() => { moveDex.undo(); }}>Desfazer</ActionButton>}
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
-      <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
+      <details style={{padding:'0 0 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
         <summary style={{cursor:'pointer'}}>Filtros e seleção{filtering ? ' · ativos' : ''}</summary>
         {searchBar}
         {fillBar}
         <p className={style({ display: { default: 'none', md: 'block' }, font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Ctrl/⌘ + clique para selecionar vários itens.</p>
-        <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
+        <Disclosure styles={style({ marginTop: 4 })}>
         <DisclosureTitle>Progresso por categoria</DisclosureTitle>
         <DisclosurePanel>
           <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
@@ -176,7 +176,7 @@ export default function MoveDex() {
       </Disclosure>
         <p>{cat.manifest.coverageNote}</p>
       </details>
-      <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
+      <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="Move Dex" store={moveDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
           entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />

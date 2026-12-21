@@ -443,9 +443,9 @@ export default function OriginLivingDex() {
     <FamilyContext.Provider value={familyIndex}>
     <PreferredContext.Provider value={preferred}>
     <SelectionContext.Provider value={selApi}>
-    <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
+    <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       {narrow ? (
-        <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingX: 8, paddingTop: 4 })}>
+        <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 4 })}>
           <div className="dex-title"><h1>Origin Living Dex</h1>{historyControls}</div>
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
@@ -453,7 +453,7 @@ export default function OriginLivingDex() {
           </div>
         </div>
       ) : (
-      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingX: 12, paddingTop: 8 })}>
+      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingTop: 8 })}>
         <h1 className={style({ font: 'heading', margin: 0, flexGrow: 1 })}>Origin Living Dex</h1>
         {historyControls}
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
@@ -464,7 +464,7 @@ export default function OriginLivingDex() {
       </div>
       )}
       {!narrow && editing && view === 'boxes' && (
-        <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 12, paddingTop: 4 })}>
+        <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 4 })}>
         <SegmentedControl aria-label="Modo de visualização" isJustified={narrow} styles={style({ width: { default: 'full', sm: 'auto' } })} selectedKey={view} onSelectionChange={(k) => setPref('view', k as typeof prefs.view)}>
           <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
           <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
@@ -475,7 +475,7 @@ export default function OriginLivingDex() {
         </div>
       )}
       {!narrow && !focusMode && !(editing && view === 'boxes') && (
-        <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingX: { default: 8, sm: 12 }, paddingY: 4 })}>
+        <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingY: 4 })}>
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: { default: 8, sm: 16 }, rowGap: 8 })}>
             <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
             <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as typeof prefs.view)}>
@@ -500,7 +500,7 @@ export default function OriginLivingDex() {
       )}
       {selState.keys.size > 0 && <Suspense fallback={null}><BulkBar keys={selState.keys} layout={layout} onClear={() => setSelState(EMPTY_SELECTION)} /></Suspense>}
 
-      <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
+      <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <section aria-label={view === 'grid' ? `Resultados na grade (${flat.length})` : 'Entradas'} tabIndex={-1} data-dex-entries=""
           ref={attachEntries}
           onMouseDownCapture={(ev) => {
@@ -549,7 +549,7 @@ export default function OriginLivingDex() {
           </aside>
         )}
       </div>
-      {narrow && <div ref={setMobileControls} hidden={focusMode && view !== 'boxes'} className={style({ flexShrink: 0, paddingX: 8 })} />}
+      {narrow && <div ref={setMobileControls} hidden={focusMode && view !== 'boxes'} className={style({ flexShrink: 0, minWidth: 0 })} />}
       {narrow && mobileToolbar && createPortal(
         <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, paddingY: 4, flexShrink: 0, backgroundColor: 'layer-1' })}>
           {focusMode ? <ActionButton onPress={() => setFocusMode(false)}>Mostrar controles</ActionButton> : <>

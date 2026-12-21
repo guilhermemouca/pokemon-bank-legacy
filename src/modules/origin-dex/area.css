@@ -14,7 +14,7 @@
   border-end-end-radius: 0;
   background: var(--wash, color-mix(in srgb, currentColor 5%, transparent));
   border-bottom: 1px solid var(--divider);
-  padding: 8px 12px;
+  padding: 10px 12px;
 }
 .area-meta { margin-inline-end: auto; font-variant-numeric: tabular-nums; }
 .area-family { padding: 4px 12px; }
@@ -36,3 +36,23 @@
 .area-groups .area-family strong { overflow-wrap: anywhere; }
 .area-groups .area-family span { font-variant-numeric: tabular-nums; }
 .area-family [role="listitem"] { overflow-wrap: anywhere; }
+
+[data-area-panel] { container-type: inline-size; flex: none; }
+.area-options, .area-toolbar {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--column-gap);
+  max-width: 840px;
+}
+.area-options > *, .area-actions > *, .area-card h3 { min-width: 0; overflow-wrap: anywhere; }
+.area-toolbar:has(> :only-child) { grid-template-columns: minmax(0,1fr); max-width: 414px; }
+@container (width >= 660px) {
+  .area-toolbar:has(> :nth-child(3)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@container (330px <= width < 660px) {
+  .area-toolbar > :nth-child(3) { grid-column: 1/-1; }
+}
+@container (width < 330px) { .area-options, .area-toolbar { grid-template-columns: minmax(0,1fr); } }
+#main .area-card .family-count { margin-inline-start: 0; }
+#main .area-groups { gap: var(--column-gap); padding: 12px; }
+#main .area-groups .area-family { padding-inline: 8px; }

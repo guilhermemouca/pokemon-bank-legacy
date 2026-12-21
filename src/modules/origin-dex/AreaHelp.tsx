@@ -1,6 +1,6 @@
 import { useId, useRef, useState, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { directions } from '../../domain/area-links';
+import { areaAccess, directions } from '../../domain/area-links';
 import type { AreaStop } from '../../domain/area-stops';
 
 export function AreaHelp({ stop, game }: { stop: AreaStop; game: string }) {
@@ -24,6 +24,10 @@ export function AreaHelp({ stop, game }: { stop: AreaStop; game: string }) {
     if (!open) return;
     const anchor = button.current!;
     const card = popup.current!;
+    const theme = getComputedStyle(anchor);
+    card.style.color = theme.color;
+    card.style.fontFamily = getComputedStyle(anchor.parentElement ?? anchor).fontFamily;
+    card.style.backgroundColor = theme.getPropertyValue('--surface') || 'Canvas';
     function position() {
       const rect = anchor.getBoundingClientRect();
       const width = card.offsetWidth;
@@ -49,6 +53,7 @@ export function AreaHelp({ stop, game }: { stop: AreaStop; game: string }) {
       document.removeEventListener('keydown', escape, true);
     };
   }, [open, stop.name, game]);
+  const note = areaAccess(stop.slug ?? '', game);
   const [n,w,e,s] = directions(stop.slug ?? '', game) ?? [];
   return <>
     <button ref={button} type="button" aria-label={'Onde fica ' + stop.name + '?'}
@@ -56,10 +61,10 @@ export function AreaHelp({ stop, game }: { stop: AreaStop; game: string }) {
       onPointerEnter={event => { if (event.pointerType === 'mouse') { cancel(); setOpen(true); } }}
       onPointerLeave={leave} onFocus={() => { cancel(); setOpen(true); }} onBlur={close}
       onClick={() => { if (pinned.current) close(); else { cancel(); pinned.current = true; setOpen(true); } }}
-      style={{width:34,height:34,borderRadius:'50%',color:'inherit',background:'transparent',border:'1px solid currentColor',cursor:'pointer',fontSize:16,fontWeight:600}}>?</button>
+      style={{width:40,height:40,borderRadius:'50%',color:'inherit',background:'transparent',border:'1px solid currentColor',cursor:'pointer',fontSize:16,fontWeight:600}}>?</button>
     {open && createPortal(<div role="tooltip" id={id} ref={popup} onPointerEnter={cancel} onPointerLeave={leave}
       style={{position:'fixed',zIndex:10000,width:'min(280px, calc(100vw - 16px))',maxHeight:'calc(100dvh - 16px)',overflow:'auto',
-        boxSizing:'border-box',background:'Canvas',color:'CanvasText',border:'1px solid GrayText',borderRadius:14,
+        boxSizing:'border-box',background:'Canvas',color:'CanvasText',border:'1px solid color-mix(in srgb,currentColor 26%,transparent)',borderRadius:12,
         padding:14,boxShadow:'0 6px 24px #0003',font:'14px/1.5 system-ui',textAlign:'center'}}>
       <strong>{stop.region ?? 'Região não catalogada'}</strong>
       {n && <div>↑ Norte · {n}</div>}
@@ -67,7 +72,8 @@ export function AreaHelp({ stop, game }: { stop: AreaStop; game: string }) {
       {s && <div>↓ Sul · {s}</div>}
       {w && <div>← Oeste · {w}</div>}
       {e && <div>→ Leste · {e}</div>}
-      {!n && !s && !w && !e && <div>Conexões ainda não catalogadas.</div>}
+      {note && <div style={{marginTop:8}}>{note}</div>}
+      {!note && !n && !s && !w && !e && <div>Conexões ainda não catalogadas.</div>}
     </div>, document.body)}
   </>;
 }

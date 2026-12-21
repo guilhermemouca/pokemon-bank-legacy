@@ -97,13 +97,13 @@ export default function SpecialPokemon() {
   const filteringText = f.query.trim().length > 0 || filtering;
 
   const note = (
-    <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingX: 12 })} role="note">
+    <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0 })} role="note">
       Catálogo parcial ({cat.manifest.catalogVersion}). Contam {progress.eligible} objetivos verificados, obrigatórios e armazenáveis. Associe o exemplar especial manualmente. {cat.manifest.coverageNote}
     </p>
   );
 
   const searchBar = (
-    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
+    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', paddingY: 12 })}>
       <SearchField aria-label="Pesquisar objetivo, espécie ou jogo" placeholder="Objetivo, espécie ou jogo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
       <Picker aria-label="Filtrar por espécie" selectedKey={f.dex === null ? 'all' : String(f.dex)} onSelectionChange={(k) => patch({ dex: pick(k) === null ? null : Number(k) })} styles={style({ width: 200 })}
         items={all('Espécie: todas', speciesOpts)}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
@@ -138,14 +138,14 @@ export default function SpecialPokemon() {
   const isOpen = (c: string) => filteringText || expanded.has(c);
 
   return (
-    <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, overflow: 'auto' })}>
+    <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, overflow: 'auto' })}>
       <div className="registry-summary">
         <div className="registry-title"><h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Special Pokémon</h1>
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {entries.filter((e) => enabled.has(e.category)).length} objetivos</span></div>
         <Meter size="S" label="Registrados elegíveis" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
-      <Disclosure styles={style({ marginX: 12, marginTop: 4 })}><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>
-      <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
+      <Disclosure styles={style({ marginTop: 4 })}><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>
+      <Disclosure styles={style({ marginTop: 4 })}>
         <DisclosureTitle>Categorias da coleção e progresso</DisclosureTitle>
         <DisclosurePanel>
           <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 8 })}>
@@ -163,9 +163,9 @@ export default function SpecialPokemon() {
           </div>
         </DisclosurePanel>
       </Disclosure>
-      {wide ? <div className={style({ paddingX: 12, paddingY: 4 })}>{fillBar}</div> : <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>Preenchimento e marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>}
-      {!wide ? <Disclosure styles={style({ marginX: 12 })}><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
-      <div className={style({ display: 'flex', flexGrow: 1, gap: 8, paddingX: 8, paddingBottom: 8, alignItems: 'start' })}>
+      {wide ? <div className={style({ paddingY: 4 })}>{fillBar}</div> : <Disclosure><DisclosureTitle>Preenchimento e marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>}
+      {!wide ? <Disclosure><DisclosureTitle>{filtering ? 'Busca e filtros (ativos)' : 'Busca e filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure> : searchBar}
+      <div className={style({ display: 'flex', flexGrow: 1, gap: 8, paddingBottom: 8, alignItems: 'start' })}>
         <section aria-label="Checklist de objetivos especiais" className={style({ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
           {cats.filter((c) => enabled.has(c)).map((c) => {
             const def = cat.categories.find((x) => x.id === c)!;

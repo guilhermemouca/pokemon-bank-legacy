@@ -114,7 +114,7 @@ export default function HomeChallenges() {
   const current = selected ? cat.challenges.find((c) => c.id === selected) ?? null : null;
 
   const searchBar = (
-    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', padding: 12 })}>
+    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', paddingY: 12 })}>
       
       <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
         items={[{ id: 'all', name: 'Geração: todas' }, ...gens.map((g) => ({ id: String(g), name: `Geração ${g}` }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
@@ -137,25 +137,25 @@ export default function HomeChallenges() {
     title={current.label} visit={setSelected} close={wide ? () => setSelected(null) : undefined} />;
   const panel = current && <Suspense fallback={<Loading />}><ChallengePanel key={current.id} challenge={current} bootstrap={data} seed={seed} rules={rules} contexts={contexts} speciesName={speciesName} methodPrefs={methodPrefs} /></Suspense>;
   return (
-    <div className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
+    <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <div className="registry-summary">
         <div className="registry-title"><h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>HOME Challenges</h1>
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {cat.challenges.length} desafios · {inView.done}/{inView.total} níveis confirmados na seleção</span></div>
         <Meter size="S" label="Concluídos no HOME" value={totals.done} minValue={0} maxValue={Math.max(totals.total, 1)} valueLabel={`${totals.done} de ${totals.total} níveis`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
-      <div role="search" aria-label="Buscar desafios" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingX: 12, paddingY: 8 })}>
+      <div role="search" aria-label="Buscar desafios" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
         <SearchField aria-label="Pesquisar desafios" placeholder="Desafio, Pokémon ou texto" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 220, flexGrow: 1, maxWidth: 340 })} />
         <ToggleButton isQuiet isSelected={onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_FILTERS); setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
         {challenges.registry.canUndo() && <ActionButton isQuiet onPress={() => { challenges.registry.undo(); }}>Desfazer</ActionButton>}
         {mode === 'missing' && <strong>Marcando faltantes</strong>}
       </div>
-      <details style={{padding:'0 12px 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
+      <details style={{padding:'0 0 8px',maxHeight:'35vh',overflow:'auto',flexShrink:0}}>
         <summary style={{cursor:'pointer'}}>Filtros e seleção{filtering ? ' · ativos' : ''}</summary>
         {searchBar}
         <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={selectedTiers} onSelect={(keys) => setMulti(new Set([...keys].map((k) => k.slice(0, k.lastIndexOf('#')))))} noun="níveis" selectable />
         <p className={style({ display: { default: 'none', md: 'block' }, font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Ctrl/⌘ + clique para selecionar vários itens.</p>
-        <Disclosure styles={style({ marginX: 12, marginTop: 4 })}>
+        <Disclosure styles={style({ marginTop: 4 })}>
         <DisclosureTitle>Progresso por categoria</DisclosureTitle>
         <DisclosurePanel>
           <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
@@ -167,7 +167,7 @@ export default function HomeChallenges() {
       </Disclosure>
         <p lang="en">{cat.manifest.coverageNote}</p>
       </details>
-      <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingX: 8, paddingBottom: 8 })}>
+      <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="HOME Challenges" store={challenges.registry} missing={mode === 'missing'}
           selected={multi} select={setMulti} details={setSelected}
           entries={list.map(c => ({ id:c.id, name:c.label, group:SECTION_LABEL[c.section] ?? c.section,

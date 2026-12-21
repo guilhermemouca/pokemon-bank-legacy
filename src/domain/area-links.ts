@@ -274,7 +274,90 @@ const routes: Record<string, Links> = {
   'alola-route-1--hauoli-outskirts': ["Iki Town / Route 3","Hau'oli City","Melemele Sea","Ten Carat Hill"],
 };
 
+// Red/Blue/Yellow e Gold/Silver/Crystal. As setas descrevem o mapa externo.
+// https://bulbapedia.bulbagarden.net/wiki/{Kanto,Johto,Union_Cave,Dark_Cave,Johto_Route_35}
+const classic: Record<string, Links> = {
+  'pallet-town': ['Route 1','','','Route 21'],
+  'viridian-city': ['Route 2','Route 22','','Route 1'],
+  'pewter-city': ['','','Route 3','Route 2'],
+  'cerulean-city': ['Route 24','Route 4','Route 9','Route 5'],
+  'vermilion-city': ['Route 6','','Route 11','Porto'],
+  'saffron-city': ['Route 5','Route 7','Route 8','Route 6'],
+  'celadon-city': ['','Route 16','Route 7',''],
+  'lavender-town': ['Route 10','Route 8','','Route 12'],
+  'fuchsia-city': ['','Route 18','Route 15','Route 19'],
+  'cinnabar-island': ['Route 21','','Route 20',''],
+  'indigo-plateau': ['','','','Route 23'],
+  'kanto-victory-road-2': ['Route 23 · Indigo Plateau','','','Route 23 · Route 22'],
+  'kanto-victory-road-1': ['Route 23','','','Pokémon League Reception Gate'],
+  'johto-route-35': ['National Park / Route 36','','','Goldenrod City'],
+  'new-bark-town': ['','Route 29','Route 27 · Kanto',''],
+  'cherrygrove-city': ['Route 30','','Route 29',''],
+  'violet-city': ['Sprout Tower','Route 36','Route 31','Route 32'],
+  'azalea-town': ['','Ilex Forest','Route 33',''],
+  'goldenrod-city': ['Route 35','','','Route 34'],
+  'national-park': ['','','Route 36','Route 35'],
+  'ecruteak-city': ['Tin Tower','Route 38','Route 42','Route 37'],
+  'olivine-city': ['Route 39','Route 40','','Porto'],
+  'cianwood-city': ['','','Route 41',''],
+  'mahogany-town': ['Route 43','Route 42','Route 44',''],
+  'lake-of-rage': ['','','','Route 43'],
+  'blackthorn-city': ["Dragon’s Den",'','Ice Path','Route 45'],
+  'mt-silver': ['','','Route 28 · Kanto',''],
+  'ruins-of-alph': ['Route 36','','Route 32','Union Cave'],
+  'dark-cave': ['','Route 31','Route 45','Route 46'],
+};
+const access: Record<string, string> = {
+  'kanto-route-5': 'Passagem subterrânea até a Route 6.',
+  'kanto-route-6': 'Passagem subterrânea até a Route 5.',
+  'kanto-route-10': 'O Rock Tunnel liga os dois trechos. Acesso à Power Plant pelo rio.',
+  'kanto-sea-route-20': 'Seafoam Islands ficam entre as duas extremidades da rota.',
+  'kanto-route-27': 'Tohjo Falls fica na travessia entre Johto e Kanto.',
+  'kanto-power-plant': 'Na Route 10, seguindo o rio ao sul da Route 9.',
+  'cerulean-cave': 'A noroeste de Cerulean City, pelo rio da Route 24.',
+  'pokemon-tower': 'Em Lavender Town, entre as rotas 8, 10 e 12.',
+  'pokemon-mansion': 'Em Cinnabar Island, entre as rotas 20 e 21.',
+  'kanto-safari-zone': 'Entrada ao norte de Fuchsia City.',
+  'kanto-underground-path': 'Sob Saffron City. Há dois túneis separados, 5–6 e 7–8.',
+  'johto-route-36': 'Também há uma passagem para a Route 35 ao lado do parque.',
+  'johto-sea-route-41': 'As quatro entradas de Whirl Islands ficam nesta rota.',
+  'johto-route-45': 'Acesso à Dark Cave perto de Blackthorn City.',
+  'johto-route-46': 'Entrada da Dark Cave no trecho norte, vindo da Route 45.',
+  'burned-tower': 'No canto noroeste de Ecruteak City.',
+  'bell-tower': 'Tin Tower, no nordeste de Ecruteak City.',
+  'dragons-den': 'Atrás do ginásio de Blackthorn City, atravessando a água.',
+  'mt-mortar': 'Três entradas na Route 42, entre Ecruteak City e Mahogany Town.',
+  'slowpoke-well': 'Na entrada leste de Azalea Town, junto à Route 33.',
+  'sprout-tower': 'Ao norte de Violet City, depois da ponte.',
+  'tohjo-falls': 'Na Route 27, a leste de New Bark Town e a oeste da Route 26.',
+  'union-cave': 'Saídas subterrâneas adicionais levam às Ruins of Alph.',
+  'whirl-islands': 'Na Route 41, entre a Route 40 e Cianwood City.',
+  'team-rocket-hq': 'Sob a loja de Mahogany Town, entre as rotas 42 e 44.',
+  'roaming-johto': 'Encontro itinerante. O Pokémon muda de rota em Johto.',
+};
+const first = (game: string) => ['red','blue','yellow'].includes(game);
+const second = (game: string) => ['gold','silver','crystal'].includes(game);
+
+export function areaAccess(id: string, game: string): string | undefined {
+  if (!first(game) && !second(game)) return;
+  if (id === 'kanto-route-4' && first(game)) return 'Mt. Moon separa os trechos oeste e leste.';
+  if (id === 'kanto-route-2') return first(game) ? 'Viridian Forest divide a rota.' : 'O bosque faz parte da própria rota.';
+  if (id === 'kanto-route-7' || id === 'kanto-route-8')
+    return first(game) ? 'Túnel entre as rotas 7 e 8.' : 'O túnel entre as rotas 7 e 8 está fechado.';
+  if (id === 'kanto-route-23' && first(game)) return 'Victory Road separa os dois trechos da rota.';
+  if (id === 'vermilion-city' && second(game)) return 'Entrada de Diglett’s Cave a leste, perto da Route 11.';
+  return access[id];
+}
+
 export function directions(id: string, game: string): Links | undefined {
+  if (first(game) || second(game)) {
+    if (first(game) && id === 'fuchsia-city') return ['Safari Zone','Route 18','Route 15','Route 19'];
+    if (first(game) && id === 'kanto-route-3') return ['', 'Pewter City', 'Route 4 · Mt. Moon', ''];
+    if (first(game) && id === 'kanto-route-4') return ['', 'Route 3', 'Cerulean City', ''];
+    if (second(game) && id === 'mt-moon') return ['Mt. Moon Square','Route 3','Route 4',''];
+    if (second(game) && id === 'kanto-route-11') return ['','Vermilion City','Route 12',''];
+    if (classic[id]) return classic[id];
+  }
   if (id === 'kanto-route-23' && ['gold','silver','crystal'].includes(game))
     return ['Indigo Plateau','','','Victory Road'];
   if (id === 'digletts-cave' && ['gold','silver','crystal'].includes(game))

@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## v0.39.0
+
+- A Visão geral e as coleções alinham títulos, filtros e resultados com margens adaptáveis. A densidade compacta preserva o respiro das laterais.
+- Em Por área, o botão de ajuda mostra conexões e acessos de Kanto e Johto conforme a edição das gerações I e II.
+- Busque uma rota pelo número exato, filtre pelo método e ordene por nome e número ou pela variedade de Pokémon.
+- Acompanhe quantos objetivos dos resultados já foram obtidos em cada área. Use “Só esta área” para percorrer as áreas filtradas com Anterior e Próxima.
+
 ## v0.38.0
 
 - Move Dex, Ability Dex, Special Pokémon e HOME Challenges usam a mesma disposição para títulos, resultados e progresso.

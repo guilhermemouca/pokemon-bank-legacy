@@ -25,7 +25,7 @@ export function GridView({ entries, resetKey, sprites, spriteIds, selectedKey, o
   }, [shown, entries.length]);
   if (entries.length === 0) return <p className={style({ padding: 24, textAlign: 'center', margin: 0 })}>{empty}</p>;
   return (
-    <div role="list" aria-label="Grade de entradas" className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 4, padding: 4 })}>
+    <div role="list" aria-label="Grade de entradas" className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 4, paddingY: 4 })}>
       {entries.slice(0, shown).map((e) => (
         <div role="listitem" key={e.key} className={style({ minWidth: 0 })}>
           <EntryCell entry={e} sprites={sprites} spriteIds={spriteIds} selected={selectedKey === e.key} dim={false} compact={false} active onSelect={onSelect} />

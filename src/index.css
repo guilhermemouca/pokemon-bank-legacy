@@ -159,7 +159,8 @@ html, body, #root { margin: 0; height: 100%; }
 
 /* A hierarquia e as medidas são compartilhadas pelas quatro aparências. */
 #main {
-  --page-gap: clamp(12px, 1.6vw, 24px);
+  --page-gap: clamp(16px, 2.5vw, 32px);
+  --column-gap: clamp(12px, 1.25vw, 16px);
   --divider: var(--line, color-mix(in srgb, currentColor 16%, transparent));
   scroll-padding-block: 12px;
   font-variant-numeric: tabular-nums;
@@ -296,7 +297,21 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 
 /* Densidade sem reduzir a tipografia nem os alvos táteis. */
 [data-density="compact"] { --space-ui: 10px; }
-[data-density="compact"] #main { --page-gap: 10px; }
+[data-density="compact"] #main { --column-gap: 8px; }
+@media (max-width: 359px) { #main { --page-gap: 12px; } }
+#main [data-collection-layout] {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: var(--page-gap);
+}
+#main .family-sheets, #main .overview-widgets, #main .overview-registers {
+  gap: var(--column-gap);
+}
+#main[data-page="overview"] > div:has(h1) { max-width: 1440px; }
+#main [data-dex-entries] > * { min-width: 0; }
 [data-density="compact"] #main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="changelog"],[data-page="capture-planner"]) > div:has(h1) { row-gap: 8px; }
 [data-density="compact"] #main :is(.overview-widgets, .overview-registers, .area-groups, .interface-options) { gap: 8px; }
 [data-density="compact"] #main :is(.overview-widgets > section:not([aria-labelledby="ov-reg"]), .overview-registers > li) { padding: 10px; }

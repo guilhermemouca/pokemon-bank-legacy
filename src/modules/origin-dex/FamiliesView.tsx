@@ -24,7 +24,7 @@ export default function FamiliesView({families, visible, sprites, spriteIds, sel
     return ()=>io.disconnect();
   },[limit,ids]);
   if(!families.length) return <p className={style({ textAlign: 'center' })}>{empty}</p>;
-  return <div className={style({ paddingX: 8, paddingTop: 4, paddingBottom: 24 })}>
+  return <div className={style({ paddingTop: 4, paddingBottom: 24 })}>
     <div className="family-sheets">
     {families.slice(0,limit).map(f=>{
       const done=f.members.filter(m=>m.done).length;

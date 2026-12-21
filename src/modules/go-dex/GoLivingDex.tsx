@@ -122,7 +122,7 @@ function GoGrid({ items, resetKey, children, empty }: { items: readonly GoEntry[
   }, [shown, items.length]);
   if (items.length === 0) return <p className={style({ padding: 24, textAlign: 'center', margin: 0 })}>{empty}</p>;
   return (
-    <div role="grid" data-go-grid="" aria-label={`Grade de espécies (${items.length})`} className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 4, padding: 4 })}>
+    <div role="grid" data-go-grid="" aria-label={`Grade de espécies (${items.length})`} className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 4, paddingY: 4 })}>
       {items.slice(0, shown).map((e, i) => children(e, i))}
       {shown < items.length && <div ref={sentinel} aria-hidden="true" className={style({ gridColumn: '1 / -1', height: 8 })} />}
     </div>
@@ -385,7 +385,7 @@ export default function GoLivingDex() {
 
   return (
     <SelectionContext.Provider value={selApi}>
-      <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: { default: 8, md: 12 }, minWidth: 0 })}>
+      <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingY: { default: 8, md: 12 }, minWidth: 0 })}>
         <h1 className={style({ font: 'heading', margin: 0 })}>Pokémon GO Living Dex</h1>
         <div role="search" aria-label="Buscar na Pokémon GO Living Dex" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
           <SearchField aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onChange={(text) => { setQuery(text); if (layout === 'grid') setActive(0); }} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />

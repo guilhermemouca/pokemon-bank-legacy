@@ -1,4 +1,4 @@
-import { directions } from '../src/domain/area-links';
+import { areaAccess, directions } from '../src/domain/area-links';
 import { expect, it } from 'vitest';
 import { areaStops, encounterPeriod, matchesClock } from '../src/domain/area-stops';
 
@@ -53,4 +53,25 @@ it('separa rotas homônimas e pesquisa pela região e por Rota', () => {
   expect(directions('unova-route-1', 'black')?.[3]).toBe('Nuvema Town');
   expect(directions('kanto-route-23', 'crystal')?.[3]).toBe('Victory Road');
   expect(directions('desconhecido', 'red')).toBeUndefined();
+});
+
+it('busca rotas pelo número exato e ordena sem confundir 2 e 10', () => {
+  const lines = [10, 1, 2].map(n => ({ ...line, location: 'Route ' + n }));
+  expect(areaStops(lines, 'rota 01', labels).map(x => x.name)).toEqual(['Route 1 · Sul']);
+  expect(areaStops(lines, 'route 1', labels)).toHaveLength(1);
+  expect(areaStops(lines, '', labels, 'all', new Date(), '', 'name').map(x => x.name))
+    .toEqual(['Route 1 · Sul','Route 2 · Sul','Route 10 · Sul']);
+});
+it('combina método e horário antes de agrupar', () => {
+  const lines = [line, { ...line, method: 'Surf', conditions: [] }];
+  expect(areaStops(lines, '', labels, 'Time Day', new Date(), 'Walk')).toHaveLength(0);
+  expect([...areaStops(lines, '', labels, 'all', new Date(), 'Surf')[0]!.targets.get(1)!]).toEqual(['Surfe']);
+});
+it('distingue os acessos por edição sem substituir os remakes', () => {
+  expect(directions('mt-moon', 'red')?.[1]).toBe('Route 4');
+  expect(directions('mt-moon', 'gold')?.[1]).toBe('Route 3');
+  expect(directions('fuchsia-city', 'silver')?.[0]).toBe('');
+  expect(areaAccess('union-cave','crystal')).toContain('Ruins of Alph');
+  expect(areaAccess('roaming-johto','gold')).toContain('itinerante');
+  expect(areaAccess('johto-route-45','heartgold')).toBeUndefined();
 });
