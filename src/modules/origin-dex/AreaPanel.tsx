@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom';
 import { DialogTrigger } from '@react-spectrum/s2/Dialog';
 import { Popover } from '@react-spectrum/s2/Popover';
 import Search from '@react-spectrum/s2/icons/Search';
+import Filter from '@react-spectrum/s2/icons/Filter';
 import { useApp } from '../../app/context';
 import { defaultTrainer } from '../../progress/trainer-profiles';
 import { EntryCell } from './EntryCell';
@@ -187,47 +188,11 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   const count = new Set(visible.flatMap(({ stop }) => [...stop.targets.keys()])).size;
   const areaSearch = <SearchField label="Área, região, Pokémon ou método" styles={field} value={query} autoFocus={!!mobileControls}
     onChange={value => { setQuery(value); setFocus(null); setLimit(8); }} />;
-  const controls = (
-    <div className={mobileControls ? style({ display: 'flex', alignItems: 'center', gap: 4, paddingY: 4 }) : toolbar}>
-    <Picker aria-label="Jogo de captura" label={mobileControls ? undefined : 'Jogo de captura'} placeholder={mobileControls ? 'Escolher jogo' : 'Escolha uma edição'} styles={field}
-      selectedKey={game} onSelectionChange={key => {
-        if (key === game) return;
-        setFocus(null);
-        setTimeFilter('now');
-        setMethod('');
-        setRegion('');
-        setGame(Number(key));
-        setLines(null);
-        setQuery('');
-        setLimit(8);
-      }}>
-      {core.versions.filter(v => core.versionGroups.some(g => g.id === v.versionGroupId && g.generationId <= 8))
-        .map(v => editionItem({ id: v.id, game: v.identifier, name: (v.name ?? v.identifier) + (core.versions.some(other => other.id !== v.id && other.name === v.name) ? ' (' + v.identifier + ')' : '') }))}
-    </Picker>
-    {timed && <Picker aria-label="Horário" label={mobileControls ? undefined : 'Horário'} styles={field} selectedKey={timeFilter}
-      onSelectionChange={key => { setFocus(null); setTimeFilter(String(key)); setLimit(8); }}>
-      <PickerItem id="now">{periods ? 'Agora · ' + times[current] : 'Agora · hora local'}</PickerItem>
-      <PickerItem id="all">Todos os horários</PickerItem>
-      {periods && <PickerItem id="Time Morning">Manhã · 04h–10h</PickerItem>}
-      {periods && <PickerItem id="Time Day">{generation === 2 ? 'Dia · 10h–18h' : 'Dia · 10h–20h'}</PickerItem>}
-      {periods && <PickerItem id="Time Night">{generation === 2 ? 'Noite · 18h–04h' : 'Noite · 20h–04h'}</PickerItem>}
-    </Picker>}
-    {game !== null && (mobileControls ? <DialogTrigger>
-      <ActionButton aria-label={query ? 'Buscar na área: ' + query : 'Buscar na área'}><Search /></ActionButton>
-      <Popover placement="top end" size="S"><div className={style({ padding: 12 })}>{areaSearch}</div></Popover>
-    </DialogTrigger> : areaSearch)}
-    </div>
-  );
-  return <div ref={panel} data-area-panel="" className={stack}>
-    {mobileControls ? createPortal(controls, mobileControls) : controls}
-    {game === null && <div className="area-hint">
-      <strong>Escolha um jogo para começar</strong>
-      <span>Combine local, região, Pokémon ou método na busca. Experimente “Rota 1 Pidgey”.</span>
-    </div>}
-    {game !== null && (lines === 'error' ? <>
-      <span role="alert">Falha ao carregar os encontros.</span>
-      <ActionButton onPress={() => { setLines(null); setRetry(retry + 1); }}>Tentar novamente</ActionButton>
-    </> : !lines ? <span role="status">Carregando encontros…</span> : <>
+  const hint = details ? 'Chance de encontro por método e condição. Confira forma, sexo e origem no guia.' : 'Confira forma, sexo e origem no guia.';
+  const queryChip = query && <ActionButton aria-label={'Limpar busca por ' + query} onPress={() => { setQuery(''); setFocus(null); setLimit(8); }}>
+    <span className={style({ truncate: true, maxWidth: 160 })}>{query} ×</span>
+  </ActionButton>;
+  const options = <>
       {(trainer.name || trainer.trainerId) && <span className={style({ font: 'body-sm' })}>
         {[trainer.source, trainer.name, trainer.trainerId && 'ID ' + trainer.trainerId].filter(Boolean).join(' · ')}
       </span>}
@@ -252,13 +217,61 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
       <div className="area-actions">
         <Switch isSelected={grouped} onChange={setGrouped}>Agrupar por família</Switch>
         <Switch isSelected={details} onChange={setDetails}>Níveis e chances</Switch>
-        {query && <ActionButton aria-label={'Limpar busca por ' + query} onPress={() => { setQuery(''); setFocus(null); setLimit(8); }}>
-          <span className={style({ truncate: true, maxWidth: 160 })}>{query} ×</span>
-        </ActionButton>}
+        {!mobileControls && queryChip}
         {(query || method || region || (timed && timeFilter !== 'all')) && <ActionButton onPress={() => {
           setQuery(''); setMethod(''); setRegion(''); setTimeFilter('all'); setFocus(null); setLimit(8);
         }}>Limpar filtros da área</ActionButton>}
       </div>
+  </>;
+  const controls = (
+    <div className={mobileControls ? style({ display: 'flex', alignItems: 'center', gap: 4, paddingY: 4 }) : toolbar}>
+    <Picker aria-label="Jogo de captura" label={mobileControls ? undefined : 'Jogo de captura'} placeholder={mobileControls ? 'Escolher jogo' : 'Escolha uma edição'} styles={field}
+      selectedKey={game} onSelectionChange={key => {
+        if (key === game) return;
+        setFocus(null);
+        setTimeFilter('now');
+        setMethod('');
+        setRegion('');
+        setGame(Number(key));
+        setLines(null);
+        setQuery('');
+        setLimit(8);
+      }}>
+      {core.versions.filter(v => core.versionGroups.some(g => g.id === v.versionGroupId && g.generationId <= 8))
+        .map(v => editionItem({ id: v.id, game: v.identifier, name: (v.name ?? v.identifier) + (core.versions.some(other => other.id !== v.id && other.name === v.name) ? ' (' + v.identifier + ')' : '') }))}
+    </Picker>
+    {timed && <Picker aria-label="Horário" label={mobileControls ? undefined : 'Horário'} styles={field} selectedKey={timeFilter}
+      onSelectionChange={key => { setFocus(null); setTimeFilter(String(key)); setLimit(8); }}>
+      <PickerItem id="now">{periods ? (mobileControls ? times[current] : 'Agora · ' + times[current]) : mobileControls ? 'Agora' : 'Agora · hora local'}</PickerItem>
+      <PickerItem id="all">Todos os horários</PickerItem>
+      {periods && <PickerItem id="Time Morning">Manhã · 04h–10h</PickerItem>}
+      {periods && <PickerItem id="Time Day">{generation === 2 ? 'Dia · 10h–18h' : 'Dia · 10h–20h'}</PickerItem>}
+      {periods && <PickerItem id="Time Night">{generation === 2 ? 'Noite · 18h–04h' : 'Noite · 20h–04h'}</PickerItem>}
+    </Picker>}
+    {game !== null && (mobileControls ? <DialogTrigger>
+      <ActionButton aria-label={query ? 'Buscar na área: ' + query : 'Buscar na área'}><Search /></ActionButton>
+      <Popover placement="top end" size="S"><div className={style({ padding: 12 })}>{areaSearch}</div></Popover>
+    </DialogTrigger> : areaSearch)}
+    {mobileControls && Array.isArray(lines) && <DialogTrigger>
+      <ActionButton aria-label={method || region || grouped || details ? 'Opções da área (ativas)' : 'Opções da área'}><Filter /></ActionButton>
+      <Popover placement="top end" size="M"><div data-area-options="" className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, font: 'body-sm' })}>
+        {options}
+        <span className={style({ color: 'neutral-subdued' })}>{hint}</span>
+      </div></Popover>
+    </DialogTrigger>}
+    </div>
+  );
+  return <div ref={panel} data-area-panel="" className={stack}>
+    {mobileControls ? createPortal(controls, mobileControls) : controls}
+    {game === null && <div className="area-hint">
+      <strong>Escolha um jogo para começar</strong>
+      <span>Combine local, região, Pokémon ou método na busca. Experimente “Rota 1 Pidgey”.</span>
+    </div>}
+    {game !== null && (lines === 'error' ? <>
+      <span role="alert">Falha ao carregar os encontros.</span>
+      <ActionButton onPress={() => { setLines(null); setRetry(retry + 1); }}>Tentar novamente</ActionButton>
+    </> : !lines ? <span role="status">Carregando encontros…</span> : <>
+      {mobileControls ? query && <div className="area-actions">{queryChip}</div> : options}
       {focus && <div className="area-actions">
         <ActionButton onPress={() => { restoreArea.current = focus; setLimit(Math.max(limit, position + 1)); setFocus(null); }}>Ver todas as áreas</ActionButton>
         {position >= 0 && stops.length > 1 && <>
@@ -274,7 +287,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         : query || method || region ? 'Nenhum encontro para estes filtros. Experimente limpar os filtros da área.'
         : timed && timeFilter !== 'all' ? 'Sem encontros neste horário. Experimente Todos os horários.'
         : 'Sem encontros selvagens catalogados para estes objetivos nesta edição.'}</span>
-      <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{details ? 'Chance de encontro por método e condição. Confira forma, sexo e origem no guia.' : 'Confira forma, sexo e origem no guia.'}</span>
+      {!mobileControls && <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{hint}</span>}
       {!visible.length && timed && timeFilter !== 'all' && entries.size > 0 &&
         <ActionButton onPress={() => { setTimeFilter('all'); setLimit(8); }}>Mostrar todos os horários</ActionButton>}
       {visible.map(({stop, groups, done, total}) => <section data-area-id={stopId(stop)} key={stopId(stop)} aria-label={stop.name}

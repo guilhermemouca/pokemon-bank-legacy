@@ -61,7 +61,7 @@ export function AreaHelp({ stop, game }: { stop: AreaStop; game: string }) {
       onPointerEnter={event => { if (event.pointerType === 'mouse') { cancel(); setOpen(true); } }}
       onPointerLeave={leave} onFocus={() => { cancel(); setOpen(true); }} onBlur={close}
       onClick={() => { if (pinned.current) close(); else { cancel(); pinned.current = true; setOpen(true); } }}
-      style={{width:40,height:40,borderRadius:'50%',color:'inherit',background:'transparent',border:'1px solid currentColor',cursor:'pointer',fontSize:16,fontWeight:600}}>?</button>
+      className="area-help">?</button>
     {open && createPortal(<div className="area-location" role="tooltip" id={id} ref={popup} onPointerEnter={cancel} onPointerLeave={leave}
       style={{position:'fixed',zIndex:10000,width:'min(410px, calc(100vw - 24px))',maxHeight:'calc(100dvh - 16px)',overflow:'auto',
         boxSizing:'border-box',background:'Canvas',color:'CanvasText',border:'1px solid color-mix(in srgb,currentColor 26%,transparent)',borderRadius:12,

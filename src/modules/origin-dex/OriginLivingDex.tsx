@@ -404,7 +404,7 @@ export default function OriginLivingDex() {
     <Link href="#/profile">{trainers.length ? 'Editar' : 'Cadastrar OT'}</Link>
   </div>;
   const hunting = ordered.reduce((n, e) => n + (store.stateOf(e.key) === 'planned' ? 1 : 0), 0);
-  const huntButton = (hunting > 0 || f.state === 'planned') && <ToggleButton styles={style({ flexShrink: 0 })} size={narrow ? 'M' : 'S'} isSelected={f.state === 'planned'}
+  const huntButton = (hunting > 0 || f.state === 'planned') && <ToggleButton styles={style({ flexShrink: 0 })} size="S" isSelected={f.state === 'planned'}
     onChange={(on) => { setFilter({ state: on ? 'planned' : null, onlyMissing: false }); if (on && view === 'boxes') setPref('view', 'grid'); }}>{narrow ? `Caça (${hunting})` : `Minha caça (${hunting})`}</ToggleButton>;
   const clearCriteria = () => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); };
   const activeFilters = advancedFiltering && <div role="group" aria-label="Filtros ativos" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
@@ -422,6 +422,8 @@ export default function OriginLivingDex() {
       <Popover size="L" placement={narrow ? 'top end' : 'bottom start'}>
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 })}>
           {narrow && <>
+            {originPicker}
+            {trainerHint}
             <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}>{quickSwitch}{missingSwitch}{stagePicker}</div>
             {activeFilters}
             <ActionButton size="S" onPress={() => setFocusMode(true)}>Ocultar controles</ActionButton>
@@ -485,9 +487,9 @@ export default function OriginLivingDex() {
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
             <Meter size="S" label={`${scope.length - doneInView} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView}/${scope.length} obtidos`} styles={style({ flexGrow: 1, minWidth: 0 })} />
+            {!focusMode && originGroup && <ActionButton size="S" aria-label={'Remover origem: ' + originGroup.label} onPress={() => setFilter({ desiredGroup: null })} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{originGroup.label} ×</span></ActionButton>}
+            {!focusMode && huntButton}
           </div>
-          {!focusMode && <div className={style({ display: 'flex', gap: 8, paddingBottom: 4 })}><div className={style({ flexGrow: 1, minWidth: 0 })}>{originPicker}</div>{huntButton}</div>}
-          {!focusMode && trainerHint}
         </div>
       ) : (
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingTop: 8 })}>

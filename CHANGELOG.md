@@ -2,6 +2,7 @@
 
 ## v0.42.0
 
+- No celular, a origem desejada e o OT passaram para “Filtros”, e as opções de “Por área” para um botão no rodapé. Botão “?” das áreas menor.
 - Ficha do Pokémon · Sprite em destaque, etapas da caça em um toque, resumo (onde, caminho, Bank e OT) e “Peguei! Próximo”.
 - Origin Living Dex · “Minha caça” mostra só o que você está caçando; marcações rápidas oferecem Desfazer; caixas com barra de progresso no celular e contorno tracejado nos planejados.
 - Special Pokémon · Um selo de situação por cartão e o jogo escolhido é lembrado.
