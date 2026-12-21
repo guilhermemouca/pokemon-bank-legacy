@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## v0.36.0
+
+- A busca de módulos aceita nomes e termos como “habilidades” ou “backup”. Abra pelo menu do celular, pelo cabeçalho ou com Ctrl + K ou ⌘ + K.
+- Volte aos três módulos recentes da sessão e escolha dois atalhos em Configurações → Interface e navegação.
+- A barra móvel ganhou legendas e a navegação lateral destaca a página atual. Títulos e painéis acompanham as cores da aparência escolhida.
+- Ative o layout compacto para reduzir os espaços entre cartões e opções.
+
 ## v0.35.1
 
 - As famílias em cada área dividem a linha quando há espaço. Os encontros indicam “Com surto” ou “Sem surto”.

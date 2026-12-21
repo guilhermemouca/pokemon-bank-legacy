@@ -1,3 +1,6 @@
+import { choices, quickIds } from '../app/quick-nav';
+import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { Switch } from '@react-spectrum/s2/Switch';
 import { useDrive } from '../drive/sync';
 import DriveSettings from '../drive/DriveSettings';
 import { useEffect, useState } from 'react';
@@ -26,7 +29,8 @@ interface Storage { persisted: boolean | null; usage: number | null; quota: numb
 const mb = (n: number | null) => (n === null ? 'indisponível' : `${(n / 1048576).toFixed(1)} MB`);
 
 export default function Settings() {
-  const { db, store, challenges, moveDex, abilityDex, special, specialLinks, dbProblem } = useApp();
+  const { db, store, challenges, moveDex, abilityDex, special, specialLinks, dbProblem, prefs, setPref } = useApp();
+  const pins = quickIds(prefs.quickModules);
   const drive = useDrive();
   const narrow = useMediaQuery('(max-width: 767px)');
   const [storage, setStorage] = useState<Storage>({ persisted: null, usage: null, quota: null });
@@ -118,6 +122,22 @@ export default function Settings() {
         {narrow && <ThemePicker />}
       </div>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
+      <section aria-labelledby="st-navigation" className="interface-options">
+        <h2 id="st-navigation" className={style({ font: 'heading', margin: 0 })}>Interface e navegação</h2>
+        <Switch isSelected={prefs.compactLayout === true} onChange={on => setPref('compactLayout', on)}>Layout compacto</Switch>
+        <span>Escolha os dois atalhos da barra inferior e da busca de módulos. Selecionar o outro atalho troca as posições.</span>
+        <div className="shortcut-pickers">
+          {pins.map((id, i) => <Picker key={i} label={'Atalho ' + (i + 1)} selectedKey={id}
+            styles={style({ width: 'full', minWidth: 0 })}
+            onSelectionChange={key => {
+              if (key == null) return;
+              setPref('quickModules', pins.map((value, index) => index === i ? String(key) : value === key ? id : value));
+            }}>
+            {choices.map(r => <PickerItem id={r.id} key={r.id}>{r.title}</PickerItem>)}
+          </Picker>)}
+        </div>
+        <div><Button variant="secondary" onPress={() => setPref('quickModules', quickIds(null))}>Restaurar atalhos</Button></div>
+      </section>
       <section aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <h2 id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup</h2>
         <p className={style({ font: 'body-sm', margin: 0 })}>Último neste dispositivo: <strong>{lastBackup ? new Date(lastBackup).toLocaleString('pt-BR') : 'nunca'}</strong>.</p>
@@ -164,7 +184,7 @@ export default function Settings() {
       </Disclosure>
       <Disclosure>
         <DisclosureTitle>Atalhos de teclado</DisclosureTitle>
-        <DisclosurePanel><ShortcutsReference /></DisclosurePanel>
+        <DisclosurePanel><p>Ctrl + K ou ⌘ + K abre a busca de módulos. Enter abre o primeiro resultado.</p><ShortcutsReference /></DisclosurePanel>
       </Disclosure>
       <Disclosure>
         <DisclosureTitle>Sobre · v{__APP_VERSION__}</DisclosureTitle>
