@@ -1,6 +1,6 @@
 {
   "name": "pokemon-bank-legacy",
-  "version": "0.47.0",
+  "version": "0.48.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -28,6 +28,7 @@
     "@react-spectrum/s2": "1.9.0",
     "react": "19.3.1",
     "react-aria-components": "1.23.0",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@internationalized/date": "3.12.4"
   }
 }

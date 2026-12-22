@@ -1,3 +1,4 @@
+import { titleCase } from '../domain/text';
 import { EditionIcon } from '../ui/Edition';
 import { useMemo } from 'react';
 import { Accordion, AccordionItem, AccordionItemTitle, AccordionItemPanel } from '@react-spectrum/s2/Accordion';
@@ -33,7 +34,7 @@ const SECTIONS: { id: string; title: string; test: (m: MethodDef) => boolean }[]
 ];
 /** Jogos possuídos: ids `game:` (Virtual Console com `-vc`), por grupo de origem. */
 const gameIdsOf = (members: readonly string[]) => members.filter((m) => !m.includes(' ')).map((m) => `game:${m.endsWith(':vc') ? `${m.slice(0, -3)}-vc` : m}`);
-const pretty = (id: string) => id.replace(/^game:/, '').replace(/-vc$/, ' VC').split('-').map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(' ');
+const pretty = (id: string) => titleCase(id.replace(/^game:/, '').replace(/-vc$/, ' VC'));
 const NEEDS_ACCESS = new Set(['parallel-game', 'app', 'accessory', 'service']);
 
 /** Seção global "Métodos e recursos de obtenção" (D-023). Só preferências: não toca catálogo, progresso nem exemplares. */

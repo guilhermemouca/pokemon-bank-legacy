@@ -1,3 +1,4 @@
+import { fold } from '../domain/text';
 import type { AppCtx } from '../app/context';
 import type { Bootstrap, SpeciesEntry } from '../data/catalog';
 import { loadAbilities, loadAbilityMap, loadForms, loadMoveLearnMany, loadMoves, loadPokemonTable, loadSeed, loadSpeciesBank } from '../data/catalog';
@@ -26,7 +27,7 @@ export interface AdapterOutput { objectives: Objective[]; notes: string[]; count
 
 const bankDepOf = (b: BankDependency | string | undefined): BankDep => (b === 'required' || b === 'optional' || b === 'none' ? b : 'unknown');
 const bankOfClass = (c: BankClass): BankDep => (c === 'bank-documented' ? 'required' : c === 'alt-go' || c === 'alt-frlg-switch' ? 'optional' : c === 'switch' ? 'none' : 'unknown');
-const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (s: string) => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** Exemplares possuídos (Origin Living Dex) indexados por espécie. */
 export function ownedIndex(env: PlannerEnv) {

@@ -1,3 +1,4 @@
+import { titleCase } from '../../domain/text';
 import { editionItem } from '../../ui/Edition';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
@@ -34,7 +35,6 @@ const small = style({ font: 'body-sm', margin: 0 });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 const h3 = style({ font: 'heading-xs', margin: 0 });
 const MAX_ROWS = 4000;
-const pretty = (s: string) => s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 interface Props { view: MoveView; bootstrap: Bootstrap; cat: MvCatalog; seed: Seed; methodPrefs: MethodPrefs; store: ProgressStore; moveDex: RegistryStore; mode: FillMode }
 
@@ -68,7 +68,7 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
   const speciesById = useMemo(() => new Map(bootstrap.species.map((s) => [s.id, s])), [bootstrap.species]);
   const vgName = useMemo(() => {
     const map = new Map<number, string>();
-    for (const g of bootstrap.core.versionGroups) map.set(g.id, bootstrap.core.versions.filter((v) => v.versionGroupId === g.id).map((v) => v.name ?? pretty(v.identifier)).join(' / ') || pretty(g.identifier));
+    for (const g of bootstrap.core.versionGroups) map.set(g.id, bootstrap.core.versions.filter((v) => v.versionGroupId === g.id).map((v) => v.name ?? titleCase(v.identifier)).join(' / ') || titleCase(g.identifier));
     return map;
   }, [bootstrap.core]);
   const ownedGame = (vg: number) => bootstrap.core.versions.some((v) => v.versionGroupId === vg && (methodPrefs.ownedGames.includes(`game:${v.identifier}`) || methodPrefs.ownedGames.includes(`version:${v.identifier}`)));
@@ -104,7 +104,7 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
 
   const learnedVgs = [...new Set((data?.options ?? []).map((o) => o.vg))].sort((a, b) => a - b);
   const entry = view.entry;
-  const specLabel = (ident: string, speciesName?: string) => (speciesName && ident !== speciesName.toLowerCase() ? `${speciesName} (${pretty(ident)})` : speciesName ?? pretty(ident));
+  const specLabel = (ident: string, speciesName?: string) => (speciesName && ident !== speciesName.toLowerCase() ? `${speciesName} (${titleCase(ident)})` : speciesName ?? titleCase(ident));
   const livingDexHref = (speciesIdent: string, pokemonIdent: string) => {
     const form = pokemonIdent.startsWith(`${speciesIdent}-`) ? pokemonIdent.slice(speciesIdent.length + 1) : '';
     return `#/origin-living-dex?open=${encodeURIComponent(form ? `${speciesIdent}/${form}` : speciesIdent)}`;
@@ -148,7 +148,7 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
                   const sp = bootstrap.species.find((s) => s.identifier === r.species);
                   return (
                     <li key={`${r.source}-${r.species}`}>
-                      <strong>{sp?.name ?? pretty(r.species)}</strong>{r.formNote ? ` (${r.formNote})` : ''}, nível {r.minLevel}{r.maxLevel ? `–${r.maxLevel}` : '+'} — {r.source === 'go' ? 'Pokémon GO → HOME' : 'FireRed/LeafGreen (Switch) → HOME'}
+                      <strong>{sp?.name ?? titleCase(r.species)}</strong>{r.formNote ? ` (${r.formNote})` : ''}, nível {r.minLevel}{r.maxLevel ? `–${r.maxLevel}` : '+'} — {r.source === 'go' ? 'Pokémon GO → HOME' : 'FireRed/LeafGreen (Switch) → HOME'}
                       {ownedSpecies.has(r.species) && <> · <Badge variant="informative" fillStyle="subtle">Possuído na Living Dex</Badge></>}
                       {' '}<Link href={livingDexHref(r.species, r.species)}>Origin Living Dex</Link>
                     </li>
@@ -193,7 +193,7 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
                     const tier = routeTierOf(r.o.vg), dep = bankOfVg(r.o.vg), ms = movesetFor(r.o.vg, cat);
                     return (
                       <Row id={r.id} textValue={r.ident}>
-                        <Cell>{r.sp ? specLabel(r.ident, r.sp.name) : pretty(r.ident)}</Cell>
+                        <Cell>{r.sp ? specLabel(r.ident, r.sp.name) : titleCase(r.ident)}</Cell>
                         <Cell>{vgName.get(r.o.vg) ?? r.o.vg}{ownedGame(r.o.vg) ? ' (possuído)' : ''}</Cell>
                         <Cell>{METHOD_LABEL[r.o.method] ?? r.o.method}</Cell>
                         <Cell>{r.o.level ? r.o.level : '—'}</Cell>

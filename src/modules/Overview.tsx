@@ -1,3 +1,4 @@
+import { num } from '../domain/text';
 import { EditionIcon, editionItem } from '../ui/Edition';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
@@ -140,7 +141,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
           </div>
           {next && <Link href={originEntryHref(next.identifier)}>{`Próximo faltante: #${next.id} ${next.name}`}</Link>}
         <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>
-          {GOAL_STATE_ORDER.filter(s => stats.byState[s]).map(s => <Badge key={s} variant="neutral" fillStyle="subtle">{`${STATE_LABEL[s]} · ${stats.byState[s]}`}</Badge>)}
+          {GOAL_STATE_ORDER.filter(s => stats.byState[s]).map(s => <Badge key={s} variant="neutral" fillStyle="subtle">{`${STATE_LABEL[s]} · ${num(stats.byState[s]!)}`}</Badge>)}
         </div>
       </section>,
     captures: captures && <section aria-labelledby="ov-next-captures" className={panel}>

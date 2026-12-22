@@ -1,3 +1,4 @@
+import { fold } from '../domain/text';
 import type { CandidateTuple, Locations, SpeciesEntry } from './catalog';
 import type { Core, EncounterRow } from '../importer/types';
 import type { GoalState } from '../progress/schema';
@@ -114,7 +115,7 @@ export const isObtainedState = (s: GoalState) => s === 'obtained' || s === 'tran
 
 // ---------------------------------------------------------------- busca e filtros
 
-export const normalizeText = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+export const normalizeText = fold;
 
 export interface Filters { query: string; generation: number | null; region: number | null; state: GoalState | null }
 

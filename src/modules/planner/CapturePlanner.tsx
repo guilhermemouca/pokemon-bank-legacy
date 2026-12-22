@@ -267,7 +267,7 @@ export default function CapturePlanner() {
           <Tab id="list">{`Minha lista (${tasks.tasks.length})`}</Tab>
         </TabList>
         <TabPanel id="opps">
-          <div className={col}>
+          <div className={col} style={{ paddingTop: 12 }}>
             {dataError && <InlineAlert variant="negative"><Heading>Falha ao carregar o catálogo</Heading><Content>{dataError} <Button variant="secondary" onPress={retryData}>Tentar novamente</Button></Content></InlineAlert>}
             {result?.notes.map((n) => <InlineAlert key={n} variant="notice"><Heading>Dados incompletos</Heading><Content>{n}</Content></InlineAlert>)}
             <section aria-label="Plano de captura" className={col}>
@@ -275,7 +275,7 @@ export default function CapturePlanner() {
                 <Button variant="accent" isDisabled={!data || !!busy || prefs.modules.length === 0} onPress={() => void generate(prefs)}>{result ? 'Atualizar plano' : 'Gerar plano'}</Button>
                 {!data && !dataError && <ProgressCircle isIndeterminate size="S" aria-label="Carregando catálogo" />}
                 {busy && <span className={row} role="status"><ProgressCircle isIndeterminate size="S" aria-label="Calculando" /><span className={muted}>{busy}</span></span>}
-                {result && !busy && <span className={muted}>{result.total} objetivos · {result.opportunities.length} oportunidades · {new Date(result.generatedAt).toLocaleTimeString('pt-BR')}</span>}
+                {result && !busy && <span className={muted}>{result.total} objetivos · {result.opportunities.length} oportunidades · atualizado às {new Date(result.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>}
               </div>
               <Disclosure isExpanded={configOpen} onExpandedChange={setConfigOpen}>
                 <DisclosureTitle>Configurar plano</DisclosureTitle>

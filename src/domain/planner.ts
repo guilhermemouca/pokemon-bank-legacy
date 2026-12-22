@@ -1,3 +1,4 @@
+import { fold } from './text';
 import type { EvidenceGrade } from '../catalog/schema';
 import { groupOf } from './origin-equivalence';
 import { BANK_DEADLINE } from './special';
@@ -391,7 +392,7 @@ export interface PlannerFilters {
   ownedGameOnly: boolean; ownedOriginOnly: boolean;
 }
 export const NO_PLANNER_FILTERS: PlannerFilters = { query: '', game: null, generation: null, method: null, availability: null, grade: null, bank: null, assessment: null, module: null, ownedGameOnly: false, ownedOriginOnly: false };
-export const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+export const normalize = fold;
 
 export function filterOpportunities(list: readonly Opportunity[], f: PlannerFilters): Opportunity[] {
   const q = normalize(f.query);

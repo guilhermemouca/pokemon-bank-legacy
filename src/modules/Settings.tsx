@@ -1,3 +1,4 @@
+import { flushAll } from '../app/flush';
 import { settingSection, choices, quickIds } from '../app/quick-nav';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { Switch } from '@react-spectrum/s2/Switch';
@@ -85,12 +86,7 @@ export default function Settings() {
     if (!db) return setError('Sem IndexedDB: não há progresso persistido para exportar.');
     setBusy(true);
     try {
-      await store.flush();
-      await challenges.flush();
-      await moveDex.flush();
-      await abilityDex.flush();
-      await special.flush();
-      await specialLinks.flush();
+      await flushAll({ store, challenges, moveDex, abilityDex, special, specialLinks });
       const m = await loadManifest().catch(() => null);
       const snap = await db.snapshot(m ? `import-${m.source.revision.slice(0, 10)}` : 'import-desconhecido');
       const file = makeBackup(snap.progress, snap.settings);
@@ -99,7 +95,7 @@ export default function Settings() {
       a.href = url;
       a.download = `pokemon-bank-legacy-backup-${file.exportedAt.slice(0, 10)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       setLastBackup(file.exportedAt); setLast(file.exportedAt);
       ToastQueue.positive(`Backup exportado (${snap.progress.goals.length} objetivos).`);
       setError(null);
@@ -113,7 +109,9 @@ export default function Settings() {
   async function chooseFile(files: FileList | null) {
     const f = files?.[0];
     if (!f) return;
-    const parsed = parseBackup(await f.text());
+    const text = await f.text().catch(() => null);
+    if (text === null) return setError('Não foi possível ler o arquivo escolhido.');
+    const parsed = parseBackup(text);
     if (!parsed.ok) return setError(parsed.error);
     setError(null);
     setPending({ backup: parsed.backup, goals: parsed.summary.goals, exportedAt: parsed.summary.exportedAt });
@@ -123,15 +121,11 @@ export default function Settings() {
     if (!pending || !db) return;
     setBusy(true);
     try {
-      await store.flush();
+      await flushAll({ store, challenges, moveDex, abilityDex, special, specialLinks });
       await db.replaceAll(pending.backup.data, pending.backup.settings);
-      await store.reload();
-      await challenges.reload();
-      await moveDex.reload();
-      await abilityDex.reload();
-      await special.reload();
-      await specialLinks.reload();
-      ToastQueue.positive('Backup restaurado. Recarregue a página para aplicar as preferências restauradas.');
+      // Recarrega progresso e preferências, para nada antigo em memória sobrescrever o que foi restaurado.
+      window.dispatchEvent(new Event('pbl-progress-replaced'));
+      ToastQueue.positive('Backup restaurado.');
       setError(null);
     } catch (e) {
       setError(`Falha ao restaurar (nada foi alterado se a transação não concluiu): ${e instanceof Error ? e.message : String(e)}`);

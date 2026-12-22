@@ -1,3 +1,4 @@
+import { num } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { setModuleFill } from '../../progress/fill-prefs';
@@ -141,13 +142,13 @@ export default function HomeChallenges() {
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <div className="registry-summary">
-        <div className="registry-title"><h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>HOME Challenges</h1>
-        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {cat.challenges.length} desafios · {inView.done}/{inView.total} níveis confirmados na seleção</span></div>
-        <Meter size="S" label="Concluídos no HOME" value={totals.done} minValue={0} maxValue={Math.max(totals.total, 1)} valueLabel={`${totals.done} de ${totals.total} níveis`} styles={style({ width: 'full', minWidth: 0 })} />
+        <div className="registry-title"><h1 className={style({ font: 'heading-lg', margin: 0, marginEnd: 8 })}>HOME Challenges</h1>
+        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length === cat.challenges.length ? `${num(cat.challenges.length)} desafios` : `${num(list.length)} de ${num(cat.challenges.length)} desafios · ${num(inView.done)} de ${num(inView.total)} níveis confirmados na seleção`}</span></div>
+        <Meter size="S" label="Concluídos no HOME" value={totals.done} minValue={0} maxValue={Math.max(totals.total, 1)} valueLabel={`${num(totals.done)} de ${num(totals.total)} níveis`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
       <div role="search" aria-label="Buscar desafios" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
         <SearchField aria-label="Pesquisar desafios" placeholder="Desafio, Pokémon ou texto" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 220, flexGrow: 1, maxWidth: 340 })} />
-        <ToggleButton isQuiet isSelected={onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing }))}>Só faltantes</ToggleButton>
+        <ToggleButton isSelected={onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_FILTERS); setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
         {challenges.registry.canUndo() && <ActionButton isQuiet onPress={() => { challenges.registry.undo(); }}>Desfazer</ActionButton>}
         {mode === 'missing' && <strong>Marcando faltantes</strong>}

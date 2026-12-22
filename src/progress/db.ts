@@ -36,6 +36,9 @@ export interface ProgressDb {
   remove(store: StoreName, key: IDBValidKey): Promise<void>;
   getSetting<T>(key: string): Promise<T | undefined>;
   setSetting(key: string, value: unknown): Promise<void>;
+  /** Configurações cujo nome começa com `prefix` (um registro por item: mescla melhor na sincronização). */
+  listSettings<T>(prefix: string): Promise<T[]>;
+  removeSetting(key: string): Promise<void>;
   /** Todo o progresso (classe A) + configurações, lidos de forma consistente. */
   snapshot(catalogVersion: string): Promise<{ progress: Progress; settings: Record<string, unknown> }>;
   /** Substitui TODO o progresso numa única transação (tudo ou nada). */
@@ -96,6 +99,16 @@ export async function openProgressDb(factory: IDBFactory = indexedDB): Promise<P
       return r?.value;
     },
     setSetting: (key, value) => put('settings', { key, value }),
+    async listSettings<T>(prefix: string) {
+      const rows = await req<{ key: string; value: T }[]>(db.transaction('settings').objectStore('settings').getAll());
+      return rows.filter((r) => r.key.startsWith(prefix)).map((r) => r.value);
+    },
+    async removeSetting(key) {
+      const tx = db.transaction('settings', 'readwrite');
+      tx.objectStore('settings').delete(key);
+      await done(tx);
+      changed();
+    },
     async snapshot(catalogVersion) {
       const tx = db.transaction(stores);
       const all = Object.fromEntries(await Promise.all(stores.map(async (s) => [s, await req<unknown[]>(tx.objectStore(s).getAll())])));

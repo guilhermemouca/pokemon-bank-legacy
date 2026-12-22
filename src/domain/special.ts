@@ -1,3 +1,4 @@
+import { fold } from './text';
 import type { SpAcquisition, SpBank, SpCatalog, SpCategory, SpEntry, SpKind, SpStatus } from '../catalog/sp';
 import type { FillItem, FillStatus } from './fill';
 
@@ -133,15 +134,14 @@ export interface SpFilters {
 }
 export const NO_SP_FILTERS: SpFilters = { query: '', dex: null, game: null, generation: null, category: null, availability: null, bank: null, group: null, kind: null, status: null, sort: 'urgency' };
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 export interface SpFilterCtx { now: string; statusOf: (id: string) => FillStatus; enabled: ReadonlySet<string>; onlyMissing: boolean; speciesName?: (dex: number) => string | undefined }
 
 export function filterEntries(entries: readonly SpEntry[], f: SpFilters, ctx: SpFilterCtx): SpEntry[] {
-  const q = norm(f.query.trim());
+  const q = fold(f.query.trim());
   const out = entries.filter((e) => {
     if (!ctx.enabled.has(e.category)) return false;
     if (q) {
-      const hay = norm(`${e.name} ${e.dex ? ctx.speciesName?.(e.dex) ?? '' : ''} ${e.games.join(' ')} ${e.form ?? ''}`);
+      const hay = fold(`${e.name} ${e.dex ? ctx.speciesName?.(e.dex) ?? '' : ''} ${e.games.join(' ')} ${e.form ?? ''}`);
       if (!hay.includes(q)) return false;
     }
     if (f.dex !== null && e.dex !== f.dex) return false;

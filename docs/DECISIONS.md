@@ -365,3 +365,11 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - v0.46.0 · Vínculos entre módulos (`domain/cross-links.ts`): sugestões derivadas, nunca gravadas nem aplicadas sozinhas; só a recusa persiste (`settings['cross-link-dismissed']`, entra nos backups). Há vínculo apenas por forma com caixa própria, origem exigida pelo objetivo, par HOME Challenge de mesma espécie e origem, ou Battle Bond. Ficam fora: registro Shiny Ash-Greninja por QR (não é exemplar), forma temporária Ash-Greninja, conjuntos parciais de desafios, movimentos, Move Dex e GO Living Dex.
 - v0.46.0 · Temas GO, HOME e 3DS em `themes.css`: superfícies, molduras e formas próprias sobre componentes Spectrum 2, com cores em `light-dark()` (mesma exceção da v0.44.0); nenhuma arte dos jogos é incluída.
 - v0.47.0 · Pokémon GO: nomes de fontes e critérios de inferência saem do fluxo de uso e ficam só em “Ajuda, avisos e dados”. “Como obter” agrupa aparições iguais (própria e por pré-evolução); o painel é lateral a partir de 1100 px e diálogo abaixo disso; com ele aberto, o modo Caixas mostra uma caixa. Selvagens, pesquisas e trocas seguem declarados como não acompanhados.
+
+## D-048 — Hall da Fama e leitura de arquivos de Pokémon (v0.48.0)
+
+- **PKHeX (GPLv3):** não integrado. Incorporar código ou tabelas exigiria distribuir o app inteiro sob GPLv3 (decisão do usuário, não tomada). `src/domain/pkfile.ts` é leitor próprio; o PKHeX serviu de referência do formato (posições, cifragem, tabelas numéricas de índice interno e de caracteres). Os arquivos de exemplo dele foram usados só localmente.
+- **Dados:** um registro `hall:<id>` em `settings` por save (backup e Drive sem migração de esquema). Nada aqui marca posse ou registro em outros módulos.
+- **Não preenchidos:** nomes de item e de local (sem fonte no app), nome da forma alternativa, nature de arquivos Gen I/II. Habilidade de `.pk3` é deduzida pela posição. Arquivos japoneses de Gen I/II não são lidos. Legalidade não é verificada.
+- **Derivados:** `species-traits.ts` (curva de experiência e proporção de sexo, PokéAPI) para nível e sexo quando o arquivo não os grava.
+- **Auditoria:** removidos `ComingSoon`, `rowCompletion` e `useHashRoute` (sem uso); busca e formatação unificadas em `domain/text.ts`; `flushAll` único.

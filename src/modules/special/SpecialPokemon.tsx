@@ -1,3 +1,4 @@
+import { num } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -192,13 +193,13 @@ export default function SpecialPokemon() {
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, overflow: 'auto' })}>
       <div className="registry-summary">
-        <div className="registry-title"><h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Special Pokémon</h1>
-        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {entries.filter((e) => enabled.has(e.category)).length} objetivos</span></div>
-        <Meter size="S" label="Registrados elegíveis" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 'full', minWidth: 0 })} />
+        <div className="registry-title"><h1 className={style({ font: 'heading-lg', margin: 0, marginEnd: 8 })}>Special Pokémon</h1>
+        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{((total) => (list.length === total ? `${num(total)} objetivos` : `${num(list.length)} de ${num(total)} objetivos`))(entries.filter((e) => enabled.has(e.category)).length)}</span></div>
+        <Meter size="S" label="Registrados elegíveis" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${num(progress.registered)} de ${num(progress.eligible)}`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
       <div role="search" aria-label="Buscar objetivos especiais" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>
         <SearchField aria-label="Pesquisar objetivo, espécie ou jogo" placeholder="Objetivo, espécie ou jogo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
-        <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing }))}>Só faltantes</ToggleButton>
+        <ToggleButton isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_SP_FILTERS); setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
       </div>
       {awaiting > 0 && <Disclosure><DisclosureTitle>{`A confirmar (${awaiting})`}</DisclosureTitle><DisclosurePanel><CrossLinkPrompts /></DisclosurePanel></Disclosure>}
@@ -211,7 +212,7 @@ export default function SpecialPokemon() {
         </SegmentedControl>
         {f.game && <ActionButton onPress={() => patch({ game: null })}>{`← Todos os jogos · ${f.game}`}</ActionButton>}
       </div>
-      <div className={style({ display: 'flex', flexGrow: 1, gap: 8, paddingBottom: 8, alignItems: 'start' })}>
+      <div className={style({ display: 'flex', flexGrow: 1, gap: 8, paddingBottom: 8, alignItems: 'start' })} style={byGame && !f.game ? { flexGrow: 0 } : undefined}>
         <section aria-label="Checklist de objetivos especiais" className={style({ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
           {showGames && <GameGrid rows={gameRows} selected={f.game} onSelect={(game) => patch({ game })} />}
           {!showGames && byGame && f.game && <ul aria-label={f.game} className="sp-tiles">{list.map(tile)}</ul>}

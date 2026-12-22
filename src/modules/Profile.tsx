@@ -64,7 +64,7 @@ export default function Profile() {
       </div>
       {error && <span role="alert">{error}</span>}
       <div className={style({ display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], sm: 'repeat(3, minmax(0, 1fr))' }, gap: 12 })}>
-        <TextField styles={field} label="Nickname" value={profiles.nickname ?? ''} onChange={nickname => setProfiles(p => ({ ...p, nickname }))} />
+        <TextField styles={field} label="Apelido" value={profiles.nickname ?? ''} onChange={nickname => setProfiles(p => ({ ...p, nickname }))} />
         <TextField styles={field} label="Trainer ID do HOME" value={profiles.homeId ?? ''} onChange={homeId => setProfiles(p => ({ ...p, homeId }))} />
         <TextField styles={field} label="Friend Code do Switch" placeholder="SW-0000-0000-0000" value={code}
           onChange={friendCode => setProfiles(p => ({ ...p, friendCode }))}

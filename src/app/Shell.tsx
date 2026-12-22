@@ -1,3 +1,4 @@
+import { flushAll } from './flush';
 import { settingDestination, findModules, quickIds, rememberPage, shortName } from './quick-nav';
 import Search from '@react-spectrum/s2/icons/Search';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -28,11 +29,12 @@ import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { DialogTrigger } from '@react-spectrum/s2/Dialog';
 import { Popover } from '@react-spectrum/s2/Popover';
 import { Link } from '@react-spectrum/s2/Link';
+import Ribbon from '@react-spectrum/s2/icons/Ribbon';
 import MenuHamburger from '@react-spectrum/s2/icons/MenuHamburger';
 import { ROUTES, hrefFor, useMediaQuery, type RouteDef, type RouteId } from './routes';
 
 const ICON: Record<RouteId, typeof Home> = {
-  overview: Home, profile: User, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings, changelog: FileText,
+  overview: Home, profile: User, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'hall-of-fame': Ribbon, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings, changelog: FileText,
 };
 
 
@@ -55,14 +57,14 @@ const ThemePicker = lazy(() => import('./ThemePicker'));
 
 /** Estrutura de aplicação: barra superior compacta, navegação lateral retrátil e área de trabalho (o painel contextual pertence ao módulo). */
 export function Shell({ route, children }: { route: RouteDef; children: ReactNode }) {
-  const { profiles, prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
+  const { profiles, prefs, setPref, store, challenges, moveDex, abilityDex, special, specialLinks } = useApp();
   const pwa = usePwa();
   const [saving, setSaving] = useState(false);
   const update = async () => {
     if (saving) return;
     setSaving(true);
     try {
-      await Promise.all([store.flush(), challenges.flush(), moveDex.flush(), abilityDex.flush(), special.flush()]);
+      await flushAll({ store, challenges, moveDex, abilityDex, special, specialLinks });
       applyUpdate();
     } catch {
       toastNegative('Não foi possível salvar o progresso. A atualização foi pausada. Tente novamente.');
@@ -252,10 +254,10 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       </header>
       {!narrow && (
         <aside className={style({ gridArea: 'sidebar', display: 'flex', flexDirection: 'column', minHeight: 0, padding: 8, backgroundColor: 'layer-1' })}>
-          <div className={collapsed ? style({ width: 52, overflowY: 'auto', flexGrow: 1 }) : style({ width: 256, overflowY: 'auto', flexGrow: 1 })}>
+          <div className={collapsed ? style({ width: 52, overflowY: 'auto', flexGrow: 1 }) : style({ width: 272, overflowY: 'auto', flexGrow: 1 })}>
             {navigation}
           </div>
-          <div className={collapsed ? style({ width: 52, display: 'flex', flexDirection: 'column', alignItems: 'center' }) : style({ width: 256, display: 'flex', alignItems: 'center', justifyContent: 'space-between' })}>
+          <div className={collapsed ? style({ width: 52, display: 'flex', flexDirection: 'column', alignItems: 'center' }) : style({ width: 272, display: 'flex', alignItems: 'center', justifyContent: 'space-between' })}>
             {account}
             <ActionButton isQuiet aria-label={collapsed ? 'Expandir navegação' : 'Recolher navegação'} onPress={() => setPref('navCollapsed', !collapsed)}>
               {collapsed ? <ChevronRight /> : <ChevronLeft />}

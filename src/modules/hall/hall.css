@@ -1,0 +1,14 @@
+.hall-saves { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.hall-save { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid light-dark(rgb(0 0 0 / .14), rgb(255 255 255 / .16)); min-width: 0; }
+.hall-head { display: flex; gap: 12px; align-items: flex-start; }
+.hall-cover { width: 56px; height: 56px; border-radius: 8px; object-fit: contain; flex: none; }
+.hall-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hall-mon { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; height: 100%; padding: 8px; box-sizing: border-box; border-radius: 10px; border: 1px solid light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .12)); background: light-dark(rgb(0 0 0 / .02), rgb(255 255 255 / .04)); color: inherit; font: inherit; text-align: center; cursor: pointer; overflow-wrap: anywhere; }
+.hall-mon:hover { background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .09)); }
+.hall-mon:focus-visible { outline: 2px solid light-dark(#0265dc, #4096f3); outline-offset: 2px; }
+.hall-mon[data-mvp] { border-color: light-dark(#b07a00, #e8b84b); border-width: 2px; }
+.hall-mon img { width: 72px; height: 72px; image-rendering: pixelated; }
+.hall-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; align-items: start; }
+.hall-stats { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.hall-wide { grid-column: 1 / -1; }
+.hall-actions { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## v0.48.0
+
+- Novo módulo Hall da Fama: saves por jogo (o mesmo jogo pode repetir), sem limite de Pokémon, preenchimento a partir dos arquivos .pk1–.pk9, .pb7, .pb8, .pa8 e .pa9 ou à mão; ordem por lançamento do jogo, data no Hall da Fama ou inclusão no site; MVP, desafio, anotações, busca e download do arquivo original.
+- Restaurar um backup agora aplica também preferências e perfis na hora, sem risco de o estado antigo sobrescrever o restaurado.
+- Exportar, restaurar e atualizar o app esperam todas as gravações pendentes.
+- Títulos com o mesmo tamanho, números no padrão brasileiro e contagens “X de Y” só quando há filtro.
+- “Só faltantes” com aparência de botão; filtros do Pokémon GO visíveis sem rolagem lateral; menos espaços vazios e rótulos quebrados.
+- Endereço desconhecido volta para a Visão geral; aviso quando o JavaScript está desativado.
+
 ## v0.47.0
 
 - Pokémon GO · “Como obter” reescrito: situação em destaque, uma linha por forma de obter (sem repetições) e sem nomes de fontes. “Ver” abre a pré-evolução.

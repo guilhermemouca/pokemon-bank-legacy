@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import { Provider } from '@react-spectrum/s2/Provider';
 import { ContextMenuHost } from '../ui/context-menu';
 import { LazyToastContainer, toastNegative } from './lazy-toast';
@@ -15,7 +15,7 @@ import { DEFAULT_FILL_PREFS, FILL_PREFS_KEY, normalizeFillPrefs, type FillPrefs 
 import { EMPTY_PROFILES, TRAINER_PROFILES_KEY, normalizeProfiles, type TrainerProfiles } from '../progress/trainer-profiles';
 import { DEFAULT_METHOD_PREFS, METHOD_PREFS_KEY, normalizeMethodPrefs, type MethodPrefs } from '../progress/method-prefs';
 import { AppContext, DEFAULT_PREFS, type AppCtx, type Prefs } from './context';
-import { ROUTES, parseHash, useMediaQuery } from './routes';
+import { parseHash, useMediaQuery } from './routes';
 import { Shell } from './Shell';
 
 const Profile = lazy(() => import('../modules/Profile'));
@@ -24,12 +24,12 @@ const OriginLivingDex = lazy(() => import('../modules/origin-dex/OriginLivingDex
 const MoveDex = lazy(() => import('../modules/move-dex/MoveDex'));
 const AbilityDex = lazy(() => import('../modules/ability-dex/AbilityDex'));
 const SpecialPokemon = lazy(() => import('../modules/special/SpecialPokemon'));
+const Hall = lazy(() => import('../modules/hall/Hall'));
 const GoLivingDex = lazy(() => import('../modules/go-dex/GoLivingDex'));
 const HomeChallenges = lazy(() => import('../modules/home-challenges/HomeChallenges'));
 const CapturePlanner = lazy(() => import('../modules/planner/CapturePlanner'));
 const Settings = lazy(() => import('../modules/Settings'));
 const Changelog = lazy(() => import('../modules/Changelog'));
-const ComingSoon = lazy(() => import('../modules/ComingSoon'));
 
 interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; moveDex: RegistryStore; abilityDex: RegistryStore; special: RegistryStore; specialLinks: SpecialLinks; crossLinks: CrossLinks; specialPrefs: SpecialPrefs; fillPrefs: FillPrefs; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
 
@@ -79,12 +79,12 @@ async function boot(): Promise<Boot> {
 /** Estado persistido em `settings` (classe A, incluído nos backups); a gravação nunca é silenciosa. */
 function usePersisted<T>(db: ProgressDb | null, key: string, initial: T, what: string): [T, (update: (p: T) => T) => void] {
   const [value, setValue] = useState(initial);
+  const latest = useRef(initial);
   const set = useCallback((update: (p: T) => T) => {
-    setValue((p) => {
-      const next = update(p);
-      db?.setSetting(key, next).catch((e: Error) => toastNegative(`Não foi possível salvar ${what}: ${e.message}`));
-      return next;
-    });
+    const next = update(latest.current);
+    latest.current = next;
+    setValue(next);
+    db?.setSetting(key, next).catch((e: Error) => toastNegative(`Não foi possível salvar ${what}: ${e.message}`));
   }, [db, key, what]);
   return [value, set];
 }
@@ -167,8 +167,8 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
       b.db?.close();
       setBoot(next);
     });};
-    window.addEventListener('pbl-drive-applied',refresh);
-    return ()=>window.removeEventListener('pbl-drive-applied',refresh);
+    window.addEventListener('pbl-progress-replaced',refresh);
+    return ()=>window.removeEventListener('pbl-progress-replaced',refresh);
   },[b]);
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
@@ -177,6 +177,10 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const route = parseHash(hash);
+  useEffect(() => {
+    const path = hash.replace(/^#/, '').split('?')[0]!.replace(/\/+$/, '');
+    if (path && route.path !== path) window.history.replaceState(null, '', `#${route.path}`);
+  }, [hash, route]);
   useEffect(() => { document.title = `${route.title} — Pokémon Bank Legacy`; }, [route]);
 
   return (
@@ -197,12 +201,12 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
               : route.id === 'move-dex' ? <MoveDex />
               : route.id === 'ability-dex' ? <AbilityDex />
               : route.id === 'special-pokemon' ? <SpecialPokemon />
+              : route.id === 'hall-of-fame' ? <Hall />
               : route.id === 'go-living-dex' ? <GoLivingDex />
               : route.id === 'home-challenges' ? <HomeChallenges />
               : route.id === 'capture-planner' ? <CapturePlanner />
               : route.id === 'settings' ? <Settings />
-              : route.id === 'changelog' ? <Changelog />
-              : <ComingSoon route={ROUTES.find((r) => r.id === route.id)!} />}
+              : <Changelog />}
           </Suspense>
         </Shell>
       </Provider>

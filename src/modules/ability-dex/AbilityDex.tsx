@@ -1,3 +1,5 @@
+import { num } from '../../domain/text';
+import { titleCase } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { ToggleList } from '../ToggleList';
@@ -38,7 +40,6 @@ const AbilityPanel = lazy(() => import('./AbilityPanel'));
 type Opt = { id: string; name: string };
 const all = (label: string, opts: Opt[]): Opt[] => [{ id: 'all', name: label }, ...opts];
 const pick = (id: string | number | null) => (id === 'all' || id === null ? null : String(id));
-const pretty = (s: string) => s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 /** Ability Dex: checklist de habilidades com preenchimento reutilizado da Move Dex (RegistryStore + FillControls). */
 export default function AbilityDex() {
@@ -106,7 +107,7 @@ export default function AbilityDex() {
   const filtering = JSON.stringify({ ...f, query: '' }) !== JSON.stringify({ ...NO_ABILITY_FILTERS, query: '' }) || prefs.onlyMissing;
   const current = open ? views.find((v) => v.key === open) ?? null : null;
   const gens = [...new Set(views.map((v) => v.row.generationId))].sort((a, b) => a - b);
-  const vgLabel = (id: number) => { const g = data.core.versionGroups.find((x) => x.id === id); return g ? data.core.versions.filter((v) => v.versionGroupId === id).map((v) => v.name ?? pretty(v.identifier)).join(' / ') || pretty(g.identifier) : String(id); };
+  const vgLabel = (id: number) => { const g = data.core.versionGroups.find((x) => x.id === id); return g ? data.core.versions.filter((v) => v.versionGroupId === id).map((v) => v.name ?? titleCase(v.identifier)).join(' / ') || titleCase(g.identifier) : String(id); };
   const vgs = [...new Set(views.flatMap((v) => v.games))].sort((a, b) => a - b);
   const keys = list.map((v) => v.key);
   const mode = prefs.mode;
@@ -154,13 +155,13 @@ export default function AbilityDex() {
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <div className="registry-summary">
-        <div className="registry-title"><h1 className={style({ font: 'heading', margin: 0, marginEnd: 8 })}>Ability Dex</h1>
-        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length} de {views.length} habilidades</span></div>
-        <Meter size="S" label="Registradas no HOME" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${progress.registered} de ${progress.eligible}`} styles={style({ width: 'full', minWidth: 0 })} />
+        <div className="registry-title"><h1 className={style({ font: 'heading-lg', margin: 0, marginEnd: 8 })}>Ability Dex</h1>
+        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length === views.length ? `${num(views.length)} habilidades` : `${num(list.length)} de ${num(views.length)} habilidades`}</span></div>
+        <Meter size="S" label="Registradas no HOME" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${num(progress.registered)} de ${num(progress.eligible)}`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
       <div role="search" aria-label="Buscar habilidades" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
         <SearchField aria-label="Pesquisar por habilidade ou Pokémon" placeholder="Habilidade ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
-        <ToggleButton isQuiet isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing }))}>Só faltantes</ToggleButton>
+        <ToggleButton isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_ABILITY_FILTERS); setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
         {abilityDex.canUndo() && <ActionButton isQuiet onPress={() => { abilityDex.undo(); }}>Desfazer</ActionButton>}
         {mode === 'missing' && <strong>Marcando faltantes</strong>}

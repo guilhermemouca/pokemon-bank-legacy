@@ -7,7 +7,7 @@ Aplicação web pessoal para planejar, obter e gerenciar coleções Pokémon HOM
 Ferramenta **não oficial**, sem afiliação com Nintendo, Game Freak ou The Pokémon Company.
 
 ## Funcionalidades
-Origin OT Living Dex · HOME Challenges · Move Dex · Ability Dex · Special Pokémon · Pokémon GO Living Dex · Capture Planner · Configurações (métodos, treinador, backup e sincronização opcional com Google Drive). Editor de caixas, visão geral com prazo do Bank e PWA com uso offline seletivo. O Pokémon Radio está desativado (ver `docs/RADIO.md`).
+Origin OT Living Dex · HOME Challenges · Move Dex · Ability Dex · Special Pokémon · Hall da Fama · Pokémon GO Living Dex · Capture Planner · Configurações (métodos, treinador, backup e sincronização opcional com Google Drive). Editor de caixas, visão geral com prazo do Bank e PWA com uso offline seletivo. O Pokémon Radio está desativado (ver `docs/RADIO.md`).
 
 ## Execução local
 Requer Node 22 ou superior (CI usa 24).

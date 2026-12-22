@@ -1,3 +1,4 @@
+import { num } from '../../domain/text';
 import { useMediaQuery } from '../../app/routes';
 import { memo, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
@@ -423,7 +424,7 @@ export default function GoLivingDex() {
   const searchField = <SearchField aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" autoFocus={phone} value={query} onChange={(text) => { setQuery(text); if (layout === 'grid') setActive(0); }} onSubmit={submitSearch} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />;
   const selectToggle = <ToggleButton size="M" isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>Selecionar</ToggleButton>;
   const copyButton = <Button variant="secondary" size="S" isDisabled={progress.missing === 0} onPress={() => void copyMissing()} aria-label={`Copiar a busca dos ${progress.missing} faltantes para colar no GO`}>Copiar busca para o GO</Button>;
-  const meter = <Meter size="S" label="No HOME" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${progress.sent} de ${progress.available}`} styles={style({ flexGrow: 1, minWidth: 144, maxWidth: 360 })} />;
+  const meter = <Meter size="S" label="No HOME" value={progress.sent} minValue={0} maxValue={Math.max(progress.available, 1)} valueLabel={`${num(progress.sent)} de ${num(progress.available)}`} styles={style({ flexGrow: 1, minWidth: 144, maxWidth: 360 })} />;
   const goNext = (mark: boolean) => {
     if (selDex === null) return;
     const next = nextMissingAfter(selDex);
@@ -443,10 +444,10 @@ export default function GoLivingDex() {
     </>
   );
   const filters = (
-    <div className="go-scroll">
+    <div className="go-filters">
       <ToggleButtonGroup aria-label="Mostrar" selectionMode="single" disallowEmptySelection selectedKeys={new Set([view])} size="S"
         onSelectionChange={(k) => { setView([...k][0] as View); if (layout === 'grid') setActive(0); }}>
-        {VIEWS.map((v) => <ToggleButton key={v.id} id={v.id}>{counts[v.id] === undefined ? v.name : `${v.name} ${counts[v.id]}`}</ToggleButton>)}
+        {VIEWS.map((v) => <ToggleButton key={v.id} id={v.id}>{counts[v.id] === undefined ? v.name : `${v.name} ${num(counts[v.id]!)}`}</ToggleButton>)}
       </ToggleButtonGroup>
     </div>
   );
@@ -480,7 +481,7 @@ export default function GoLivingDex() {
           </div>
         </> : <>
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 })}>
-            <h1 className={style({ font: 'heading', margin: 0, flexGrow: 1 })}>Pokémon GO Living Dex</h1>
+            <h1 className={style({ font: 'heading-lg', margin: 0, flexGrow: 1 })}>Pokémon GO Living Dex</h1>
             {meter}
             {copyButton}
           </div>
@@ -502,10 +503,10 @@ export default function GoLivingDex() {
           <InlineAlert variant="notice"><AlertHeading>Sem dados do Pokémon GO</AlertHeading><AlertContent>Sem dados, as espécies aparecem como não lançadas. <Button variant="secondary" size="S" onPress={() => void go.refresh(true)}>Atualizar dados</Button></AlertContent></InlineAlert>
         )}
         {go.saveError && <div role="alert" className={style({ color: 'negative', font: 'body-sm' })}>Não foi possível salvar: {go.saveError}</div>}
-        {go.problems.length > 0 && (
+        {go.problems.length > 0 && cache.species.length > 0 && (
           <div role="status" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, font: 'body-sm' })}>
             <span>Não atualizou: {go.problems.join(', ')}.</span>
-            <ActionButton size="S" isPending={go.busy} onPress={() => void go.refresh(true)}>Tentar de novo</ActionButton>
+            <ActionButton size="S" isPending={go.busy} onPress={() => void go.refresh(true)}>Tentar novamente</ActionButton>
           </div>
         )}
         {showStrips && strip('Para pegar agora', nowList.map((d) => chance(d, groupNow(hits.now.get(d)! as Parameters<typeof groupNow>[0])[0]!)))}

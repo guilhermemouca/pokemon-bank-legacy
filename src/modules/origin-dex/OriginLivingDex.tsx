@@ -1,3 +1,4 @@
+import { num } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { buildFamilies, familyGeneration } from '../../domain/families';
@@ -503,20 +504,20 @@ export default function OriginLivingDex() {
           <div className="dex-title"><h1>Origin Living Dex</h1>{historyControls}</div>
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
-            <Meter size="S" label={`${scope.length - doneInView} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView}/${scope.length} obtidos`} styles={style({ flexGrow: 1, minWidth: 0 })} />
+            <Meter size="S" label={`${num(scope.length - doneInView)} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} obtidos`} styles={style({ flexGrow: 1, minWidth: 0 })} />
             {!focusMode && originGroup && <ActionButton size="S" aria-label={'Remover origem: ' + originGroup.label} onPress={() => setFilter({ desiredGroup: null })} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{originGroup.label} ×</span></ActionButton>}
             {!focusMode && huntButton}
           </div>
         </div>
       ) : (
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingTop: 8 })}>
-        <h1 className={style({ font: 'heading', margin: 0, flexGrow: 1 })}>Origin Living Dex</h1>
+        <h1 className={style({ font: 'heading-lg', margin: 0, flexGrow: 1 })}>Origin Living Dex</h1>
         {historyControls}
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-          {view === 'boxes' ? `${layout.boxes.length} caixas · ${ordered.length} objetivos` : view === 'families' ? `${familyView.families.length} ${familyView.families.length===1?'família':'famílias'} · ${flat.length} ${flat.length===1?'objetivo':'objetivos'}` : `${flat.length} de ${ordered.length} entradas`} · {scope.length - doneInView} faltantes
+          {view === 'boxes' ? `${layout.boxes.length} caixas · ${num(ordered.length)} objetivos` : view === 'families' ? `${familyView.families.length} ${familyView.families.length===1?'família':'famílias'} · ${flat.length} ${flat.length===1?'objetivo':'objetivos'}` : `${num(flat.length)} de ${num(ordered.length)} entradas`} · {num(scope.length - doneInView)} faltantes
         </span>
         <ActionButton size="S" isQuiet aria-expanded={!focusMode} onPress={() => setFocusMode((v) => !v)}>{focusMode ? 'Mostrar controles' : 'Ocultar controles'}</ActionButton>
-        <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${doneInView} de ${scope.length} (${Math.round(doneInView / Math.max(scope.length, 1) * 100)}%)`} styles={style({ width: 260, maxWidth: 'full' })} />
+        <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} (${Math.round(doneInView / Math.max(scope.length, 1) * 100)}%)`} styles={style({ width: 260, maxWidth: 'full' })} />
       </div>
       )}
       {!narrow && editing && view === 'boxes' && (

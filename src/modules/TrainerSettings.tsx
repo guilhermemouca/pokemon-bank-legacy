@@ -65,6 +65,7 @@ export default function TrainerSettings() {
       <Button variant="accent" onPress={() => setDraft({ id: crypto.randomUUID(), games: [], name: profiles.nickname ?? '' })}>Adicionar treinador</Button>
     </div>
     <Switch isSelected={methodPrefs.preferOwnOt} onChange={v => setMethodPrefs(c => ({ ...c, preferOwnOt: v }))}>Priorizar métodos com OT próprio no guia</Switch>
+    {!profiles.profiles.length && <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Nenhum treinador por jogo ainda. Adicione um para usar o OT certo em cada jogo.</p>}
     <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 12 })}>
       {profiles.profiles.map(p => <section key={p.id} aria-label={gameTitle(p)}
         className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 16, backgroundColor: 'layer-1', borderRadius: 'lg', minWidth: 0 })}>

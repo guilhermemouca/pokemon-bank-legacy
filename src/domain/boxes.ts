@@ -1,3 +1,4 @@
+import { titleCase } from './text';
 import { ALTERNATES, BOX_COLUMNS, BOX_SIZE, COLLECTIONS, LAYOUT_VERSION, REGIONS, UNKNOWN_ORIGIN_SPECIES, formRegionOf, type AlternateSpec, type KeySel, type RegionId } from '../catalog/boxspec';
 import { classifyForm, isBlocked, type HomeClass } from '../catalog/home-forms';
 import { indexDexSearch, searchDex } from './dex-search';
@@ -53,7 +54,6 @@ export interface BoxLayout {
 
 export const slotRowCol = (slot: number) => ({ row: Math.floor(slot / BOX_COLUMNS) + 1, column: (slot % BOX_COLUMNS) + 1 });
 export const locationText = (l: Location) => `${l.boxName} · linha ${l.row} · coluna ${l.column}`;
-const pretty = (s: string) => s.split('-').map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(' ');
 
 /** Região de introdução da espécie ou 'unknown' (sem região convencional). */
 export function regionOfSpecies(id: number): RegionId | 'unknown' {
@@ -69,7 +69,7 @@ export function buildLayout(species: readonly SpeciesRef[], forms: FormsIndex): 
   const groups: { id: string; name: string; region: RegionId | 'unknown'; category: Category; list: BoxEntry[] }[] = [];
 
   const speciesEntry = (s: SpeciesRef): BoxEntry => ({ key: s.identifier, kind: 'species', gigantamaxEligible: forms.species[s.id]?.f.some(([k]) => k === 'gmax') ?? false, speciesId: s.id, speciesIdentifier: s.identifier, formKey: '', pokemonId: s.id, label: s.name, alias: false });
-  const formEntry = (s: SpeciesRef, key: string, pokemonId: number): BoxEntry => ({ key: `${s.identifier}/${key}`, kind: 'form', speciesId: s.id, speciesIdentifier: s.identifier, formKey: key, pokemonId, label: `${s.name} (${pretty(key)})`, alias: false });
+  const formEntry = (s: SpeciesRef, key: string, pokemonId: number): BoxEntry => ({ key: `${s.identifier}/${key}`, kind: 'form', speciesId: s.id, speciesIdentifier: s.identifier, formKey: key, pokemonId, label: `${s.name} (${titleCase(key)})`, alias: false });
   const own = (e: BoxEntry) => { if (!entries.has(e.key)) entries.set(e.key, e); return e; };
   const aliasOf = (e: BoxEntry): BoxEntry => ({ ...e, gigantamaxEligible: false, alias: true });
   const push = (id: string, name: string, region: RegionId | 'unknown', category: Category, list: BoxEntry[]) => { if (list.length) groups.push({ id, name, region, category, list }); };

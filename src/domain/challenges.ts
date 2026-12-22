@@ -1,3 +1,4 @@
+import { fold } from './text';
 import type { BankDependency, EvidenceGrade, Requirement, TransferRule } from '../catalog/schema';
 import type { HcChallenge } from '../catalog/hc';
 import type { Goal, PersonalAction, Registration } from '../progress/schema';
@@ -198,7 +199,7 @@ export interface HcFilters {
   lifecycle: Lifecycle | null; completion: Completion | null; continuity: Continuity | null;
 }
 export const NO_FILTERS: HcFilters = { query: '', generation: null, game: null, category: null, section: null, lifecycle: null, completion: null, continuity: null };
-export const normalizeText = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+export const normalizeText = fold;
 
 export interface FilterEnv {
   gameGeneration: (gameId: string) => number | undefined;

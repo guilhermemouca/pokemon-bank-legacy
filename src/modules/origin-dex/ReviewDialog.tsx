@@ -1,3 +1,4 @@
+import { titleCase } from '../../domain/text';
 import { useMemo, useState } from 'react';
 import { Tabs, TabList, Tab, TabPanel } from '@react-spectrum/s2/Tabs';
 import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
@@ -8,7 +9,6 @@ import { orphanedKeys, type BoxLayout, type ReviewForm } from '../../domain/boxe
 import { HOME_STATUS_LABEL } from '../../catalog/home-forms';
 import { STATE_LABEL } from '../../data/origins-view';
 
-const pretty = (s: string) => s.split('-').map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(' ');
 const FORM_KIND: Record<string, string> = { o: 'Permanente (PokéAPI)', b: 'Só de batalha', m: 'Mega Evolução' };
 const table = style({ width: 'full', height: 360 });
 const muted = style({ font: 'body-sm', color: 'neutral-subdued', margin: 0 });
@@ -25,7 +25,7 @@ export function ReviewPanel({ layout }: { layout: BoxLayout }) {
   const orphans = useMemo(() => orphanedKeys(layout, [...store.entries()].map(([k]) => k)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [layout, store, version]);
-  const rows = (list: ReviewForm[]) => list.map((r) => ({ id: `${r.speciesIdentifier}/${r.formKey}`, species: pretty(r.speciesIdentifier), form: pretty(r.formKey), kind: FORM_KIND[r.kind] ?? r.kind, status: HOME_STATUS_LABEL[r.home.status], why: `${r.home.reason}${r.home.dexRegistrable ? ' Pode ser registrável na Pokédex sem armazenamento individual (não verificado).' : ''}` }));
+  const rows = (list: ReviewForm[]) => list.map((r) => ({ id: `${r.speciesIdentifier}/${r.formKey}`, species: titleCase(r.speciesIdentifier), form: titleCase(r.formKey), kind: FORM_KIND[r.kind] ?? r.kind, status: HOME_STATUS_LABEL[r.home.status], why: `${r.home.reason}${r.home.dexRegistrable ? ' Pode ser registrável na Pokédex sem armazenamento individual (não verificado).' : ''}` }));
   const excluded = useMemo(() => rows(layout.review.excluded), [layout]);
   const unknown = useMemo(() => rows(layout.review.unknown), [layout]);
   const orphanRows = useMemo(() => orphans.map((k) => ({ id: k, key: k, state: STATE_LABEL[store.stateOf(k)] })), [orphans, store]);

@@ -155,7 +155,7 @@ export async function sync(ctx:AppCtx,choice?:'local'|'remote'){
       if(typeof newGames==='string')localStorage.setItem(GAMES,newGames);
       else localStorage.removeItem(GAMES);
       await Promise.all(stores.map(s=>s.reload()));
-      window.dispatchEvent(new Event('pbl-drive-applied'));
+      window.dispatchEvent(new Event('pbl-progress-replaced'));
     }
     await db.put('meta',{key:anchor,value:next});
     if(signal.aborted)return;

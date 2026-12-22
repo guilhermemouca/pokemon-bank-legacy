@@ -1,21 +1,21 @@
+import { fold } from '../domain/text';
 import { ROUTES, type RouteDef, type RouteId } from './routes';
 
 export const shortName: Record<RouteId, string> = {
   overview: 'Início', profile: 'Perfil', 'origin-living-dex': 'Dex', 'capture-planner': 'Plano',
-  'ability-dex': 'Hab.', 'move-dex': 'Golpes', 'home-challenges': 'HOME', 'special-pokemon': 'Esp.',
+  'ability-dex': 'Hab.', 'move-dex': 'Moves', 'home-challenges': 'HOME', 'special-pokemon': 'Esp.', 'hall-of-fame': 'Hall',
   'go-living-dex': 'GO', settings: 'Ajustes', changelog: 'Versões',
 };
 const aliases: Partial<Record<RouteId, string>> = {
   'origin-living-dex': 'coleção caixas famílias áreas', 'capture-planner': 'capturas tarefas lista planejamento',
   'home-challenges': 'desafios', 'ability-dex': 'habilidades', 'move-dex': 'movimentos ataques',
   settings: 'google backup restaurar exportar tema aparência drive sincronização atalhos densidade compacto interface navegação armazenamento espaço persistência offline instalação instalar métodos de obtenção teclado sobre versão', profile: 'treinador avatar ot',
-  changelog: 'novidades atualizações', overview: 'painel resumo', 'special-pokemon': 'eventos',
+  changelog: 'novidades atualizações', overview: 'painel resumo', 'special-pokemon': 'eventos', 'hall-of-fame': 'saves equipe campeões pk arquivos',
 };
-const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 export function findModules(routes: RouteDef[], query: string) {
-  const terms = normalize(query).split(/\s+/);
+  const terms = fold(query).split(/\s+/);
   return routes.filter(({id, title}) => {
-    const label = normalize([title, shortName[id], aliases[id]].join(' '));
+    const label = fold([title, shortName[id], aliases[id]].join(' '));
     return terms.every(term => label.includes(term));
   });
 }
@@ -45,10 +45,10 @@ const destinations = [
 ] as const;
 
 export function settingDestination(query: string) {
-  const term = normalize(query).replace(/^configuracoes\s+/, '');
+  const term = fold(query).replace(/^configuracoes\s+/, '');
   if (term.length < 3) return;
-  const found = destinations.find(([,label,extra]) => term === normalize(label) ||
-    normalize(extra).split(' ').includes(term) || normalize(label).split(' ').includes(term) && term !== 'atalhos');
+  const found = destinations.find(([,label,extra]) => term === fold(label) ||
+    fold(extra).split(' ').includes(term) || fold(label).split(' ').includes(term) && term !== 'atalhos');
   return found && { id: found[0], label: found[1], href: '#/settings?section=' + found[0] };
 }
 export function settingSection(hash: string) {

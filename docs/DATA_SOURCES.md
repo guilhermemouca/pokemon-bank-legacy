@@ -85,7 +85,7 @@ Altissimo (bank-exclusives: Battle Bond; bank-impacts: tabela de Hidden Abilitie
 | pokepc.net, catchdex.com, altissimo1 (nesta tarefa) | — | **não consultados** |
 Regra mantida: dado de terceiro sem licença verificável não é copiado; fica como lacuna.
 | msikma/pokesprite | código MIT; imagens © Nintendo/Creatures/GAME FREAK (readme) | **Só referência por URL** no commit `c5aaa61`: 8 símbolos de Origin Marks (`misc/origin-marks/home`), carregados sob demanda; nada copiado ao repositório |
-| kwsch/PKHeX | GPLv3 (arquivo LICENSE; a API devolve `NOASSERTION`) | **Não integrado**; referência técnica; regras factuais reimplementadas de forma própria e marcadas condicionais |
+| kwsch/PKHeX | GPLv3 (arquivo LICENSE; a API devolve `NOASSERTION`) | **Não integrado**; referência técnica; regras factuais reimplementadas de forma própria e marcadas condicionais. v0.48.0: referência do formato dos arquivos de Pokémon (D-048) |
 
 ## Tarefa 018 — Pokémon GO Living Dex (verificadas em 2026-12-18; Bulbapedia não consultada)
 | Fonte | Uso | Observação |
