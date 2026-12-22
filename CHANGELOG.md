@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## v0.50.0
+
+- Visão geral redesenhada: cartões com cor e ícone próprios, sprites em palco, iniciais no progresso por geração e mascotes nos registros.
+- Novo “Hoje nos jogos”: fita do dia e eventos semanais, com prévia de amanhã, pela data do aparelho.
+- Novo “Clima nas regiões”: climas fixos de rotas, Lake of Rage e a estação atual de Unova, com filtro por região.
+- Novos “Pokémon do dia” e “Último time no Hall”.
+- “Atividade recente” agrupada por dia, com sprite, estado e horário.
+- Os cartões novos entram uma vez na sua seleção salva; dá para ocultar ou reordenar em “Personalizar cartões”.
+
 ## v0.49.0
 
 - Origin Living Dex no celular: a caixa inteira (30 posições) cabe na tela, deslize para trocar de caixa ou de Pokémon e use “Falta ›” para ir à próxima caixa com pendências.

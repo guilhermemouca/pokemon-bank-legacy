@@ -19,6 +19,8 @@ export interface Prefs {
   quickModules?: string[];
   compactLayout?: boolean;
   widgets?: string[];
+  /** Cartões novos já apresentados a quem tinha uma escolha salva. */
+  widgetsSeen?: string[];
   theme: ThemePref; appearance?: 'classic' | 'go' | 'home' | '3ds'; view: ViewPref; familyCounters?:boolean; navCollapsed: boolean | null;
   /** Último índice de caixa visto (global e estável) e quantas caixas mostrar lado a lado. */
   box: number; boxCount: 0 | 1 | 2 | 3 | 4 | 5 | 6; /* 0 = automático: ocupa toda a largura */ filters: DexFilters;

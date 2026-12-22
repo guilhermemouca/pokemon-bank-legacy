@@ -141,7 +141,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   border-inline-start: 4px solid var(--accent-ui);
   letter-spacing: -.015em;
 }
-#main :is(aside[aria-label], .area-card, .overview-registers > li) { border-color: var(--rim); }
+#main :is(aside[aria-label], .area-card) { border-color: var(--rim); }
 #main :is(.interface-options, section[aria-labelledby="st-backup"]),
 #main[data-page="changelog"] section {
   background-color: var(--surface);
@@ -193,7 +193,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 #main [data-dex-entries] > * { min-width: 0; }
 [data-density="compact"] #main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="changelog"],[data-page="capture-planner"]) > div:has(h1) { row-gap: 8px; }
 [data-density="compact"] #main :is(.overview-widgets, .overview-registers, .area-groups, .interface-options) { gap: 8px; }
-[data-density="compact"] #main :is(.overview-widgets > section:not([aria-labelledby="ov-reg"]), .overview-registers > li) { padding: 10px; }
+[data-density="compact"] #main .ov-card { padding: 10px; }
 [data-density="compact"] #main .area-family { padding: 2px 6px; }
 [data-density="compact"] #main .area-groups { padding: 4px; gap: 4px; }
 [data-density="compact"] #main .area-card > header { padding-block: 4px; }
@@ -228,8 +228,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 
 /* Molduras equivalentes compartilham o raio, o contorno e a superfície do tema. */
 #main { --card-radius: 12px; }
-#main :is(.overview-widgets > section[aria-labelledby]:not([aria-labelledby="ov-reg"]), .overview-registers > li,
-  aside[aria-label]:has(.guide-controls), .interface-options, .area-hint, .family-sheet, .area-card,
+#main :is(.overview-widgets > section[aria-labelledby], aside[aria-label]:has(.guide-controls), .interface-options, .area-hint, .family-sheet, .area-card,
   .overview-backup, .settings-fold[id]) {
   border-radius: var(--card-radius);
   border: 1px solid var(--divider);
@@ -239,10 +238,6 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   box-sizing: border-box;
 }
 #main .overview-backup { border-inline-start: 4px solid var(--sun); }
-#main .overview-registers {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,232px),1fr));
-}
 #main :is(.family-heading, .area-card > header) {
   background: var(--tint);
   border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;

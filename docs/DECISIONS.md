@@ -381,3 +381,10 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - O progresso conta o recorte da coleção; “Somente faltantes” e o filtro de etapa não reduzem o total.
 - No celular, ficha e busca ganham uma entrada no histórico do navegador para o botão voltar fechá-las. Gestos horizontais são atalhos; os botões continuam disponíveis.
 - “Próximo faltante” recomeça do início da ordem quando não há pendências adiante.
+
+## D-050 — Cartões da Visão geral (v0.50.0)
+
+- Conteúdo de jogos restrito ao conferido em serebii.net (ribbons, eventos diários de HeartGold/SoulSilver, estações de Unova, Pokéarth) e PokéBase (climas de rotas). Clima diário da Wild Area e outras tabelas sem fonte verificável ficam de fora.
+- Tudo é calculado localmente pela data do aparelho; não há notícias de rede nem clima em tempo real.
+- Faixa de cor sólida e ícone reforçam o título; a cor nunca é a única informação. Sem gradientes decorativos.
+- `prefs.widgetsSeen` faz cartões novos aparecerem uma vez para quem já tinha uma seleção salva, sem alterar a ordem anterior.
