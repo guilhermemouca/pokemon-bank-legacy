@@ -298,7 +298,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         <li className={LEGEND_ITEM}>No HOME: registro confirmado</li>
         <li className={LEGEND_ITEM}>Alerta: outra origem</li>
         <li className={LEGEND_ITEM}>Pontilhado: reserva</li>
-        <li className={LEGEND_ITEM}>×N: capturas da família</li>
+        {!narrow && <li className={LEGEND_ITEM}>×N: capturas da família</li>}
         <li className={LEGEND_ITEM}>Registro manual</li>
       </ul>
     </div>
