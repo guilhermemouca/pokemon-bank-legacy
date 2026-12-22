@@ -2,7 +2,7 @@
 .game-disclosure p { margin: 0 0 8px; font-size: .8125rem; opacity: .75; }
 .game-progress ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
 .game-progress li button {
-  display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 8px; align-content: center; align-items: center;
+  display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 2px 8px; align-content: center; align-items: center;
   width: 100%; height: 100%; padding: 8px; box-sizing: border-box; text-align: start; font: inherit; color: inherit; cursor: pointer;
   background: var(--surface); border: 1px solid var(--divider); border-radius: 10px;
 }
@@ -10,9 +10,10 @@
 .game-progress li button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .game-progress img { grid-row: span 2; border-radius: 6px; object-fit: contain; }
 .game-progress li button > span:first-child { grid-row: span 2; }
+.game-noart { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; border: 1px solid var(--divider); font-size: .75rem; font-weight: 800; }
 .game-name { font-size: .8125rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .game-count { font-size: .75rem; opacity: .8; font-variant-numeric: tabular-nums; }
-.game-track { grid-column: 1 / -1; height: 4px; margin-top: 4px; background: var(--divider); border-radius: 4px; overflow: hidden; }
+.game-track { align-self: end; grid-column: 1 / -1; height: 4px; margin-top: 4px; background: var(--divider); border-radius: 4px; overflow: hidden; }
 .game-track > span { display: block; height: 100%; background: light-dark(#05834e, #2fb574); }
 
 .sp-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }

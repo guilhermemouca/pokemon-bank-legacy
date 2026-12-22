@@ -1,3 +1,4 @@
+import { localDay } from '../domain/local-date';
 import { flushAll } from '../app/flush';
 import { settingSection, choices, quickIds } from '../app/quick-nav';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -93,7 +94,7 @@ export default function Settings() {
       const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `pokemon-bank-legacy-backup-${file.exportedAt.slice(0, 10)}.json`;
+      a.download = `pokemon-bank-legacy-backup-${localDay(file.exportedAt)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setLastBackup(file.exportedAt); setLast(file.exportedAt);
@@ -245,7 +246,7 @@ export default function Settings() {
             onPrimaryAction={() => void restore()}
             onCancel={() => setPending(null)}
           >
-            {(() => { const x = summarizeBackup(pending.backup); return `Backup de ${x.exportedAt || 'data desconhecida'} (esquema v${x.schemaVersion}): ${x.goals} objetivo(s), ${x.specimens} exemplar(es), ${x.registrations} registro(s), ${x.ownedGames} jogo(s), ${x.personalActions} ação(ões) pessoal(is), ${x.plannerTasks} tarefa(s) do Planner, ${x.customBoxes} caixa(s) personalizada(s) e ${x.settings} configuração(ões). `; })()}
+            {(() => { const x = summarizeBackup(pending.backup); return `Backup de ${x.exportedAt ? new Date(x.exportedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'data desconhecida'} (esquema v${x.schemaVersion}): ${x.goals} objetivo(s), ${x.specimens} exemplar(es), ${x.registrations} registro(s), ${x.ownedGames} jogo(s), ${x.personalActions} ação(ões) pessoal(is), ${x.plannerTasks} tarefa(s) do Planner, ${x.customBoxes} caixa(s) personalizada(s) e ${x.settings} configuração(ões). `; })()}
             Restaurar substitui todo o progresso atual neste navegador (a operação é atômica: se falhar, nada muda). Exporte um backup antes se quiser guardar o estado atual.
           </AlertDialog>
         )}

@@ -1,3 +1,4 @@
+import { localDay } from '../../domain/local-date';
 import { useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Button } from '@react-spectrum/s2/Button';
@@ -97,7 +98,7 @@ export default function BoxEditor({ base, data, sprites, spriteIds, onChange, on
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportLayout(data)], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = `pbl-layout-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    const a = document.createElement('a'); a.href = url; a.download = `pbl-layout-${localDay()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const importFile = async (f: File | undefined) => {

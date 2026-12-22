@@ -25,7 +25,7 @@ import { MemberDialog, SaveDialog, type Named } from './dialogs';
 import { useHall } from './useHall';
 import './hall.css';
 
-const page = style({ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0, paddingX: { default: 12, md: 24 }, paddingTop: 4, paddingBottom: 24 });
+const page = style({ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0, paddingX: { default: 16, md: 24 }, paddingTop: { default: 12, md: 4 }, paddingBottom: 24 });
 const bar = style({ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' });
 const h1 = style({ font: 'heading-lg', margin: 0 });
 const h2 = style({ font: 'heading-sm', margin: 0 });

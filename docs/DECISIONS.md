@@ -400,3 +400,7 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - As formas com cores sólidas em degradê (Poké Ball, grama, anel de insígnia) são ilustração funcional, não gradiente decorativo.
 - O contador do Bank perde a animação de fluxo e vira uma Poké Ball.
 - "Toque para marcar" é um modo explícito, com faixa visível e saída; desliga ao sair da tela.
+
+## D-053 — Datas de calendário no fuso do aparelho (2026-12-22)
+
+`domain/local-date.ts` substitui `toISOString().slice(0, 10)` onde a data é a do usuário (registro obtido, nomes de arquivo). Dados já gravados não são reescritos.

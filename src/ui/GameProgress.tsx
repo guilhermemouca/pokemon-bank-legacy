@@ -8,10 +8,13 @@ export interface GameRow { id: string; name: string; done: number; total: number
 /** Primeiro os jogos com mais faltantes; completos vão para o fim. */
 const byMissing = (a: GameRow, b: GameRow) => (b.total - b.done) - (a.total - a.done) || a.name.localeCompare(b.name, 'pt-BR');
 const FIRST = 6;
+const initials = (name: string) => name.replace(/\(.*?\)/g, '').split(/[\s/:]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 /** Cartões de progresso por jogo. Poucos por vez, para a tela do celular continuar leve. */
 export function GameGrid({ rows, selected, onSelect }: { rows: readonly GameRow[]; selected: string | null; onSelect: (id: string | null) => void }) {
   const [all, setAll] = useState(false);
+  /** Capas que não carregaram (offline ou fonte fora do ar): as iniciais ocupam o lugar. */
+  const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const sorted = [...rows].sort(byMissing);
   const shown = all ? sorted : sorted.slice(0, FIRST);
   return <div className="game-progress">
@@ -23,7 +26,7 @@ export function GameGrid({ rows, selected, onSelect }: { rows: readonly GameRow[
           { id: 'copy', label: 'Copiar progresso', run: () => void navigator.clipboard.writeText(`${r.name}: ${r.done}/${r.total}`).catch(() => undefined) },
         ])}>
           <button type="button" aria-pressed={selected === r.id} onClick={() => onSelect(selected === r.id ? null : r.id)}>
-            {art ? <img src={art} alt="" width="40" height="40" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <span />}
+            {art && !broken.has(r.id) ? <img src={art} alt="" width="40" height="40" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken((b) => new Set(b).add(r.id))} /> : <span className="game-noart" aria-hidden="true">{initials(r.name)}</span>}
             <span className="game-name">{r.name}</span>
             <span className="game-count">{!r.total ? 'Só extras' : r.done === r.total ? '✓ Completo' : `${r.total - r.done === 1 ? 'Falta 1' : `Faltam ${r.total - r.done}`} de ${r.total}`}</span>
             <span className="game-track" aria-hidden="true"><span style={{ width: `${r.total ? (r.done / r.total) * 100 : 0}%` }} /></span>

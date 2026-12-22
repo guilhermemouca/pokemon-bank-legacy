@@ -11,6 +11,7 @@
 .pbl-check{flex:1;text-align:left;gap:9px;padding:8px 10px;overflow-wrap:anywhere;min-width:0}
 .pbl-check small:last-child{margin-left:auto}
 .pbl-info{width:34px;justify-content:center}
+@media(max-width:767px){.pbl-check span>small{display:block;font-size:12px}.pbl-info{width:44px}}
 .pbl-check-icon{box-sizing:border-box;width:17px;height:17px;flex:none;border-radius:5px;border:1px solid currentColor;display:grid;place-content:center;font:bold 13px system-ui}
 .pbl-entry:has([aria-pressed=true]){background:color-mix(in srgb,var(--mark) 14%,transparent)}
 .pbl-check[aria-pressed=true] .pbl-check-icon,.pbl-check[aria-pressed=mixed] .pbl-check-icon{background:var(--mark);color:white;border-color:var(--mark)}

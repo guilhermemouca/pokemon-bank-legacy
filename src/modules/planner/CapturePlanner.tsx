@@ -275,7 +275,7 @@ export default function CapturePlanner() {
                 <Button variant="accent" isDisabled={!data || !!busy || prefs.modules.length === 0} onPress={() => void generate(prefs)}>{result ? 'Atualizar plano' : 'Gerar plano'}</Button>
                 {!data && !dataError && <ProgressCircle isIndeterminate size="S" aria-label="Carregando catálogo" />}
                 {busy && <span className={row} role="status"><ProgressCircle isIndeterminate size="S" aria-label="Calculando" /><span className={muted}>{busy}</span></span>}
-                {result && !busy && <span className={muted}>{result.total} objetivos · {result.opportunities.length} oportunidades · atualizado às {new Date(result.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>}
+                {result && !busy && <span className={muted}>Atualizado às {new Date(result.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {result.total} {result.total === 1 ? 'objetivo' : 'objetivos'} no plano</span>}
               </div>
               <Disclosure isExpanded={configOpen} onExpandedChange={setConfigOpen}>
                 <DisclosureTitle>Configurar plano</DisclosureTitle>

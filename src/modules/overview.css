@@ -120,3 +120,11 @@
 @media (max-width: 767px) {
   .overview-widgets button[aria-label]:not(.ov-mini) { min-width: 40px; min-height: 40px; }
 }
+
+/* Celular estreito: título inteiro numa linha; o resto desce se não couber. */
+.ov-card > header { flex-wrap: wrap; }
+.ov-card h2 { white-space: nowrap; overflow-wrap: normal; }
+.ov-screen small { white-space: nowrap; }
+@media (max-width: 420px) { .ov-leds { display: none; } .ov-screen img { width: 40px; height: 40px; } }
+@media (pointer: coarse) { .ov-slot section > a { display: flex; align-items: center; min-height: 32px; } .ov-ball-clock + a { justify-content: center; } }
+#main .ov-card h2 { white-space: nowrap; overflow-wrap: normal; min-width: max-content; }

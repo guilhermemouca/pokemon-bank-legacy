@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v0.53.0
+
+- Datas no seu fuso: registros marcados à noite e nomes dos arquivos de backup e de layout não saltam mais para o dia seguinte; a confirmação de restauração mostra a data legível.
+- Celular, Visão geral: títulos inteiros, números da Pokédex sem quebra, links maiores e “Personalizar cartões” depois dos widgets.
+- Celular, Origin Living Dex: marca de origem não cobre a marcação, seletor de caixa legível, contador alinhado e controles em uma linha.
+- Celular, GO Living Dex: “Selecionar” inteiro, desfazer ao lado do título, texto dos eventos em duas linhas e “via ovo/reide”.
+- Special Pokémon: jogo sem capa mostra iniciais e as barras ficam alinhadas.
+- Hall da Fama com as mesmas margens das outras telas; títulos de seção menores.
+- Menu sem o perfil repetido, “fora da contagem” em linha própria, histórico com as 5 versões recentes e resumo do Capture Planner mais claro.
+
 ## v0.52.0
 
 - Visão geral: widgets menores, com temas (Poké Ball no Bank, Pokédex, grama alta, insígnias, Caixa do PC, Cartão de Treinador) e rotação automática com pausa.

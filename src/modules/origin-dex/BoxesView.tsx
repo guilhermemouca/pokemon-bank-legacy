@@ -205,7 +205,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
     ToastQueue.positive(`Caixa ${finished.name} completa!`, next ? { actionLabel: 'Próxima caixa', shouldCloseOnAction: true, onAction: () => go(next.index) } : undefined);
   }, [progress, layout, current, count, go]);
 
-  const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), region: b.region, name: `${progress[i]!.total > 0 && progress[i]!.done === progress[i]!.total ? '✓ ' : ''}${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
+  const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), region: b.region, name: `${progress[i]!.total > 0 && progress[i]!.done === progress[i]!.total ? '✓ ' : ''}${b.name}${narrow ? ` · ${progress[i]!.done}/${progress[i]!.total}` : ` — ${progress[i]!.done} de ${progress[i]!.total}`}` })), [layout, progress, narrow]);
   const visibleBoxes = () => layout.boxes.slice(current, current + count);
   const missingEntries = () => visibleBoxes().flatMap((b) => b.slots.flatMap((e) => (e && !done(e.key) ? [e] : [])));
   const markBox = () => {

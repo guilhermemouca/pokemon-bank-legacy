@@ -244,3 +244,18 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   gap: 8px 12px;
 }
 #main :is(.family-heading, .area-card > header) h3 { font-size: 1rem; line-height: 1.35; }
+
+@media (max-width: 767px) {
+  /* Títulos de seção menores que o da página. */
+  #main:not([data-page="overview"]) h2 { font-size: 1.1rem; line-height: 1.3; }
+  .dex-title { flex-wrap: nowrap; }
+  .dex-title > h1 { min-width: 0; }
+  .dex-history { flex-wrap: nowrap; flex-shrink: 0; }
+}
+/* 320 px: os controles da coleção continuam numa linha só. */
+@media (max-width: 340px) {
+  [role="group"][aria-label="Controles da coleção"] button { padding-inline: 8px; }
+  [role="group"][aria-label="Controles da coleção"], [role="group"][aria-label="Controles da coleção"] > div:not(:empty) { gap: 2px; }
+  [role="group"][aria-label="Controles da coleção"] > :first-child { width: 88px; min-width: 0; }
+  [role="group"][aria-label="Controles da coleção"] > button:last-child { flex-shrink: 0; }
+}

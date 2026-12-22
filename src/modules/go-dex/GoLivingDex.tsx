@@ -406,7 +406,7 @@ export default function GoLivingDex() {
   const renderCell = (e: GoEntry, idx: number) => {
     const key = String(e.dex);
     const now = hits.now.get(e.dex), soon = hits.soon.get(e.dex);
-    const way = now ? [...new Set(now.map((s) => KIND_SHORT[s.src]))].join(' · ') : soon ? shortDate(groupSoon(soon)[0]!.date!).slice(0, 5) : '';
+    const way = now ? `via ${[...new Set(now.map((s) => KIND_SHORT[s.src]))].join(' · ')}` : soon ? shortDate(groupSoon(soon)[0]!.date!).slice(0, 5) : '';
     return <GoCell key={e.dex} entry={e} idx={idx} info={info.get(e.dex)!} sent={sent.has(e.dex)} way={way} seen={state.seen[key]} selected={selected === key} dim={layout === 'boxes' && filtering && !matchingDex.has(e.dex)} active={active === idx}
       sprites={data.sprites} spriteIds={spriteIds} onSelect={(k) => { setActive(idx); if (!quick) openObtain(Number(k)); }} onToggleSent={onToggleSent} />;
   };
@@ -616,7 +616,7 @@ export default function GoLivingDex() {
       </div>
       {phone && mobileToolbar && createPortal(
         <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 4, paddingY: 4, backgroundColor: 'layer-1' })}>
-          <Picker aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(String(k) as Layout)} styles={style({ width: 112 })}>
+          <Picker aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(String(k) as Layout)} styles={style({ width: 96 })}>
             <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem>
           </Picker>
           <DialogTrigger>

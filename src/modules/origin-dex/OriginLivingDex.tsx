@@ -484,7 +484,7 @@ export default function OriginLivingDex() {
     </ActionButton>
   </div>;
   const viewPicker = (
-    <Picker aria-label="Modo de visualização" size="M" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 112, flexShrink: 0 })}>
+    <Picker aria-label="Modo de visualização" size="M" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 96, flexShrink: 0 })}>
       <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem><PickerItem id="areas">Por área</PickerItem>
     </Picker>
   );

@@ -240,7 +240,6 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
                     {pwa.updateReady && <Button variant="accent" isDisabled={saving} onPress={() => void update()}>{saving ? "Salvando…" : "Atualizar app"}</Button>}
                     </>}
                   </div>
-                  {account}
                 </div>
               </Popover>
             </DialogTrigger>

@@ -209,3 +209,12 @@
   #main [data-box] .dex-entry[data-small] .entry-open .entry-origin > span { font-size: 9px; line-height: 13px; padding: 0 3px; border-radius: 6px; background: color-mix(in srgb, currentColor 12%, transparent); }
 }
 #main [data-box][data-tap] [role="grid"] { border: 2px dashed var(--accent-ui); }
+
+/* Celular: a marca de origem cabe ao lado da caixa de marcação sem encobri-la. */
+@media (max-width: 599px) {
+  #main [data-box] .dex-entry[data-small] .entry-open .entry-origin { left: 1px; max-width: calc(100% - 23px); overflow: hidden; }
+  #main [data-box] .dex-entry[data-small] .entry-open .entry-origin > span { display: inline-flex; flex-wrap: nowrap; gap: 0; padding: 0 1px; font-size: 8px; }
+  #main [data-box] .dex-entry[data-small] .entry-open .entry-origin img { width: 10px; height: 10px; }
+  #main [data-box] .dex-entry[data-small] .entry-actions .entry-check { width: 18px; height: 18px; }
+}
+.box-count { min-height: 36px; align-content: center; padding-inline: 4px; }

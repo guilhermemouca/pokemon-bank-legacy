@@ -284,6 +284,15 @@ export default function Overview() {
   return (
     <div className={style({ padding: { default: 12, sm: 24 }, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1160, width: 'full', boxSizing: 'border-box', marginX: 'auto' })}>
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>Visão geral</h1>
+      {backupDue && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings?section=backup">Abrir backup</Link></div>}
+      <div className="overview-widgets">
+        {enabled.map(id => cards[id] ? <div key={id} className="ov-slot" data-size={SMALL.includes(id) && !wide.has(id) ? 'small' : 'medium'}>{cards[id]}</div> : null)}
+      </div>
+      {!enabled.length && <div className={panel}>
+        <strong>Quais cartões você quer acompanhar?</strong>
+        <span>Escolha em Personalizar ou comece com a seleção inicial.</span>
+        <Button variant="secondary" onPress={() => choose(DEFAULT_WIDGETS)}>Usar seleção inicial</Button>
+      </div>}
       <Disclosure>
         <DisclosureTitle>{`Personalizar cartões (${enabled.length})`}</DisclosureTitle>
         <DisclosurePanel>
@@ -305,15 +314,6 @@ export default function Overview() {
           </div>
         </DisclosurePanel>
       </Disclosure>
-      {backupDue && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings?section=backup">Abrir backup</Link></div>}
-      <div className="overview-widgets">
-        {enabled.map(id => cards[id] ? <div key={id} className="ov-slot" data-size={SMALL.includes(id) && !wide.has(id) ? 'small' : 'medium'}>{cards[id]}</div> : null)}
-      </div>
-      {!enabled.length && <div className={panel}>
-        <strong>Quais cartões você quer acompanhar?</strong>
-        <span>Escolha em Personalizar ou comece com a seleção inicial.</span>
-        <Button variant="secondary" onPress={() => choose(DEFAULT_WIDGETS)}>Usar seleção inicial</Button>
-      </div>}
     </div>
   );
 }

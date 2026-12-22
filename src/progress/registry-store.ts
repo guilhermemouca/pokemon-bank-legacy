@@ -1,3 +1,4 @@
+import { localDay } from '../domain/local-date';
 import { validate } from '../schema/core';
 import { goalSchema, type Goal } from './schema';
 import type { GoalKind } from '../catalog/schema';
@@ -105,7 +106,7 @@ export class RegistryStore {
     return {
       id: this.cfg.goalId(key), module: this.cfg.module, kind: this.cfg.kindOf?.(key) ?? this.cfg.kind, subjectId: this.cfg.subjectOf(key),
       state: status === 'registered' ? 'registration_confirmed' : 'pending',
-      ...(tier !== undefined ? { tier } : {}), ...(status === 'registered' ? { obtainedDate: at.slice(0, 10) } : {}), updatedAt: at,
+      ...(tier !== undefined ? { tier } : {}), ...(status === 'registered' ? { obtainedDate: localDay(at) } : {}), updatedAt: at,
     };
   }
   set(key: string, status: FillStatus): RegistryResult {
