@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_CACHE, EMPTY_STATE, GO_HOME_BLOCKED, goMissingSearch, distillPvpoke, isAvailable, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom, planNotifications, evolutionCost, missingDexes, EMPTY_NOTIFY, distillEdges, expandHits, formFromImage,
+  EMPTY_CACHE, EMPTY_STATE, GO_HOME_BLOCKED, goMissingSearch, distillPvpoke, isAvailable, buildEntries, chunkBoxes, isDue, lastSlot, nextSlot, planGoBulk, dexFromImage, distillPokedex, distillReleased, goProgress, mergeSeen, nextOverride, normalizeState, releaseOf, sightingsFrom, planNotifications, evolutionCost, missingDexes, EMPTY_NOTIFY, distillEdges, expandHits, formFromImage, wayLabel, groupNow, groupSoon,
   type GoCache,
 } from '../src/domain/go-dex';
 
@@ -230,5 +230,19 @@ describe('go-dex: linha evolutiva e formas regionais', () => {
   it('sightingsFrom guarda a forma regional', () => {
     const r = sightingsFrom([{ tier: '1-Star Raids', image: 'https://c/pm58.fHISUIAN.icon.png' }], [], [], '2026-12-18');
     expect(r.sources[0]).toMatchObject({ dex: 58, form: 'HISUIAN' });
+  });
+});
+
+describe('formas de obter agrupadas', () => {
+  it('encurta o nível da reide sem perder o tipo', () => {
+    expect(wayLabel({ src: 'raid', detail: 'Reide: 5-Star Raids' })).toBe('Reide 5★');
+    expect(wayLabel({ src: 'raid', detail: 'Reide: 1-Star Shadow Raids' })).toBe('Reide 1★ Shadow');
+    expect(wayLabel({ src: 'raid', detail: 'Reide: Mega Raids' })).toBe('Reide Mega');
+    expect(wayLabel({ src: 'egg', detail: 'Ovo de 10 km' })).toBe('Ovo de 10 km');
+  });
+  it('junta a aparição própria e a da pré-evolução numa linha', () => {
+    expect(groupNow([{ dex: 2, src: 'egg', detail: 'Ovo de 2 km' }, { dex: 2, src: 'egg', detail: 'Ovo de 2 km', via: 1 }, { dex: 2, src: 'egg', detail: 'Ovo de 2 km', via: 1 }]))
+      .toEqual([{ src: 'egg', label: 'Ovo de 2 km', direct: true, via: [1] }]);
+    expect(groupSoon([{ dex: 2, date: '2027-01-02', event: 'B' }, { dex: 2, date: '2027-01-01', event: 'A', via: 1 }]).map((w) => [w.label, w.direct])).toEqual([['A', false], ['B', true]]);
   });
 });

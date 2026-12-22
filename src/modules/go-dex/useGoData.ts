@@ -101,7 +101,7 @@ export function useGoData() {
     const needThird = needCatalog || cur.released3 === null; // pvpoke novo no cache ou indisponível: tenta só ele (arquivo pequeno)
     const needSight = force || isDue(cur.sightingsAt) || cur.edges === null || (cur.active.length > 0 && cur.sources.length === 0); // cache sem detalhes de origem: relê
     if (!needCatalog && !needSight && !needThird) return;
-    if (!navigator.onLine) { setProblems(['Sem conexão: usando os dados em cache.']); return; }
+    if (!navigator.onLine) { setProblems(['sem conexão']); return; }
     setBusy(true);
     const errs: string[] = [];
     const next: GoCache = { ...cur };
@@ -109,22 +109,22 @@ export function useGoData() {
     const s = ctl.signal;
     const tasks: Promise<void>[] = [];
     if (needThird) {
-      tasks.push(getJson(GO_SOURCES.pvpoke, s).then((j) => { next.released3 = distillPvpoke(j); }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`pvpoke: ${e.message}`); }));
+      tasks.push(getJson(GO_SOURCES.pvpoke, s).then((j) => { next.released3 = distillPvpoke(j); }, (e: Error) => { if (e.name !== 'AbortError') errs.push('lista de lançamentos'); }));
     }
     if (needCatalog) {
-      tasks.push(fetchPokedex(s).then((r) => { next.species = r.species; next.edges = r.edges; next.catalogAt = now; }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`Game Master (pokemon-go-api): ${e.message}`); }));
-      tasks.push(getJson(GO_SOURCES.released, s).then((j) => { next.released2 = distillReleased(j); }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`pogoapi.net: ${e.message}`); }));
+      tasks.push(fetchPokedex(s).then((r) => { next.species = r.species; next.edges = r.edges; next.catalogAt = now; }, (e: Error) => { if (e.name !== 'AbortError') errs.push('lista de espécies'); }));
+      tasks.push(getJson(GO_SOURCES.released, s).then((j) => { next.released2 = distillReleased(j); }, (e: Error) => { if (e.name !== 'AbortError') errs.push('lista de lançamentos'); }));
     }
     if (needSight) {
       tasks.push(Promise.all([getJson(GO_SOURCES.raids, s), getJson(GO_SOURCES.eggs, s), getJson(GO_SOURCES.events, s)]).then(([raids, eggs, events]) => {
         const r = sightingsFrom(raids, eggs, events, localToday());
         next.active = r.active; next.upcoming = r.upcoming; next.sources = r.sources; next.sightingsAt = now;
         update((st) => ({ ...st, seen: mergeSeen(st.seen, r.seen) }));
-      }, (e: Error) => { if (e.name !== 'AbortError') errs.push(`Reides, ovos e eventos (ScrapedDuck): ${e.message}`); }));
+      }, (e: Error) => { if (e.name !== 'AbortError') errs.push('reides, ovos e eventos'); }));
     }
     await Promise.all(tasks);
     if (s.aborted) return;
-    writeCache(next); setCache(next); setProblems(errs); setBusy(false);
+    writeCache(next); setCache(next); setProblems([...new Set(errs)]); setBusy(false);
   }, [update]);
 
   useEffect(() => {

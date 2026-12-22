@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v0.47.0
+
+- Pokémon GO · “Como obter” reescrito: situação em destaque, uma linha por forma de obter (sem repetições) e sem nomes de fontes. “Ver” abre a pré-evolução.
+- Pokémon GO · Faixas “Para pegar agora” e “Em breve”, filtros em botões com contagem e painel lateral em telas largas.
+- Pokémon GO · Cartões mais limpos, indicando reide, ovo, evento ou data; busca sem resultado oferece “Ver em Todos”.
+- Pokémon GO · “Pular” e “Enviei! Próximo” também no computador; filtro “Agora” passa a incluir evoluções.
+- Pokémon GO · Ajuda, avisos, bloqueios e fontes reunidos em uma única seção no fim.
+
 ## v0.46.0
 
 - Special Pokémon · Marcações de outros módulos aparecem como “A confirmar” (Origin Living Dex, HOME Challenges e Ability Dex), e vice-versa. Nada é marcado sem você confirmar.

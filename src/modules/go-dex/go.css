@@ -1,0 +1,30 @@
+/* Pokémon GO Living Dex: faixa de oportunidades, filtros, painel lateral e painel "como obter". */
+.go-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+.go-scroll > * { flex: 0 0 auto; }
+.go-chance { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1px solid light-dark(#dadada, #444); border-radius: 999px; background: light-dark(#fff, #222); color: inherit; font: inherit; font-size: 0.8125rem; line-height: 1.25; text-align: start; cursor: pointer; }
+.go-chance[data-hovered] { border-color: currentColor; }
+.go-chance[data-focus-visible] { outline: 2px solid #4b75ff; outline-offset: 1px; }
+.go-chance b { display: block; }
+.go-chance small { display: block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.75; }
+.go-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.go-split[data-docked] { grid-template-columns: minmax(0, 1fr) 320px; }
+.go-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.go-side { position: sticky; top: 8px; max-height: calc(100dvh - 96px); overflow: auto; }
+.go-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.go-side .go-panel { padding: 16px; border: 1px solid light-dark(#dadada, #444); border-radius: 16px; background: light-dark(#fff, #1b1b1b); }
+.go-panel h2, .go-panel h3, .go-panel p, .go-panel ul { margin: 0; padding: 0; }
+.go-panel h3 { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }
+.go-hero { display: flex; align-items: center; gap: 12px; }
+.go-hero > div { flex: 1; min-width: 0; }
+.go-status { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.8125rem; font-weight: 700; background: light-dark(#ececec, #333); }
+.go-status[data-tone="now"] { background: light-dark(#d7f5e3, #0f4a2a); }
+.go-status[data-tone="soon"] { background: light-dark(#e0ecff, #16335f); }
+.go-status[data-tone="no"] { background: light-dark(#ffe9cc, #5a3a06); }
+.go-ways { display: flex; flex-direction: column; gap: 6px; list-style: none; }
+.go-ways li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: light-dark(#f3f3f3, #2a2a2a); }
+.go-kind { flex: 0 0 56px; font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; opacity: 0.7; }
+.go-ways li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.go-ways small { display: block; opacity: 0.75; }
+.go-note { font-size: 0.8125rem; opacity: 0.75; }
+.go-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.go-num { position: absolute; inset-inline-start: 6px; top: 4px; font-size: 0.625rem; opacity: 0.65; }

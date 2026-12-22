@@ -1,13 +1,15 @@
 import { useEffect, useState, type Ref } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
-import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { evolutionCost, hitsFor, type EvoCost, type GoCache, type ReleaseInfo } from '../../domain/go-dex';
+import { Button } from '@react-spectrum/s2/Button';
+import { evolutionCost, groupNow, groupSoon, hitsFor, type EvoCost, type GoCache, type ReleaseInfo, type SeenMap, type Way } from '../../domain/go-dex';
+import type { Sprites } from '../../data/catalog';
+import { Sprite } from '../origin-dex/Sprite';
 
 const API = 'https://pokemon-go-api.github.io/pokemon-go-api/api/pokedex/id';
 const pad = (n: number) => String(n).padStart(3, '0');
-const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
+const dayMonth = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const FORM: Record<string, string> = { ALOLA: 'de Alola', GALARIAN: 'de Galar', HISUIAN: 'de Hisui', PALDEA: 'de Paldea' };
-const MUTED = style({ color: 'neutral-subdued' });
+const KIND = { raid: 'Reide', egg: 'Ovo', event: 'Evento' } as const;
 const memo = new Map<number, Promise<unknown>>(); // requisições em voo/concluídas deduplicadas por sessão
 const fetchSpecies = (dex: number, signal: AbortSignal) => {
   let p = memo.get(dex);
@@ -18,61 +20,101 @@ const fetchSpecies = (dex: number, signal: AbortSignal) => {
   }
   return p;
 };
+type Evo = { state: 'loading' | 'error' } | { state: 'done'; cost: EvoCost | null };
+const costText = (ev: Evo) => {
+  if (ev.state === 'loading') return 'consultando o custo…';
+  if (ev.state !== 'done' || !ev.cost) return 'custo não disponível';
+  const c = ev.cost;
+  return [c.candies !== null ? `${c.candies} doces` : 'doces não informados', c.item, ...c.quests].filter(Boolean).join(' · ');
+};
 
-type Evo = { state: 'idle' } | { state: 'loading' } | { state: 'error'; msg: string } | { state: 'done'; cost: EvoCost | null };
-const panel = style({ display: 'flex', flexDirection: 'column', gap: 4, padding: { default: 12, isBare: 0 }, borderRadius: 'lg', backgroundColor: { default: 'informative-subtle', isBare: 'transparent' }, minWidth: 0 });
-
-
-/** Como obter uma espécie que falta: aparições atuais e futuras (ScrapedDuck/LeekDuck, no cache) + evolução (pokemon-go-api, sob demanda). */
-export function ObtainPanel({ panelRef, dex, name, info, cache, evo, names, onClose, bare }: {
-  panelRef: Ref<HTMLElement>; dex: number; name: string; info: ReleaseInfo; cache: GoCache; evo: ReadonlyMap<number, number>; names: ReadonlyMap<number, string>; onClose: () => void;
-  /** Dentro do diálogo: título e botão de fechar já vêm do diálogo. */
+/** Como obter uma espécie que falta, em uma leitura: situação, onde aparece agora, o que vem e como evoluir. */
+export function ObtainPanel({ panelRef, dex, name, info, cache, evo, names, sent, lastSeen, sprites, spriteIds, onClose, onOpen, onToggleSent, onNext, bare }: {
+  panelRef: Ref<HTMLElement>; dex: number; name: string; info: ReleaseInfo; cache: GoCache; evo: ReadonlyMap<number, number>; names: ReadonlyMap<number, string>;
+  sent: boolean; lastSeen: SeenMap[string] | undefined; sprites: Sprites; spriteIds: ReadonlySet<number>;
+  onClose: () => void; onOpen: (dex: number) => void; onToggleSent: (dex: number, on: boolean) => void;
+  /** Avança para o próximo faltante; `mark` marca o atual como enviado antes. */
+  onNext: (mark: boolean) => void;
+  /** Dentro do diálogo (celular): título e botões de ação já vêm do diálogo. */
   bare?: boolean;
 }) {
   const parent = evo.get(dex);
-  const [ev, setEv] = useState<Evo>({ state: 'idle' });
+  const [ev, setEv] = useState<Evo>({ state: 'loading' });
   useEffect(() => {
-    if (!parent) { setEv({ state: 'idle' }); return; }
+    if (!parent) return;
     const ctl = new AbortController();
     setEv({ state: 'loading' });
     fetchSpecies(parent, ctl.signal).then((j) => { if (!ctl.signal.aborted) setEv({ state: 'done', cost: evolutionCost(j, name) }); },
-      (e: Error) => { if (e.name !== 'AbortError') setEv({ state: 'error', msg: e.message }); });
+      (e: Error) => { if (e.name !== 'AbortError') setEv({ state: 'error' }); });
     return () => ctl.abort();
   }, [parent, name]);
 
-  const { now, soon, skipped } = hitsFor(dex, cache, evo);
+  const hits = hitsFor(dex, cache, evo);
+  const now = groupNow(hits.now), soon = groupSoon(hits.soon);
   const nm = (d: number) => names.get(d) ?? `#${d}`;
-  const viaTxt = (v: number | undefined) => (v ? ` — capture ${nm(v)} e evolua` : '');
-  const pn = parent ? names.get(parent) ?? `#${parent}` : null;
-  const none = now.length === 0 && soon.length === 0;
+  const available = !info.blocked && (info.status !== 'unreleased' || info.viaEvolution !== undefined);
+  const status = info.blocked ? { tone: 'no', text: 'Não vai para o HOME' }
+    : info.viaEvolution ? { tone: 'no', text: 'Evolua fora do GO' }
+    : !available ? { tone: 'no', text: 'Ainda não lançado no GO' }
+    : now.length ? { tone: 'now', text: 'Dá para pegar agora' }
+    : soon.length ? { tone: 'soon', text: `Chega em ${dayMonth(soon[0]!.date!)}` }
+    : { tone: '', text: 'Sem reide, ovo ou evento agora' };
+  const who = (w: Way) => (w.via.length ? `${w.direct ? 'Também vale' : 'Pegue'} ${w.via.map(nm).join(' ou ')} e evolua` : '');
+  const list = (title: string, ways: Way[]) => ways.length > 0 && (
+    <>
+      <h3>{title}</h3>
+      <ul className="go-ways">
+        {ways.map((w) => (
+          <li key={w.label + (w.date ?? '')}>
+            <span className="go-kind">{w.date ? dayMonth(w.date) : KIND[w.src]}</span>
+            <div>{w.label}
+              {(w.end || who(w) || /shadow/i.test(w.label)) && <small>{[w.end ? `até ${dayMonth(w.end)}` : '', who(w), /shadow/i.test(w.label) ? 'Shadow não vai para o HOME' : ''].filter(Boolean).join(' · ')}</small>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+  const stale = cache.sightingsAt && Date.now() - Date.parse(cache.sightingsAt) > 36 * 3600_000;
   return (
-    <section ref={panelRef} tabIndex={-1} aria-label={`Como obter ${name}`} className={panel({ isBare: bare })}>
-      {!bare && <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
-        <h2 className={style({ font: 'heading-sm', margin: 0, flexGrow: 1 })}>Como obter: {name} (#{pad(dex)})</h2>
-        <ActionButton size="S" onPress={onClose}>Fechar</ActionButton>
-      </div>}
-      {info.blocked && <p className={style({ margin: 0, font: 'body-sm' })}><strong>Bloqueado:</strong> {info.reason}</p>}
-      <p className={style({ margin: 0, font: 'body-sm' })}><strong>Em jogo agora</strong> (Confirmado, ScrapedDuck/LeekDuck{cache.sightingsAt ? `, lido em ${new Date(cache.sightingsAt).toLocaleDateString('pt-BR')}` : ''}):</p>
-      <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{now.length === 0 ? <li>nenhuma aparição atual em reide, ovo ou evento</li> : now.map((s) => <li key={s.src + s.detail + (s.via ?? '')}>{s.detail}{s.end ? ` (até ${shortDate(s.end)})` : ''}{viaTxt(s.via)}</li>)}</ul>
-      <p className={style({ margin: 0, font: 'body-sm' })}><strong>Em breve</strong> (eventos anunciados):</p>
-      <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{soon.length === 0 ? <li>nenhum evento futuro listado</li> : soon.map((u) => <li key={u.event + u.date + (u.via ?? '')}>{shortDate(u.date)} — {u.event}{viaTxt(u.via)}</li>)}</ul>
-      {skipped.length > 0 && (
-        <p className={style({ margin: 0, font: 'detail-sm' }) + ' ' + MUTED}>
-          Desconsiderado: {[...new Set(skipped.map((x) => `${nm(x.dex)}${x.form ? ' ' + FORM[x.form] : ''}`))].join(', ')} (a forma que aparece não evolui para {name}).
-        </p>
+    <section ref={panelRef} tabIndex={-1} aria-label={`Como obter ${name}`} className="go-panel">
+      <div className="go-hero">
+        <Sprite sprites={sprites} ids={spriteIds} pokemonId={dex} size={72} />
+        <div>
+          {!bare && <h2>{name}</h2>}
+          <span className="go-note">#{pad(dex)}{sent ? ' · ✓ no HOME' : ''}</span><br />
+          <span className="go-status" data-tone={status.tone}>{status.text}</span>
+        </div>
+        {!bare && <ActionButton size="S" isQuiet aria-label="Fechar painel" onPress={onClose}>✕</ActionButton>}
+      </div>
+      {(info.blocked || info.viaEvolution) && <p>{info.blocked ? info.reason : `Envie ${nm(info.viaEvolution!)} ao HOME e evolua em outro jogo.`}</p>}
+      {list('Agora', now)}
+      {list('Em breve', soon)}
+      {parent && !info.viaEvolution && (
+        <>
+          <h3>Evolução</h3>
+          <ul className="go-ways">
+            <li>
+              <span className="go-kind">Evoluir</span>
+              <div>{nm(parent)}<small>{costText(ev)}</small></div>
+              <ActionButton size="S" aria-label={`Ver como obter ${nm(parent)}`} onPress={() => onOpen(parent)}>Ver</ActionButton>
+            </li>
+          </ul>
+        </>
       )}
-      {parent && (
-        <p className={style({ margin: 0, font: 'body-sm' })}>
-          <strong>Evolução</strong> (pokemon-go-api): evolui de {pn}.{' '}
-          {ev.state === 'loading' && 'Consultando o custo…'}
-          {ev.state === 'error' && `Não foi possível consultar o custo (${ev.msg}).`}
-          {ev.state === 'done' && (ev.cost
-            ? `Custo: ${ev.cost.candies !== null ? `${ev.cost.candies} doces` : 'doces não informados'}${ev.cost.item ? ` + ${ev.cost.item}` : ''}${ev.cost.quests.length ? `; condição: ${ev.cost.quests.join('; ')}` : ''}.`
-            : 'A API não traz o custo desta evolução.')}
-        </p>
+      {hits.skipped.length > 0 && <p className="go-note">Atenção: {[...new Set(hits.skipped.map((x) => `${nm(x.dex)}${x.form ? ' ' + FORM[x.form] : ''}`))].join(', ')} não evolui para {name}.</p>}
+      {available && now.length === 0 && (
+        <p className="go-note">{lastSeen ? `Visto por último em ${dayMonth(lastSeen.last)}. ` : ''}Selvagens, pesquisas e trocas não são acompanhados aqui.</p>
       )}
-      {none && !parent && <p className={style({ margin: 0, font: 'body-sm' }) + ' ' + MUTED}>Nenhuma fonte consultada indica como obter agora. As APIs não informam aparições selvagens, pesquisas ou trocas; verifique no jogo.</p>}
-      <p className={style({ margin: 0, font: 'detail-sm' }) + ' ' + MUTED}>Lançamento: {info.reason}. Só aparece o que as fontes listam; ausência não prova indisponibilidade.</p>
+      {info.status === 'likely' && <p className="go-note">Lançamento no GO ainda não confirmado.</p>}
+      {stale && <p className="go-note">Dados de {dayMonth(new Date(cache.sightingsAt!).toISOString())}.</p>}
+      {!bare && (
+        <div className="go-actions">
+          {sent ? <Button variant="secondary" onPress={() => onToggleSent(dex, false)}>Desmarcar do HOME</Button>
+            : <Button variant="accent" isDisabled={!available} onPress={() => onNext(true)}>Enviei! Próximo</Button>}
+          <Button variant="secondary" onPress={() => onNext(false)}>{sent ? 'Próximo faltante' : 'Pular'}</Button>
+        </div>
+      )}
     </section>
   );
 }

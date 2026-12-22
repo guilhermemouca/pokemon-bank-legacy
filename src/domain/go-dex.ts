@@ -453,3 +453,30 @@ export function evolutionCost(parentJson: unknown, childName: string): EvoCost |
   }
   return null;
 }
+
+// ------------------------------------------------------------------ apresentação das formas de obter
+
+/** Texto curto de uma aparição: «Reide 5★», «Ovo de 10 km» ou o nome do evento. */
+export function wayLabel(s: Pick<Source, 'src' | 'detail'>): string {
+  if (s.src !== 'raid') return s.detail;
+  const tier = s.detail.replace(/^Reide:\s*/, '').replace(/\s*Raids?$/i, '').replace(/(\d+)-Star/i, '$1★').replace(/^Tier\s+(\d+)/i, '$1★');
+  return tier === 'nível não informado' ? 'Reide' : `Reide ${tier}`;
+}
+/** Uma forma de obter. `direct` = a própria espécie aparece; `via` = pré-evoluções que também servem. */
+export interface Way { src: SeenSource; label: string; end?: string; date?: string; direct: boolean; via: number[] }
+const addWay = (by: Map<string, Way>, key: string, base: Omit<Way, 'direct' | 'via'>, via: number | undefined) => {
+  const w = by.get(key) ?? by.set(key, { ...base, direct: false, via: [] }).get(key)!;
+  if (base.end && (!w.end || base.end > w.end)) w.end = base.end;
+  if (via === undefined) w.direct = true; else if (!w.via.includes(via)) w.via.push(via);
+};
+/** Junta aparições repetidas (própria e por pré-evolução, ou a mesma reide listada por forma) numa linha só. */
+export function groupNow(list: readonly Source[]): Way[] {
+  const by = new Map<string, Way>();
+  for (const s of list) { const label = wayLabel(s); addWay(by, `${s.src}|${label}`, { src: s.src, label, ...(s.end ? { end: s.end } : {}) }, s.via); }
+  return [...by.values()];
+}
+export function groupSoon(list: readonly Upcoming[]): Way[] {
+  const by = new Map<string, Way>();
+  for (const u of list) addWay(by, `${u.date}|${u.event}`, { src: 'event', label: u.event, date: u.date }, u.via);
+  return [...by.values()].sort((a, b) => a.date!.localeCompare(b.date!));
+}
