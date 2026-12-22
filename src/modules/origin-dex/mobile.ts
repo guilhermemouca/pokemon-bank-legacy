@@ -5,6 +5,7 @@ import type { ProgressStore } from '../../progress/store';
 /** “Desfazer” do aviso só age se nada mudou depois; nunca desfaz outra marcação por engano. */
 export function undoable(store: ProgressStore, message: string) {
   const version = store.getVersion();
+  navigator.vibrate?.(15);
   undoToast(message, () => {
     if (store.getVersion() === version) store.undo();
     else ToastQueue.info('Houve outra alteração depois. Use a seta de desfazer para voltar passo a passo.');
@@ -48,4 +49,19 @@ export function useSwipe(go: (step: -1 | 1) => void) {
       if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1);
     },
   };
+}
+
+/** Mantém a tela acesa enquanto se marca jogando no console; o navegador solta o bloqueio ao trocar de app. */
+export function useWakeLock(on: boolean) {
+  useEffect(() => {
+    if (!on || !('wakeLock' in navigator)) return;
+    let lock: { release: () => Promise<void> } | null = null, alive = true;
+    const request = () => {
+      if (document.hidden) return;
+      navigator.wakeLock.request('screen').then((l) => { if (alive) lock = l; else void l.release(); }, () => { ToastQueue.info('Não foi possível manter a tela ligada.'); });
+    };
+    request();
+    document.addEventListener('visibilitychange', request);
+    return () => { alive = false; document.removeEventListener('visibilitychange', request); void lock?.release(); };
+  }, [on]);
 }

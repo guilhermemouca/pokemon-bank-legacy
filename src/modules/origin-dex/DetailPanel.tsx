@@ -21,6 +21,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import { useApp } from '../../app/context';
+import { BANK_DEADLINE } from '../../domain/special';
 import { originTaskDraftHref } from '../../app/routes';
 import { useGoal, useProgressVersion } from '../../app/hooks';
 import { loadManifest, loadOrigins, loadSpeciesDetail, loadSeed, type Bootstrap, type Manifest, type SpeciesEntry } from '../../data/catalog';
@@ -136,7 +137,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderRadius: 'lg', backgroundColor: 'layer-2', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
     <div className={inDialog ? 'hunt-head' : 'hunt-head hunt-head-tall'}>
       <div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 })}>
-        <div className={style({ padding: 8, borderRadius: 'full', backgroundColor: 'base' })}><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 72 : 96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
+        <div className="hunt-ball"><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
         {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
       </div>
       <div className="hunt-info">
@@ -279,10 +280,11 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   const first = guide.entries[0];
   const trainers = selected ? applicableProfiles(profiles, selected) : [];
   const trainer = trainers[0]?.name ?? profiles.nickname;
+  const daysLeft = Math.floor((Date.parse(BANK_DEADLINE) - Date.now()) / 86_400_000);
   const summary = !isObtainedState(state) && selInfo && <dl className="hunt-summary" aria-label="Resumo da caça">
     <div><dt>Onde</dt><dd><EditionIcon id={first?.start ?? selected!} name={label(first?.start ?? selected!)} />{label(first?.start ?? selected!)}</dd></div>
     <div><dt>Caminho</dt><dd>{first ? `${first.directness === 'direct' ? 'Direto' : 'Indireto'} · ${first.steps} ${first.steps === 1 ? 'etapa' : 'etapas'}` : 'Sem rota no catálogo'}</dd></div>
-    <div><dt>Bank</dt><dd>{!first ? '—' : BANK_LABEL[first.bank] ?? first.bank}</dd></div>
+    <div data-warn={(first && BANK_LABEL[first.bank]?.startsWith('Depende')) || undefined}><dt>Bank</dt><dd>{!first ? '—' : BANK_LABEL[first.bank] ?? first.bank}{first && BANK_LABEL[first.bank]?.startsWith('Depende') && daysLeft > 0 ? ` · ${daysLeft} dias` : ''}</dd></div>
     <div><dt>OT</dt><dd>{trainer ?? <Link href="#/profile">Cadastrar</Link>}</dd></div>
   </dl>;
 

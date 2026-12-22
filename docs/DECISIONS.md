@@ -393,3 +393,10 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 
 - Grade de 2 colunas (4 em telas largas) com widgets pequenos e médios; pequenos sem par ocupam a largura do par, sem reordenar o DOM.
 - Clima mostra somente o que muda com a data. Dias de chuva de Unova: PokéBase (pokemondb.net/pokebase/299707). Neve e granizo de inverno: trecho exibido pelo buscador da página de granizo da Bulbapedia (a página não foi consultada automaticamente). Lake of Rage sem chuva às quartas: PokéBase. Tabelas não conferidas no jogo; locais com tabela incompleta (Icirrus City, Virbank, Floccesy, Route 8 no inverno) ficaram de fora.
+
+## D-052 — Widgets temáticos, rotação e marcação rápida (v0.52.0)
+
+- Widgets com setas passam sozinhos, com botão de pausa (WCAG 2.2.2); pausam com mouse/foco e começam parados com movimento reduzido.
+- As formas com cores sólidas em degradê (Poké Ball, grama, anel de insígnia) são ilustração funcional, não gradiente decorativo.
+- O contador do Bank perde a animação de fluxo e vira uma Poké Ball.
+- "Toque para marcar" é um modo explícito, com faixa visível e saída; desliga ao sair da tela.

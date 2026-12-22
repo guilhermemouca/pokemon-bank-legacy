@@ -19,9 +19,10 @@ import { boxProgress, primaryLocation, type Box, type BoxEntry, type BoxLayout, 
 import { isObtainedState } from '../../data/origins-view';
 import type { Sprites } from '../../data/catalog';
 import { EntryCell } from './EntryCell';
-import { useSwipe } from './mobile';
+import { useSwipe, useWakeLock } from './mobile';
 import { ToastQueue } from '../../app/toasts';
 import { useSelection } from './knowledge';
+import { undoable } from './mobile';
 import { boxKeys, rangeKeys, selectionOrder } from '../../domain/selection';
 import { BOX_KEYS, nearestOccupied, nextMatchingBox, occupiedInDirection } from '../../domain/box-navigation';
 
@@ -88,6 +89,9 @@ const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderW
 export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nextBoxLabel, mobileControls, mobileActions, selectedKey, onSelect, focusRequest, onFocusHandled }: BoxesViewProps) {
   const { prefs, setPref, store } = useApp();
   const sel = useSelection();
+  const [tapMarks, setTapMarks] = useState(false);
+  const [awake, setAwake] = useState(false);
+  useWakeLock(awake);
   const narrow = useMediaQuery('(max-width: 599px)');
   const order = useMemo(() => selectionOrder(layout), [layout]);
   const version = useProgressVersion();
@@ -202,11 +206,29 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
   }, [progress, layout, current, count, go]);
 
   const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), region: b.region, name: `${progress[i]!.total > 0 && progress[i]!.done === progress[i]!.total ? '✓ ' : ''}${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
+  const visibleBoxes = () => layout.boxes.slice(current, current + count);
+  const missingEntries = () => visibleBoxes().flatMap((b) => b.slots.flatMap((e) => (e && !done(e.key) ? [e] : [])));
+  const markBox = () => {
+    const keys = [...new Set(missingEntries().map((e) => e.key))];
+    if (!keys.length) { ToastQueue.info('Nada a marcar nesta caixa.'); return; }
+    const failed = store.applyBulk({ kind: 'state', state: 'obtained' }, keys, `Caixa ${box.name}: obtidos (${keys.length})`);
+    if (failed.length) ToastQueue.negative(`Não foi possível salvar ${failed.length} de ${keys.length}.`);
+    else undoable(store, `${keys.length} marcados como obtidos em ${box.name}.`);
+  };
+  const copyMissing = () => {
+    const lines = missingEntries().map((e) => `#${String(e.speciesId).padStart(4, '0')} ${e.label}`);
+    if (!lines.length) { ToastQueue.info('Nada faltando nesta caixa.'); return; }
+    navigator.clipboard.writeText([box.name, ...lines].join('\n')).then(() => ToastQueue.positive(`${lines.length} faltantes copiados.`), () => ToastQueue.info('Não foi possível copiar.'));
+  };
   const selectionMenu = (
     <MenuTrigger>
       <ActionButton size={narrow ? 'M' : 'S'} styles={style({ flexShrink: 0 })}>{narrow ? 'Mais' : 'Seleção'}</ActionButton>
       <Menu aria-label="Ações de seleção" onAction={(id) => {
         if (id === 'next') goNext();
+        else if (id === 'tap') setTapMarks((v) => !v);
+        else if (id === 'mark') markBox();
+        else if (id === 'copy') copyMissing();
+        else if (id === 'awake') setAwake((v) => !v);
         else if (id === 'box') sel.replace(layout.boxes.slice(current, current + count).flatMap((x) => boxKeys(layout, x.index)));
         else if (id === 'range') {
           const anchor = [...sel.keys].map((k) => order.indexOf(k)).filter((i) => i >= 0).sort((x, y) => x - y)[0];
@@ -215,6 +237,10 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         } else sel.clear();
       }}>
         {narrow ? <MenuItem id="next" isDisabled={nextMatch === null}>{nextBoxLabel}</MenuItem> : null}
+        {narrow ? <MenuItem id="tap">{tapMarks ? 'Toque volta a abrir a ficha' : 'Toque para marcar'}</MenuItem> : null}
+        {narrow ? <MenuItem id="mark">Marcar caixa como obtida</MenuItem> : null}
+        {narrow ? <MenuItem id="copy">Copiar faltantes da caixa</MenuItem> : null}
+        {narrow && 'wakeLock' in navigator ? <MenuItem id="awake">{awake ? 'Deixar a tela apagar' : 'Manter a tela ligada'}</MenuItem> : null}
         <MenuItem id="box">{count > 1 ? `Selecionar ${count} caixas` : 'Selecionar caixa'}</MenuItem>
         {sel.keys.size > 0 ? <MenuItem id="range">Selecionar intervalo até aqui</MenuItem> : null}
         {sel.keys.size > 0 ? <MenuItem id="clear">{`Limpar seleção (${sel.keys.size})`}</MenuItem> : null}
@@ -252,18 +278,19 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
   return (
     <div ref={wrap} className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
       {narrow ? mobileControls && createPortal(navigation, mobileControls) : navigation}
+      {narrow && tapMarks && <div className="tap-banner" role="status"><span>Toque marca e desmarca</span><button type="button" onClick={() => setTapMarks(false)}>Sair</button></div>}
 
       <div ref={gridsRef} {...swipe} style={{ touchAction: 'pan-y' }} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
         {layout.boxes.slice(current, current + count).map((b) => {
           const previous = active[b.index];
           const activeSlot = previous !== undefined && b.slots[previous] ? previous : nearestOccupied(b.slots, 0);
           return (
-          <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
-            <div className={boxHeader({ isCurrent: selectedBox === b.index })}>
+          <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} data-tap={(narrow && tapMarks) || undefined} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
+            <div className={boxHeader({ isCurrent: selectedBox === b.index }) + ' box-plate'}>
               <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
               <h2 id={`h-${b.index}`} className={style({ font: 'title-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}><EditionIcon id={b.region} region />{b.name}</h2>
               {progress[b.index]!.total > 0 && progress[b.index]!.done === progress[b.index]!.total && <Badge variant="positive" fillStyle="subtle">Completa</Badge>}
-              {narrow ? <span className="box-count">{`${progress[b.index]!.done}/${progress[b.index]!.total}`}<span aria-hidden="true" style={{ width: `${progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100}%` }} /></span> : <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />}
+              {narrow ? <button type="button" className="box-count" aria-pressed={prefs.filters.onlyMissing} aria-label={`${progress[b.index]!.done} de ${progress[b.index]!.total} obtidos. Destacar só os faltantes`} onClick={() => setPref('filters', { ...prefs.filters, onlyMissing: !prefs.filters.onlyMissing, state: null })}>{`${progress[b.index]!.done}/${progress[b.index]!.total}`}<span aria-hidden="true" style={{ width: `${progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100}%` }} /></button> : <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />}
             </div>
             <div
               role="grid"
@@ -281,7 +308,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
               {b.slots.map((e, slot) => {
                 const rc = { row: Math.floor(slot / BOX_COLUMNS), col: slot % BOX_COLUMNS };
                 return e ? (
-                  <EntryCell key={slot} entry={e} slot={slot} sprites={sprites} spriteIds={spriteIds} selected={selectedKey === e.key} dim={!highlight(e)} compact={compact} spriteSize={spriteSize} active={activeSlot === slot} onSelect={onSelect} />
+                  <EntryCell key={slot} entry={e} slot={slot} sprites={sprites} spriteIds={spriteIds} selected={selectedKey === e.key} dim={!highlight(e)} compact={compact} spriteSize={spriteSize} active={activeSlot === slot} onSelect={onSelect} tapMarks={narrow && tapMarks} />
                 ) : (
                   <div key={slot} role="gridcell" aria-label={`Posição reservada, linha ${rc.row + 1}, coluna ${rc.col + 1}, vazia`} data-slot-empty
                     className={compact ? RESERVED_COMPACT : RESERVED} />
@@ -292,7 +319,8 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           );
         })}
       </div>
-      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, overflowX: { default: 'auto', sm: 'visible' }, whiteSpace: { default: 'nowrap', sm: 'normal' }, gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
+      {narrow ? <details className="box-legend"><summary>Legenda</summary>
+      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
         <li className={LEGEND_ITEM}>Desmarcado: pendente</li>
         <li className={LEGEND_ITEM}>Marcado: obtido</li>
         <li className={LEGEND_ITEM}>No HOME: registro confirmado</li>
@@ -301,6 +329,17 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         {!narrow && <li className={LEGEND_ITEM}>×N: capturas da família</li>}
         <li className={LEGEND_ITEM}>Registro manual</li>
       </ul>
+      </details> : (
+      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
+        <li className={LEGEND_ITEM}>Desmarcado: pendente</li>
+        <li className={LEGEND_ITEM}>Marcado: obtido</li>
+        <li className={LEGEND_ITEM}>No HOME: registro confirmado</li>
+        <li className={LEGEND_ITEM}>Alerta: outra origem</li>
+        <li className={LEGEND_ITEM}>Pontilhado: reserva</li>
+        {!narrow && <li className={LEGEND_ITEM}>×N: capturas da família</li>}
+        <li className={LEGEND_ITEM}>Registro manual</li>
+      </ul>
+      )}
     </div>
   );
 }

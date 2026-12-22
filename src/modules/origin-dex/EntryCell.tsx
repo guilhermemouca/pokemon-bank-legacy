@@ -43,12 +43,14 @@ export interface CellProps {
   slot?: number;
   active: boolean;
   onSelect: (key: string) => void;
+  /** Celular: o toque na célula marca e desmarca, sem abrir a ficha. */
+  tapMarks?: boolean;
   /** Conteúdo da linha (visão por área); `text` entra no nome acessível. */
   detail?: { node: ReactNode; text: string };
 }
 
 /** Um objetivo numa célula compacta. Só re-renderiza quando o objetivo DESTA célula (ou as props) muda. */
-export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, selected, dim, compact, spriteSize, slot, active, onSelect, detail }: CellProps) {
+export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, selected, dim, compact, spriteSize, slot, active, onSelect, detail, tapMarks }: CellProps) {
   const { store, methodPrefs, prefs } = useApp();
   const plan=useFamily()?.counters.get(entry.key);
   const summary=plan && !entry.alias && prefs.view==='boxes' && prefs.familyCounters!==false ? plan.count+' destinos pendentes · '+breakdown(plan) : '';
@@ -105,7 +107,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         aria-pressed={sel.quick ? multi : undefined}
         aria-label={(summary ? label+'. '+summary : label) + (detail ? '. ' + detail.text : '')}
         excludeFromTabOrder={!active}
-        onPress={(e) => { if (sel.quick && !e.shiftKey) sel.toggle(entry.key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
+        onPress={(e) => { if (tapMarks && !sel.quick) toggle(!done); else if (sel.quick && !e.shiftKey) sel.toggle(entry.key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
       >
         <Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} formKey={entry.formKey} />
         {detail ? <span className="row-text"><span className={name}>{entry.label}{fallback ? ' ≈' : ''}</span>{detail.node}</span>

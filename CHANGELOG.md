@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v0.52.0
+
+- Visão geral: widgets menores, com temas (Poké Ball no Bank, Pokédex, grama alta, insígnias, Caixa do PC, Cartão de Treinador) e rotação automática com pausa.
+- Origin Living Dex no celular, visual: placa de caixa, marcação em Poké Ball, faltantes apagados, legenda recolhida, sprite em Poké Ball na ficha, borda no modo de toque, aviso de dependência do Bank e posição na lista.
+- Origin Living Dex no celular, uso: toque para marcar, marcar caixa inteira com desfazer, copiar faltantes da caixa, manter a tela ligada, vibração, toque ampliado, contador que destaca faltantes e sugestões na busca.
+
 ## v0.51.0
 
 - Visão geral em widgets compactos, como a tela inicial de um celular.

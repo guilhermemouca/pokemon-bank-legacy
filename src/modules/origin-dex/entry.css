@@ -188,3 +188,24 @@
 
 .box-count { display: inline-grid; min-width: 56px; gap: 3px; text-align: end; font-size: .75rem; font-variant-numeric: tabular-nums; background: linear-gradient(var(--divider), var(--divider)) bottom / 100% 4px no-repeat; padding-bottom: 6px; position: relative; }
 .box-count > span { position: absolute; left: 0; bottom: 0; height: 4px; background: light-dark(#05834e, #2fb574); }
+
+/* Caixa marcada em forma de Poké Ball; área de toque maior que o desenho. */
+#main .entry-actions .entry-check { border-radius: 50%; }
+.entry-check::after { content: ""; position: absolute; inset: -7px; }
+#main .entry-actions .entry-check:has(:checked) { border: 2px solid #1c1c22; background: radial-gradient(circle, #fff 0 17%, #1c1c22 19% 29%, transparent 31%), linear-gradient(#d8343c 0 45%, #1c1c22 45% 55%, #fff 55%); }
+#main .entry-actions .entry-check:has(:checked) svg { visibility: hidden; }
+.box-count { border: 0; color: inherit; font-family: inherit; cursor: pointer; min-height: 32px; align-content: end; background-color: transparent; }
+.box-count[aria-pressed="true"] { outline: 2px solid var(--accent-ui); outline-offset: 2px; border-radius: 4px; }
+.tap-banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 10px; border: 2px dashed var(--accent-ui); font-size: .85rem; }
+.tap-banner button { min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--divider); background: var(--surface); color: inherit; font: inherit; }
+.box-legend { font-size: .8rem; }
+.box-legend summary { cursor: pointer; padding: 8px 4px; }
+@media (max-width: 599px) {
+  /* Placa de título como no PC dos jogos. */
+  #main .box-plate { border-color: var(--accent-ui); border-radius: 999px; }
+  #main .box-plate h2 { text-align: center; }
+  /* Quem falta fica apagado; quem já foi obtido, colorido. */
+  #main [data-box] .dex-entry[data-missing] .entry-open > img { filter: grayscale(.85); opacity: .7; }
+  #main [data-box] .dex-entry[data-small] .entry-open .entry-origin > span { font-size: 9px; line-height: 13px; padding: 0 3px; border-radius: 6px; background: color-mix(in srgb, currentColor 12%, transparent); }
+}
+#main [data-box][data-tap] [role="grid"] { border: 2px dashed var(--accent-ui); }

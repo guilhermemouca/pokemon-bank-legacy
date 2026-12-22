@@ -10,6 +10,7 @@ import { useApp } from '../../app/context';
 import { useHall } from '../hall/useHall';
 import { Sprite } from '../origin-dex/Sprite';
 import { Card, Icon } from './Card';
+import { useRotation } from './rotate';
 
 export interface Art { sprites: Bootstrap['sprites']; ids: ReadonlySet<number> }
 
@@ -22,20 +23,16 @@ function useNow() {
 
 export function Today() {
   const now = useNow();
-  const day = now.getDay(), ribbon = ribbonOfDay(day);
+  const day = now.getDay(), ribbon = ribbonOfDay(day), events = eventsOfDay(day);
+  const [index, setIndex] = useState(0);
+  const rotation = useRotation(() => setIndex((i) => i + 1), 5000);
+  const event = events[index % events.length];
   return (
-    <Card id="ov-today" title="Hoje nos jogos" tone="violet" icon="ribbon" aside={`${WEEKDAYS[day]!.slice(0, 3)} ${now.getDate()}`}>
-      <div className="ov-headline">
-        <span className="ov-medal"><Icon name="ribbon" /></span>
-        <div>
-          <strong>{ribbon.name}</strong>
-          <span>Julia, Sunyshore City <em>DPPt · BDSP</em></span>
-          <span>{ribbon.johto} <em>HGSS</em></span>
-        </div>
+    <Card id="ov-today" title="Hoje nos jogos" tone="violet" icon="ribbon" aside={<>{`${WEEKDAYS[day]!.slice(0, 3)} ${now.getDate()}`}{events.length > 1 && rotation.button}</>}>
+      <div className="ov-talk" {...rotation.hold}>
+        <p><b>{ribbon.name}</b> com Julia, Sunyshore <em>DPPt · BDSP</em> e {ribbon.johto} <em>HGSS</em></p>
+        {event && <p aria-live={rotation.live}><b>{event.title}</b> · {event.where} <em>HGSS</em></p>}
       </div>
-      <ul className="ov-news" aria-label="Eventos de HeartGold e SoulSilver">
-        {eventsOfDay(day).map((e) => <li key={e.id}><strong>{e.title}</strong><em>{e.where}</em></li>)}
-      </ul>
     </Card>
   );
 }
@@ -56,32 +53,37 @@ export function Weather() {
   });
   const index = PLACES.findIndex((p) => p.id === place), city = PLACES[index]!;
   const [today, ...next] = forecast(place, now);
+  const turn = (step: number) => PLACES[(index + step + PLACES.length) % PLACES.length]!.id;
+  const rotation = useRotation(() => setPlace(turn(1)));
   const go = (step: number) => {
-    const id = PLACES[(index + step + PLACES.length) % PLACES.length]!.id;
+    const id = turn(step);
     setPlace(id);
     try { localStorage.setItem('pbl-weather-place', id); } catch { /* A escolha vale nesta tela. */ }
   };
   return (
-    <section aria-labelledby="ov-weather" className="ov-sky" data-sky={today!.sky}>
+    <section aria-labelledby="ov-weather" className="ov-sky" data-sky={today!.sky} {...rotation.hold}>
       <header>
         <div>
           <h2 id="ov-weather">{city.name}</h2>
           <span>{city.area}</span>
         </div>
-        <button type="button" aria-label="Local anterior" onClick={() => go(-1)}>‹</button>
-        <button type="button" aria-label="Próximo local" onClick={() => go(1)}>›</button>
+        <button type="button" className="ov-mini" aria-label="Local anterior" onClick={() => go(-1)}>‹</button>
+        {rotation.button}
+        <button type="button" className="ov-mini" aria-label="Próximo local" onClick={() => go(1)}>›</button>
       </header>
-      <div className="ov-now" role="status">
-        <SkyIcon sky={today!.sky} size={56} />
-        <div><strong>{SKY_LABEL[today!.sky]}</strong><span>Hoje · {city.games}</span></div>
+      <div className="ov-row">
+        <div className="ov-now" role="status" aria-live={rotation.live}>
+          <SkyIcon sky={today!.sky} size={40} />
+          <div><strong>{SKY_LABEL[today!.sky]}</strong><span>Hoje</span></div>
+        </div>
+        <ul aria-label="Próximos dias">
+          {next.map(({ date, sky }) => <li key={date.getTime()}>
+            <span>{WEEKDAYS[date.getDay()]!.slice(0, 3)}</span>
+            <SkyIcon sky={sky} size={22} />
+            <span className="ov-sr">{SKY_LABEL[sky]}</span>
+          </li>)}
+        </ul>
       </div>
-      <ul aria-label="Próximos dias">
-        {next.map(({ date, sky }) => <li key={date.getTime()}>
-          <span>{WEEKDAYS[date.getDay()]!.slice(0, 3)}</span>
-          <SkyIcon sky={sky} size={28} />
-          <span className="ov-sr">{SKY_LABEL[sky]}</span>
-        </li>)}
-      </ul>
     </section>
   );
 }

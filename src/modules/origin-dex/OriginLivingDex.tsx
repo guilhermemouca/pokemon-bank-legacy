@@ -289,7 +289,7 @@ export default function OriginLivingDex() {
   const submitSearch = (text: string) => {
     const hits = searchDex(searchIndex, text).hits.filter((entry) => visible.has(entry.key));
     // No celular os resultados ficam listados no próprio diálogo; Enter só abre quando há um único.
-    if (hits.length !== 1) return;
+    if (!hits.length || (!narrow && hits.length !== 1)) return;
     setMobileSearchOpen(false);
     if (view === 'boxes') jumpToBox(hits[0]!.key);
     else { detailsTrigger.current = null; setQuick(false); setSelected(hits[0]!.key); }
@@ -437,7 +437,7 @@ export default function OriginLivingDex() {
   </div>;
   const filterMenu = (
     <DialogTrigger>
-      <ActionButton>{narrow ? (filtering ? 'Filtros •' : 'Filtros') : advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</ActionButton>
+      <ActionButton>{narrow ? (filtering ? `Filtros (${filterTags.filter(Boolean).length + (f.onlyMissing ? 1 : 0)})` : 'Filtros') : advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</ActionButton>
       <Popover size="L" placement={narrow ? 'top end' : 'bottom start'}>
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 })}>
           {narrow && <>
@@ -637,12 +637,21 @@ export default function OriginLivingDex() {
                 <DialogContent>
                   <SearchField ref={searchField} autoFocus aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onFocus={(ev) => (ev.target as HTMLInputElement).select()} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: 'full' })} />
                   <p role="status">{search.active ? `${matching.length} ${matching.length === 1 ? 'resultado' : 'resultados'}${matching.length > 12 ? ' · mostrando 12' : ''}` : 'Digite um nome ou número.'}</p>
-                  {search.active && <ul className="dex-hits">{matching.slice(0, 12).map((hit) => <li key={hit.key}>
+                  {search.active && <ul className="dex-hits">{matching.slice(0, 12).map((hit) => <li key={hit.key} data-done={isObtainedState(store.stateOf(hit.key)) || undefined}>
                     <button type="button" onClick={() => { setMobileSearchOpen(false); setQuick(false); detailsTrigger.current = null; updateQuery(''); setSelected(hit.key); }}>
                       <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={hit.pokemonId} fallbackId={hit.speciesId} size={40} female={hit.kind === 'female'} formKey={hit.formKey} />
                       <span><strong>{hit.label}</strong><small>{`#${String(hit.speciesId).padStart(4, '0')} · ${SHORT[store.stateOf(hit.key)]}`}</small></span>
                     </button>
                   </li>)}</ul>}
+                  {!search.active && <>
+                    <p><strong>Próximos faltantes</strong></p>
+                    <ul className="dex-hits">{flat.filter((e) => !isObtainedState(store.stateOf(e.key))).slice(0, 5).map((hit) => <li key={hit.key}>
+                      <button type="button" onClick={() => { setMobileSearchOpen(false); setQuick(false); detailsTrigger.current = null; setSelected(hit.key); }}>
+                        <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={hit.pokemonId} fallbackId={hit.speciesId} size={40} female={hit.kind === 'female'} formKey={hit.formKey} />
+                        <span><strong>{hit.label}</strong><small>{`#${String(hit.speciesId).padStart(4, '0')} · ${SHORT[store.stateOf(hit.key)]}`}</small></span>
+                      </button>
+                    </li>)}</ul>
+                  </>}
                   {searchAll}
                 </DialogContent>
                 <Footer><Button variant="accent" onPress={() => setMobileSearchOpen(false)}>{view === 'boxes' ? 'Destacar nas caixas' : 'Ver resultados'}</Button></Footer>
@@ -659,7 +668,9 @@ export default function OriginLivingDex() {
             <FullscreenDialog variant="fullscreenTakeover">
               <Heading slot="title">{`${entry!.label} #${String(entry!.speciesId).padStart(4, '0')}`}</Heading>
               <Content>
-                <div {...swipeEntry}><Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense></div>
+                <div {...swipeEntry}>
+                  <p className="sheet-position" key={entry!.key} ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>{neighbors.index >= 0 ? `${neighbors.index + 1} de ${num(detailOrder.length)}` : 'Fora do filtro'}</p>
+                  <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense></div>
               </Content>
               <ButtonGroup>
                 <ActionButton aria-label="Fechar ficha" onPress={() => setSelected(null)}><Close /></ActionButton>
