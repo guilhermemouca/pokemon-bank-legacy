@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v0.51.0
+
+- Visão geral em widgets compactos, como a tela inicial de um celular.
+- Clima refeito como app de clima: ícones, hoje e próximos 4 dias em Driftveil City, Mistralton City e Lake of Rage. Climas permanentes saíram.
+
 ## v0.50.0
 
 - Visão geral redesenhada: cartões com cor e ícone próprios, sprites em palco, iniciais no progresso por geração e mascotes nos registros.

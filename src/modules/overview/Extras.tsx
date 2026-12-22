@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@react-spectrum/s2/Link';
-import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { originEntryHref } from '../../app/routes';
 import type { Bootstrap } from '../../data/catalog';
 import { STATE_LABEL } from '../../data/origins-view';
-import { dailyIndex, eventsOfDay, johtoPeriod, ribbonOfDay, weatherSpots, WEEKDAYS } from '../../domain/game-calendar';
+import { dailyIndex, eventsOfDay, forecast, PLACES, ribbonOfDay, SKY_LABEL, WEEKDAYS, type PlaceId, type Sky } from '../../domain/game-calendar';
 import { hallGame, sortSaves } from '../../domain/hall';
 import type { ProgressStore } from '../../progress/store';
 import { useApp } from '../../app/context';
@@ -21,70 +20,81 @@ function useNow() {
   return now;
 }
 
-export function Today({ art }: { art: Art }) {
+export function Today() {
   const now = useNow();
-  const day = now.getDay(), ribbon = ribbonOfDay(day), next = ribbonOfDay((day + 1) % 7);
-  const events = eventsOfDay(day);
+  const day = now.getDay(), ribbon = ribbonOfDay(day);
   return (
-    <Card id="ov-today" title="Hoje nos jogos" tone="violet" icon="ribbon" aside={`${WEEKDAYS[day]} · ${now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`}>
+    <Card id="ov-today" title="Hoje nos jogos" tone="violet" icon="ribbon" aside={`${WEEKDAYS[day]!.slice(0, 3)} ${now.getDate()}`}>
       <div className="ov-headline">
         <span className="ov-medal"><Icon name="ribbon" /></span>
         <div>
-          <small>Fita do dia</small>
           <strong>{ribbon.name}</strong>
-          <span>Julia, Sunyshore City <em>Diamond · Pearl · Platinum · Brilliant Diamond · Shining Pearl</em></span>
-          <span>{ribbon.johto} <em>HeartGold · SoulSilver</em></span>
+          <span>Julia, Sunyshore City <em>DPPt · BDSP</em></span>
+          <span>{ribbon.johto} <em>HGSS</em></span>
         </div>
       </div>
-      <ul className="ov-news">
-        {events.map((e) => <li key={e.id}>
-          <span className="ov-news-art">{e.sprite ? <Sprite sprites={art.sprites} ids={art.ids} pokemonId={e.sprite} size={48} /> : <Icon name="clock" />}</span>
-          <div><strong>{e.title}</strong><span>{e.where}{e.note ? ` · ${e.note}` : ''}</span><em>{e.games}</em></div>
-        </li>)}
+      <ul className="ov-news" aria-label="Eventos de HeartGold e SoulSilver">
+        {eventsOfDay(day).map((e) => <li key={e.id}><strong>{e.title}</strong><em>{e.where}</em></li>)}
       </ul>
-      <p className="ov-foot">Amanhã: <b>{next.name}</b>{eventsOfDay((day + 1) % 7)[0] ? ` e ${eventsOfDay((day + 1) % 7)[0]!.title}` : ''}. Segue a data do aparelho.</p>
     </Card>
   );
 }
 
-export function Weather({ art }: { art: Art }) {
+const SKY_ART: Record<Sky, ReactNode> = {
+  clear: <><circle cx="12" cy="12" r="5" fill="#ffd54a" /><path stroke="#ffd54a" d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200 19 19M19 5l-1.800 1.800M6.800 17.200 5 19" /></>,
+  rain: <><path fill="#e8eef7" stroke="none" d="M7 15a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600 1.400A3.300 3.300 0 0 1 17 15Z" /><path stroke="#7fd0ff" d="m8 17.500-1 3M12.500 17.500l-1 3M17 17.500l-1 3" /></>,
+  snow: <><path fill="#e8eef7" stroke="none" d="M7 14a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600 1.400A3.300 3.300 0 0 1 17 14Z" /><path stroke="#fff" strokeWidth="2.600" d="M7.500 18h.01M12 21h.01M16.500 18h.01M12 16.500h.01" /></>,
+  hail: <><path fill="#cfd8e6" stroke="none" d="M7 14a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600 1.400A3.300 3.300 0 0 1 17 14Z" /><g fill="#bfefff" stroke="none"><path d="m8 16 1.800 2.200L8 20.400l-1.800-2.200ZM15.500 17l1.800 2.200-1.800 2.200-1.800-2.200Z" /></g></>,
+};
+const SkyIcon = ({ sky, size }: { sky: Sky; size: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" strokeWidth="1.800" strokeLinecap="round" aria-hidden="true">{SKY_ART[sky]}</svg>;
+
+export function Weather() {
   const now = useNow();
-  const spots = weatherSpots(now);
-  const regions = ['Todas', ...new Set(spots.map((s) => s.region))];
-  const [region, setRegion] = useState('Todas');
+  const [place, setPlace] = useState<PlaceId>(() => {
+    try { const saved = localStorage.getItem('pbl-weather-place'); return PLACES.find((p) => p.id === saved)?.id ?? 'driftveil'; }
+    catch { return 'driftveil'; }
+  });
+  const index = PLACES.findIndex((p) => p.id === place), city = PLACES[index]!;
+  const [today, ...next] = forecast(place, now);
+  const go = (step: number) => {
+    const id = PLACES[(index + step + PLACES.length) % PLACES.length]!.id;
+    setPlace(id);
+    try { localStorage.setItem('pbl-weather-place', id); } catch { /* A escolha vale nesta tela. */ }
+  };
   return (
-    <Card id="ov-weather" title="Clima nas regiões" tone="teal" icon="cloud" aside={`Johto: ${johtoPeriod(now.getHours()).toLowerCase()}`}>
-      <div className="ov-chips" role="group" aria-label="Região">
-        {regions.map((r) => <ToggleButton key={r} size="S" isSelected={r === region} onChange={() => setRegion(r)}>{r}</ToggleButton>)}
+    <section aria-labelledby="ov-weather" className="ov-sky" data-sky={today!.sky}>
+      <header>
+        <div>
+          <h2 id="ov-weather">{city.name}</h2>
+          <span>{city.area}</span>
+        </div>
+        <button type="button" aria-label="Local anterior" onClick={() => go(-1)}>‹</button>
+        <button type="button" aria-label="Próximo local" onClick={() => go(1)}>›</button>
+      </header>
+      <div className="ov-now" role="status">
+        <SkyIcon sky={today!.sky} size={56} />
+        <div><strong>{SKY_LABEL[today!.sky]}</strong><span>Hoje · {city.games}</span></div>
       </div>
-      <ul className="ov-weather" tabIndex={0} aria-label="Climas por rota">
-        {spots.filter((s) => region === 'Todas' || s.region === region).map((s) => <li key={s.id} data-sky={s.sky}>
-          <Sprite key={`${s.sprite}-${s.formKey ?? ''}`} sprites={art.sprites} ids={art.ids} pokemonId={s.sprite} formKey={s.formKey} size={56} />
-          <strong>{s.label}</strong>
-          <span>{s.place}</span>
-          <em>{s.region} · {s.games}</em>
-          <small>{s.rule}</small>
+      <ul aria-label="Próximos dias">
+        {next.map(({ date, sky }) => <li key={date.getTime()}>
+          <span>{WEEKDAYS[date.getDay()]!.slice(0, 3)}</span>
+          <SkyIcon sky={sky} size={28} />
+          <span className="ov-sr">{SKY_LABEL[sky]}</span>
         </li>)}
       </ul>
-    </Card>
+    </section>
   );
 }
 
 export function Partner({ art, data, store }: { art: Art; data: Bootstrap; store: ProgressStore }) {
   const now = useNow();
   const species = data.species[dailyIndex(now, data.species.length)]!;
-  const regionId = data.core.generations.find((g) => g.id === species.generationId)?.regionId;
-  const region = data.core.regions.find((r) => r.id === regionId)?.name;
   return (
-    <Card id="ov-partner" title="Pokémon do dia" tone="yellow" icon="star">
+    <Card id="ov-partner" title="Do dia" tone="yellow" icon="star">
       <div className="ov-partner">
-        <span className="ov-stage"><Sprite key={species.id} sprites={art.sprites} ids={art.ids} pokemonId={species.id} size={96} /></span>
-        <div>
-          <small>{`#${String(species.id).padStart(4, '0')} · ${region ?? `Geração ${species.generationId}`}`}</small>
-          <strong>{species.name}</strong>
-          <span>{`Na sua coleção: ${STATE_LABEL[store.stateOf(species.identifier)]}`}</span>
-          <Link href={originEntryHref(species.identifier)}>Abrir ficha</Link>
-        </div>
+        <span className="ov-stage"><Sprite key={species.id} sprites={art.sprites} ids={art.ids} pokemonId={species.id} size={72} /></span>
+        <Link href={originEntryHref(species.identifier)}>{species.name}</Link>
+        <em>{STATE_LABEL[store.stateOf(species.identifier)]}</em>
       </div>
     </Card>
   );
@@ -97,15 +107,14 @@ export function HallTeam({ art, data }: { art: Art; data: Bootstrap }) {
   const latest = saves ? sortSaves(saves, 'added', true) : [];
   const save = latest.find((s) => s.members.length) ?? latest[0];
   return (
-    <Card id="ov-hall" title="Último time no Hall" tone="red" icon="trophy" aside={saves?.length ? `${saves.length} ${saves.length === 1 ? 'save' : 'saves'}` : undefined}>
-      {!saves ? <span role="status">Carregando…</span> : !save ? <span>Nenhum save arquivado ainda.</span> : <>
-        <strong>{`${hallGame(save.gameId).name}${save.title ? ` · ${save.title}` : ''}`}</strong>
-        <ul className="ov-team">{save.members.slice(0, 12).map((m) => <li key={m.id}>
-          <Sprite sprites={art.sprites} ids={art.ids} pokemonId={m.species} female={m.gender === 'F'} size={56} />
-          <span>{m.nickname || speciesName(m.species)}</span>
+    <Card id="ov-hall" title="Hall da Fama" tone="red" icon="trophy">
+      {!saves ? <span role="status">Carregando…</span> : !save ? <em>Nenhum save arquivado.</em> : <>
+        <ul className="ov-team" aria-label={`Último time: ${hallGame(save.gameId).name}`}>{save.members.slice(0, 6).map((m) => <li key={m.id}>
+          <Sprite sprites={art.sprites} ids={art.ids} pokemonId={m.species} female={m.gender === 'F'} size={40} />
+          <span className="ov-sr">{m.nickname || speciesName(m.species)}</span>
         </li>)}</ul>
       </>}
-      <Link href="#/hall-of-fame">Abrir Hall da Fama</Link>
+      <Link href="#/hall-of-fame">{save ? hallGame(save.gameId).name : 'Abrir'}</Link>
     </Card>
   );
 }

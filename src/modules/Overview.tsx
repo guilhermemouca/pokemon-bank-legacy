@@ -21,7 +21,7 @@ import { useProgressVersion } from '../app/hooks';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import ChevronUp from '@react-spectrum/s2/icons/ChevronUp';
 import ChevronDown from '@react-spectrum/s2/icons/ChevronDown';
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { STATE_LABEL, GOAL_STATE_ORDER, isObtainedState } from '../data/origins-view';
 import { Loading } from '../app/App';
@@ -50,14 +50,14 @@ function Planner() {
   const { db } = useApp();
   const [tasks, setTasks] = useState<PlannerTask[] | null>(null);
   const [failed, setFailed] = useState(false);
-  useEffect(() => { let alive = true; void db?.getSetting<unknown>(PLANNER_TASKS_KEY).then((v) => alive && setTasks(normalizeTasks(v).tasks.filter((t) => !t.done).slice(0, 5)), () => { if (alive) setFailed(true); }); return () => { alive = false; }; }, [db]);
+  useEffect(() => { let alive = true; void db?.getSetting<unknown>(PLANNER_TASKS_KEY).then((v) => alive && setTasks(normalizeTasks(v).tasks.filter((t) => !t.done).slice(0, 3)), () => { if (alive) setFailed(true); }); return () => { alive = false; }; }, [db]);
   return (
-    <Card id="ov-next" title="Capture Planner" tone="green">
+    <Card id="ov-next" title="Plano" tone="green">
       {failed || !db ? <span>Não foi possível ler a lista neste dispositivo.</span>
         : !tasks ? <span role="status">Carregando lista…</span>
-        : !tasks.length ? <span>Sem tarefas pendentes. Adicione uma captura ao seu plano para acompanhá-la aqui.</span>
+        : !tasks.length ? <em>Sem tarefas pendentes.</em>
         : <ol className="ov-quests">{tasks.map((t) => <li key={t.id}>{t.title}</li>)}</ol>}
-      <Link href={PLANNER_TASKS_HREF}>Abrir minha lista</Link>
+      <Link href={PLANNER_TASKS_HREF}>Minha lista</Link>
     </Card>
   );
 }
@@ -71,15 +71,13 @@ function Registries() {
     { id: 'ability-dex', title: 'Ability Dex', mascot: 282, ...tally(abilityDex) }, { id: 'special-pokemon', title: 'Special Pokémon', mascot: 151, ...tally(special) },
   ];
   return (
-    <Card id="ov-reg" title="Registros por módulo" tone="blue">
+    <Card id="ov-reg" title="Registros" tone="blue">
       <ul className="overview-registers">
         {modules.map((m) => <li key={m.id}>
-          {data && <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={m.mascot} size={56} />}
-          <div>
-            <Link href={`#/${m.id}`}>{m.title}</Link>
-            <span><b>{num(m.reg)}</b> registrados</span>
-            <span>{num(m.pend)} pendentes</span>
-          </div>
+          {data && <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={m.mascot} size={40} />}
+          <b>{num(m.reg)}</b>
+          <Link href={`#/${m.id}`}>{m.title}</Link>
+          <em>{num(m.pend)} pend.</em>
         </li>)}
       </ul>
     </Card>
@@ -146,14 +144,12 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
   const art = { sprites: data.sprites, ids: spriteIds };
   const percent = Math.floor(done * 100 / data.species.length);
   return {
-    today: enabled.includes('today') && <Today art={art} />,
-    weather: enabled.includes('weather') && <Weather art={art} />,
-    partner: enabled.includes('partner') && <Partner art={art} data={data} store={store} />,
+        partner: enabled.includes('partner') && <Partner art={art} data={data} store={store} />,
     hall: enabled.includes('hall') && <HallTeam art={art} data={data} />,
     collection: enabled.includes('collection') && <Card id="ov-prog" title="Origin Living Dex" tone="red" aside={`${percent}%`}>
       <div className="ov-trainer">
         {next && <Link isStandalone isQuiet href={originEntryHref(next.identifier)} aria-label={`Próximo faltante: ${next.name}`}>
-          <span className="ov-stage"><Sprite sprites={data.sprites} ids={spriteIds} pokemonId={next.id} size={96} /></span>
+          <span className="ov-stage"><Sprite sprites={data.sprites} ids={spriteIds} pokemonId={next.id} size={72} /></span>
         </Link>}
         <div>
           <strong>{num(done)}</strong>
@@ -162,9 +158,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
         </div>
       </div>
       <Meter aria-label="Progresso da coleção" value={done} minValue={0} maxValue={data.species.length} styles={style({ width: 'full' })} />
-      <ul className="ov-states">
-        {GOAL_STATE_ORDER.filter(st => stats.byState[st]).map(st => <li key={st}><b>{num(stats.byState[st]!)}</b><span>{STATE_LABEL[st]}</span></li>)}
-      </ul>
+      <p className="ov-states">{GOAL_STATE_ORDER.filter(st => stats.byState[st]).map(st => `${STATE_LABEL[st]} ${num(stats.byState[st]!)}`).join(' · ')}</p>
       <div className={row}>
         <Button variant="accent" onPress={() => { window.location.hash = '#/origin-living-dex'; }}>Abrir coleção</Button>
         {done < data.species.length && <Link href="#/origin-living-dex?missing=all">Ver faltantes</Link>}
@@ -180,15 +174,13 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
         }}>
         {generations.map(id => editionItem({ id, region: regionName(id), name: 'Geração ' + id + ' · ' + regionName(id) }))}
       </Picker>}>
-      <Meter size="S" label={'Obtidas em ' + region} value={group.done} maxValue={group.total}
-        valueLabel={group.done + ' de ' + group.total} styles={style({ width: 'full' })} />
+      <Meter size="S" aria-label={'Obtidas em ' + region} value={group.done} maxValue={group.total} styles={style({ width: 'full' })} />
       {group.missing.length ? <>
         <ul className="ov-wild">
           {group.missing.slice(start, start + 3).map(species => <li key={species.identifier}>
             <Link isStandalone isQuiet variant="secondary" href={originEntryHref(species.identifier)} aria-label={'Abrir ' + species.name}>
               <span>
-                <span className="ov-stage"><Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={72} /></span>
-                <small>{`#${String(species.id).padStart(4, '0')}`}</small>
+                <span className="ov-stage"><Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={56} /></span>
                 <b>{species.name}</b>
                 {store.stateOf(species.identifier) === 'planned' && <Badge variant="informative" fillStyle="subtle">Planejado</Badge>}
               </span>
@@ -196,7 +188,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
           </li>)}
         </ul>
         <div className={row}>
-          <Link href={'#/origin-living-dex?generation=' + gen + '&missing=all'} variant="secondary">{`Faltantes de ${region}`}</Link>
+          <Link href={'#/origin-living-dex?generation=' + gen + '&missing=all'} variant="secondary">{`${group.done}/${group.total} em ${region}`}</Link>
           {lastPage > 0 && <div className={style({ display: 'flex', alignItems: 'center', gap: 8, marginStart: 'auto' })}>
             <ActionButton size="S" aria-label="Capturas anteriores" isDisabled={!currentPage} onPress={() => setPage(currentPage - 1)}><ChevronLeft /></ActionButton>
             <span role="status">{currentPage + 1} / {lastPage + 1}</span>
@@ -208,33 +200,29 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
         <Link variant="secondary" href={'#/origin-living-dex?generation=' + gen}>{`Rever ${region}`}</Link>
       </div>}
     </Card>,
-    generations: enabled.includes('generations') && <Card id="ov-generations" title="Progresso por geração" tone="yellow" icon="star">
+    generations: enabled.includes('generations') && <Card id="ov-generations" title="Gerações" tone="yellow" icon="star">
       <ul className="ov-regions">
         {generations.map(id => {
           const { done, total } = stats.gens.get(id)!;
           const name = regionName(id) || 'Geração ' + id;
           return <li key={id} data-complete={done === total || undefined}>
-            <span className="ov-trio">{(STARTERS[id - 1] ?? []).map(n => <Sprite key={n} sprites={data.sprites} ids={spriteIds} pokemonId={n} size={40} />)}</span>
-            <Link variant="secondary" href={'#/origin-living-dex?generation=' + id}><EditionIcon id={regionName(id)} region />{name}</Link>
-            <Meter size="S" aria-label={'Progresso em ' + name} value={done} maxValue={total} styles={style({ width: 'full' })} />
-            <small>{done === total ? 'Completa' : `${done} / ${total}`}</small>
+            <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={STARTERS[id - 1]?.[0] ?? 0} size={40} />
+            <Link variant="secondary" href={'#/origin-living-dex?generation=' + id} aria-label={`${name}: ${done} de ${total}`}>{name}</Link>
+            <em>{done === total ? 'Completa' : `${done}/${total}`}</em>
           </li>;
         })}
       </ul>
     </Card>,
     recent: recent && <Card id="ov-recent" title="Atividade recente" tone="blue" icon="clock">
       {!stats.updates.length && <span>Nenhuma espécie editada.</span>}
-      <div className="ov-days">{[...new Set(stats.updates.map(u => dayLabel(u.goal.updatedAt)))].map(label => <div key={label} className="ov-day">
-        <h3>{label}</h3>
-        <ul>
-          {stats.updates.filter(u => dayLabel(u.goal.updatedAt) === label).map(({ species, goal }) => <li key={species.identifier} data-obtained={isObtainedState(goal.state) || undefined}>
-            <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={56} />
-            <Link href={originEntryHref(species.identifier)}>{species.name}</Link>
-            <span>{isObtainedState(goal.state) && <Icon name="ball" />}{STATE_LABEL[goal.state]}</span>
-            <time dateTime={goal.updatedAt}>{new Date(goal.updatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time>
-          </li>)}
-        </ul>
-      </div>)}</div>
+      <ul className="ov-recent" tabIndex={0} aria-label="Últimas espécies editadas">
+        {stats.updates.map(({ species, goal }) => <li key={species.identifier} data-obtained={isObtainedState(goal.state) || undefined}>
+          <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={48} />
+          <Link href={originEntryHref(species.identifier)}>{species.name}</Link>
+          <em>{isObtainedState(goal.state) && <Icon name="ball" />}{STATE_LABEL[goal.state]}</em>
+          <time dateTime={goal.updatedAt}>{dayLabel(goal.updatedAt)}</time>
+        </li>)}
+      </ul>
     </Card>,
   };
 }
@@ -254,8 +242,9 @@ const widgets = [
 ] as const;
 
 type WidgetId = typeof widgets[number][0];
-const CATALOG_WIDGETS: WidgetId[] = ['today', 'weather', 'partner', 'hall', 'collection', 'captures', 'generations', 'recent'];
-const DEFAULT_WIDGETS: WidgetId[] = ['bank', 'today', 'collection', 'captures', 'weather', 'partner', 'planner', 'recent'];
+const CATALOG_WIDGETS: WidgetId[] = ['partner', 'hall', 'collection', 'captures', 'generations', 'recent'];
+const DEFAULT_WIDGETS: WidgetId[] = ['weather', 'today', 'collection', 'partner', 'planner', 'bank', 'captures', 'recent'];
+const SMALL: WidgetId[] = ['partner', 'hall', 'planner'];
 /** Cartões criados depois de o usuário poder salvar a escolha: entram uma vez na lista salva, sem mudar o que já havia. */
 const ADDED: WidgetId[] = ['today', 'weather', 'partner', 'hall', 'recent'];
 
@@ -265,8 +254,14 @@ export default function Overview() {
   const fresh = ADDED.filter(id => !prefs.widgetsSeen?.includes(id));
   const saved = Array.isArray(prefs.widgets) ? [...prefs.widgets, ...fresh] : DEFAULT_WIDGETS;
   const enabled = [...new Set(saved)].filter((id): id is WidgetId => widgets.some(([key]) => id === key));
-  const cards = { ...useCollectionWidgets(enabled), bank: <BankTimer />, planner: <Planner />, registries: <Registries /> };
+  const cards = { ...useCollectionWidgets(enabled), today: <Today />, weather: <Weather />, bank: <BankTimer />, planner: <Planner />, registries: <Registries /> };
   const [notice, setNotice] = useState('');
+  /* Como numa tela inicial: os pequenos andam em par; um pequeno sem vizinho ocupa a linha do par. */
+  const wide = new Set<WidgetId>();
+  for (let i = 0; i < enabled.length; i++) {
+    if (!SMALL.includes(enabled[i]!)) continue;
+    if (SMALL.includes(enabled[i + 1]!)) i++; else wide.add(enabled[i]!);
+  }
   function choose(next: string[]) {
     setPref('widgets', next);
     setPref('widgetsSeen', ADDED);
@@ -311,7 +306,7 @@ export default function Overview() {
       </Disclosure>
       {backupDue && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings?section=backup">Abrir backup</Link></div>}
       <div className="overview-widgets">
-        {enabled.map(id => <Fragment key={id}>{cards[id]}</Fragment>)}
+        {enabled.map(id => cards[id] ? <div key={id} className="ov-slot" data-size={SMALL.includes(id) && !wide.has(id) ? 'small' : 'medium'}>{cards[id]}</div> : null)}
       </div>
       {!enabled.length && <div className={panel}>
         <strong>Quais cartões você quer acompanhar?</strong>

@@ -388,3 +388,8 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - Tudo é calculado localmente pela data do aparelho; não há notícias de rede nem clima em tempo real.
 - Faixa de cor sólida e ícone reforçam o título; a cor nunca é a única informação. Sem gradientes decorativos.
 - `prefs.widgetsSeen` faz cartões novos aparecerem uma vez para quem já tinha uma seleção salva, sem alterar a ordem anterior.
+
+## D-051 — Widgets compactos e clima por data (v0.51.0; substitui o clima de D-050)
+
+- Grade de 2 colunas (4 em telas largas) com widgets pequenos e médios; pequenos sem par ocupam a largura do par, sem reordenar o DOM.
+- Clima mostra somente o que muda com a data. Dias de chuva de Unova: PokéBase (pokemondb.net/pokebase/299707). Neve e granizo de inverno: trecho exibido pelo buscador da página de granizo da Bulbapedia (a página não foi consultada automaticamente). Lake of Rage sem chuva às quartas: PokéBase. Tabelas não conferidas no jogo; locais com tabela incompleta (Icirrus City, Virbank, Floccesy, Route 8 no inverno) ficaram de fora.

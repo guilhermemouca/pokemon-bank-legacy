@@ -33,31 +33,44 @@ export const SEASONS = ['Primavera', 'Verão', 'Outono', 'Inverno'] as const;
 /** Black/White e Black 2/White 2: cada mês é uma estação (janeiro = primavera), em ciclo de quatro. */
 export const unovaSeason = (month: number) => SEASONS[month % 4]!;
 
-/** Períodos de HeartGold/SoulSilver. */
-export const johtoPeriod = (hour: number) => (hour >= 4 && hour < 10 ? 'Manhã' : hour >= 10 && hour < 20 ? 'Dia' : 'Noite');
 
-export type Sky = 'rain' | 'snow' | 'sand' | 'ash' | 'fog' | 'clear';
-export interface WeatherSpot { id: string; region: string; place: string; games: string; sky: Sky; label: string; rule: string; sprite: number; formKey?: string }
-/** Castform nas formas de sol, chuva e neve. */
-const RAINY = 10014, SNOWY = 10015;
-export function weatherSpots(now: Date): WeatherSpot[] {
-  const day = now.getDay(), season = unovaSeason(now.getMonth());
-  const winter = season === 'Inverno';
-  const form = ([undefined, 'summer', 'autumn', 'winter'] as const)[SEASONS.indexOf(season)];
-  return [
-    { id: 'rage', region: 'Johto', place: 'Lake of Rage', games: JOHTO.replace(' · ', ' e '), ...(day === 3
-      ? { sky: 'clear' as const, label: 'Água baixa', rule: 'Às quartas o nível do lago cai', sprite: 129 }
-      : { sky: 'rain' as const, label: 'Chuva frequente', rule: 'Na quarta o nível do lago cai', sprite: 130 }) },
-    { id: 'r111', region: 'Hoenn', place: 'Route 111', games: 'Ruby a Alpha Sapphire', sky: 'sand', label: 'Tempestade de areia', rule: 'Permanente no deserto', sprite: 328 },
-    { id: 'r113', region: 'Hoenn', place: 'Route 113', games: 'Ruby a Alpha Sapphire', sky: 'ash', label: 'Cinzas vulcânicas', rule: 'Permanente', sprite: 327 },
-    { id: 'r119', region: 'Hoenn', place: 'Route 119', games: 'Ruby a Alpha Sapphire', sky: 'rain', label: 'Chuva frequente', rule: 'Na maior parte dos dias', sprite: RAINY },
-    { id: 'r210', region: 'Sinnoh', place: 'Route 210 (norte)', games: 'Diamond a Platinum', sky: 'fog', label: 'Neblina', rule: 'Permanente', sprite: 54 },
-    { id: 'r212', region: 'Sinnoh', place: 'Route 212 (sul)', games: 'Diamond a Platinum', sky: 'rain', label: 'Chuva', rule: 'Permanente', sprite: RAINY },
-    { id: 'r217', region: 'Sinnoh', place: 'Route 216 e 217', games: 'Diamond a Platinum', sky: 'snow', label: 'Nevasca', rule: 'Permanente', sprite: SNOWY },
-    { id: 'r228', region: 'Sinnoh', place: 'Route 228', games: 'Diamond a Platinum', sky: 'sand', label: 'Tempestade de areia', rule: 'Permanente', sprite: 449 },
-    { id: 'unova', region: 'Unova', place: 'Route 6 e 7', games: 'Black a White 2', sky: winter ? 'snow' : 'clear', label: winter ? 'Inverno com neve' : `${season}, sem neve`, rule: 'A estação muda todo mês', sprite: 585, formKey: form },
-  ];
+/**
+ * Somente climas que mudam com a data. Black/White e Black 2/White 2 fixam o clima de cada dia do mês
+ * (igual em qualquer ano); em HeartGold/SoulSilver chove no Lake of Rage todos os dias menos quarta.
+ */
+export type Sky = 'clear' | 'rain' | 'snow' | 'hail';
+export const SKY_LABEL: Record<Sky, string> = { clear: 'Tempo limpo', rain: 'Chuva', snow: 'Neve', hail: 'Granizo' };
+export const PLACES = [
+  { id: 'driftveil', name: 'Driftveil City', area: 'Route 6 · Unova', games: 'Black · White · B2 · W2' },
+  { id: 'mistralton', name: 'Mistralton City', area: 'Route 7 · Unova', games: 'Black · White · B2 · W2' },
+  { id: 'rage', name: 'Lake of Rage', area: 'Johto', games: 'HeartGold · SoulSilver' },
+] as const;
+export type PlaceId = typeof PLACES[number]['id'];
+
+const days = (spec: string) => new Set(spec.split(' ').flatMap((r) => { const [a, b = a] = r.split('-').map(Number); return Array.from({ length: b! - a! + 1 }, (_, i) => a! + i); }));
+/** Inverno (abril, agosto, dezembro): mesma tabela nas duas cidades. */
+const WINTER: Record<number, { hail: Set<number>; snow: Set<number> }> = {
+  3: { hail: days('1-4 9-10 13 19-20'), snow: days('11-12 14 18 21-24 28-30') },
+  7: { hail: days('1-2 8-10 18-19'), snow: days('11-13 20-24 28-31') },
+  11: { hail: days('1-3 8-9 18'), snow: days('4 10-14 19-24 28-31') },
+};
+const RAIN = {
+  driftveil: { mild: days('4-5 12-13 20-21 28-29'), summer: new Set<number>() },
+  mistralton: { mild: days('3-6 11-14 19-22 27-30'), summer: days('9-10 20-21') },
+};
+
+export function skyAt(place: PlaceId, date: Date): Sky {
+  if (place === 'rage') return date.getDay() === 3 ? 'clear' : 'rain';
+  const month = date.getMonth(), day = date.getDate(), winter = WINTER[month];
+  if (winter) return winter.hail.has(day) ? 'hail' : winter.snow.has(day) ? 'snow' : 'clear';
+  return RAIN[place][unovaSeason(month) === 'Verão' ? 'summer' : 'mild'].has(day) ? 'rain' : 'clear';
 }
+
+/** Hoje e os próximos dias. */
+export const forecast = (place: PlaceId, now: Date, length = 5) => Array.from({ length }, (_, i) => {
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+  return { date, sky: skyAt(place, date) };
+});
 
 /** Pokémon do dia: o mesmo durante toda a data, percorrendo a lista sem repetição próxima. */
 export function dailyIndex(now: Date, total: number): number {

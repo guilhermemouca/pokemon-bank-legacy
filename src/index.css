@@ -193,7 +193,6 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 #main [data-dex-entries] > * { min-width: 0; }
 [data-density="compact"] #main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="changelog"],[data-page="capture-planner"]) > div:has(h1) { row-gap: 8px; }
 [data-density="compact"] #main :is(.overview-widgets, .overview-registers, .area-groups, .interface-options) { gap: 8px; }
-[data-density="compact"] #main .ov-card { padding: 10px; }
 [data-density="compact"] #main .area-family { padding: 2px 6px; }
 [data-density="compact"] #main .area-groups { padding: 4px; gap: 4px; }
 [data-density="compact"] #main .area-card > header { padding-block: 4px; }
@@ -228,7 +227,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 
 /* Molduras equivalentes compartilham o raio, o contorno e a superfície do tema. */
 #main { --card-radius: 12px; }
-#main :is(.overview-widgets > section[aria-labelledby], aside[aria-label]:has(.guide-controls), .interface-options, .area-hint, .family-sheet, .area-card,
+#main :is(aside[aria-label]:has(.guide-controls), .interface-options, .area-hint, .family-sheet, .area-card,
   .overview-backup, .settings-fold[id]) {
   border-radius: var(--card-radius);
   border: 1px solid var(--divider);
