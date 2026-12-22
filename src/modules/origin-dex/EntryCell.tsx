@@ -5,8 +5,9 @@ import { GigantamaxToggle } from './GigantamaxToggle';
 import { memo, type ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import './entry.css';
+import { undoable } from './mobile';
 import { contextActions } from '../../ui/context-menu';
-import { ToastQueue, undoToast } from '../../app/toasts';
+import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
 import AlertTriangle from '@react-spectrum/s2/icons/AlertTriangle';
@@ -68,13 +69,13 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const quickSet = (next: GoalState, message: string) => {
     const r = store.setState(entry.key, next);
     if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`);
-    else undoToast(message, () => { store.undo(); });
+    else undoable(store, message);
   };
   const toggle = (on: boolean) => {
     if (on) {
       quickSet('obtained', `${entry.label} obtido.`);
     } else if (state === 'obtained' || state === 'planned') {
-      store.setState(entry.key, 'pending');
+      quickSet('pending', `${entry.label} voltou a faltar.`);
     } else {
       ToastQueue.info(`Estado atual: ${SHORT[state]}. Para desmarcar, altere o estado no painel de detalhes.`);
     }
@@ -113,9 +114,9 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         {(suggested || extra || differs || summary || (multi && !sel.quick)) &&
           <span className={'entry-detail ' + status({ isWarn: differs })} aria-hidden="true">
             {differs && <AlertTriangle />}
-            {multi && !sel.quick && <span>Selecionado</span>}
+            {multi && !sel.quick && <span className="picked-text">Selecionado</span>}
             {suggested ? <span>Confirmar?</span> : extra && <span>{SHORT[state]}</span>}
-            {summary && plan && <span title={summary}>×{plan.count}</span>}
+            {summary && plan && <span className="family-x" title={summary}>×{plan.count}</span>}
           </span>}
       </AriaButton>
       <div className="entry-tools">

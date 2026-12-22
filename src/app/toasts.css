@@ -25,3 +25,7 @@
 @media (prefers-reduced-motion: reduce) {
   [data-pbl-timed]::after { animation-timing-function: steps(5, end); }
 }
+
+/* A animação dos avisos usa View Transitions; sem isto, toques feitos durante ela são ignorados. */
+:root { view-transition-name: none; }
+::view-transition { pointer-events: none; }

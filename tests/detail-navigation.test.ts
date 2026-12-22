@@ -22,3 +22,7 @@ test('um detalhe aberto fora do recorte só pode avançar para resultados visív
   });
   expect(detailNeighbors([], 'b', ['a', 'b'], () => true).next).toBeUndefined();
 });
+
+test('próximo faltante volta ao início quando só há pendências para trás', () => {
+  expect(detailNeighbors(['a', 'b', 'c'], 'c', [], (key) => key === 'a').nextMissing).toBe('a');
+});

@@ -15,7 +15,8 @@ import type { Sprites } from '../../data/catalog';
 import { Sprite } from './Sprite';
 
 /** Tabela compacta e virtualizada (TableView do Spectrum 2): sprite, número, nome, forma, origens, estado e caixa. */
-export function ListTable({ entries, layout, core, sprites, spriteIds, selectedKey, onSelect, empty, inlinePanel }: {
+export function ListTable({ entries, layout, core, sprites, spriteIds, selectedKey, onSelect, empty, inlinePanel, narrow }: {
+  narrow: boolean;
   inlinePanel: boolean; entries: BoxEntry[]; layout: BoxLayout; core: Core; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string | null) => void; empty: string;
 }) {
   const { store, methodPrefs } = useApp();
@@ -43,7 +44,7 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
   return (
     <TableView
       aria-label="Tabela de entradas da Origin Living Dex"
-      density="compact"
+      density={narrow ? 'spacious' : 'compact'}
       overflowMode="truncate"
       selectionMode="multiple"
       selectionStyle={sel.quick ? "checkbox" : "highlight"}
@@ -61,8 +62,8 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
       styles={style({ width: 'full', height: 'full' })}
     >
       <TableHeader>
-        <Column id="name" isRowHeader width={200} minWidth={148}>Pokémon</Column>
-        <Column id="state" width={150} minWidth={110}>Estado</Column>
+        <Column id="name" isRowHeader width={narrow ? 180 : 200} minWidth={148}>Pokémon</Column>
+        <Column id="state" width={narrow ? 165 : 150} minWidth={110}>Estado</Column>
         <Column id="box" width={230} minWidth={150}>Localização</Column>
         <Column id="form" width={140} minWidth={96}>Forma</Column>
         <Column id="desired" width={230} minWidth={140}>Origem desejada</Column>
@@ -75,7 +76,7 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
               <Sprite sprites={sprites} ids={spriteIds} pokemonId={r.entry.pokemonId} fallbackId={r.entry.speciesId} size={40} female={r.entry.kind === 'female'} formKey={r.entry.formKey} />
               <span className={style({ minWidth: 0 })}><span className={style({ display: 'block', truncate: true })}>{r.entry.label}</span><small>{`#${String(r.entry.speciesId).padStart(4, '0')}`}</small></span>
             </span></Cell>
-            <Cell><span><ProgressIcon state={r.progress} /> {r.state}</span> {r.entry.gigantamaxEligible && <GigantamaxToggle entry={r.entry}/>}</Cell>
+            <Cell><span className={style({ display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' })}><ProgressIcon state={r.progress} /> {r.state} {r.entry.gigantamaxEligible && <GigantamaxToggle entry={r.entry}/>}</span></Cell>
             <Cell>{r.where}</Cell>
             <Cell>{r.form}</Cell>
             <Cell><span className={style({ display: 'inline-flex', gap: 4, alignItems: 'center' })}><MarkChip origin={r.o.desired} mark={r.o.desiredMark} kind="desired" />{r.desired}</span></Cell>

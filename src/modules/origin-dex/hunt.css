@@ -2,7 +2,12 @@
 .hunt-summary > div { padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--divider); min-width: 0; }
 .hunt-summary dt { font-size: .75rem; opacity: .75; }
 .hunt-summary dd { margin: 2px 0 0; font-size: .875rem; font-weight: 700; overflow-wrap: anywhere; }
-.hunt-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 6px; width: 100%; }
+.hunt-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.hunt-steps > button { width: 100%; min-width: 0; justify-content: center; }
+.dex-hits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.dex-hits button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 4px 8px; font: inherit; color: inherit; text-align: start; background: var(--surface); border: 1px solid var(--divider); border-radius: 10px; }
+.dex-hits button > span { display: flex; flex-direction: column; min-width: 0; }
+.dex-hits small { font-size: .75rem; opacity: .8; }
 
 .hunt-head { display: flex; gap: 12px; align-items: center; }
 .hunt-head-tall { flex-direction: column; text-align: center; }

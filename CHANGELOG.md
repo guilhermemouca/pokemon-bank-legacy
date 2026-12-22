@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v0.49.0
+
+- Origin Living Dex no celular: a caixa inteira (30 posições) cabe na tela, deslize para trocar de caixa ou de Pokémon e use “Falta ›” para ir à próxima caixa com pendências.
+- Busca no celular lista os resultados e abre a ficha direto; o botão voltar fecha a ficha ou a busca; aviso ao completar uma caixa.
+- Corrigido: toques perdidos ao marcar vários Pokémon em sequência; “Desfazer” do aviso revertendo outra alteração; tocar em “Obtido” rebaixando um Pokémon transferido.
+- Corrigido: lista com linhas sobrepostas, contadores zerados com “Somente faltantes” ou na visão por área, e nomes cobertos pelos sprites na grade.
+- Ficha com título e número, imagem maior, etapas em 2×2 e aba lembrada ao avançar; filtros em largura total; edição em massa compacta no celular.
+
 ## v0.48.0
 
 - Novo módulo Hall da Fama: saves por jogo (o mesmo jogo pode repetir), sem limite de Pokémon, preenchimento a partir dos arquivos .pk1–.pk9, .pb7, .pb8, .pa8 e .pa9 ou à mão; ordem por lançamento do jogo, data no Hall da Fama ou inclusão no site; MVP, desafio, anotações, busca e download do arquivo original.

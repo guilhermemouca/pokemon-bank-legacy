@@ -16,7 +16,7 @@ import { Button } from '@react-spectrum/s2/Button';
 import { applicableProfiles } from '../../progress/trainer-profiles';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { Tabs, TabList, Tab, TabPanel } from '@react-spectrum/s2/Tabs';
-import { ToastQueue, undoToast } from '../../app/toasts';
+import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
@@ -44,6 +44,10 @@ import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { EvidenceBadge } from '../../ui/Evidence';
 import { FALLBACK_TEXT, Sprite, spriteSource } from './Sprite';
 import './hunt.css';
+import { undoable } from './mobile';
+
+/** A aba escolhida permanece ao passar para o Pokémon seguinte. */
+let lastTab = 'obtain';
 
 type Seed = typeof import('../../data/seed');
 
@@ -71,7 +75,8 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [altIndex, setAltIndex] = useState(0);
-  const [tab, setTab] = useState('obtain');
+  const [tab, setTabState] = useState(lastTab);
+  const setTab = (next: string) => { lastTab = next; setTabState(next); };
 
   useEffect(() => {
     let alive = true;
@@ -122,18 +127,20 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
         : 'Carregue o guia de transferência antes de marcar como transferido.');
       return;
     }
-    apply(store.setState(key, next, { transferRouteRuleIds: next === 'transferred' ? cand?.hops : undefined }));
+    const r = store.setState(key, next, { transferRouteRuleIds: next === 'transferred' ? cand?.hops : undefined });
+    if (r.ok) undoable(store, `${entry.label}: ${STATE_LABEL[next]}.`);
+    else apply(r);
   };
 
   const header = (
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderRadius: 'lg', backgroundColor: 'layer-2', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
     <div className={inDialog ? 'hunt-head' : 'hunt-head hunt-head-tall'}>
       <div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 })}>
-        <div className={style({ padding: 8, borderRadius: 'full', backgroundColor: 'base' })}><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 56 : 96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
+        <div className={style({ padding: 8, borderRadius: 'full', backgroundColor: 'base' })}><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={inDialog ? 72 : 96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
         {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
       </div>
       <div className="hunt-info">
-        {inDialog ? <span className={muted}>{dexNumber}</span> : <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={muted}>{dexNumber}</span></h2>}
+        {!inDialog && <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={muted}>{dexNumber}</span></h2>}
         <div className={row}>
           <Badge variant="gray" fillStyle="subtle">{`Geração ${species.generationId}`}</Badge>
           {species.flags & 1 ? <Badge variant="gray" fillStyle="subtle">Bebê</Badge> : null}
@@ -147,7 +154,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
             <ActionButton size="S" isQuiet onPress={async () => {
               try { await navigator.clipboard.writeText(`${dexNumber} ${entry.label} · ${locationText(primary)}`); ToastQueue.positive('Posição copiada.'); }
               catch { ToastQueue.info('Não foi possível copiar; selecione o texto da posição.'); }
-            }}>Copiar posição</ActionButton>
+            }}>{inDialog ? 'Copiar' : 'Copiar posição'}</ActionButton>
           </div>
         )}
         {locs.filter((l) => l !== primary).map((l) => <p key={l.boxId} className={muted}>Também aparece em {locationText(l)} (mesmo objetivo, sem duplicar progresso)</p>)}
@@ -157,17 +164,17 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
     </div>
       <div className="hunt-steps" role="group" aria-label="Etapa da caça">
         {([['pending', 'Falta'], ['planned', 'Caçando'], ['obtained', 'Obtido'], ['registration_confirmed', 'HOME']] as const).map(([id, name]) =>
-          <ToggleButton key={id} isEmphasized isSelected={id === (state === 'transferred' ? 'obtained' : state)} onChange={() => { if (id !== state) changeState(id); }}>{name}</ToggleButton>)}
+          <ToggleButton key={id} isEmphasized isSelected={id === (state === 'transferred' ? 'obtained' : state)} onChange={() => { if (id !== (state === 'transferred' ? 'obtained' : state)) changeState(id); }}>{name}</ToggleButton>)}
       </div>
       <div className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 })}>
-        {onNextMissing && <Button variant="accent" onPress={() => {
+        {(onNextMissing || (!inDialog && !isObtainedState(state))) && <Button variant="accent" onPress={() => {
           if (!isObtainedState(state)) {
             const r = store.setState(key, 'obtained');
             if (!r.ok) { apply(r); return; }
-            undoToast(`${entry.label} obtido.`, () => { store.undo(); });
+            undoable(store, `${entry.label} obtido.`);
           }
-          onNextMissing();
-        }}>{isObtainedState(state) ? 'Próximo faltante' : 'Peguei! Próximo'}</Button>}
+          onNextMissing?.();
+        }}>{isObtainedState(state) ? 'Próximo faltante' : onNextMissing ? 'Peguei! Próximo' : 'Peguei!'}</Button>}
         {entry.gigantamaxEligible && <GigantamaxToggle entry={entry} expanded />}
       </div>
     </div>

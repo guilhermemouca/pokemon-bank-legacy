@@ -21,7 +21,7 @@ export function GigantamaxToggle({entry, active=true, expanded=false, inCard=fal
     style={{filter:on?'none':'grayscale(1)', imageRendering:'pixelated'}}
     src={'https://raw.githubusercontent.com/msikma/pokesprite/'+MARK_ICON_REVISION+'/misc/special-attribute/gigantamax-icon.png'} />;
   if (!inCard) return <ToggleButton size="S" isEmphasized isSelected={on} onChange={toggle} aria-label={label}>
-    {icon}{expanded && <Text>{'Gigantamax · ' + (on?'ativo':'inativo')}</Text>}
+    <Text><span style={{display:'inline-flex', alignItems:'center', gap:6}}>{icon}{expanded && 'Gigantamax · ' + (on?'ativo':'inativo')}</span></Text>
   </ToggleButton>;
   return <button type="button" data-gmax="" aria-pressed={on} aria-label={label} tabIndex={active?0:-1}
     title={label + (on ? ' · ativo' : ' · inativo')}

@@ -19,6 +19,8 @@ import { boxProgress, primaryLocation, type Box, type BoxEntry, type BoxLayout, 
 import { isObtainedState } from '../../data/origins-view';
 import type { Sprites } from '../../data/catalog';
 import { EntryCell } from './EntryCell';
+import { useSwipe } from './mobile';
+import { ToastQueue } from '../../app/toasts';
 import { useSelection } from './knowledge';
 import { boxKeys, rangeKeys, selectionOrder } from '../../domain/selection';
 import { BOX_KEYS, nearestOccupied, nextMatchingBox, occupiedInDirection } from '../../domain/box-navigation';
@@ -100,7 +102,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
   const compact = (width - (wanted - 1) * 12) / wanted < 520;
   // Tamanho do sprite: cabe as 5 linhas da caixa na altura visível; nunca passa de 72 (nem abaixo de 32).
   const rawSprite = areaHeight > 0 ? Math.floor((areaHeight - CHROME_HEIGHT) / BOX_ROWS - ROW_EXTRA - (compact ? 12 : 0) + 6) : 72;
-  const spriteSize = ([72, 56, 48, 40, 32] as const).find((n) => n <= rawSprite && (!compact || n <= 48)) ?? 32;
+  const spriteSize = narrow ? 40 : ([72, 56, 48, 40, 32] as const).find((n) => n <= rawSprite && (!compact || n <= 48)) ?? 32;
   const [active, setActive] = useState<Record<number, number>>({});
   const [pendingFocus, setPendingFocus] = useState<{ box: number; slot: number | null } | null>(null);
   const gridsRef = useRef<HTMLDivElement>(null);
@@ -183,6 +185,22 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           focusSlot(nextMatch, slot >= 0 ? slot : nearestOccupied(next.slots, 0));
         };
 
+  const swipe = useSwipe((step) => go(current + step));
+  // Aviso quando a caixa visível acaba de ser completada.
+  const before = useRef<{ layout: BoxLayout; progress: typeof progress } | null>(null);
+  useEffect(() => {
+    const last = before.current;
+    before.current = { layout, progress };
+    if (!last || last.layout !== layout) return;
+    const finished = layout.boxes.slice(current, current + count).find((b) => {
+      const now = progress[b.index]!, was = last.progress[b.index]!;
+      return now.total > 0 && now.done === now.total && was.done === was.total - 1;
+    });
+    if (!finished) return;
+    const next = layout.boxes[finished.index + 1];
+    ToastQueue.positive(`Caixa ${finished.name} completa!`, next ? { actionLabel: 'Próxima caixa', shouldCloseOnAction: true, onAction: () => go(next.index) } : undefined);
+  }, [progress, layout, current, count, go]);
+
   const items = useMemo(() => layout.boxes.map((b, i) => ({ id: String(i), region: b.region, name: `${progress[i]!.total > 0 && progress[i]!.done === progress[i]!.total ? '✓ ' : ''}${b.name} — ${progress[i]!.done} de ${progress[i]!.total}` })), [layout, progress]);
   const selectionMenu = (
     <MenuTrigger>
@@ -213,6 +231,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           </Picker>
           <ActionButton size="S" aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => go(current + 1)}><ChevronRight /></ActionButton>
         </div>
+        {narrow && <ActionButton size="S" aria-label={nextBoxLabel} isDisabled={nextMatch === null} onPress={goNext} styles={style({ flexShrink: 0 })}>Falta ›</ActionButton>}
         {!narrow && <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{`Caixa${count > 1 ? 's' : ''} ${current + 1}${count > 1 ? `–${current + count}` : ''} de ${total}`}</span>}
         {!narrow && <ActionButton size="S" isDisabled={nextMatch === null} onPress={goNext}>{nextBoxLabel}</ActionButton>}
         {!narrow && <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 152 })}>
@@ -234,7 +253,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
     <div ref={wrap} className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
       {narrow ? mobileControls && createPortal(navigation, mobileControls) : navigation}
 
-      <div ref={gridsRef} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
+      <div ref={gridsRef} {...swipe} style={{ touchAction: 'pan-y' }} className={style({ display: 'flex', gap: 12, alignItems: 'start' })}>
         {layout.boxes.slice(current, current + count).map((b) => {
           const previous = active[b.index];
           const activeSlot = previous !== undefined && b.slots[previous] ? previous : nearestOccupied(b.slots, 0);
@@ -279,6 +298,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         <li className={LEGEND_ITEM}>No HOME: registro confirmado</li>
         <li className={LEGEND_ITEM}>Alerta: outra origem</li>
         <li className={LEGEND_ITEM}>Pontilhado: reserva</li>
+        <li className={LEGEND_ITEM}>×N: capturas da família</li>
         <li className={LEGEND_ITEM}>Registro manual</li>
       </ul>
     </div>

@@ -44,7 +44,7 @@ import { DEFAULT_FILTERS } from '../../app/context';
 import { PreferredContext, SelectionContext, type SelectionApi } from './knowledge';
 import { EMPTY_SELECTION, boxKeys, addKeys, applyPick, extendTo, replaceKeys, selectionOrder, toggleKey, type SelState } from '../../domain/selection';
 import './entry-selection.css';
-import { ToastQueue, undoToast } from '../../app/toasts';
+import { ToastQueue } from '../../app/toasts';
 import { indexBoxEntries, locationText, primaryLocation, type BoxEntry } from '../../domain/boxes';
 import { dexShortcuts, indexDexSearch, searchDex } from '../../domain/dex-search';
 import { detailNeighbors } from '../../domain/detail-navigation';
@@ -52,6 +52,10 @@ import { BoxSearchResults } from '../../ui/BoxSearchResults';
 import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState } from '../../data/origins-view';
 import type { GoalState } from '../../progress/schema';
 import { BoxesView } from './BoxesView';
+import { SHORT } from './EntryCell';
+import { Sprite } from './Sprite';
+import { undoable, useBackToClose, useSwipe } from './mobile';
+import './hunt.css';
 import { GridView } from './GridView';
 import { ListTable } from './ListTable';
 
@@ -145,15 +149,13 @@ export default function OriginLivingDex() {
   const ordered = useMemo(() => (layout ? [...layout.entries.values()].sort((a, b) => layout.locations.get(a.key)![0]!.boxIndex - layout.locations.get(b.key)![0]!.boxIndex || layout.locations.get(a.key)![0]!.slot - layout.locations.get(b.key)![0]!.slot) : []), [layout]);
 
   const stateKey = f.state || f.onlyMissing || f.desiredMark || f.obtainedMark || f.desiredGroup ? version : 0;
+  /** Recorte da coleção (o que conta no progresso): sem “somente faltantes” e sem etapa, que escondem os obtidos. */
   /** Filtros de geração/região/estado/faltantes. Em Boxes só esmaecem; em Grade/Lista removem. Nunca alteram posições. */
-  const matches = useCallback((e: BoxEntry) => {
+  const inScope = useCallback((e: BoxEntry) => {
     const sp = speciesById.get(e.speciesId);
     if (f.speciesOnly && e.kind !== 'species') return false;
     if (f.generation !== null && (view==='families' && sp ? familyGeneration(e,sp.generationId) : sp?.generationId) !== f.generation) return false;
     if (f.region !== null && regionOfKey.get(e.key) !== f.region) return false;
-    const st = store.stateOf(e.key);
-    if (f.state !== null && st !== f.state) return false;
-    if (f.onlyMissing && isObtainedState(st)) return false;
     if (f.desiredGroup && entryOrigin(store.get(e.key), preferred?.[e.key] ?? null, methodPrefs.equivalences).desiredGroup !== f.desiredGroup) return false;
     if (f.desiredMark || f.obtainedMark) {
       const o = entryOrigin(store.get(e.key), preferred?.[e.key] ?? null, methodPrefs.equivalences);
@@ -162,7 +164,12 @@ export default function OriginLivingDex() {
     }
     return true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, f.speciesOnly, f.generation, f.region, f.state, f.onlyMissing, f.desiredMark, f.obtainedMark, f.desiredGroup, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
+  }, [view, f.speciesOnly, f.generation, f.region, f.desiredMark, f.obtainedMark, f.desiredGroup, speciesById, regionOfKey, store, stateKey, preferred, methodPrefs.equivalences]);
+  const matches = useCallback((e: BoxEntry) => {
+    if (!inScope(e)) return false;
+    const st = store.stateOf(e.key);
+    return (f.state === null || st === f.state) && !(f.onlyMissing && isObtainedState(st));
+  }, [inScope, store, f.state, f.onlyMissing]);
 
   /** Faltantes por origem desejada: responde “qual jogo abrir agora?”. */
   const originItems = useMemo(() => {
@@ -204,7 +211,7 @@ export default function OriginLivingDex() {
   useLayoutEffect(() => {
     if (selected === null || neighbors.index >= 0) previousDetailOrder.current = detailOrder;
   }, [detailOrder, neighbors.index, selected]);
-  const scope = view === 'boxes' ? ordered : flat;
+  const scope = useMemo(() => (view !== 'boxes' && search.active ? search.hits : ordered).filter(inScope), [view, search, ordered, inScope]);
   const doneInView = useMemo(() => scope.reduce((n, e) => n + (isObtainedState(store.stateOf(e.key)) ? 1 : 0), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scope, store, version]);
@@ -281,16 +288,18 @@ export default function OriginLivingDex() {
   };
   const submitSearch = (text: string) => {
     const hits = searchDex(searchIndex, text).hits.filter((entry) => visible.has(entry.key));
+    // No celular os resultados ficam listados no próprio diálogo; Enter só abre quando há um único.
     if (hits.length !== 1) return;
+    setMobileSearchOpen(false);
     if (view === 'boxes') jumpToBox(hits[0]!.key);
     else { detailsTrigger.current = null; setQuick(false); setSelected(hits[0]!.key); }
   };
 
-  // Ligação vinda de outros módulos (ex.: HOME Challenges): `#/origin-living-dex?open=<chave>` abre a entrada uma única vez.
-  const deepLinked = useRef(false);
+  // Ligação vinda de outros módulos (ex.: HOME Challenges): `#/origin-living-dex?open=<chave>` abre a entrada (também com a Dex já aberta).
   useEffect(() => {
-    if (!layout || deepLinked.current) return;
-    deepLinked.current = true;
+    if (!layout) return;
+    const apply = () => {
+    if (!window.location.hash.startsWith('#/origin-living-dex?')) return;
     const params = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
     const generation = Number(params.get('generation'));
     const onlyMissing = params.get('missing') === 'all';
@@ -313,7 +322,14 @@ export default function OriginLivingDex() {
       }
       window.history.replaceState(null, '', '#/origin-living-dex');
     }
+    };
+    apply();
+    window.addEventListener('hashchange', apply);
+    return () => window.removeEventListener('hashchange', apply);
   }, [layout, setPref, focusInBox, setFocusMode]);
+
+  useBackToClose(narrow && (selected !== null || mobileSearchOpen), () => { setSelected(null); setMobileSearchOpen(false); });
+  const swipeEntry = useSwipe((step) => { const next = step > 0 ? neighbors.next : neighbors.prev; if (next) select(next); });
 
   useEffect(() => { asideRef.current?.scrollTo({ top: 0 }); }, [selected]);
 
@@ -364,17 +380,17 @@ export default function OriginLivingDex() {
 
   const searchBar = (
   <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 8 })}>
-    <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => setFilter({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
+    <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => setFilter({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: { default: 'full', sm: 150 } })}
       items={[{ id: 'all', name: 'Geração: todas' }, ...generations.map((g) => ({ id: String(g.id), name: `Geração ${g.id}` }))]}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
-    <Picker aria-label="Filtrar por região" selectedKey={f.region ?? 'all'} onSelectionChange={(k) => setFilter({ region: k === 'all' ? null : String(k) })} styles={style({ width: 160 })} items={REGION_ITEMS}>
+    <Picker aria-label="Filtrar por região" selectedKey={f.region ?? 'all'} onSelectionChange={(k) => setFilter({ region: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 160 } })} items={REGION_ITEMS}>
       {i => editionItem({ ...i, region: i.id })}
     </Picker>
-    <Picker aria-label="Filtrar por marca desejada" selectedKey={f.desiredMark ?? 'all'} onSelectionChange={(k) => setFilter({ desiredMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={DESIRED_MARK_ITEMS}>
+    <Picker aria-label="Filtrar por marca desejada" selectedKey={f.desiredMark ?? 'all'} onSelectionChange={(k) => setFilter({ desiredMark: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 170 } })} items={DESIRED_MARK_ITEMS}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
-    <Picker aria-label="Filtrar por marca obtida" selectedKey={f.obtainedMark ?? 'all'} onSelectionChange={(k) => setFilter({ obtainedMark: k === 'all' ? null : String(k) })} styles={style({ width: 170 })} items={OBTAINED_MARK_ITEMS}>
+    <Picker aria-label="Filtrar por marca obtida" selectedKey={f.obtainedMark ?? 'all'} onSelectionChange={(k) => setFilter({ obtainedMark: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 170 } })} items={OBTAINED_MARK_ITEMS}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
     {filtering && <ActionButton isQuiet onPress={() => setPref('filters', DEFAULT_FILTERS)}>Remover filtros</ActionButton>}
@@ -478,9 +494,10 @@ export default function OriginLivingDex() {
     if (!isObtainedState(store.stateOf(entry.key))) {
       const r = store.setState(entry.key, 'obtained');
       if (!r.ok) { ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`); return; }
-      undoToast(`${entry.label} obtido.`, () => { store.undo(); });
+      undoable(store, `${entry.label} obtido.`);
     }
     if (neighbors.nextMissing) select(neighbors.nextMissing);
+    else setSelected(null);
   };
   const navigation = (
     <div role="group" aria-label="Navegação dos resultados" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 })}>
@@ -595,7 +612,7 @@ export default function OriginLivingDex() {
           ) : view === 'grid' ? (
             <GridView entries={flat} resetKey={JSON.stringify([deferred, f, bl.setting.active])} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
           ) : (
-            <ListTable inlinePanel={wide} entries={flat} layout={layout} core={data.core} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
+            <ListTable narrow={narrow} inlinePanel={wide} entries={flat} layout={layout} core={data.core} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
           )}
         </section>
         {wide && hasPanel && (
@@ -618,11 +635,17 @@ export default function OriginLivingDex() {
               <Dialog isDismissible size="S">
                 <Heading>Buscar Pokémon</Heading>
                 <DialogContent>
-                  <SearchField ref={searchField} autoFocus aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onChange={updateQuery} onSubmit={(text) => { setMobileSearchOpen(false); submitSearch(text); }} styles={style({ width: 'full' })} />
-                  <p role="status">{detailOrder.length} resultados</p>
+                  <SearchField ref={searchField} autoFocus aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo" value={query} onFocus={(ev) => (ev.target as HTMLInputElement).select()} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: 'full' })} />
+                  <p role="status">{search.active ? `${matching.length} ${matching.length === 1 ? 'resultado' : 'resultados'}${matching.length > 12 ? ' · mostrando 12' : ''}` : 'Digite um nome ou número.'}</p>
+                  {search.active && <ul className="dex-hits">{matching.slice(0, 12).map((hit) => <li key={hit.key}>
+                    <button type="button" onClick={() => { setMobileSearchOpen(false); setQuick(false); detailsTrigger.current = null; updateQuery(''); setSelected(hit.key); }}>
+                      <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={hit.pokemonId} fallbackId={hit.speciesId} size={40} female={hit.kind === 'female'} formKey={hit.formKey} />
+                      <span><strong>{hit.label}</strong><small>{`#${String(hit.speciesId).padStart(4, '0')} · ${SHORT[store.stateOf(hit.key)]}`}</small></span>
+                    </button>
+                  </li>)}</ul>}
                   {searchAll}
                 </DialogContent>
-                <Footer><Button variant="accent" onPress={() => setMobileSearchOpen(false)}>Ver resultados</Button></Footer>
+                <Footer><Button variant="accent" onPress={() => setMobileSearchOpen(false)}>{view === 'boxes' ? 'Destacar nas caixas' : 'Ver resultados'}</Button></Footer>
               </Dialog>
             </DialogTrigger>
             {!(editing && view === 'boxes') && filterMenu}
@@ -634,15 +657,15 @@ export default function OriginLivingDex() {
         <DialogContainer onDismiss={() => setSelected(null)}>
           {hasPanel && (narrow ? (
             <FullscreenDialog variant="fullscreenTakeover">
-              <Heading slot="title">{entry!.label}</Heading>
+              <Heading slot="title">{`${entry!.label} #${String(entry!.speciesId).padStart(4, '0')}`}</Heading>
               <Content>
-                <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense>
+                <div {...swipeEntry}><Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense></div>
               </Content>
               <ButtonGroup>
                 <ActionButton aria-label="Fechar ficha" onPress={() => setSelected(null)}><Close /></ActionButton>
                 <ActionButton aria-label="Entrada anterior" isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
                 <ActionButton aria-label="Próxima entrada" isDisabled={!neighbors.next} onPress={() => neighbors.next && select(neighbors.next)}><ChevronRight /></ActionButton>
-                <Button variant="accent" onPress={gotAndNext}>{isObtainedState(store.stateOf(entry!.key)) ? 'Próximo faltante' : 'Peguei! Próximo'}</Button>
+                <Button variant="accent" onPress={gotAndNext}>{isObtainedState(store.stateOf(entry!.key)) ? (neighbors.nextMissing ? 'Próximo faltante' : 'Fechar ficha') : neighbors.nextMissing ? 'Peguei! Próximo' : 'Peguei!'}</Button>
               </ButtonGroup>
             </FullscreenDialog>
           ) : (

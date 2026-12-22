@@ -373,3 +373,11 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - **Não preenchidos:** nomes de item e de local (sem fonte no app), nome da forma alternativa, nature de arquivos Gen I/II. Habilidade de `.pk3` é deduzida pela posição. Arquivos japoneses de Gen I/II não são lidos. Legalidade não é verificada.
 - **Derivados:** `species-traits.ts` (curva de experiência e proporção de sexo, PokéAPI) para nível e sexo quando o arquivo não os grava.
 - **Auditoria:** removidos `ComingSoon`, `rowCompletion` e `useHashRoute` (sem uso); busca e formatação unificadas em `domain/text.ts`; `flushAll` único.
+
+## D-049 — Uso da Origin Living Dex no celular (v0.49.0)
+
+- View Transitions dos avisos não capturam a raiz (`:root { view-transition-name: none }`): a página continua recebendo toques durante a animação.
+- O “Desfazer” de um aviso só age se nenhuma outra alteração ocorreu depois; caso contrário, orienta a usar o histórico.
+- O progresso conta o recorte da coleção; “Somente faltantes” e o filtro de etapa não reduzem o total.
+- No celular, ficha e busca ganham uma entrada no histórico do navegador para o botão voltar fechá-las. Gestos horizontais são atalhos; os botões continuam disponíveis.
+- “Próximo faltante” recomeça do início da ordem quando não há pendências adiante.
