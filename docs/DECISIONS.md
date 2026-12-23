@@ -404,3 +404,7 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 ## D-053 — Datas de calendário no fuso do aparelho (2026-12-22)
 
 `domain/local-date.ts` substitui `toISOString().slice(0, 10)` onde a data é a do usuário (registro obtido, nomes de arquivo). Dados já gravados não são reescritos.
+
+## D-054 — Caches que atravessam versões (2026-12-23)
+
+`pbl-assets` guarda os arquivos com hash no nome (até 250) em todas as versões. Na ativação, os dados offline da versão anterior só passam à nova se o SHA-256 bater com o manifest novo (sem manifest, sem cópia). Navegação: rede primeiro, com a cópia guardada após 3,5 s. Verificado no Chrome com Service Worker real; a espera em rede lenta não foi simulada.

@@ -56,19 +56,18 @@ async function boot(): Promise<Boot> {
   let profiles = EMPTY_PROFILES;
   if (db) {
     try {
-      await store.load();
-      await challenges.load();
-      await moveDex.load();
-      await abilityDex.load();
-      await special.load();
-      await specialLinks.load();
+      // Leituras independentes em paralelo; `crossLinks` depende de todas e fica por último.
+      await Promise.all([store, challenges, moveDex, abilityDex, special, specialLinks].map((s) => s.load()));
       await crossLinks.load();
-      specialPrefs = normalizeSpecialPrefs(await db.getSetting<unknown>(SPECIAL_PREFS_KEY));
-      fillPrefs = normalizeFillPrefs(await db.getSetting<unknown>(FILL_PREFS_KEY));
-      const saved = (await db.getSetting<Partial<Prefs>>('prefs')) ?? {};
+      const [sp, fill, saved = {} as Partial<Prefs>, method, trainers] = await Promise.all([
+        db.getSetting<unknown>(SPECIAL_PREFS_KEY), db.getSetting<unknown>(FILL_PREFS_KEY), db.getSetting<Partial<Prefs>>('prefs'),
+        db.getSetting<unknown>(METHOD_PREFS_KEY), db.getSetting<unknown>(TRAINER_PROFILES_KEY),
+      ]);
+      specialPrefs = normalizeSpecialPrefs(sp);
+      fillPrefs = normalizeFillPrefs(fill);
       prefs = { ...DEFAULT_PREFS, ...saved, filters: { ...DEFAULT_PREFS.filters, ...(saved.filters ?? {}) } };
-      methodPrefs = normalizeMethodPrefs(await db.getSetting<unknown>(METHOD_PREFS_KEY));
-      profiles = normalizeProfiles(await db.getSetting<unknown>(TRAINER_PROFILES_KEY));
+      methodPrefs = normalizeMethodPrefs(method);
+      profiles = normalizeProfiles(trainers);
     } catch (e) {
       dbProblem = `Falha ao ler o progresso salvo: ${e instanceof Error ? e.message : String(e)}`;
     }

@@ -6,6 +6,9 @@
  */
 const VERSION = new URL(self.location.href).searchParams.get('v') || '0';
 const SHELL = `pbl-shell-${VERSION}`, DATA = `pbl-data-${VERSION}`, SPRITES = 'pbl-sprites';
+/* Arquivos de `assets/` têm hash no nome (o conteúdo nunca muda): um cache que atravessa versões evita baixar de novo o que não mudou. */
+const ASSETS = 'pbl-assets', ASSETS_MAX = 250;
+const NAV_TIMEOUT = 3500;
 const SPRITE_MAX = 600;
 const scopeUrl = new URL(self.registration.scope);
 
@@ -18,12 +21,45 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     for (const name of await caches.keys()) {
       if (!name.startsWith('pbl-')) continue; // jamais mexe em caches alheios
-      if (name === SHELL || name === DATA || name === SPRITES) continue;
+      if (name === SHELL || name === DATA || name === SPRITES || name === ASSETS) continue;
+      if (name.startsWith('pbl-data-')) await carryData(name).catch(() => undefined);
+      if (name.startsWith('pbl-shell-')) await carryAssets(name).catch(() => undefined);
       await caches.delete(name);
     }
     await self.clients.claim();
   })());
 });
+
+const sha256 = async (res) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await res.arrayBuffer()))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/** Dados baixados para uso offline passam à versão nova quando o conteúdo é idêntico (hash do manifest novo). */
+async function carryData(oldName) {
+  const res = await fetch(new URL('data/v1/manifest.json', scopeUrl), { cache: 'no-cache' });
+  if (!res.ok) return;
+  const { files } = await res.json();
+  const from = await caches.open(oldName), to = await caches.open(DATA);
+  for (const request of await from.keys()) {
+    const name = new URL(request.url).pathname.split('/data/v1/')[1];
+    if (!name || !files[name] || await to.match(request)) continue;
+    const hit = await from.match(request);
+    if (hit && await sha256(hit.clone()) === files[name].sha256) await to.put(request, hit);
+  }
+}
+
+async function carryAssets(oldName) {
+  const from = await caches.open(oldName), to = await caches.open(ASSETS);
+  for (const request of await from.keys()) {
+    if (!request.url.includes('/assets/') || await to.match(request)) continue;
+    const hit = await from.match(request);
+    if (hit) await to.put(request, hit);
+  }
+  await trim(to, ASSETS_MAX);
+}
+
+async function trim(cache, max) {
+  const keys = await cache.keys();
+  for (const k of keys.slice(0, Math.max(0, keys.length - max))) await cache.delete(k);
+}
 
 self.addEventListener('message', (event) => { if (event.data && event.data.type === 'SKIP_WAITING') void self.skipWaiting(); });
 
@@ -35,18 +71,25 @@ async function cacheFirst(cacheName, request, fetchRequest = request) {
   if (res.ok) void cache.put(request, res.clone());
   return res;
 }
-async function networkFirst(request) {
-  const cache = await caches.open(SHELL);
-  try {
-    const res = await fetch(request);
-    if (res.ok) void cache.put('./', res.clone());
-    return res;
-  } catch (e) {
-    const hit = (await cache.match('./')) || (await cache.match(request));
-    if (hit) return hit;
-    throw e;
-  }
+async function asset(request) {
+  const cache = await caches.open(ASSETS);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const res = await fetch(request);
+  if (res.ok) void cache.put(request, res.clone()).then(() => trim(cache, ASSETS_MAX));
+  return res;
 }
+/** Rede primeiro, mas sem prender a abertura: em rede lenta, depois do limite vale a página já guardada. */
+async function networkFirst(event) {
+  const request = event.request;
+  const cache = await caches.open(SHELL);
+  const saved = (await cache.match('./')) || (await cache.match(request));
+  const network = fetch(request).then(async (res) => { if (res.ok) await cache.put('./', res.clone()); return res; });
+  if (!saved) return network;
+  event.waitUntil(network.catch(() => undefined));
+  return Promise.race([network.catch(() => saved), new Promise((ok) => setTimeout(() => ok(saved), NAV_TIMEOUT))]);
+}
+let spritePuts = 0;
 async function sprite(request) {
   const cache = await caches.open(SPRITES);
   const hit = await cache.match(request.url);
@@ -55,8 +98,7 @@ async function sprite(request) {
     const res = await fetch(new Request(request.url, { mode: 'cors', credentials: 'omit' })); // CORS: resposta mensurável (não opaca)
     if (res.ok) {
       await cache.put(request.url, res.clone());
-      const keys = await cache.keys();
-      if (keys.length > SPRITE_MAX) for (const k of keys.slice(0, keys.length - SPRITE_MAX)) await cache.delete(k);
+      if (spritePuts++ % 20 === 0) await trim(cache, SPRITE_MAX); // listar o cache a cada imagem custava caro
     }
     return res;
   } catch { return fetch(request); }
@@ -71,8 +113,9 @@ self.addEventListener('fetch', (event) => {
     return; // demais origens (ex.: YouTube) passam direto
   }
   if (!url.href.startsWith(scopeUrl.href)) return;
-  if (req.mode === 'navigate') { event.respondWith(networkFirst(req)); return; }
+  if (req.mode === 'navigate') { event.respondWith(networkFirst(event)); return; }
   if (url.pathname.includes('/data/v1/')) { event.respondWith(cacheFirst(DATA, req)); return; }
   if (url.pathname.endsWith('/sw.js')) return;
+  if (url.pathname.includes('/assets/')) { event.respondWith(asset(req)); return; }
   event.respondWith(cacheFirst(SHELL, req));
 });

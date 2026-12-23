@@ -76,7 +76,7 @@ Todos os nomes usam o prefixo `pbl-` (a origem `github.io` é compartilhada com 
 | Classe | Conteúdo | Local | Reconstruível? | Apagável pelo app |
 |---|---|---|---|---|
 | A. Progresso pessoal | stores do §4 (`settings`, `ownedGames`, `goals`, `specimens`, `tasks`, `plans`, `meta`) | IndexedDB `pbl-progress` | **não** | **nunca** automaticamente; só por ação explícita do usuário, com confirmação e backup oferecido |
-| B. Pacotes offline | shards de catálogo e dados de obtenção escolhidos pelo usuário | IndexedDB `pbl-catalog` (dados estruturados) + Cache API `pbl-shell-<v>` (app shell) | sim, por download | por pacote, ação do usuário; shell substituído a cada versão |
+| B. Pacotes offline | shards de catálogo e dados de obtenção escolhidos pelo usuário | IndexedDB `pbl-catalog` (dados estruturados) + Cache API `pbl-shell-<v>` (app shell) | sim, por download | por pacote, ação do usuário; shell substituído a cada versão (arquivos com hash em `pbl-assets`; dados idênticos são mantidos, D-054) |
 | C. Cache descartável | sprites e respostas da PokéAPI | Cache API `pbl-cache-<v>` + índice `cacheIndex` em `pbl-catalog` (`url`, `kind`, `bytes`, `lastUsed`) | sim | automático por LRU ao exceder o limite (padrão **100 MB**, configurável) e por "Limpar cache" |
 
 Regras:

@@ -7,6 +7,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 declare const __APP_VERSION__: string;
 const CACHE_PREFIX = 'pbl-';
 export const DATA_CACHE = `pbl-data-${__APP_VERSION__}`;
+const ASSET_CACHE = 'pbl-assets';
 export const SPRITE_CACHE = 'pbl-sprites';
 const base = import.meta.env.BASE_URL;
 
@@ -117,7 +118,7 @@ export async function clearSprites(): Promise<void> { await caches.delete(SPRITE
 /** Remove caches `pbl-*` de versões anteriores (nunca de outros projetos, nunca o IndexedDB). */
 export async function clearOldCaches(): Promise<number> {
   let n = 0;
-  for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX) && k !== DATA_CACHE && k !== SPRITE_CACHE && k !== `pbl-shell-${__APP_VERSION__}`) { await caches.delete(k); n++; }
+  for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX) && k !== DATA_CACHE && k !== SPRITE_CACHE && k !== ASSET_CACHE && k !== `pbl-shell-${__APP_VERSION__}`) { await caches.delete(k); n++; }
   return n;
 }
 
@@ -135,7 +136,7 @@ async function cacheBytes(name: string): Promise<number> {
 export interface StorageInfo { shell: number; data: number; sprites: number; usage: number | null; quota: number | null }
 export async function storageInfo(): Promise<StorageInfo> {
   const est = await navigator.storage?.estimate?.().catch(() => undefined);
-  return { shell: await cacheBytes(`pbl-shell-${__APP_VERSION__}`), data: await cacheBytes(DATA_CACHE), sprites: await cacheBytes(SPRITE_CACHE), usage: est?.usage ?? null, quota: est?.quota ?? null };
+  return { shell: await cacheBytes(`pbl-shell-${__APP_VERSION__}`) + await cacheBytes(ASSET_CACHE), data: await cacheBytes(DATA_CACHE), sprites: await cacheBytes(SPRITE_CACHE), usage: est?.usage ?? null, quota: est?.quota ?? null };
 }
 /** Aplica o limite configurado: apaga os sprites mais antigos até caber (os catálogos são pequenos e explícitos). */
 export async function enforceLimit(): Promise<number> {

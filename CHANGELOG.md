@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## v0.54.0
+
+- Atualizar o app não apaga mais os dados baixados para uso offline: o que não mudou passa para a versão nova.
+- O código que não mudou entre versões continua guardado, sem novo download.
+- Em rede lenta, o app abre pela cópia guardada depois de 3,5 s.
+- Abertura lê o progresso salvo em paralelo e o cache de sprites é aparado com menos frequência.
+
 ## v0.53.0
 
 - Datas no seu fuso: registros marcados à noite e nomes dos arquivos de backup e de layout não saltam mais para o dia seguinte; a confirmação de restauração mostra a data legível.
