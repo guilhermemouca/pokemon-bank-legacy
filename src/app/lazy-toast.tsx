@@ -4,7 +4,7 @@ import { Suspense, lazy } from 'react';
 const Container = lazy(() => import('@react-spectrum/s2/Toast').then((m) => ({ default: m.ToastContainer })));
 
 export function LazyToastContainer() {
-  return <Suspense fallback={null}><Container placement={window.matchMedia?.('(max-width: 767px)').matches ? 'top' : 'bottom'} /></Suspense>;
+  return <Suspense fallback={null}><Container placement={window.matchMedia?.('(max-width: 767px)').matches ? 'top' : 'bottom end'} /></Suspense>;
 }
 
 export function toastNegative(message: string): void {

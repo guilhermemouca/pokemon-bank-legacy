@@ -84,6 +84,8 @@ const DESIRED_MARK_ITEMS = [{ id: 'all', name: 'Marca desejada: todas' }, ...mar
 const OBTAINED_MARK_ITEMS = [{ id: 'all', name: 'Marca obtida: todas' }, ...markNames];
 const REGION_ITEMS = [{ id: 'all', name: 'Região: todas' }, ...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
 
+const sheetBar = style({ backgroundColor: 'layer-2' });
+
 export default function OriginLivingDex() {
   const { store, prefs, setPref, methodPrefs, profiles } = useApp();
   const [areaResults, setAreaResults] = useState<BoxEntry[]>([]);
@@ -441,10 +443,12 @@ export default function OriginLivingDex() {
       <Popover size="L" placement={narrow ? 'top end' : 'bottom start'}>
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 })}>
           {narrow && <>
+            <h3 className="filter-section">Mostrar</h3>
             {originPicker}
             {trainerHint}
             <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}>{quickSwitch}{missingSwitch}{stagePicker}</div>
             {activeFilters}
+            <h3 className="filter-section">Refinar e organizar</h3>
             <ActionButton size="S" onPress={() => setFocusMode(true)}>Ocultar controles</ActionButton>
             {(query || filtering) && <ActionButton isQuiet onPress={clearCriteria}>Limpar busca e filtros</ActionButton>}
           </>}
@@ -484,7 +488,7 @@ export default function OriginLivingDex() {
     </ActionButton>
   </div>;
   const viewPicker = (
-    <Picker aria-label="Modo de visualização" size="M" selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 96, flexShrink: 0 })}>
+    <Picker aria-label="Modo de visualização" size="M" menuWidth={168} selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 96, flexShrink: 0 })}>
       <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem><PickerItem id="areas">Por área</PickerItem>
     </Picker>
   );
@@ -521,7 +525,7 @@ export default function OriginLivingDex() {
           <div className="dex-title"><h1>Origin Living Dex</h1>{historyControls}</div>
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
-            <Meter size="S" label={`${num(scope.length - doneInView)} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} obtidos`} styles={style({ flexGrow: 1, minWidth: 0 })} />
+            <Meter size="S" label={`${num(scope.length - doneInView)} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} · ${(doneInView / Math.max(scope.length, 1) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`} styles={style({ flexGrow: 1, minWidth: 0 })} />
             {!focusMode && originGroup && <ActionButton size="S" aria-label={'Remover origem: ' + originGroup.label} onPress={() => setFilter({ desiredGroup: null })} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{originGroup.label} ×</span></ActionButton>}
             {!focusMode && huntButton}
           </div>
@@ -534,7 +538,7 @@ export default function OriginLivingDex() {
           {view === 'boxes' ? `${layout.boxes.length} caixas · ${num(ordered.length)} objetivos` : view === 'families' ? `${familyView.families.length} ${familyView.families.length===1?'família':'famílias'} · ${flat.length} ${flat.length===1?'objetivo':'objetivos'}` : `${num(flat.length)} de ${num(ordered.length)} entradas`} · {num(scope.length - doneInView)} faltantes
         </span>
         <ActionButton size="S" isQuiet aria-expanded={!focusMode} onPress={() => setFocusMode((v) => !v)}>{focusMode ? 'Mostrar controles' : 'Ocultar controles'}</ActionButton>
-        <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} (${Math.round(doneInView / Math.max(scope.length, 1) * 100)}%)`} styles={style({ width: 260, maxWidth: 'full' })} />
+        <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} (${(doneInView / Math.max(scope.length, 1) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%)`} styles={style({ width: 420, maxWidth: 'full' })} />
       </div>
       )}
       {!narrow && editing && view === 'boxes' && (
@@ -666,18 +670,18 @@ export default function OriginLivingDex() {
         <DialogContainer onDismiss={() => setSelected(null)}>
           {hasPanel && (narrow ? (
             <FullscreenDialog variant="fullscreenTakeover">
-              <Heading slot="title">{`${entry!.label} #${String(entry!.speciesId).padStart(4, '0')}`}</Heading>
+              <Heading slot="title"><span className="sheet-title">{`${entry!.label} #${String(entry!.speciesId).padStart(4, '0')}`}</span></Heading>
               <Content>
                 <div {...swipeEntry}>
                   <p className="sheet-position" key={entry!.key} ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>{neighbors.index >= 0 ? `${neighbors.index + 1} de ${num(detailOrder.length)}` : 'Fora do filtro'}</p>
                   <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense></div>
-              </Content>
-              <ButtonGroup>
+              <div className={'sheet-actions ' + sheetBar} role="group" aria-label="Ações da ficha">
                 <ActionButton aria-label="Fechar ficha" onPress={() => setSelected(null)}><Close /></ActionButton>
                 <ActionButton aria-label="Entrada anterior" isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
                 <ActionButton aria-label="Próxima entrada" isDisabled={!neighbors.next} onPress={() => neighbors.next && select(neighbors.next)}><ChevronRight /></ActionButton>
                 <Button variant="accent" onPress={gotAndNext}>{isObtainedState(store.stateOf(entry!.key)) ? (neighbors.nextMissing ? 'Próximo faltante' : 'Fechar ficha') : neighbors.nextMissing ? 'Peguei! Próximo' : 'Peguei!'}</Button>
-              </ButtonGroup>
+              </div>
+              </Content>
             </FullscreenDialog>
           ) : (
             <Dialog isDismissible size="L">

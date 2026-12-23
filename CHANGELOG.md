@@ -1,5 +1,23 @@
 # Histórico de versões
 
+## v0.55.0
+
+20 melhorias visuais na Origin Living Dex.
+
+### Celular
+- Ficha: ações numa linha só, presas ao rodapé; título menor; cartão centralizado com "Ver na caixa" e "Copiar" lado a lado.
+- Caixas: sprites maiores, marca de origem e botão Gigantamax mais discretos, progresso de ponta a ponta na placa.
+- Filtros separados em duas seções; menu de visualização sem quebra em "Por área".
+- Lista: estado sem corte e "Obtido" destacado.
+
+### Computador
+- Sprites maiores, marca de origem no canto, faltantes esmaecidos, barra "Obtidos" mais larga e aviso no canto inferior direito.
+
+### Geral
+- Caixa completa ganha ✓ e placa verde; progresso geral com porcentagem.
+- Obtidos visíveis nos resultados da busca.
+- Resposta visual ao passar o mouse, tocar e marcar (sem animação com movimento reduzido).
+
 ## v0.54.0
 
 - Atualizar o app não apaga mais os dados baixados para uso offline: o que não mudou passa para a versão nova.

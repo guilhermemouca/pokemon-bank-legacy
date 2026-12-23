@@ -19,3 +19,19 @@
 .dex-hits li[data-done] button { border-color: light-dark(#05834e, #2fb574); border-inline-start-width: 6px; }
 .hunt-summary > div:not([data-warn]) { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .hunt-summary > div[data-warn] { border: 1px solid light-dark(#a35200, #ffab45); border-inline-start-width: 4px; }
+
+/* Ficha no celular: ações numa linha só, presas ao rodapé. */
+.sheet-actions { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; padding-block: 8px; z-index: 2; }
+.sheet-actions > :last-child { flex: 1; min-width: 0; padding-inline: 6px; }
+/* Posição e atalhos da ficha: texto em cima, "Ver na caixa" e "Copiar" lado a lado. */
+.hunt-where > span { flex-basis: 100%; }
+.sheet-position { margin-block: 0 4px; }
+@media (max-width: 599px) { .hunt-ball { width: 96px; height: 96px; }
+  .hunt-head:not(.hunt-head-tall) { flex-direction: column; text-align: center; gap: 6px; }
+  .hunt-head:not(.hunt-head-tall) .hunt-info, .hunt-head:not(.hunt-head-tall) .hunt-where { align-items: center; justify-content: center; }
+}
+.sheet-title { font-size: 1.25rem; }
+/* Resultados da busca: o diálogo não herda as variáveis do tema; contorno vem da própria cor do texto. */
+.dex-hits button { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); background: transparent; }
+.dex-hits li[data-done] button { border-color: light-dark(#05834e, #2fb574); border-inline-start-width: 6px; background: color-mix(in srgb, light-dark(#05834e, #2fb574) 12%, transparent); }
+.filter-section { margin: 4px 0 0; font-size: .75rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; opacity: .75; font-family: system-ui, sans-serif; }

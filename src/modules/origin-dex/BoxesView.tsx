@@ -257,7 +257,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           </Picker>
           <ActionButton size="S" aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => go(current + 1)}><ChevronRight /></ActionButton>
         </div>
-        {narrow && <ActionButton size="S" aria-label={nextBoxLabel} isDisabled={nextMatch === null} onPress={goNext} styles={style({ flexShrink: 0 })}>Falta ›</ActionButton>}
+        {narrow && <ActionButton size="S" aria-label={nextBoxLabel} isDisabled={nextMatch === null} onPress={goNext} styles={style({ flexShrink: 0 })}>Faltante ›</ActionButton>}
         {!narrow && <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{`Caixa${count > 1 ? 's' : ''} ${current + 1}${count > 1 ? `–${current + count}` : ''} de ${total}`}</span>}
         {!narrow && <ActionButton size="S" isDisabled={nextMatch === null} onPress={goNext}>{nextBoxLabel}</ActionButton>}
         {!narrow && <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 152 })}>
@@ -286,11 +286,11 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           const activeSlot = previous !== undefined && b.slots[previous] ? previous : nearestOccupied(b.slots, 0);
           return (
           <section key={b.id} aria-labelledby={`h-${b.index}`} data-box={b.index} data-tap={(narrow && tapMarks) || undefined} className={style({ flexBasis: 0, flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
-            <div className={boxHeader({ isCurrent: selectedBox === b.index }) + ' box-plate'}>
+            <div className={boxHeader({ isCurrent: selectedBox === b.index }) + ' box-plate'} data-full={(progress[b.index]!.total > 0 && progress[b.index]!.done === progress[b.index]!.total) || undefined}>
               <span className={boxNumber} aria-hidden="true">{b.index + 1}</span>
               <h2 id={`h-${b.index}`} className={style({ font: 'title-sm', margin: 0, flexGrow: 1, minWidth: 0, truncate: true })}><EditionIcon id={b.region} region />{b.name}</h2>
               {progress[b.index]!.total > 0 && progress[b.index]!.done === progress[b.index]!.total && <Badge variant="positive" fillStyle="subtle">Completa</Badge>}
-              {narrow ? <button type="button" className="box-count" aria-pressed={prefs.filters.onlyMissing} aria-label={`${progress[b.index]!.done} de ${progress[b.index]!.total} obtidos. Destacar só os faltantes`} onClick={() => setPref('filters', { ...prefs.filters, onlyMissing: !prefs.filters.onlyMissing, state: null })}>{`${progress[b.index]!.done}/${progress[b.index]!.total}`}<span aria-hidden="true" style={{ width: `${progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100}%` }} /></button> : <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />}
+              {narrow ? <button type="button" className="box-count" aria-pressed={prefs.filters.onlyMissing} aria-label={`${progress[b.index]!.done} de ${progress[b.index]!.total} obtidos. Destacar só os faltantes`} onClick={() => setPref('filters', { ...prefs.filters, onlyMissing: !prefs.filters.onlyMissing, state: null })}>{`${progress[b.index]!.total > 0 && progress[b.index]!.done === progress[b.index]!.total ? '✓ ' : ''}${progress[b.index]!.done}/${progress[b.index]!.total}`}<span aria-hidden="true" style={{ width: `${progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100}%` }} /></button> : <Meter size="S" label={`Caixa ${b.index + 1} de ${total}`} value={progress[b.index]!.done} minValue={0} maxValue={Math.max(progress[b.index]!.total, 1)} valueLabel={`${progress[b.index]!.done} de ${progress[b.index]!.total} (${Math.round(progress[b.index]!.done / Math.max(progress[b.index]!.total, 1) * 100)}%)`} styles={style({ width: 210, maxWidth: 'full' })} />}
             </div>
             <div
               role="grid"

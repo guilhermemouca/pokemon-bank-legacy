@@ -149,7 +149,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
           {species.flags & 4 ? <Badge variant="gray" fillStyle="subtle">Mítico</Badge> : null}
         </div>
         {primary && (
-          <div className={row}>
+          <div className={row + ' hunt-where'}>
             <span className={small}>{locationText(primary)}</span>
             <ActionButton size="S" isQuiet onPress={() => onLocate(key)}>Ver na caixa</ActionButton>
             <ActionButton size="S" isQuiet onPress={async () => {

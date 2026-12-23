@@ -218,3 +218,34 @@
   #main [data-box] .dex-entry[data-small] .entry-actions .entry-check { width: 18px; height: 18px; }
 }
 .box-count { min-height: 36px; align-content: center; padding-inline: 4px; }
+
+.list-done { font-weight: 700; color: light-dark(#05834e, #2fb574); }
+/* Resposta ao toque e à marcação. */
+#main .dex-entry .entry-open[data-pressed] > img { filter: brightness(1.2); translate: 0 2px; }
+@media (hover: hover) { #main [data-box] .dex-entry:hover .entry-open > img { translate: 0 -3px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .entry-open > img { transition: translate .12s; }
+  #main .entry-actions .entry-check:has(:checked) { animation: catch-pop .25s ease-out; }
+}
+@keyframes catch-pop { 50% { transform: scale(1.35); } }
+@media (max-width: 599px) {
+  #main [data-box] .dex-entry[data-small] .entry-open > img { transform: scale(1.4); }
+  #main [data-box] .dex-entry[data-small] .entry-open .entry-origin { opacity: .65; }
+  #main [data-box] .dex-entry[data-small] .entry-actions [data-gmax] { width: 16px; height: 16px; border-radius: 50%; }
+  #main [data-box] .dex-entry[data-small] .entry-actions [data-gmax]:not([aria-pressed="true"]) { opacity: .6; }
+  #main [data-box] .dex-entry[data-small] .entry-actions [data-gmax] img { width: 11px; height: 11px; }
+  /* Progresso da caixa de ponta a ponta na placa. */
+  #main .box-plate { position: relative; overflow: hidden; }
+  #main .box-plate .box-count { position: static; background: none; font-size: .85rem; font-weight: 700; padding-bottom: 0; }
+  #main .box-plate .box-count > span { height: 5px; }
+}
+#main .box-plate[data-full] { border-color: light-dark(#05834e, #2fb574); background-color: color-mix(in srgb, light-dark(#05834e, #2fb574) 18%, transparent); }
+/* PC: marca e contador nos cantos (célula mais baixa), sprite maior e faltantes apagados. */
+@media (min-width: 600px) {
+  #main [data-box] .dex-entry[data-small] { position: relative; }
+  #main [data-box] .dex-entry[data-small] .entry-open > img { transform: scale(2); }
+  #main [data-box] .dex-entry[data-small] .entry-open .entry-origin { position: absolute; left: 3px; top: 4px; opacity: .65; pointer-events: none; }
+  #main [data-box] .dex-entry[data-small] .entry-actions [data-gmax] { position: absolute; right: 3px; top: 30px; }
+  #main [data-box] .dex-entry[data-small] .entry-open .family-x { position: absolute; right: 5px; bottom: 3px; font-size: .7rem; opacity: .8; }
+  #main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry[data-missing] .entry-open > img { filter: grayscale(.85); opacity: .75; }
+}

@@ -408,3 +408,7 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 ## D-054 — Caches que atravessam versões (2026-12-23)
 
 `pbl-assets` guarda os arquivos com hash no nome (até 250) em todas as versões. Na ativação, os dados offline da versão anterior só passam à nova se o SHA-256 bater com o manifest novo (sem manifest, sem cópia). Navegação: rede primeiro, com a cópia guardada após 3,5 s. Verificado no Chrome com Service Worker real; a espera em rede lenta não foi simulada.
+
+## D-055 — Densidade visual da Origin Living Dex
+
+Ordem, dados e progresso não mudam. A marca de origem fica discreta no canto da célula; o esmaecimento de faltantes é reforço (o estado segue indicado pelo controle de marcação e pelo texto). No celular o aviso permanece no topo, para não cobrir as células durante a marcação.
