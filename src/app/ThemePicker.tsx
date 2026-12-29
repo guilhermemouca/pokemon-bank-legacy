@@ -2,7 +2,7 @@ import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { DialogTrigger, Popover } from '@react-spectrum/s2/Popover';
 import { Radio, RadioGroup } from '@react-spectrum/s2/RadioGroup';
 import { Text } from '@react-spectrum/s2/Text';
-import ChevronDown from '@react-spectrum/s2/icons/ChevronDown';
+import BrightnessContrast from '@react-spectrum/s2/icons/BrightnessContrast';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp, type ThemePref, type Prefs } from './context';
 
@@ -14,8 +14,8 @@ export default function ThemePicker() {
   return (
     <DialogTrigger>
       <ActionButton styles={style({ flexShrink: 0 })}>
+        <BrightnessContrast />
         <Text>{`Tema · ${modes[prefs.theme]}`}</Text>
-        <ChevronDown />
       </ActionButton>
       <Popover aria-label="Tema" placement="bottom end" styles={style({ width: 264 })}>
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 16, padding: 16 })}>

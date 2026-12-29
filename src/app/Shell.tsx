@@ -26,6 +26,7 @@ import { InstallApp } from './InstallApp';
 import { applyUpdate, usePwa } from './pwa';
 import { Button } from '@react-spectrum/s2/Button';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { Text } from '@react-spectrum/s2/Text';
 import { DialogTrigger } from '@react-spectrum/s2/Dialog';
 import { Popover } from '@react-spectrum/s2/Popover';
 import { Link } from '@react-spectrum/s2/Link';
@@ -197,7 +198,8 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
           <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
             <ActionButton aria-label="Buscar módulo" aria-keyshortcuts="Control+k Meta+k">
-              <span className="finder-trigger"><Search /> Buscar módulo <kbd>Ctrl K</kbd></span>
+              <Search />
+              <Text><span className="finder-trigger">Buscar módulo <kbd>Ctrl K</kbd></span></Text>
             </ActionButton>
             <Popover placement="bottom end" size="S" aria-label="Acesso rápido" styles={style({ width: 336 })}>
               <div className="desktop-finder">{finder}</div>
@@ -229,7 +231,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
             <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
               <ActionButton isQuiet size="L" styles={style({ width: 'full' })} aria-label="Abrir menu de navegação"><span data-shortcut="" data-current={!shortcuts.some(id => id === route.id) && route.id !== 'profile'}><MenuHamburger /><small>Menu</small></span></ActionButton>
               <Popover placement="top end" size="S" aria-label="Navegação" styles={style({ width: 288 })}>
-                <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', maxHeight: '[max(120px, calc(var(--app-height) - 96px - env(safe-area-inset-bottom, 0px)))]' })}>
+                <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', maxHeight: '[max(120px, calc(var(--app-height) - 120px - env(safe-area-inset-bottom, 0px)))]' })}>
                   <div className={style({ minHeight: 0, overflowY: 'auto', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 12, padding: 4 })}>
                     {finder}
                     {!query.trim() && <>

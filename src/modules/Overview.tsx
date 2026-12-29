@@ -209,15 +209,14 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
       </ul>
     </Card>,
     recent: recent && <Card id="ov-recent" title="Caixa recente" tone="blue" icon="clock">
-      {!stats.updates.length && <span>Nenhuma espécie editada.</span>}
-      <ul className="ov-recent" tabIndex={0} aria-label="Últimas espécies editadas">
+      {!stats.updates.length ? <em>Nenhuma espécie editada.</em> : <ul className="ov-recent" tabIndex={0} aria-label="Últimas espécies editadas">
         {stats.updates.map(({ species, goal }) => <li key={species.identifier} data-obtained={isObtainedState(goal.state) || undefined}>
           <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={40} />
           <Link href={originEntryHref(species.identifier)}>{species.name}</Link>
           <time dateTime={goal.updatedAt}>{isObtainedState(goal.state) && <Icon name="ball" />}{dayLabel(goal.updatedAt)}</time>
           <span className="ov-sr">{STATE_LABEL[goal.state]}</span>
         </li>)}
-      </ul>
+      </ul>}
     </Card>,
   };
 }

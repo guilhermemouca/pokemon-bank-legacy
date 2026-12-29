@@ -117,7 +117,7 @@ export default function HomeChallenges() {
   const current = selected ? cat.challenges.find((c) => c.id === selected) ?? null : null;
 
   const searchBar = (
-    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', paddingY: 12 })}>
+    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 12 })}>
       
       <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
         items={[{ id: 'all', name: 'Geração: todas' }, ...gens.map((g) => ({ id: String(g), name: `Geração ${g}` }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
@@ -147,7 +147,7 @@ export default function HomeChallenges() {
         <Meter size="S" label="Concluídos no HOME" value={totals.done} minValue={0} maxValue={Math.max(totals.total, 1)} valueLabel={`${num(totals.done)} de ${num(totals.total)} níveis`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
       <div role="search" aria-label="Buscar desafios" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
-        <SearchField aria-label="Pesquisar desafios" placeholder="Desafio, Pokémon ou texto" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 220, flexGrow: 1, maxWidth: 340 })} />
+        <SearchField aria-label="Pesquisar desafios" placeholder="Desafio, Pokémon ou texto" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 160, flexGrow: 1, maxWidth: 340 })} />
         <ToggleButton isSelected={onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_FILTERS); setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
         {challenges.registry.canUndo() && <ActionButton isQuiet onPress={() => { challenges.registry.undo(); }}>Desfazer</ActionButton>}
@@ -156,7 +156,7 @@ export default function HomeChallenges() {
       <GameDisclosure selected={f.game} onSelect={(game) => patch({ game })}
         note="Níveis de desafios que citam cada jogo."
         rows={() => gameList.map((g) => ({ id: g, name: seed.games.get(g)?.title ?? g, ...progressOf(cat.challenges.filter((c) => gamesOf(c.requirement).includes(g)), confirmedOf) }))} />
-      <div className={style({ maxHeight: '[35vh]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
+      <div className={style({ maxHeight: '[min(50vh, 440px)]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
       <Disclosure>
         <DisclosureTitle>{filtering ? 'Filtros e seleção (ativos)' : 'Filtros e seleção'}</DisclosureTitle>
         <DisclosurePanel>

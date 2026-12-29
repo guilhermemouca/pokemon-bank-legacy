@@ -104,7 +104,7 @@ const GoCell = memo(function GoCell({ entry, idx, info, sent, way, seen, selecte
   return (
     <div {...menu} role="gridcell" aria-selected={selected || multi} onKeyDownCapture={(ev) => { if (ev.key === ' ' && sel.keys.size > 0 && !(ev.target as HTMLElement).closest('input')) { ev.preventDefault(); ev.stopPropagation(); sel.toggle(key); } }} title={seen ? `Visto por último (${SRC[seen.src]}) em ${shortDate(seen.last)}` : undefined} className={style({ position: 'relative', minWidth: 0 })}>
       <AriaButton
-        data-go-card="" data-i={idx} aria-pressed={sel.quick ? multi : undefined} aria-label={label} excludeFromTabOrder={!active}
+        data-go-card="" data-plain={(!sent && !unavailable && !selected && !multi) || undefined} data-i={idx} aria-pressed={sel.quick ? multi : undefined} aria-label={label} excludeFromTabOrder={!active}
         onPress={(e) => { if (sel.quick && !e.shiftKey) sel.toggle(key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(key); }}
         className={(r) => cell({ isHovered: r.isHovered, isFocusVisible: r.isFocusVisible, isSelected: selected, isMulti: multi, isDone: sent, isMissing: !sent && !unavailable, isEdited: info.overridden, isUnavailable: unavailable, isDim: dim || unavailable })}
       >
@@ -142,7 +142,7 @@ function GoGrid({ items, resetKey, children, empty }: { items: readonly GoEntry[
     io.observe(el);
     return () => io.disconnect();
   }, [shown, items.length]);
-  if (items.length === 0) return <div className={style({ padding: 24, textAlign: 'center' })}>{empty}</div>;
+  if (items.length === 0) return <div className={style({ padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' })}>{empty}</div>;
   return (
     <div role="grid" data-go-grid="" aria-label={`Grade de espécies (${items.length})`} className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 4, paddingY: 4 })}>
       {items.slice(0, shown).map((e, i) => children(e, i))}
@@ -184,7 +184,7 @@ function GoList({ rows, info, sent, seen, live, pos, sprites, spriteIds, empty, 
           <Column id="seen" width={170} minWidth={120}>Visto por último</Column>
           <Column id="where" width={170} minWidth={120}>Posição</Column>
         </TableHeader>
-        <TableBody items={items} dependencies={[items]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>{empty}</div>}>
+        <TableBody items={items} dependencies={[items]} renderEmptyState={() => <div className={style({ padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' })}>{empty}</div>}>
           {(r) => (
             <Row id={r.id} textValue={r.e.name}>
               <Cell>{r.e.name}</Cell>
@@ -467,7 +467,7 @@ export default function GoLivingDex() {
 
   return (
     <SelectionContext.Provider value={selApi}>
-      <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingY: { default: 8, md: 12 }, minWidth: 0 })}>
+      <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 12, minWidth: 0 })}>
         {phone ? <>
           <div className="dex-title"><h1>Pokémon GO Living Dex</h1>
             <div className="dex-history" role="group" aria-label="Histórico de edições">
@@ -481,7 +481,7 @@ export default function GoLivingDex() {
           </div>
         </> : <>
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 })}>
-            <h1 className={style({ font: 'heading-lg', margin: 0, flexGrow: 1 })}>Pokémon GO Living Dex</h1>
+            <h1 className={style({ font: 'heading-lg', margin: 0 })}>Pokémon GO Living Dex</h1>
             {meter}
             {copyButton}
           </div>
@@ -599,7 +599,7 @@ export default function GoLivingDex() {
         {dock && selDex !== null && <aside className="go-side">{obtain(false)}</aside>}
         </div>
         {nSel > 0 && (
-          <div className={style({ position: 'sticky', bottom: 0, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 4, paddingY: 4, backgroundColor: 'base' })}>
+          <div className={style({ position: 'sticky', bottom: 0, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 4, paddingY: 4, backgroundColor: 'base' }) + ' page-sticky'}>
         {nSel > 0 && (
           <div role="toolbar" aria-label="Edição em massa" className={bulkRow}>
             <strong role="status" aria-live="polite">{nSel} selecionado(s)</strong>
@@ -615,7 +615,7 @@ export default function GoLivingDex() {
         )}
       </div>
       {phone && mobileToolbar && createPortal(
-        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 4, paddingY: 4, backgroundColor: 'layer-1' })}>
+        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 4, paddingY: 4 })}>
           <Picker aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(String(k) as Layout)} styles={style({ width: 96 })}>
             <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem>
           </Picker>

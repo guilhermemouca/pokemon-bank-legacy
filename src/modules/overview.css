@@ -47,8 +47,10 @@
 .ov-sky li { display: flex; flex-direction: column; align-items: center; }
 
 /* Bank: uma Poké Ball com os dias no botão. */
-.ov-bank { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; border: 1px solid var(--divider); background: var(--surface); }
-.ov-bank h2 { margin: 0; font-size: .82rem; }
+.ov-bank { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; border: 1px solid var(--divider); background: var(--surface); --tone: light-dark(#c62f2f, #ff7b72); }
+.ov-bank > header { display: flex; align-items: center; gap: 6px; align-self: stretch; }
+.ov-bank h2 { margin: 0; font-size: .82rem; line-height: 1.3; color: var(--tone); }
+.ov-bank > a { margin-top: auto; }
 .ov-ball { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; border: 4px solid #1c1c22; box-sizing: border-box; background: linear-gradient(#d8343c 0 46%, #1c1c22 46% 54%, #f4f4f4 54%); }
 .ov-ball-button { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; border: 4px solid #1c1c22; background: #fff; color: #1c1c22; line-height: 1; }
 .ov-ball-button strong { font-size: 1.35rem; }
@@ -100,6 +102,24 @@
 .ov-quests li { font-size: .78rem; padding-block: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ov-quests li::before { content: "▶ "; color: var(--tone); }
 .ov-card > a:last-child { margin-top: auto; }
+/* Os widgets ocupam a altura da linha sem deixar vazios no meio. */
+.ov-sky .ov-row { flex: 1; }
+.ov-card > .ov-talk { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+#main [aria-labelledby="ov-prog"] > a:first-of-type { flex: 1; }
+#main [aria-labelledby="ov-prog"] > a:first-of-type .ov-screen { height: 100%; width: 100%; box-sizing: border-box; }
+#main [aria-labelledby="ov-prog"] > a:last-child { margin-top: 0; }
+.ov-partner { gap: 4px; }
+.ov-wild { padding-top: 8px; }
+.ov-slot section a:not(:has(span)) { min-height: 24px; align-content: center; }
+@media (min-width: 1100px) {
+  .ov-sky h2 { font-size: 1.05rem; }
+  .ov-sky span { font-size: .8rem; }
+  .ov-now strong { font-size: 1.25rem; }
+  .ov-now > svg { width: 64px; height: 64px; }
+  .ov-sky ul { gap: 14px; }
+  .ov-sky li > svg { width: 32px; height: 32px; }
+  .ov-card > .ov-talk { font-size: .85rem; }
+}
 
 /* Cartão de Treinador. */
 #main .overview-widgets section[aria-labelledby="ov-reg"] { border: 2px solid var(--tone); background: color-mix(in srgb, var(--tone) 8%, var(--surface)); }
@@ -110,7 +130,8 @@
 /* Hall da Fama: o time no pedestal. */
 .ov-team { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-content: center; flex: 1; border-radius: 10px; background: color-mix(in srgb, #f2c94c 14%, transparent); border-bottom: 4px solid #f2c94c; }
 
-.ov-slot section > a, .ov-slot section > a:last-child { font-size: .78rem; }
+.ov-slot section > a, .ov-slot section > a:last-child, .ov-partner > a { font-size: .78rem; }
+.ov-partner > a { font-weight: 700; }
 .overview-backup {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 8px; padding: 12px 16px; background: var(--surface);

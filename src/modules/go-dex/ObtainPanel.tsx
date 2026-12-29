@@ -1,5 +1,6 @@
 import { useEffect, useState, type Ref } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import Close from '@react-spectrum/s2/icons/Close';
 import { Button } from '@react-spectrum/s2/Button';
 import { evolutionCost, groupNow, groupSoon, hitsFor, type EvoCost, type GoCache, type ReleaseInfo, type SeenMap, type Way } from '../../domain/go-dex';
 import type { Sprites } from '../../data/catalog';
@@ -85,7 +86,7 @@ export function ObtainPanel({ panelRef, dex, name, info, cache, evo, names, sent
           <span className="go-note">#{pad(dex)}{sent ? ' · ✓ no HOME' : ''}</span><br />
           <span className="go-status" data-tone={status.tone}>{status.text}</span>
         </div>
-        {!bare && <ActionButton size="S" isQuiet aria-label="Fechar painel" onPress={onClose}>✕</ActionButton>}
+        {!bare && <ActionButton size="S" isQuiet aria-label="Fechar painel" onPress={onClose}><Close /></ActionButton>}
       </div>
       {(info.blocked || info.viaEvolution) && <p>{info.blocked ? info.reason : `Envie ${nm(info.viaEvolution!)} ao HOME e evolua em outro jogo.`}</p>}
       {list('Agora', now)}

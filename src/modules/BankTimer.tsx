@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@react-spectrum/s2/Link';
 import { BANK_DEADLINE } from '../domain/special';
+import { Icon } from './overview/Card';
 
 const deadline = Date.parse(BANK_DEADLINE);
 const endDate = new Date(deadline).toLocaleDateString('pt-BR');
@@ -35,7 +36,7 @@ export default function BankTimer() {
   const two = (n: number) => String(n).padStart(2, '0');
   return (
     <section aria-labelledby="ov-bank" className="ov-bank">
-      <h2 id="ov-bank">Pokémon Bank</h2>
+      <header><span className="ov-icon"><Icon name="clock" /></span><h2 id="ov-bank">Pokémon Bank</h2></header>
       <div className="ov-ball" role="timer" aria-label={seconds > 0 ? `${days} dias, ${hours} horas e ${minutes} minutos até o encerramento` : 'Encerrado'}>
         <span className="ov-ball-button" aria-hidden="true"><strong>{seconds > 0 ? days : '×'}</strong><small>{seconds > 0 ? (days === 1 ? 'dia' : 'dias') : 'fechado'}</small></span>
       </div>

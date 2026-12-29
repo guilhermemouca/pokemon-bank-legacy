@@ -128,7 +128,7 @@ export default function SpecialPokemon() {
   );
 
   const searchBar = (
-    <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', paddingY: 8 })}>
+    <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 8 })}>
       <Picker aria-label="Filtrar por espécie" selectedKey={f.dex === null ? 'all' : String(f.dex)} onSelectionChange={(k) => patch({ dex: pick(k) === null ? null : Number(k) })} styles={style({ width: 200 })}
         items={all('Espécie: todas', speciesOpts)}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo" selectedKey={f.game ?? 'all'} onSelectionChange={(k) => patch({ game: pick(k) })} styles={style({ width: 230 })}
@@ -198,7 +198,7 @@ export default function SpecialPokemon() {
         <Meter size="S" label="Registrados elegíveis" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${num(progress.registered)} de ${num(progress.eligible)}`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
       <div role="search" aria-label="Buscar objetivos especiais" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>
-        <SearchField aria-label="Pesquisar objetivo, espécie ou jogo" placeholder="Objetivo, espécie ou jogo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
+        <SearchField aria-label="Pesquisar objetivo, espécie ou jogo" placeholder="Objetivo, espécie ou jogo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 160, flexGrow: 1, maxWidth: 340 })} />
         <ToggleButton isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_SP_FILTERS); setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
       </div>
@@ -240,8 +240,8 @@ export default function SpecialPokemon() {
         )}
       </div>
       <div className={style({ flexShrink: 0, paddingBottom: 16 })}>
-      <Disclosure styles={style({ marginTop: 4 })}><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>
-      <Disclosure styles={style({ marginTop: 4 })}>
+      <Disclosure><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>
+      <Disclosure>
         <DisclosureTitle>Categorias da coleção e progresso</DisclosureTitle>
         <DisclosurePanel>
           <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 8 })}>

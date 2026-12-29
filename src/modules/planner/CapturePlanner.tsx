@@ -40,6 +40,7 @@ import { CandidateList, titleMap } from './OpenCandidates';
 
 const col = style({ display: 'flex', flexDirection: 'column', gap: 12 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
+const switches = style({ display: 'flex', alignItems: 'center', columnGap: 24, rowGap: 8, flexWrap: 'wrap' });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 const list = style({ margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 8 });
 const PAGE = 20;
@@ -70,7 +71,8 @@ export default function CapturePlanner() {
   const [tasks, setTasks] = useState<PlannerTasks | null>(null);
   const [result, setResult] = useState<PlanResult | null>(null);
   const [generatedFor, setGeneratedFor] = useState<string | null>(null);
-  const [configOpen, setConfigOpen] = useState(true);
+  /** Fechado por padrão: o plano é gerado ao abrir. Sem módulos escolhidos, começa aberto. */
+  const [configOpen, setConfigOpen] = useState<boolean | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [f, setF] = useState<PlannerFilters>(NO_PLANNER_FILTERS);
@@ -277,7 +279,7 @@ export default function CapturePlanner() {
                 {busy && <span className={row} role="status"><ProgressCircle isIndeterminate size="S" aria-label="Calculando" /><span className={muted}>{busy}</span></span>}
                 {result && !busy && <span className={muted}>Atualizado às {new Date(result.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {result.total} {result.total === 1 ? 'objetivo' : 'objetivos'} no plano</span>}
               </div>
-              <Disclosure isExpanded={configOpen} onExpandedChange={setConfigOpen}>
+              <Disclosure isExpanded={configOpen ?? prefs.modules.length === 0} onExpandedChange={setConfigOpen}>
                 <DisclosureTitle>Configurar plano</DisclosureTitle>
                 <DisclosurePanel>
                   <CheckboxGroup aria-label="Módulos que participam do planejamento" value={prefs.modules} onChange={(v) => savePrefs({ ...prefs, modules: PLANNER_MODULES.filter((m) => v.includes(m)) })}>
@@ -296,7 +298,7 @@ export default function CapturePlanner() {
                   <SearchField ref={searchField} aria-label="Pesquisar por Pokémon ou objetivo" placeholder="Pokémon ou objetivo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
                   {filtering && <Button variant="secondary" size="S" onPress={clearFilters}>Limpar busca e filtros</Button>}
                 </div>
-                <div className={row}>
+                <div className={switches}>
                   <Switch isSelected={f.ownedGameOnly} onChange={(v) => patch({ ownedGameOnly: v })}>Só jogos que possuo</Switch>
                   <Switch isSelected={f.ownedOriginOnly} onChange={(v) => patch({ ownedOriginOnly: v })}>Com exemplar de origem compatível</Switch>
                 </div>

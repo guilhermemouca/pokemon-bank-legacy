@@ -71,7 +71,7 @@ function guardSelection(section: HTMLElement | null) {
 }
 
 const SECTION_FIXED = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' });
-const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' });
+const SECTION_SCROLL = style({ flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflowX: 'hidden', overflowY: 'auto' });
 const BoxEditor = lazy(() => import('./BoxEditor'));
 const DetailPanel = lazy(() => import('./DetailPanel'));
 const FamiliesView = lazy(()=>import('./FamiliesView'));
@@ -521,7 +521,7 @@ export default function OriginLivingDex() {
     <SelectionContext.Provider value={selApi}>
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       {narrow ? (
-        <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 4 })}>
+        <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 8 })}>
           <div className="dex-title"><h1>Origin Living Dex</h1>{historyControls}</div>
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
@@ -531,14 +531,14 @@ export default function OriginLivingDex() {
           </div>
         </div>
       ) : (
-      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingTop: 8 })}>
-        <h1 className={style({ font: 'heading-lg', margin: 0, flexGrow: 1 })}>Origin Living Dex</h1>
+      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingBottom: 4 })}>
+        <h1 className={style({ font: 'heading-lg', margin: 0 })}>Origin Living Dex</h1>
+        <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} (${(doneInView / Math.max(scope.length, 1) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%)`} styles={style({ width: 200, flexGrow: 1, maxWidth: 420 })} />
         {historyControls}
         <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
           {view === 'boxes' ? `${layout.boxes.length} caixas · ${num(ordered.length)} objetivos` : view === 'families' ? `${familyView.families.length} ${familyView.families.length===1?'família':'famílias'} · ${flat.length} ${flat.length===1?'objetivo':'objetivos'}` : `${num(flat.length)} de ${num(ordered.length)} entradas`} · {num(scope.length - doneInView)} faltantes
         </span>
         <ActionButton size="S" isQuiet aria-expanded={!focusMode} onPress={() => setFocusMode((v) => !v)}>{focusMode ? 'Mostrar controles' : 'Ocultar controles'}</ActionButton>
-        <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} (${(doneInView / Math.max(scope.length, 1) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%)`} styles={style({ width: 420, maxWidth: 'full' })} />
       </div>
       )}
       {!narrow && editing && view === 'boxes' && (
@@ -629,9 +629,9 @@ export default function OriginLivingDex() {
           </aside>
         )}
       </div>
-      {narrow && <div ref={setMobileControls} hidden={focusMode && view !== 'boxes'} className={style({ flexShrink: 0, minWidth: 0 })} />}
+      {narrow && <div ref={setMobileControls} hidden={focusMode && view !== 'boxes'} className={style({ flexShrink: 0, minWidth: 0, paddingBottom: 8 })} />}
       {narrow && mobileToolbar && (view !== 'areas' || focusMode) && createPortal(
-        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, paddingY: 4, flexShrink: 0, backgroundColor: 'layer-1' })}>
+        <div role="group" aria-label="Controles da coleção" className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, paddingY: 4, flexShrink: 0 })}>
           {focusMode ? <ActionButton onPress={() => setFocusMode(false)}>Mostrar controles</ActionButton> : <>
             {viewPicker}
             <DialogTrigger isOpen={mobileSearchOpen} onOpenChange={setMobileSearchOpen}>

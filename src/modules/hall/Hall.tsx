@@ -25,11 +25,12 @@ import { MemberDialog, SaveDialog, type Named } from './dialogs';
 import { useHall } from './useHall';
 import './hall.css';
 
-const page = style({ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0, paddingX: { default: 16, md: 24 }, paddingTop: { default: 12, md: 4 }, paddingBottom: 24 });
+const page = style({ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 });
 const bar = style({ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' });
 const h1 = style({ font: 'heading-lg', margin: 0 });
 const h2 = style({ font: 'heading-sm', margin: 0 });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
+const empty = style({ font: 'body', margin: 0, maxWidth: 640, color: 'neutral-subdued' });
 const small = style({ font: 'body-sm', margin: 0 });
 const info = style({ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 });
 const badges = style({ display: 'flex', gap: 4, flexWrap: 'wrap' });
@@ -135,7 +136,7 @@ export default function Hall() {
           <Switch isSelected={reverse} onChange={setReverse}>Inverter ordem</Switch>
         </>}
       </div>
-      {!saves.length && <p className={muted}>Crie um save para cada jornada (o mesmo jogo pode aparecer várias vezes). Depois envie os arquivos dos Pokémon (.pk1 a .pk9, .pb7, .pb8, .pa8, .pa9) ou preencha à mão. Os arquivos são lidos só neste aparelho.</p>}
+      {!saves.length && <p className={empty}>Crie um save para cada jornada (o mesmo jogo pode aparecer várias vezes). Depois envie os arquivos dos Pokémon (.pk1 a .pk9, .pb7, .pb8, .pa8, .pa9) ou preencha à mão. Os arquivos são lidos só neste aparelho.</p>}
       {saves.length > 0 && !shown.length && <p className={muted}>Nenhum save corresponde à busca.</p>}
       <ul className="hall-saves">
         {shown.map((s) => {

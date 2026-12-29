@@ -110,7 +110,7 @@ export default function MoveDex() {
   const mode = prefs.mode;
 
   const searchBar = (
-    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', paddingY: 12 })}>
+    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 12 })}>
       
       <Picker aria-label="Filtrar por tipo" selectedKey={f.type === null ? 'all' : String(f.type)} onSelectionChange={(k) => patch({ type: pick(k) === null ? null : Number(k) })} styles={style({ width: 140 })}
         items={all('Tipo: todos', Object.entries(TYPE_NAME).filter(([id]) => views.some((v) => v.row.typeId === Number(id))).map(([id, n]) => ({ id, name: n })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
@@ -155,7 +155,7 @@ export default function MoveDex() {
         <Meter size="S" label="Registrados no HOME" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${num(progress.registered)} de ${num(progress.eligible)}`} styles={style({ width: 'full', minWidth: 0 })} />
       </div>
       <div role="search" aria-label="Buscar movimentos" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
-        <SearchField aria-label="Pesquisar por movimento ou Pokémon" placeholder="Movimento ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 240, flexGrow: 1, maxWidth: 340 })} />
+        <SearchField aria-label="Pesquisar por movimento ou Pokémon" placeholder="Movimento ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 160, flexGrow: 1, maxWidth: 340 })} />
         <ToggleButton isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing }))}>Só faltantes</ToggleButton>
         {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_MOVE_FILTERS); setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
         {moveDex.canUndo() && <ActionButton isQuiet onPress={() => { moveDex.undo(); }}>Desfazer</ActionButton>}
@@ -164,7 +164,7 @@ export default function MoveDex() {
       <GameDisclosure selected={f.vg === null ? null : String(f.vg)} onSelect={(id) => patch({ vg: id === null ? null : Number(id) })}
         note="Movimentos que algum Pokémon aprende em cada jogo. Um movimento conta em vários jogos."
         rows={() => vgs.map((g) => { const own = views.filter((v) => v.eligibility === 'eligible' && hasBit(v.row.vgMask, g.id - 1)); return { id: String(g.id), name: vgLabel(g.id), total: own.length, done: own.filter((v) => moveDex.statusOf(v.key) === 'registered').length }; })} />
-      <div className={style({ maxHeight: '[35vh]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
+      <div className={style({ maxHeight: '[min(50vh, 440px)]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
       <Disclosure>
         <DisclosureTitle>{filtering ? 'Filtros e seleção (ativos)' : 'Filtros e seleção'}</DisclosureTitle>
         <DisclosurePanel>

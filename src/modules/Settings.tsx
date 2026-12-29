@@ -152,7 +152,7 @@ export default function Settings() {
       <section id="section-navigation" aria-labelledby="st-navigation" className="interface-options">
         <h2 tabIndex={-1} id="st-navigation" className={style({ font: 'heading', margin: 0 })}>Interface e navegação</h2>
         <Switch isSelected={prefs.compactLayout === true} onChange={on => setPref('compactLayout', on)}>Layout compacto</Switch>
-        <span>Escolha os dois atalhos da barra inferior e da busca de módulos. Selecionar o outro atalho troca as posições.</span>
+        <span className={style({ font: 'body-sm' })}>Escolha os dois atalhos da barra inferior e da busca de módulos. Selecionar o outro atalho troca as posições.</span>
         <div className="shortcut-pickers">
           {pins.map((id, i) => <Picker key={i} label={'Atalho ' + (i + 1)} selectedKey={id}
             styles={style({ width: 'full', minWidth: 0 })}
@@ -165,7 +165,7 @@ export default function Settings() {
         </div>
         <div><Button variant="secondary" onPress={() => setPref('quickModules', quickIds(null))}>Restaurar atalhos</Button></div>
       </section>
-      <section id="section-backup" aria-labelledby="st-backup" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+      <section id="section-backup" aria-labelledby="st-backup" className={'page-card ' + style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <h2 tabIndex={-1} id="st-backup" className={style({ font: 'heading', margin: 0 })}>Backup</h2>
         <p className={style({ font: 'body-sm', margin: 0 })}>Último neste dispositivo: <strong>{lastBackup ? new Date(lastBackup).toLocaleString('pt-BR') : 'nunca'}</strong>.</p>
         <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>

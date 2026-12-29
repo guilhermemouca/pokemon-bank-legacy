@@ -249,7 +249,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
   );
 
   const navigation = (
-      <div role="group" aria-label="Navegação entre caixas" className={width >= 700 ? NAV_STICKY : NAV}>
+      <div role="group" aria-label="Navegação entre caixas" className={width >= 700 ? NAV_STICKY + ' page-sticky' : NAV}>
         <div className={style({ display: 'flex', gap: 4, alignItems: 'center', minWidth: 0, maxWidth: 'full', flexGrow: { default: 1, sm: 0 } })}>
           <ActionButton size="S" aria-label="Caixa anterior" isDisabled={current <= 0} onPress={() => go(current - 1)}><ChevronLeft /></ActionButton>
           <Picker aria-label="Ir para a caixa" size="S" selectedKey={String(current)} onSelectionChange={(k) => go(Number(k))} items={items} styles={style({ width: { default: 'auto', sm: 190 }, flexGrow: { default: 1, sm: 0 }, minWidth: 0, flexShrink: 1 })}>
@@ -258,7 +258,6 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           <ActionButton size="S" aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => go(current + 1)}><ChevronRight /></ActionButton>
         </div>
         {narrow && <ActionButton size="S" aria-label={nextBoxLabel} isDisabled={nextMatch === null} onPress={goNext} styles={style({ flexShrink: 0 })}>Faltante ›</ActionButton>}
-        {!narrow && <span className={style({ font: 'detail-sm', color: 'neutral-subdued' })}>{`Caixa${count > 1 ? 's' : ''} ${current + 1}${count > 1 ? `–${current + count}` : ''} de ${total}`}</span>}
         {!narrow && <ActionButton size="S" isDisabled={nextMatch === null} onPress={goNext}>{nextBoxLabel}</ActionButton>}
         {!narrow && <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 152 })}>
           {r => editionItem({ ...r, region: r.id })}

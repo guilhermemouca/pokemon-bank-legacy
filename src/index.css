@@ -1,5 +1,8 @@
 /* Altura compartilhada pela janela do app e pelos menus em portais. */
 html, body, #root { margin: 0; height: 100%; }
+/* Barras de rolagem finas, com trilho transparente sobre qualquer tema. */
+* { scrollbar-width: thin; }
+:root { scrollbar-color: light-dark(rgb(0 0 0 / .38), rgb(255 255 255 / .42)) transparent; }
 :root { --app-height: min(100dvh, var(--visible-height, 100dvh)); }
 #root {
   height: var(--visible-height, 100%);
@@ -38,23 +41,26 @@ html, body, #root { margin: 0; height: 100%; }
 /* A hierarquia e as medidas são compartilhadas pelas quatro aparências. */
 #main {
   --page-gap: clamp(16px, 2.5vw, 32px);
+  --page-top: 16px;
   --column-gap: clamp(12px, 1.25vw, 16px);
   --divider: var(--line, color-mix(in srgb, currentColor 16%, transparent));
   scroll-padding-block: 12px;
   font-variant-numeric: tabular-nums;
 }
-#main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="changelog"],[data-page="capture-planner"]) > div:has(h1) {
+#main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="changelog"],[data-page="capture-planner"],[data-page="hall-of-fame"]) > div:has(h1) {
   width: 100%;
   min-width: 0;
   margin-inline: auto;
-  padding: var(--page-gap);
+  padding: var(--page-top) var(--page-gap) var(--page-gap);
   box-sizing: border-box;
   flex-shrink: 0;
   gap: 16px;
 }
 #main[data-page="capture-planner"] > div:has(h1) { max-width: 1280px; }
-#main[data-page="changelog"] section + section { border-top: 1px solid var(--divider); padding-top: 16px; }
-#main h1 { margin: 0; line-height: 1.22; text-wrap: balance; }
+/* Colunas de leitura começam na mesma margem das outras telas. */
+#main:is([data-page="settings"],[data-page="changelog"]) > div:has(h1) { max-width: 860px; margin-inline: 0; }
+/* O título tem a mesma posição e só a largura do texto em todas as telas. */
+#main h1 { margin: 0; line-height: 1.22; text-wrap: balance; width: fit-content; max-width: 100%; justify-self: start; }
 #main h2, #main h3 { text-wrap: pretty; overflow-wrap: anywhere; }
 #main aside[aria-label] { border-radius: var(--panel, 14px); scroll-padding-block: 12px; }
 #main [role="search"] { min-width: 0; }
@@ -68,7 +74,8 @@ html, body, #root { margin: 0; height: 100%; }
 #main:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (max-width: 767px) {
-  #main h1 { font-size: 1.15rem; margin-block: 4px; }
+  #main { --page-top: 12px; }
+  #main h1 { font-size: 1.15rem; margin-block: 0; }
   nav[aria-label="Atalhos"] [data-shortcut] {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 3px; height: 48px; min-width: 0; width: 100%;
@@ -143,8 +150,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   letter-spacing: -.015em;
 }
 #main :is(aside[aria-label], .area-card) { border-color: var(--rim); }
-#main :is(.interface-options, section[aria-labelledby="st-backup"]),
-#main[data-page="changelog"] section {
+#main :is(.interface-options, .page-card) {
   background-color: var(--surface);
   border: 1px solid var(--rim);
   border-radius: var(--panel, 14px);
@@ -153,6 +159,8 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 }
 .interface-options { display: grid; gap: 12px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .shortcut-pickers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
+/* Faixas fixas dentro da página usam o fundo do tema, não o do Spectrum. */
+[data-look]:not([data-look="classic"]) #main .page-sticky { background-color: var(--page); }
 .finder-trigger { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .finder-trigger kbd {
   font: inherit; font-size: .8em; padding: 1px 5px;
@@ -186,6 +194,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   max-width: 1680px;
   margin-inline: auto;
   padding-inline: var(--page-gap);
+  padding-block-start: var(--page-top);
 }
 #main .family-sheets, #main .overview-widgets, #main .overview-registers {
   gap: var(--column-gap);
@@ -222,13 +231,13 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 }
 #main[data-page="settings"] .settings-fold[id] { padding-block: 4px; }
 #main .settings-fold > * { border-block: 0; }
-#main .settings-fold button[aria-expanded] { min-height: 44px; }
+#main .settings-fold button[aria-expanded] { min-height: 44px; align-items: center; }
 #main[data-page="settings"] [id^="section-"]:focus-within { border-color: var(--accent-ui); }
 #main[data-page="settings"] h2[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* Molduras equivalentes compartilham o raio, o contorno e a superfície do tema. */
 #main { --card-radius: 12px; }
-#main :is(aside[aria-label]:has(.guide-controls), .interface-options, .area-hint, .family-sheet, .area-card,
+#main :is(aside[aria-label]:has(.guide-controls), .interface-options, .page-card, .area-hint, .family-sheet, .area-card,
   .overview-backup, .settings-fold[id]) {
   border-radius: var(--card-radius);
   border: 1px solid var(--divider);

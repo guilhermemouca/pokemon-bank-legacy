@@ -126,6 +126,7 @@
 [data-scheme="dark"] #main .entry-actions [data-gmax] img { filter: brightness(0) invert(1); }
 [data-scheme="dark"] #main .entry-actions [data-gmax][aria-pressed="true"] img { filter: brightness(0); }
 .entry-check:has(:focus-visible), .dex-entry .entry-open[data-focus-visible] { outline: 2px solid currentColor; outline-offset: 2px; }
+.dex-entry .entry-open[data-focus-visible] { outline-offset: -3px; }
 @media (hover: hover) {
   #main .dex-entry .entry-open[data-hovered] { background: var(--tint); }
   .entry-actions :is(label,button):hover { outline: 1px solid currentColor; }
@@ -243,7 +244,9 @@
 /* PC: marca e contador nos cantos (célula mais baixa), sprite maior e faltantes apagados. */
 @media (min-width: 600px) {
   #main [data-box] .dex-entry[data-small] { position: relative; }
-  #main [data-box] .dex-entry[data-small] .entry-open > img { transform: scale(2); }
+  #main [data-box] .dex-entry[data-small] .entry-open > img { transform: scale(1.75); }
+  /* O número fica legível sobre a arte ampliada. */
+  #main [data-box] .dex-entry[data-small] .entry-open > span:not(.entry-origin, .entry-detail) { position: relative; z-index: 1; padding-inline: 4px; border-radius: 6px; background: color-mix(in srgb, var(--card, var(--surface)) 78%, transparent); }
   #main [data-box] .dex-entry[data-small] .entry-open .entry-origin { position: absolute; left: 3px; top: 4px; opacity: .65; pointer-events: none; }
   #main [data-box] .dex-entry[data-small] .entry-actions [data-gmax] { position: absolute; right: 3px; top: 30px; }
   #main [data-box] .dex-entry[data-small] .entry-open .family-x { position: absolute; right: 5px; bottom: 3px; font-size: .7rem; opacity: .8; }

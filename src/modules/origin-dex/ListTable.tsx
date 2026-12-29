@@ -62,7 +62,7 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
       styles={style({ width: 'full', height: 'full' })}
     >
       <TableHeader>
-        <Column id="name" isRowHeader width={narrow ? 188 : 200} minWidth={148}>Pokémon</Column>
+        <Column id="name" isRowHeader width={narrow ? 188 : 240} minWidth={148}>Pokémon</Column>
         <Column id="state" width={narrow ? 160 : 150} minWidth={110}>Estado</Column>
         <Column id="box" width={230} minWidth={150}>Localização</Column>
         <Column id="form" width={140} minWidth={96}>Forma</Column>
@@ -73,8 +73,8 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
         {(r) => (
           <Row id={r.id} textValue={r.entry.label}>
             <Cell><span className={style({ display: 'flex', alignItems: 'center', gap: 4 })}>
-              <Sprite sprites={sprites} ids={spriteIds} pokemonId={r.entry.pokemonId} fallbackId={r.entry.speciesId} size={40} female={r.entry.kind === 'female'} formKey={r.entry.formKey} />
-              <span className={style({ minWidth: 0 })}><span className={style({ display: 'block', truncate: true })}>{r.entry.label}</span><small>{`#${String(r.entry.speciesId).padStart(4, '0')}`}</small></span>
+              <Sprite sprites={sprites} ids={spriteIds} pokemonId={r.entry.pokemonId} fallbackId={r.entry.speciesId} size={narrow ? 40 : 32} female={r.entry.kind === 'female'} formKey={r.entry.formKey} />
+              <span className={narrow ? style({ minWidth: 0 }) : style({ minWidth: 0, display: 'flex', gap: 4, alignItems: 'baseline' })}><span className={style({ display: 'block', truncate: true })}>{r.entry.label}</span><small>{`#${String(r.entry.speciesId).padStart(4, '0')}`}</small></span>
             </span></Cell>
             <Cell><span className={style({ display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' })}><ProgressIcon state={r.progress} /> <span className={r.state === 'Obtido' || r.state === 'No HOME' ? 'list-done' : undefined}>{r.state}</span> {r.entry.gigantamaxEligible && <GigantamaxToggle entry={r.entry}/>}</span></Cell>
             <Cell>{r.where}</Cell>

@@ -49,7 +49,7 @@ export function ToggleList({label, entries, store, missing, selected, select, de
                 quick(name, keys);
               }}>
               <span className="pbl-check-icon" aria-hidden="true">{mixed ? '−' : active ? '✓' : ''}</span>
-              <span lang="en">{name}{extra && <small> · {extra}</small>}</span>
+              <span lang="en">{name}{extra && <small><span className="pbl-dot"> · </span>{extra}</small>}</span>
               {keys.length > 1 && <small>{count}/{keys.length}</small>}
             </button>
             {suggested && !active && <button type="button" className="pbl-suggested" aria-label={'A confirmar: ' + name} onClick={() => details(id)}>A confirmar</button>}

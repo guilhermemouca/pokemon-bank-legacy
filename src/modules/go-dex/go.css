@@ -14,6 +14,8 @@
 .go-side .go-panel { padding: 16px; border: 1px solid light-dark(#dadada, #444); border-radius: 16px; background: light-dark(#fff, #1b1b1b); }
 .go-panel h2, .go-panel h3, .go-panel p, .go-panel ul { margin: 0; padding: 0; }
 .go-panel h3 { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }
+.go-main [data-go-card][data-plain] { background: var(--card, var(--surface)); }
+.go-hero > button { align-self: start; }
 .go-hero { display: flex; align-items: center; gap: 12px; }
 .go-hero > div { flex: 1; min-width: 0; }
 .go-status { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.8125rem; font-weight: 700; background: light-dark(#ececec, #333); }
@@ -27,6 +29,6 @@
 .go-ways small { display: block; opacity: 0.75; }
 .go-note { font-size: 0.8125rem; opacity: 0.75; }
 .go-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.go-num { position: absolute; inset-inline-start: 6px; top: 4px; font-size: 0.625rem; opacity: 0.65; }
+.go-num { position: absolute; inset-inline-start: 6px; top: 4px; font-size: 0.6875rem; opacity: 0.75; }
 /* Filtros quebram linha no celular em vez de ficarem escondidos na rolagem lateral. */
 .go-filters > * { flex-wrap: wrap; row-gap: 4px; }

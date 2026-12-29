@@ -1,5 +1,28 @@
 # Histórico de versões
 
+## v0.57.0
+
+Rodada geral de correções visuais em todas as telas.
+
+### Geral
+- Títulos na mesma posição em todas as telas, com largura do próprio texto.
+- Barras de rolagem finas; some a barra dupla do menu no celular.
+- Configurações, Perfil e Histórico alinhados à esquerda, com a mesma moldura dos outros painéis.
+- Botões de busca e de tema com ícones alinhados.
+- Histórico mostra a introdução e os grupos de cada versão.
+
+### Origin Living Dex
+- Progresso "Obtidos" ao lado do título e controles de caixa numa linha só.
+- Ficha no celular usa a largura toda; botão Gigantamax com ícone e texto alinhados.
+- Lista no computador com nome e número na mesma linha; Grade sem barra horizontal.
+
+### Outros módulos
+- Pokémon GO: cartões com fundo sólido e estado vazio centralizado.
+- Ability Dex, Move Dex, HOME Challenges e Special Pokémon: "Só faltantes" cabe ao lado da busca, painel de filtros mais alto e sem o botão "Somente faltantes" repetido.
+- Capture Planner: a configuração não abre e fecha sozinha ao carregar.
+- Visão geral: cartões preenchem a linha e links têm área de toque maior.
+- Progresso em 0% não parece mais completo.
+
 ## v0.56.0
 
 Novo estilo visual **Pokémon Scarlet**.

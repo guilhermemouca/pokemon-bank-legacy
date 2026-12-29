@@ -208,11 +208,11 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   );
 
   if (load.status === 'loading') {
-    return <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>{header}{progress}{related}<ProgressCircle isIndeterminate aria-label="Carregando guia de obtenção" /></div>;
+    return <div className={style({ paddingY: 16, paddingX: { default: 16, isInDialog: 0 }, display: 'flex', flexDirection: 'column', gap: 12 })({ isInDialog: !!inDialog })}>{header}{progress}{related}<ProgressCircle isIndeterminate aria-label="Carregando guia de obtenção" /></div>;
   }
   if (load.status === 'error') {
     return (
-      <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 })}>
+      <div className={style({ paddingY: 16, paddingX: { default: 16, isInDialog: 0 }, display: 'flex', flexDirection: 'column', gap: 12 })({ isInDialog: !!inDialog })}>
         {header}
         {progress}
         {related}
@@ -289,7 +289,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   </dl>;
 
   return (
-    <div className={style({ padding: 16, paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 16 })}>
+    <div className={style({ paddingX: { default: 16, isInDialog: 0 }, paddingTop: 0, paddingBottom: 16, display: 'flex', flexDirection: 'column', gap: 16 })({ isInDialog: !!inDialog })}>
       {header}
       {summary}
       {speciesNote}

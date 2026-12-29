@@ -3,7 +3,6 @@ import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Button, ButtonGroup, Dialog, DialogContainer, Heading, Content } from '@react-spectrum/s2/Dialog';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
-import { Switch } from '@react-spectrum/s2/Switch';
 import { ToastQueue } from '../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { fillProgress, invertSelection, planFill, planInitializeRegistered, type FillItem, type FillMode, type FillModuleId, type FillOp, type FillPlan } from '../domain/fill';
@@ -31,7 +30,7 @@ export interface FillControlsProps {
 }
 
 /**
- * Preenchimento reutilizável (Move Dex, HOME Challenges, Ability Dex): modo registrados/faltantes (só apresentação), "somente faltantes",
+ * Preenchimento reutilizável (Move Dex, HOME Challenges, Ability Dex): modo registrados/faltantes (só apresentação),
  * operações em massa sobre selecionados ou resultados filtrados com contagem prévia, inicialização e desfazer/refazer.
  * A lógica é do domínio (`domain/fill.ts`); este componente só orquestra e confirma.
  */
@@ -60,11 +59,11 @@ export function FillControls({ moduleId, store, items, filteredKeys, selected, o
 
   return (
     <div role="toolbar" aria-label="Preenchimento e marcação em massa" className={bar}>
+      <span aria-hidden="true" className={style({ font: 'ui' })}>Modo</span>
       <SegmentedControl aria-label="Modo de marcação" selectedKey={prefs.mode} onSelectionChange={(k) => setFillPrefs((p) => setModuleFill(p, moduleId, { mode: String(k) as FillMode }))}>
-        <SegmentedControlItem id="registered">Marcar registrados</SegmentedControlItem>
-        <SegmentedControlItem id="missing">Marcar faltantes</SegmentedControlItem>
+        <SegmentedControlItem id="registered">Registrados</SegmentedControlItem>
+        <SegmentedControlItem id="missing">Faltantes</SegmentedControlItem>
       </SegmentedControl>
-      <Switch isSelected={prefs.onlyMissing} onChange={(v) => setFillPrefs((p) => setModuleFill(p, moduleId, { onlyMissing: v }))}>Somente faltantes</Switch>
       {selectable && <Picker aria-label="Aplicar a" selectedKey={scope} onSelectionChange={(k) => setScope(String(k) as Scope)} styles={style({ width: 200 })}
         items={[{ id: 'filtered', name: 'Resultados filtrados' }, { id: 'selected', name: 'Selecionados' }]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>}
       <ActionButton size="S" onPress={() => ask('mark-registered', 'Marcar como registrados', 'Marcar como registrados')}>Marcar registrados</ActionButton>
