@@ -18,6 +18,8 @@ export interface Prefs {
   navOrder?: string[];
   quickModules?: string[];
   compactLayout?: boolean;
+  /** Boas-vindas dispensadas neste dispositivo. */
+  welcomed?: boolean;
   widgets?: string[];
   /** Cartões novos já apresentados a quem tinha uma escolha salva. */
   widgetsSeen?: string[];

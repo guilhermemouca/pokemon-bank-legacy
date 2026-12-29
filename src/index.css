@@ -47,7 +47,7 @@ html, body, #root { margin: 0; height: 100%; }
   scroll-padding-block: 12px;
   font-variant-numeric: tabular-nums;
 }
-#main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="changelog"],[data-page="capture-planner"],[data-page="hall-of-fame"]) > div:has(h1) {
+#main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="about"],[data-page="changelog"],[data-page="capture-planner"],[data-page="hall-of-fame"]) > div:has(h1) {
   width: 100%;
   min-width: 0;
   margin-inline: auto;
@@ -58,7 +58,7 @@ html, body, #root { margin: 0; height: 100%; }
 }
 #main[data-page="capture-planner"] > div:has(h1) { max-width: 1280px; }
 /* Colunas de leitura começam na mesma margem das outras telas. */
-#main:is([data-page="settings"],[data-page="changelog"]) > div:has(h1) { max-width: 860px; margin-inline: 0; }
+#main:is([data-page="settings"],[data-page="about"],[data-page="changelog"]) > div:has(h1) { max-width: 860px; margin-inline: 0; }
 /* O título tem a mesma posição e só a largura do texto em todas as telas. */
 #main h1 { margin: 0; line-height: 1.22; text-wrap: balance; width: fit-content; max-width: 100%; justify-self: start; }
 #main h2, #main h3 { text-wrap: pretty; overflow-wrap: anywhere; }
@@ -201,7 +201,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 }
 #main[data-page="overview"] > div:has(h1) { max-width: 1440px; }
 #main [data-dex-entries] > * { min-width: 0; }
-[data-density="compact"] #main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="changelog"],[data-page="capture-planner"]) > div:has(h1) { row-gap: 8px; }
+[data-density="compact"] #main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="about"],[data-page="changelog"],[data-page="capture-planner"]) > div:has(h1) { row-gap: 8px; }
 [data-density="compact"] #main :is(.overview-widgets, .overview-registers, .area-groups, .interface-options) { gap: 8px; }
 [data-density="compact"] #main .area-family { padding: 2px 6px; }
 [data-density="compact"] #main .area-groups { padding: 4px; gap: 4px; }

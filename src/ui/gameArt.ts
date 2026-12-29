@@ -1,3 +1,5 @@
+import { cdnUrl } from '../domain/mirror';
+
 // Referências externas, sem redistribuir as imagens. Ver DATA_SOURCES.
 const root = 'https://www.nintendo.com/eu/media/images/';
 const square = (path: string) => root + '11_square_images/games_18/' + path + '_image500w.jpg';
@@ -9,7 +11,7 @@ const threeDS = (game: string) => square('nintendo_3ds_26/SQ_3DS_Pokemon' + game
 const sw = (game: string) => square('nintendo_switch_5/SQ_NSwitch_Pokemon' + game + '_enGB');
 const pack = root + 'migration/games_7/packshot/';
 const box = (platform: string, name: string) =>
-  'https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_' + platform + '/master/Named_Boxarts/' + encodeURIComponent(name) + '.png';
+  cdnUrl('https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_' + platform + '/master/Named_Boxarts/' + encodeURIComponent(name) + '.png');
 
 export const covers: Readonly<Record<string, string>> = {
   red: gb('Red'), blue: gb('Blue'), yellow: gb('Yellow'),

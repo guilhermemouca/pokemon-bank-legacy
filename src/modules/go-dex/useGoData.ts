@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/context';
+import { cdnUrl } from '../../domain/mirror';
 import {
   EMPTY_CACHE, EMPTY_STATE, GO_STATE_KEY, distillPvpoke, distillReleased, isDue, mergeSeen, normalizeCache, normalizeState, sightingsFrom,
   type GoCache, type GoState,
@@ -19,10 +20,16 @@ const readCache = (): GoCache => { try { return normalizeCache(JSON.parse(localS
 const writeCache = (c: GoCache) => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* cache é opcional */ } };
 
 interface Snap { label: string; sent: number[]; overrides: GoState['overrides'] }
-const getJson = async (url: string, signal: AbortSignal) => {
-  const r = await fetch(url, { signal });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json() as Promise<unknown>;
+const getJson = async (url: string, signal: AbortSignal): Promise<unknown> => {
+  try {
+    const r = await fetch(url, { signal });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json() as unknown;
+  } catch (e) {
+    const mirror = cdnUrl(url);
+    if (mirror === url || signal.aborted) throw e;
+    return getJson(mirror, signal); // a origem é mais recente; a CDN cobre o limite de acessos do GitHub
+  }
 };
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 

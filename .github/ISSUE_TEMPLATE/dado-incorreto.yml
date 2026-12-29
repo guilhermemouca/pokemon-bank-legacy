@@ -1,0 +1,21 @@
+name: Informação incorreta
+description: Um dado sobre Pokémon, jogo, origem ou transferência está errado ou faltando.
+body:
+  - type: input
+    id: pokemon
+    attributes:
+      label: Pokémon ou item
+      placeholder: Caterpie
+    validations:
+      required: true
+  - type: textarea
+    id: erro
+    attributes:
+      label: O que está errado e qual seria o correto?
+    validations:
+      required: true
+  - type: input
+    id: fonte
+    attributes:
+      label: Fonte
+      description: Um link ajuda a corrigir mais rápido. Sem fonte, o dado fica como hipótese.

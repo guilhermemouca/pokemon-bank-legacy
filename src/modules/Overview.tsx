@@ -2,6 +2,7 @@ import { num } from '../domain/text';
 import { EditionIcon, editionItem } from '../ui/Edition';
 import { Card, Icon } from './overview/Card';
 import { useRotation } from './overview/rotate';
+import { Welcome } from './overview/Welcome';
 import { HallTeam, Partner, Today, Weather } from './overview/Extras';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
@@ -283,6 +284,7 @@ export default function Overview() {
   return (
     <div className={style({ padding: { default: 12, sm: 24 }, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1160, width: 'full', boxSizing: 'border-box', marginX: 'auto' })}>
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>Visão geral</h1>
+      {!hasData && !prefs.welcomed && <Welcome onDismiss={() => setPref('welcomed', true)} />}
       {backupDue && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings?section=backup">Abrir backup</Link></div>}
       <div className="overview-widgets">
         {enabled.map(id => cards[id] ? <div key={id} className="ov-slot" data-size={SMALL.includes(id) && !wide.has(id) ? 'small' : 'medium'}>{cards[id]}</div> : null)}

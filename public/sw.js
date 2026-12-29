@@ -14,7 +14,7 @@ const scopeUrl = new URL(self.registration.scope);
 
 self.addEventListener('install', (event) => {
   // Pré-carrega só a estrutura mínima (o restante entra sob demanda ou pelos downloads escolhidos pelo usuário).
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(['./', './manifest.webmanifest?v=3', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2', './icons/icon-maskable-512.png?v=2', './icons/apple-touch-icon.png?v=2'])).catch(() => undefined));
+  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(['./', './manifest.webmanifest?v=4', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2', './icons/icon-maskable-512.png?v=2', './icons/apple-touch-icon.png?v=2'])).catch(() => undefined));
 });
 
 self.addEventListener('activate', (event) => {
@@ -89,10 +89,12 @@ async function networkFirst(event) {
   event.waitUntil(network.catch(() => undefined));
   return Promise.race([network.catch(() => saved), new Promise((ok) => setTimeout(() => ok(saved), NAV_TIMEOUT))]);
 }
+const rawUrl = (url) => url.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([^/]+)\//, 'https://raw.githubusercontent.com/$1/$2/$3/');
 let spritePuts = 0;
 async function sprite(request) {
   const cache = await caches.open(SPRITES);
-  const hit = await cache.match(request.url);
+  // Versões anteriores guardavam a mesma imagem pelo endereço do GitHub; ela continua valendo.
+  const hit = await cache.match(request.url) || await cache.match(rawUrl(request.url));
   if (hit) return hit;
   try {
     const res = await fetch(new Request(request.url, { mode: 'cors', credentials: 'omit' })); // CORS: resposta mensurável (não opaca)
@@ -109,7 +111,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {
-    if (url.hostname === 'raw.githubusercontent.com' && /\.png$/.test(url.pathname) && req.destination === 'image') event.respondWith(sprite(req));
+    if ((url.hostname === 'raw.githubusercontent.com' || url.hostname === 'cdn.jsdelivr.net') && /\.png$/.test(url.pathname) && req.destination === 'image') event.respondWith(sprite(req));
     return; // demais origens (ex.: YouTube) passam direto
   }
   if (!url.href.startsWith(scopeUrl.href)) return;

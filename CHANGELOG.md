@@ -1,5 +1,28 @@
 # Histórico de versões
 
+## v1.0.0
+
+Primeira versão pública: mais fácil de entender para quem chega agora e mais resistente a falhas.
+
+### Para começar
+- A Visão geral recebe quem chega pela primeira vez com três passos: marcar o que já tem, informar os jogos e ver o que capturar.
+- Nova tela **Ajuda e sobre**: o que há em cada tela, perguntas frequentes, termos usados, privacidade, limitações e créditos.
+- Links para relatar um problema ou corrigir uma informação.
+
+### Confiabilidade
+- Sprites carregam mais rápido e não somem quando o GitHub limita os acessos; as imagens já guardadas no aparelho continuam valendo.
+- Os dados do Pokémon GO têm um endereço de reserva.
+- Se uma tela falhar, o resto do site continua funcionando e a mensagem mostra como seguir.
+- Endereços que não existem mostram uma página com volta ao início.
+
+### Privacidade
+- O login do Google só é carregado ao abrir a seção Google Drive ou para quem já ativou a sincronização.
+- O ícone do Drive abre direto a seção dele nas Configurações.
+
+### Compartilhamento e instalação
+- Links do site mostram título, descrição e imagem em redes sociais e mensagens.
+- O app instalado oferece atalhos para a Origin Living Dex e o Capture Planner.
+
 ## v0.58.0
 
 Uma só linguagem de interface em todas as coleções.

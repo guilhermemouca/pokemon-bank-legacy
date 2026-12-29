@@ -21,6 +21,7 @@ import Target from '@react-spectrum/s2/icons/Target';
 import Location from '@react-spectrum/s2/icons/Location';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import FileText from '@react-spectrum/s2/icons/FileText';
+import HelpCircle from '@react-spectrum/s2/icons/HelpCircle';
 import { MobileToolbar, useApp } from './context';
 import { InstallApp } from './InstallApp';
 import { applyUpdate, usePwa } from './pwa';
@@ -35,7 +36,7 @@ import MenuHamburger from '@react-spectrum/s2/icons/MenuHamburger';
 import { ROUTES, hrefFor, useMediaQuery, type RouteDef, type RouteId } from './routes';
 
 const ICON: Record<RouteId, typeof Home> = {
-  overview: Home, profile: User, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'hall-of-fame': Ribbon, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings, changelog: FileText,
+  overview: Home, profile: User, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'hall-of-fame': Ribbon, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings, about: HelpCircle, changelog: FileText,
 };
 
 

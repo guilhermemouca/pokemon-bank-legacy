@@ -149,3 +149,10 @@
 @media (max-width: 420px) { .ov-leds { display: none; } .ov-screen img { width: 40px; height: 40px; } }
 @media (pointer: coarse) { .ov-slot section > a { display: flex; align-items: center; min-height: 32px; } .ov-ball-clock + a { justify-content: center; } }
 #main .ov-card h2 { white-space: nowrap; overflow-wrap: normal; min-width: max-content; }
+
+/* Boas-vindas: três passos lado a lado, empilhados em telas estreitas. */
+.ov-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px 24px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.ov-steps li { counter-increment: passo; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; align-content: start; justify-items: start; }
+.ov-steps li::before { content: counter(passo); grid-row: span 3; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--tint); border: 1px solid var(--rim); box-sizing: border-box; font-weight: 700; font-size: .85rem; }
+.ov-steps li > * { grid-column: 2; }
+.ov-steps li > a { min-height: 24px; align-content: center; }

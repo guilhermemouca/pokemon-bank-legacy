@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type RouteId = 'overview' | 'profile' | 'origin-living-dex' | 'home-challenges' | 'move-dex' | 'ability-dex' | 'special-pokemon' | 'hall-of-fame' | 'go-living-dex' | 'capture-planner' | 'settings' | 'changelog';
+export type RouteId = 'overview' | 'profile' | 'origin-living-dex' | 'home-challenges' | 'move-dex' | 'ability-dex' | 'special-pokemon' | 'hall-of-fame' | 'go-living-dex' | 'capture-planner' | 'settings' | 'about' | 'changelog';
 
 export interface RouteDef { id: RouteId; path: string; title: string; implemented: boolean }
 
@@ -16,6 +16,7 @@ export const ROUTES: RouteDef[] = [
   { id: 'go-living-dex', path: '/go-living-dex', title: 'Pokémon GO Living Dex', implemented: true },
   { id: 'capture-planner', path: '/capture-planner', title: 'Capture Planner', implemented: true },
   { id: 'settings', path: '/settings', title: 'Configurações', implemented: true },
+  { id: 'about', path: '/about', title: 'Ajuda e sobre', implemented: true },
   { id: 'changelog', path: '/changelog', title: 'Histórico de versões', implemented: true },
 ];
 

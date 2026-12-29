@@ -46,7 +46,7 @@ export default function DriveSettings(){
     <div>O Drive sincroniza progresso, perfis e preferências da coleção em uma pasta privada. Tema e navegação ficam neste dispositivo.</div>
     {!s.account && <>
       <details open={!clientId()}>
-        <summary style={{cursor:'pointer'}}>Configurar o acesso ao Drive</summary>
+        <summary style={{cursor:'pointer'}}>{clientId()?'Avançado: usar outro ID de cliente':'Configurar o acesso ao Drive'}</summary>
         <p>Use o mesmo ID de cliente OAuth de aplicativo da Web em todos os dispositivos. Origem autorizada <code>{location.origin}</code>. Nunca informe um segredo ou uma senha.</p>
         <TextField label="ID público do cliente OAuth" value={id} onChange={setId} styles={style({width:'full'})}/>
       </details>

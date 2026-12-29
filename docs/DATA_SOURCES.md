@@ -113,3 +113,7 @@ Gerações II e IV, consulta em 2026-12-19. [52Poké](https://wiki.52poke.com/wi
 [Pokémon Showdown](https://play.pokemonshowdown.com/sprites/trainers/) para sprites de treinadores, consultado em 2026-12-19. Ilustrações dos iniciais via PokeAPI/sprites, revisão usada pelo catálogo. Referências externas, sem redistribuir os arquivos. Os retratos ilustram protagonistas e dependem da cobertura de edição e gênero. Na ausência de imagem, usa-se o avatar pessoal ou o ícone do app.
 
 Capas e ícones das edições (2026-12-20) — referências externas ao [catálogo Nintendo](https://www.nintendo.com/en-gb/Games/Games-254423.html) e a [Libretro Thumbnails](https://github.com/libretro-thumbnails) para as edições japonesas de Game Boy e os jogos de GameCube. Artes dos respectivos titulares, sem licença de redistribuição confirmada. Não são empacotadas no app. Expansões usam a arte do jogo base. Os nomes continuam disponíveis offline.
+
+## Entrega das imagens (2026-12-29)
+
+[jsDelivr](https://www.jsdelivr.com/) (`cdn.jsdelivr.net/gh/...`): CDN gratuita que entrega os mesmos arquivos dos repositórios do GitHub já citados (PokeAPI/sprites, pokesprite, PKHeX, Libretro Thumbnails), na mesma revisão. Não é uma fonte nova de dados; as licenças e os titulares são os da origem. Ver D-058.

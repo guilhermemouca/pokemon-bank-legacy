@@ -15,6 +15,7 @@ import { DEFAULT_FILL_PREFS, FILL_PREFS_KEY, normalizeFillPrefs, type FillPrefs 
 import { EMPTY_PROFILES, TRAINER_PROFILES_KEY, normalizeProfiles, type TrainerProfiles } from '../progress/trainer-profiles';
 import { DEFAULT_METHOD_PREFS, METHOD_PREFS_KEY, normalizeMethodPrefs, type MethodPrefs } from '../progress/method-prefs';
 import { AppContext, DEFAULT_PREFS, type AppCtx, type Prefs } from './context';
+import { ErrorBoundary } from './ErrorBoundary';
 import { parseHash, useMediaQuery } from './routes';
 import { Shell } from './Shell';
 
@@ -30,6 +31,7 @@ const HomeChallenges = lazy(() => import('../modules/home-challenges/HomeChallen
 const CapturePlanner = lazy(() => import('../modules/planner/CapturePlanner'));
 const Settings = lazy(() => import('../modules/Settings'));
 const Changelog = lazy(() => import('../modules/Changelog'));
+const About = lazy(() => import('../modules/About'));
 
 interface Boot { db: ProgressDb | null; store: ProgressStore; challenges: ChallengeStore; moveDex: RegistryStore; abilityDex: RegistryStore; special: RegistryStore; specialLinks: SpecialLinks; crossLinks: CrossLinks; specialPrefs: SpecialPrefs; fillPrefs: FillPrefs; prefs: Prefs; methodPrefs: MethodPrefs; profiles: TrainerProfiles; dbProblem: string | null }
 
@@ -193,7 +195,8 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
               <strong>Progresso não será salvo:</strong> {b.dbProblem}. Vale só nesta sessão; exporte um backup em Configurações.
             </div>
           )}
-          <Suspense fallback={<Loading />}>
+          {/* A chave descarta o erro ao mudar de tela. */}
+          <ErrorBoundary key={route.id}><Suspense fallback={<Loading />}>
             {route.id === 'overview' ? <Overview />
               : route.id === 'profile' ? <Profile />
               : route.id === 'origin-living-dex' ? <OriginLivingDex />
@@ -205,8 +208,9 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
               : route.id === 'home-challenges' ? <HomeChallenges />
               : route.id === 'capture-planner' ? <CapturePlanner />
               : route.id === 'settings' ? <Settings />
+              : route.id === 'about' ? <About />
               : <Changelog />}
-          </Suspense>
+          </Suspense></ErrorBoundary>
         </Shell>
       </Provider>
     </AppContext.Provider>

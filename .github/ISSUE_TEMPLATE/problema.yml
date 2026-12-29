@@ -1,0 +1,25 @@
+name: Problema no site
+description: Algo não funciona ou aparece errado na tela.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Esta página é pública. Não anexe backups nem dados pessoais.
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu?
+      description: Conte o que você fez, o que esperava e o que apareceu.
+    validations:
+      required: true
+  - type: input
+    id: tela
+    attributes:
+      label: Em qual tela?
+      placeholder: Origin Living Dex
+  - type: input
+    id: ambiente
+    attributes:
+      label: Aparelho, navegador e versão do site
+      description: A versão está em Configurações → Sobre.
+      placeholder: Android, Chrome, v1.0.0

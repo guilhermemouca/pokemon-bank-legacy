@@ -1,3 +1,4 @@
+import { cdnUrl } from '../domain/mirror';
 import type { Core, EncounterRow, IndexRow, SpeciesDetail } from '../importer/types';
 
 /**
@@ -94,7 +95,7 @@ export async function loadBootstrap(): Promise<Bootstrap> {
 }
 
 export const spriteUrl = (s: Sprites, pokemonId: number) =>
-  s.urlTemplate.replace('{revision}', s.revision).replace('{id}', String(pokemonId));
+  cdnUrl(s.urlTemplate.replace('{revision}', s.revision).replace('{id}', String(pokemonId)));
 
 // ------------------------------------------------------------------ sob demanda
 

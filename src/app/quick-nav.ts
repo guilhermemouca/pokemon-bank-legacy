@@ -4,13 +4,13 @@ import { ROUTES, type RouteDef, type RouteId } from './routes';
 export const shortName: Record<RouteId, string> = {
   overview: 'Início', profile: 'Perfil', 'origin-living-dex': 'Dex', 'capture-planner': 'Plano',
   'ability-dex': 'Hab.', 'move-dex': 'Moves', 'home-challenges': 'HOME', 'special-pokemon': 'Esp.', 'hall-of-fame': 'Hall',
-  'go-living-dex': 'GO', settings: 'Ajustes', changelog: 'Versões',
+  'go-living-dex': 'GO', settings: 'Ajustes', about: 'Ajuda', changelog: 'Versões',
 };
 const aliases: Partial<Record<RouteId, string>> = {
   'origin-living-dex': 'coleção caixas famílias áreas', 'capture-planner': 'capturas tarefas lista planejamento',
   'home-challenges': 'desafios', 'ability-dex': 'habilidades', 'move-dex': 'movimentos ataques',
   settings: 'google backup restaurar exportar tema aparência drive sincronização atalhos densidade compacto interface navegação armazenamento espaço persistência offline instalação instalar métodos de obtenção teclado sobre versão', profile: 'treinador avatar ot',
-  changelog: 'novidades atualizações', overview: 'painel resumo', 'special-pokemon': 'eventos', 'hall-of-fame': 'saves equipe campeões pk arquivos',
+  about: 'ajuda dúvidas perguntas como usar privacidade créditos fontes licença contato termos glossário', changelog: 'novidades atualizações', overview: 'painel resumo', 'special-pokemon': 'eventos', 'hall-of-fame': 'saves equipe campeões pk arquivos',
 };
 export function findModules(routes: RouteDef[], query: string) {
   const terms = fold(query).split(/\s+/);

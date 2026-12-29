@@ -12,6 +12,8 @@
  * Não há recurso gráfico com procedência e licença verificadas: usa-se identificador textual compacto + nome acessível
  * (nunca um símbolo inventado que possa ser confundido com a marca oficial).
  */
+import { cdnUrl } from './mirror';
+
 export type MarkId = 'game-boy' | 'game-boy-advance' | 'pentagon' | 'clover' | 'lets-go' | 'galar' | 'sinnoh' | 'hisui' | 'paldea' | 'lumiose' | 'go' | 'none' | 'unknown';
 export interface MarkInfo { id: MarkId; name: string; short: string; description: string; evidence: 'unverified' | 'rule' }
 
@@ -47,5 +49,5 @@ export const MARK_ICON_REVISION = 'c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e';
 const MARK_ICON_FILE: Partial<Record<MarkId, string>> = { 'game-boy': 'game-boy', pentagon: 'pentagon', clover: 'clover', 'lets-go': 'lets-go', galar: 'galar', sinnoh: 'sinnoh-gen8', hisui: 'hisui', go: 'go' };
 /** URL do símbolo (pokesprite, commit fixado) ou `null` quando não há imagem verificada. */
 export const markIconUrl = (m: MarkId): string | null => m === 'paldea'
-  ? 'https://raw.githubusercontent.com/kwsch/PKHeX/64cacb530903be80f5048c866e042cd58bc814ba/PKHeX.WinForms/Resources/img/Markings/gen_sv.png'
-  : (MARK_ICON_FILE[m] ? `https://raw.githubusercontent.com/msikma/pokesprite/${MARK_ICON_REVISION}/misc/origin-marks/home/${MARK_ICON_FILE[m]}.png` : null);
+  ? cdnUrl('https://raw.githubusercontent.com/kwsch/PKHeX/64cacb530903be80f5048c866e042cd58bc814ba/PKHeX.WinForms/Resources/img/Markings/gen_sv.png')
+  : (MARK_ICON_FILE[m] ? cdnUrl(`https://raw.githubusercontent.com/msikma/pokesprite/${MARK_ICON_REVISION}/misc/origin-marks/home/${MARK_ICON_FILE[m]}.png`) : null);

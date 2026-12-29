@@ -428,3 +428,12 @@ Ordem, dados e progresso não mudam. A marca de origem fica discreta no canto da
 - "Pendente" (conferido e ausente) substitui "Falta" no controle de marcação dos registros, porque "faltante" inclui também os não avaliados. Dados e contagens não mudam.
 - Desfazer pelo aviso só age se nada mudou depois (antes só na Origin; agora também nos registros).
 - "Limpar busca e filtros" preserva a ordem escolhida; ordem não conta como filtro ativo.
+
+## D-058 — Primeira versão pública (v1.0.0)
+
+- **Imagens pela jsDelivr.** Em 2026-12-29 o `raw.githubusercontent.com` respondeu HTTP 429 após 5 a 10 s (60 de 126 imagens da Origin Living Dex sem carregar). A CDN entregou 30 arquivos nunca pedidos em até 0,74 s, com cache imutável. `domain/mirror.ts` converte os endereços na exibição (o pipeline de dados não muda); se a CDN falhar, `app/image-mirror.ts` usa o GitHub. O Service Worker reaproveita imagens guardadas pelo endereço antigo. Os dados do GO fazem o inverso (GitHub primeiro, por serem mais recentes).
+- **`ErrorBoundary`** por tela e na raiz, em HTML e CSS próprios: precisa funcionar quando o Spectrum é a causa. As cores literais repetem as do Spectrum, como na tela de abertura.
+- **Google sob demanda.** `DriveSettings` só é montado com a seção aberta; antes, abrir Configurações baixava o script de login do Google para qualquer visitante.
+- **Boas-vindas** só sem progresso e sem dispensa (`prefs.welcomed`). Ajuda, privacidade e créditos ficam em uma única tela (`#/about`).
+- **Sem Content-Security-Policy por ora:** o GitHub Pages só permite `<meta>`, e o login do Google não pode ser testado fora do endereço publicado; uma regra errada quebraria a sincronização.
+- Em aberto, por decisão do mantenedor: licença do código.

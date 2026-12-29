@@ -85,7 +85,7 @@ export default function Settings() {
   }, []);
 
   async function exportBackup() {
-    if (!db) return setError('Sem IndexedDB: não há progresso persistido para exportar.');
+    if (!db) return setError('Este navegador não permite salvar o progresso; não há o que exportar.');
     setBusy(true);
     try {
       await flushAll({ store, challenges, moveDex, abilityDex, special, specialLinks });
@@ -187,7 +187,8 @@ export default function Settings() {
       <div id="section-drive" className="settings-fold">
         <Disclosure {...disclosure('drive')}>
         <DisclosureTitle>Google Drive</DisclosureTitle>
-        <DisclosurePanel><DriveSettings /></DisclosurePanel>
+        {/* Só com a seção aberta: o script de login do Google não é baixado por quem não usa o Drive. */}
+        <DisclosurePanel>{expanded.has('drive') && <DriveSettings />}</DisclosurePanel>
         </Disclosure>
       </div>
       <div id="section-storage" className="settings-fold">
@@ -228,11 +229,11 @@ export default function Settings() {
         <Disclosure {...disclosure('about')}>
         <DisclosureTitle>{`Sobre · v${__APP_VERSION__}`}</DisclosureTitle>
         <DisclosurePanel>
-          <Link href="#/changelog">Histórico de versões</Link>
-          <p className={style({ font: 'body-sm', margin: 0 })}>
-            Pokémon Bank Legacy (beta). Ferramenta não oficial e sem fins comerciais, sem afiliação com Nintendo, Game Freak ou The Pokémon Company; Pokémon e nomes relacionados são marcas dos respectivos titulares.
-            Dados derivados da PokéAPI (BSD-3-Clause). Sprites do repositório PokeAPI/sprites são carregados diretamente do GitHub, sem redistribuição neste site.
-          </p>
+          <div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'start', gap: 8, font: 'body-sm' })}>
+            <p className={style({ margin: 0 })}>Ferramenta gratuita e não oficial, sem afiliação com Nintendo, Game Freak ou The Pokémon Company.</p>
+            <Link href="#/about">Ajuda, privacidade e créditos</Link>
+            <Link href="#/changelog">Histórico de versões</Link>
+          </div>
         </DisclosurePanel>
         </Disclosure>
       </div>
