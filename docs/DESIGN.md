@@ -44,3 +44,18 @@ Cada critério é testável (automático = A, manual = M).
 
 ## 6. Referências normativas
 WCAG 2.2 AA; WAI-ARIA APG; heurísticas de Nielsen; MDN; ISO 9241-11/-110/-112/-115 como referência complementar (princípios convertidos nos critérios acima; as normas ISO são pagas e **não** foram lidas — a conversão é interpretação de princípios, a revisar).
+
+## 7. Linguagem comum das coleções
+Base de projeto: estilo **Original**, claro e escuro; os outros estilos são conferidos depois.
+
+| Elemento | Padrão |
+|---|---|
+| Cabeçalho | `CollectionHeader`: título; "N itens · N faltantes"; progresso "x de y · z%"; setas de desfazer/refazer |
+| Recorte rápido | `MissingToggle` "Só faltantes" (`ToggleButton`); outros recortes de um toque também são `ToggleButton` |
+| Seleção | `SelectToggle` "Selecionar (n)"; barra "N selecionados … Limpar seleção" |
+| Filtros | "Filtros (n)"; `ActiveFilters` com etiquetas removíveis; uma única ação "Limpar busca e filtros" |
+| Vazio | `EmptyState`: título "Nenhum …", motivo e saída |
+| Retorno | Aviso com "Desfazer" após marcar; "Desfeito: …" / "Refeito: …" |
+| Atalhos | `useCollectionShortcuts`; o campo de busca mostra "(/)" onde há mouse |
+
+**Termos:** *Obtido* = você tem o exemplar (Origin). *Registrado* = consta no HOME (Move, Ability, Special). *Concluído* = nível de desafio. *No HOME* = enviado do GO. *Faltante* = qualquer item que conta e ainda não chegou ao estado acima. *Pendente* = conferido e ausente. *Não avaliado* = sem informação. *Switch* fica para preferências; contagens usam `plural()`, nunca "(s)".

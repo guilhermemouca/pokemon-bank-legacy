@@ -9,7 +9,9 @@ import { Link } from '@react-spectrum/s2/Link';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { Switch } from '@react-spectrum/s2/Switch';
+import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
+import { EmptyState } from '../../ui/Collection';
+import { undoToast } from '../../app/toasts';
 import { newTaskId, type PlannerTask, type PlannerTasks } from '../../progress/planner-store';
 import { normalize } from '../../domain/planner';
 import { originTaskKey } from '../../planner/task-drafts';
@@ -73,10 +75,10 @@ export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: Plann
     {toolbar}
     <div role="search" aria-label="Buscar na lista pessoal" className={row}>
       <SearchField aria-label="Pesquisar tarefas" placeholder="Pokémon, tarefa ou anotação" value={query} onChange={setQuery} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
-      <Switch isSelected={hideDone} onChange={onHideDone}>Ocultar concluídas</Switch>
+      <ToggleButton isSelected={hideDone} onChange={onHideDone}>Ocultar concluídas</ToggleButton>
     </div>
     <p role="status" className={muted}>{shown.length} de {tasks.tasks.length} tarefas · {completed} concluídas</p>
-    {!shown.length && <p className={muted}>{q ? 'Nenhuma tarefa corresponde à busca e ao filtro.' : 'Exiba as concluídas para ver as tarefas.'}</p>}
+    {!shown.length && <EmptyState title="Nenhuma tarefa" onClear={() => { setQuery(''); onHideDone(false); }}>{q ? 'Nada corresponde à busca e aos filtros.' : 'As tarefas concluídas estão ocultas.'}</EmptyState>}
     <ol aria-label="Lista pessoal de tarefas prioritárias" className={style({ margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 8 })}>
       {shown.map((t) => {
         const i = tasks.tasks.indexOf(t);
@@ -113,7 +115,10 @@ export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: Plann
                   <div className={row}>
                     <ActionButton isDisabled={i === 0} onPress={() => move(t.id, -1)}>Subir prioridade</ActionButton>
                     <ActionButton isDisabled={i === tasks.tasks.length - 1} onPress={() => move(t.id, 1)}>Descer prioridade</ActionButton>
-                    <Button variant="negative" fillStyle="outline" onPress={() => update((p) => ({ ...p, tasks: p.tasks.filter((x) => x.id !== t.id) }))}>Excluir tarefa</Button>
+                    <Button variant="negative" fillStyle="outline" onPress={() => {
+                      update((p) => ({ ...p, tasks: p.tasks.filter((x) => x.id !== t.id) }));
+                      undoToast(`“${t.title}” excluída.`, () => update((p) => (p.tasks.some((x) => x.id === t.id) ? p : { ...p, tasks: [...p.tasks.slice(0, i), t, ...p.tasks.slice(i)] })));
+                    }}>Excluir tarefa</Button>
                   </div>
                 </div>
               </DisclosurePanel>

@@ -1,4 +1,4 @@
-import { titleCase } from '../../domain/text';
+import { titleCase, plural } from '../../domain/text';
 import { editionItem } from '../../ui/Edition';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
@@ -127,7 +127,7 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
         <h3 id="mv-facts" className={h3}>O que cada fato significa</h3>
         <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
           <li><strong>Existe nos dados:</strong> sim (PokéAPI). Existir não implica registro.</li>
-          <li><strong>Aprendizado:</strong> {m.vgMask === 0 ? 'nenhum aprendiz nos dados importados (evento, temporário, exclusivo ou lacuna).' : `${learnedVgs.length || '…'} grupo(s) de jogos com aprendizes nos dados.`}</li>
+          <li><strong>Aprendizado:</strong> {m.vgMask === 0 ? 'nenhum aprendiz nos dados importados (evento, temporário, exclusivo ou lacuna).' : `${learnedVgs.length ? plural(learnedVgs.length, 'grupo de jogos com aprendizes', 'grupos de jogos com aprendizes') : '… grupos de jogos com aprendizes'} nos dados.`}</li>
           <li><strong>Transferência / Bank:</strong> {BANK_CLASS_LABEL[view.bank]} ({evidenceLabel(view.grade)}).</li>
           <li><strong>Registro no HOME:</strong> {ELIGIBILITY_LABEL[view.eligibility]}. {view.eligibility === 'eligible' ? cat.registration.general.text : 'Fora do denominador confirmado: consultável, sem afirmar que seja ou não registrável.'}</li>
           <li><strong>Registro confirmado:</strong> {STATUS_LABEL[status]} (somente por ação sua).</li>
@@ -175,7 +175,7 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
                 items={[{ id: 'switch', name: 'Jogos de Switch' }, { id: 'all', name: 'Todos os jogos' }, ...learnedVgs.map((v) => ({ id: String(v), name: vgName.get(v) ?? String(v) }))]}>{editionItem}</Picker>
               <Picker aria-label="Método" selectedKey={methodFilter} onSelectionChange={(k) => setMethodFilter(String(k))} styles={style({ width: 200 })}
                 items={[{ id: 'all', name: 'Todos os métodos' }, ...[...new Set(data.options.map((o) => o.method))].sort((a, b) => a - b).map((x) => ({ id: String(x), name: METHOD_LABEL[x] ?? `Método ${x}` }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
-              <span role="status" aria-live="polite" className={small}>{rows.length} linha(s){rows.length > MAX_ROWS ? ` (exibindo ${MAX_ROWS})` : ''}</span>
+              <span role="status" aria-live="polite" className={small}>{plural(rows.length, 'linha', 'linhas')}{rows.length > MAX_ROWS ? ` (exibindo ${MAX_ROWS})` : ''}</span>
             </div>
             <div className={style({ height: 320 })}>
               <TableView aria-label={`Pokémon que aprendem ${m.name}`} density="compact" overflowMode="truncate" styles={style({ width: 'full', height: 'full' })}>

@@ -1,3 +1,4 @@
+import { plural } from '../../domain/text';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
@@ -177,9 +178,9 @@ function LeafGuide({ speciesKey, bootstrap, names, required, methodPrefs }: { sp
         {state.status === 'loading' && <ProgressCircle isIndeterminate aria-label="Carregando guia" />}
         {state.status === 'error' && <InlineAlert variant="negative"><Heading>Falha ao carregar</Heading><Content>{state.error}</Content></InlineAlert>}
         {state.status === 'ready' && (state.entries.length === 0
-          ? <p className={small}>Nenhum caminho conhecido para a origem exata com as suas preferências de recursos ({state.hidden} oculto(s) por preferências). Lacuna de dados, não impossibilidade.</p>
+          ? <p className={small}>Nenhum caminho conhecido para a origem exata com as suas preferências de recursos ({plural(state.hidden, 'oculto', 'ocultos')} por preferências). Lacuna de dados, não impossibilidade.</p>
           : <ul className={style({ margin: 0, paddingStart: 16 })}>
-            {state.entries.map((e) => <li key={e.id} className={small}>{`${GUIDE_CATEGORY[e.category]}: início em ${originLabel(e.start, names)} → origem ${originLabel(e.origin, names)} · ${e.steps} salto(s) · ${BANK_LABEL[e.bank] ?? e.bank}`}</li>)}
+            {state.entries.map((e) => <li key={e.id} className={small}>{`${GUIDE_CATEGORY[e.category]}: início em ${originLabel(e.start, names)} → origem ${originLabel(e.origin, names)} · ${plural(e.steps, 'salto', 'saltos')} · ${BANK_LABEL[e.bank] ?? e.bank}`}</li>)}
           </ul>)}
         <p className={muted}>As preferências de recursos (Configurações) valem aqui; equivalências personalizadas da Living Dex não são aplicadas.</p>
       </DisclosurePanel>

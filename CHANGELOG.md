@@ -1,5 +1,29 @@
 # Histórico de versões
 
+## v0.58.0
+
+Uma só linguagem de interface em todas as coleções.
+
+### Em todas as coleções
+- Mesmo cabeçalho: título, contagem com faltantes, progresso com porcentagem e setas de desfazer/refazer.
+- Mesmos controles: "Só faltantes", "Selecionar", "Filtros (n)" e "Limpar busca e filtros".
+- Filtros em uso aparecem como etiquetas; cada uma pode ser removida.
+- Busca sem resultado mostra o motivo e o botão para limpar.
+- Atalhos iguais: / busca, Ctrl+Z desfaz, Ctrl+Y refaz, Ctrl+A seleciona, Esc limpa.
+- Um aviso de desfazer por vez, e textos com singular e plural corretos.
+
+### HOME Challenges, Move Dex, Ability Dex e Special Pokémon
+- "Selecionar" permite escolher vários itens pelo toque, com barra de ações no rodapé.
+- Filtros separados da marcação em massa; limpar filtros mantém a ordem escolhida.
+- "Pendente" indica o que você conferiu e falta; "faltante", tudo que ainda não está registrado.
+- Teclas [ e ] passam para o guia anterior ou seguinte.
+
+### Outros módulos
+- Pokémon GO: contagem de espécies e faltantes no cabeçalho; ações em massa podem ser desfeitas no aviso.
+- Capture Planner: filtros removíveis e desfazer ao excluir uma tarefa.
+- Hall da Fama: busca e ordem no mesmo formato das outras telas.
+- Configurações: lista de atalhos vale para todas as coleções.
+
 ## v0.57.0
 
 Rodada geral de correções visuais em todas as telas.

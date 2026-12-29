@@ -1,3 +1,4 @@
+import { plural } from '../../domain/text';
 import { EditionIcon, editionItem } from '../../ui/Edition';
 import { FamilySummary, useFamily } from './family-context';
 import { GigantamaxToggle } from './GigantamaxToggle';
@@ -362,7 +363,7 @@ function AlternativesTab({ options, selected, choose, label }: { options: Origin
               <strong className={style({ font: 'title-sm' })}>{label(o.origin)}</strong>
               <ActionButton size="S" isQuiet={o.origin !== selected} onPress={() => choose(o.origin)} aria-pressed={o.origin === selected}>{o.origin === selected ? 'Selecionada' : 'Selecionar'}</ActionButton>
             </div>
-            <span className={muted}>{g.platform}{g.region && <> · <EditionIcon id={g.region} region />{g.region}</>}{g.generation ? ` · Geração ${g.generation}` : ''} · {o.all.length} caminho(s) de obtenção</span>
+            <span className={muted}>{g.platform}{g.region && <> · <EditionIcon id={g.region} region />{g.region}</>}{g.generation ? ` · Geração ${g.generation}` : ''} · {plural(o.all.length, 'caminho de obtenção', 'caminhos de obtenção')}</span>
           </li>
         );
       })}
@@ -391,7 +392,7 @@ function AltPicker({ entries, altIndex, setAlt, label }: { entries: GuideEntry[]
   if (entries.length < 2) return null;
   return (
     <Picker label="Início da rota" selectedKey={String(Math.min(altIndex, entries.length - 1))} onSelectionChange={(k) => setAlt(Number(k))}
-      items={entries.map((e, i) => ({ id: String(i), game: e.start, name: `${label(e.start)} · ${e.directness === 'direct' ? 'direta' : 'indireta'} · ${e.steps} etapa(s)${e.bank === 'required' ? ' · Bank' : ''}` }))}>
+      items={entries.map((e, i) => ({ id: String(i), game: e.start, name: `${label(e.start)} · ${e.directness === 'direct' ? 'direta' : 'indireta'} · ${plural(e.steps, 'etapa', 'etapas')}${e.bank === 'required' ? ' · Bank' : ''}` }))}>
       {editionItem}
     </Picker>
   );

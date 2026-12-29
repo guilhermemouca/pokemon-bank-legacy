@@ -1,5 +1,7 @@
 import { titleCase } from '../../domain/text';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { TextFieldRef } from '@react-spectrum/s2/TextField';
+import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Button } from '@react-spectrum/s2/Button';
 import { AlertDialog } from '@react-spectrum/s2/AlertDialog';
@@ -9,7 +11,9 @@ import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@
 import { LabeledValue } from '@react-spectrum/s2/LabeledValue';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SearchField } from '@react-spectrum/s2/SearchField';
-import { Switch } from '@react-spectrum/s2/Switch';
+import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
+import { EmptyState } from '../../ui/Collection';
+import { plural } from '../../domain/text';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { Loading } from '../../app/App';
 import { useApp } from '../../app/context';
@@ -64,6 +68,8 @@ export default function Hall() {
   const [sort, setSort] = useState<HallSort>('release');
   const [reverse, setReverse] = useState(false);
   const [open, setOpen] = useState<Open | null>(null);
+  const searchField = useRef<TextFieldRef>(null);
+  useCollectionShortcuts({ search: () => searchField.current?.focus() });
 
   useEffect(() => {
     let alive = true;
@@ -123,21 +129,21 @@ export default function Hall() {
           <LabeledValue label="Pokémon" value={stats.members} />
           <LabeledValue label="Espécies" value={stats.species} />
           <LabeledValue label="Shiny" value={stats.shiny} />
-          {stats.favorite && <LabeledValue label="Mais presente" value={`${speciesName(stats.favorite.species)} (${stats.favorite.times} saves)`} />}
+          {stats.favorite && <LabeledValue label="Mais presente" value={`${speciesName(stats.favorite.species)} (${plural(stats.favorite.times, 'save', 'saves')})`} />}
         </div>
       )}
       <div className={bar}>
         <Button variant="accent" onPress={create}>Novo save</Button>
         {saves.length > 0 && <>
-          <SearchField label="Buscar" placeholder="Pokémon, jogo ou save" value={query} onChange={setQuery} />
-          <Picker label="Ordenar por" items={HALL_SORTS} selectedKey={sort} onSelectionChange={(k) => setSort(k as HallSort)}>
-            {(o: (typeof HALL_SORTS)[number]) => <PickerItem id={o.id}>{o.name}</PickerItem>}
+          <SearchField ref={searchField} aria-label="Pesquisar saves" placeholder={searchHint('Pokémon, jogo ou save')} value={query} onChange={setQuery} />
+          <Picker aria-label="Ordenar por" items={HALL_SORTS} selectedKey={sort} onSelectionChange={(k) => setSort(k as HallSort)}>
+            {(o: (typeof HALL_SORTS)[number]) => <PickerItem id={o.id}>{`Ordem: ${o.name[0]!.toLowerCase()}${o.name.slice(1)}`}</PickerItem>}
           </Picker>
-          <Switch isSelected={reverse} onChange={setReverse}>Inverter ordem</Switch>
+          <ToggleButton isSelected={reverse} onChange={setReverse}>Inverter ordem</ToggleButton>
         </>}
       </div>
       {!saves.length && <p className={empty}>Crie um save para cada jornada (o mesmo jogo pode aparecer várias vezes). Depois envie os arquivos dos Pokémon (.pk1 a .pk9, .pb7, .pb8, .pa8, .pa9) ou preencha à mão. Os arquivos são lidos só neste aparelho.</p>}
-      {saves.length > 0 && !shown.length && <p className={muted}>Nenhum save corresponde à busca.</p>}
+      {saves.length > 0 && !shown.length && <EmptyState title="Nenhum save" onClear={() => setQuery('')}>Nada corresponde à busca.</EmptyState>}
       <ul className="hall-saves">
         {shown.map((s) => {
           const game = hallGame(s.gameId);
@@ -212,7 +218,7 @@ export default function Hall() {
         )}
         {open?.kind === 'delete-save' && (
           <AlertDialog variant="destructive" title="Excluir save?" primaryActionLabel="Excluir" cancelLabel="Cancelar" onCancel={() => setOpen(null)} onPrimaryAction={() => { remove(open.save.id); setOpen(null); }}>
-            {saveName(open.save)} e seus {open.save.members.length} Pokémon serão apagados do Hall da Fama. Não dá para desfazer.
+            {saveName(open.save)} e {open.save.members.length} Pokémon serão apagados do Hall da Fama. Não dá para desfazer.
           </AlertDialog>
         )}
         {open?.kind === 'delete-member' && (

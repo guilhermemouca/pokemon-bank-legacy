@@ -1,3 +1,4 @@
+import { plural } from '../../domain/text';
 import { editionItem } from '../../ui/Edition';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
@@ -12,6 +13,9 @@ import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { Switch } from '@react-spectrum/s2/Switch';
+import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
+import { ActiveFilters, EmptyState, filtersLabel, type FilterTag } from '../../ui/Collection';
+import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { Tabs, TabList, Tab, TabPanel } from '@react-spectrum/s2/Tabs';
 import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
@@ -40,7 +44,7 @@ import { CandidateList, titleMap } from './OpenCandidates';
 
 const col = style({ display: 'flex', flexDirection: 'column', gap: 12 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
-const switches = style({ display: 'flex', alignItems: 'center', columnGap: 24, rowGap: 8, flexWrap: 'wrap' });
+const GRADES = [{ id: 'official', name: 'Oficial' }, { id: 'corroborated', name: 'Corroborado' }, { id: 'documented', name: 'Documentado' }, { id: 'inferred', name: 'Hipótese' }, { id: 'unverified', name: 'Não verificado' }, { id: 'conflicting', name: 'Conflitante' }];
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 const list = style({ margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 8 });
 const PAGE = 20;
@@ -202,14 +206,25 @@ export default function CapturePlanner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opps, f, prefs, now, result, tick]);
 
+  useCollectionShortcuts({ search: () => searchField.current?.focus() });
+
   if (!prefs || !tasks) return <Loading />;
 
   const patch = (p: Partial<PlannerFilters>) => setF((x) => ({ ...x, ...p }));
   const games = opps ? [...new Set(opps.flatMap((o) => (o.route?.status === 'resolved' ? [o.route.start!] : [])))].map((g) => ({ id: g, name: result!.env.label(g) })).sort((a, b) => a.name.localeCompare(b.name)) : [];
   const gens = opps ? [...new Set(opps.flatMap((o) => (o.route?.status === 'resolved' && o.route.generation ? [o.route.generation] : [])))].sort((a, b) => a - b) : [];
   const methods = opps ? [...new Set(opps.flatMap((o) => (o.route?.status === 'resolved' && o.route.category ? [o.route.category] : [])))] : [];
-  const advancedFiltering = JSON.stringify({ ...f, query: '' }) !== JSON.stringify(NO_PLANNER_FILTERS);
-  const filtering = advancedFiltering || f.query !== '';
+  const tags: FilterTag[] = [
+    f.game !== null && { label: `Jogo: ${games.find((g) => g.id === f.game)?.name ?? f.game}`, clear: () => patch({ game: null }) },
+    f.generation !== null && { label: `Geração ${f.generation}`, clear: () => patch({ generation: null }) },
+    f.method !== null && { label: `Método: ${CATEGORY_LABEL[f.method as keyof typeof CATEGORY_LABEL] ?? f.method}`, clear: () => patch({ method: null }) },
+    f.availability !== null && { label: `Disponibilidade: ${METHOD_STATUS_LABEL[f.availability]}`, clear: () => patch({ availability: null }) },
+    f.grade !== null && { label: `Evidência: ${GRADES.find((g) => g.id === f.grade)?.name ?? f.grade}`, clear: () => patch({ grade: null }) },
+    f.bank !== null && { label: `Bank: ${BANK_DEP_LABEL[f.bank]}`, clear: () => patch({ bank: null }) },
+    f.assessment !== null && { label: `Avaliação: ${ASSESSMENT_LABEL[f.assessment]}`, clear: () => patch({ assessment: null }) },
+    f.module !== null && { label: `Módulo: ${MODULE_LABEL[f.module]}`, clear: () => patch({ module: null }) },
+  ].flatMap((x) => (x ? [x] : []));
+  const filtering = tags.length > 0 || f.ownedGameOnly || f.ownedOriginOnly || f.query !== '';
   const clearFilters = () => { setF(NO_PLANNER_FILTERS); searchField.current?.focus(); };
   const stalePlan = result && generatedFor !== inputsKey(prefs);
 
@@ -223,13 +238,13 @@ export default function CapturePlanner() {
     needLines(o.need).forEach((l) => steps.push(`Garantir: ${l}`));
     steps.push('Conferir origem e OT do exemplar');
     [...new Set(o.objectives.map((x) => x.module))].forEach((m) => steps.push(`Confirmar manualmente no módulo ${MODULE_LABEL[m]}`));
-    const summary = [...o.objectives.map((x) => `${MODULE_LABEL[x.module]}: ${x.title}`), `Bank: ${BANK_DEP_LABEL[effectiveBank(o)]}`, ...(r?.status === 'resolved' ? [`Rota: ${r.startLabel} · ${r.steps} etapa(s)`] : []), ...taskEncounterSummary(r, o.encounter)];
+    const summary = [...o.objectives.map((x) => `${MODULE_LABEL[x.module]}: ${x.title}`), `Bank: ${BANK_DEP_LABEL[effectiveBank(o)]}`, ...(r?.status === 'resolved' ? [`Rota: ${r.startLabel} · ${plural(r.steps, 'etapa', 'etapas')}`] : []), ...taskEncounterSummary(r, o.encounter)];
     const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     const objectiveIds = o.objectives.map((x) => x.id);
     const key = taskKey(objectiveIds);
     updateTasks((p) => {
       if (p.tasks.some((task) => taskKey(task.objectiveIds) === key)) return p;
-      const t: PlannerTask = { id: newTaskId(p.tasks), title: `${o.speciesName}: ${objectiveIds.length} objetivo(s)`, summary, species: o.species, objectiveIds, note: '', steps: makeSteps(steps), done: false, createdAt: stamp, updatedAt: stamp };
+      const t: PlannerTask = { id: newTaskId(p.tasks), title: `${o.speciesName}: ${plural(objectiveIds.length, 'objetivo', 'objetivos')}`, summary, species: o.species, objectiveIds, note: '', steps: makeSteps(steps), done: false, createdAt: stamp, updatedAt: stamp };
       return { ...p, tasks: [...p.tasks, t] };
     });
     ToastQueue.positive('Adicionado à lista pessoal.');
@@ -295,24 +310,22 @@ export default function CapturePlanner() {
               <section aria-labelledby="pl-view" className={col}>
                 <h2 id="pl-view" className={style({ font: 'heading', margin: 0 })}>Encontrar oportunidades</h2>
                 <div role="search" aria-label="Buscar oportunidades" className={row}>
-                  <SearchField ref={searchField} aria-label="Pesquisar por Pokémon ou objetivo" placeholder="Pokémon ou objetivo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
-                  {filtering && <Button variant="secondary" size="S" onPress={clearFilters}>Limpar busca e filtros</Button>}
+                  <SearchField ref={searchField} aria-label="Pesquisar por Pokémon ou objetivo" placeholder={searchHint('Pokémon ou objetivo')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
+                  <ToggleButton isSelected={f.ownedGameOnly} onChange={(v) => patch({ ownedGameOnly: v })}>Só jogos que possuo</ToggleButton>
+                  <ToggleButton isSelected={f.ownedOriginOnly} onChange={(v) => patch({ ownedOriginOnly: v })}>Só com exemplar compatível</ToggleButton>
                 </div>
-                <div className={switches}>
-                  <Switch isSelected={f.ownedGameOnly} onChange={(v) => patch({ ownedGameOnly: v })}>Só jogos que possuo</Switch>
-                  <Switch isSelected={f.ownedOriginOnly} onChange={(v) => patch({ ownedOriginOnly: v })}>Com exemplar de origem compatível</Switch>
-                </div>
+                <ActiveFilters tags={tags} canClear={filtering} onClear={clearFilters} />
                 <Disclosure styles={style({ width: 'full' })}>
-                  <DisclosureTitle>{`Ordenar, agrupar e filtrar${advancedFiltering ? ' (filtros ativos)' : ''}`}</DisclosureTitle>
+                  <DisclosureTitle>{filtersLabel(tags.length)}</DisclosureTitle>
                   <DisclosurePanel>
                     <div className={row}>
-                      <Filter label="Ordenar por" value={prefs.sort} items={(Object.keys(SORT_LABEL) as PlannerSort[]).map((s) => ({ id: s, name: `Ordenar: ${SORT_LABEL[s]}` }))} onChange={(v) => savePrefs({ ...prefs, sort: (v ?? 'urgency') as PlannerSort })} />
-                      <Filter label="Agrupar por" value={prefs.group} items={(Object.keys(GROUP_LABEL) as PlannerGroup[]).map((g) => ({ id: g, name: `Agrupar: ${GROUP_LABEL[g]}` }))} onChange={(v) => savePrefs({ ...prefs, group: (v ?? 'urgency') as PlannerGroup })} />
+                      <Filter label="Ordenar por" value={prefs.sort} items={(Object.keys(SORT_LABEL) as PlannerSort[]).map((s) => ({ id: s, name: `Ordem: ${SORT_LABEL[s]}` }))} onChange={(v) => savePrefs({ ...prefs, sort: (v ?? 'urgency') as PlannerSort })} />
+                      <Filter label="Agrupar por" value={prefs.group} items={(Object.keys(GROUP_LABEL) as PlannerGroup[]).map((g) => ({ id: g, name: `Grupo: ${GROUP_LABEL[g]}` }))} onChange={(v) => savePrefs({ ...prefs, group: (v ?? 'urgency') as PlannerGroup })} />
                       <Filter game label="Filtrar por jogo de início" value={f.game} items={all('Jogo: todos', games)} onChange={(v) => patch({ game: v })} />
                       <Filter label="Filtrar por geração" value={f.generation === null ? null : String(f.generation)} items={all('Geração: todas', gens.map((g) => ({ id: String(g), name: `Geração ${g}` })))} onChange={(v) => patch({ generation: v === null ? null : Number(v) })} />
                       <Filter label="Filtrar por método" value={f.method} items={all('Método: todos', methods.map((m) => ({ id: m, name: CATEGORY_LABEL[m as keyof typeof CATEGORY_LABEL] ?? m })))} onChange={(v) => patch({ method: v })} />
                       <Filter label="Filtrar por disponibilidade" value={f.availability} items={all('Disponibilidade: todas', (Object.keys(METHOD_STATUS_LABEL) as MethodStatus[]).map((s) => ({ id: s, name: METHOD_STATUS_LABEL[s] })))} onChange={(v) => patch({ availability: v as MethodStatus | null })} />
-                      <Filter label="Filtrar por evidência" value={f.grade} items={all('Evidência: todas', [{ id: 'official', name: 'Oficial' }, { id: 'corroborated', name: 'Corroborado' }, { id: 'documented', name: 'Documentado' }, { id: 'inferred', name: 'Hipótese' }, { id: 'unverified', name: 'Não verificado' }, { id: 'conflicting', name: 'Conflitante' }])} onChange={(v) => patch({ grade: v as PlannerFilters['grade'] })} />
+                      <Filter label="Filtrar por evidência" value={f.grade} items={all('Evidência: todas', GRADES)} onChange={(v) => patch({ grade: v as PlannerFilters['grade'] })} />
                       <Filter label="Filtrar por dependência do Bank" value={f.bank} items={all('Bank: todas as situações', (Object.keys(BANK_DEP_LABEL) as BankDep[]).map((b) => ({ id: b, name: BANK_DEP_LABEL[b] })))} onChange={(v) => patch({ bank: v as BankDep | null })} />
                       <Filter label="Filtrar por avaliação" value={f.assessment} items={all('Avaliação: todas', (Object.keys(ASSESSMENT_LABEL) as Assessment[]).map((a) => ({ id: a, name: ASSESSMENT_LABEL[a] })))} onChange={(v) => patch({ assessment: v as Assessment | null })} />
                       <Filter label="Filtrar por módulo" value={f.module} items={all('Módulo: todos', PLANNER_MODULES.map((m) => ({ id: m, name: MODULE_LABEL[m] })))} onChange={(v) => patch({ module: v as PlannerModule | null })} />
@@ -322,13 +335,10 @@ export default function CapturePlanner() {
                 </Disclosure>
               </section>
 
-              {view.filtered.length === 0 && <div className={col}><InlineAlert variant="informative"><Heading>{`Nenhuma oportunidade${filtering ? ' com estes filtros' : ''}`}</Heading><Content>{opps!.length === 0 ? 'Não há pendências com espécie definida nos módulos escolhidos. Marque pendências confirmadas nos módulos ou inclua os objetivos não avaliados.' : 'Ajuste ou limpe os filtros.'}</Content></InlineAlert>
-              <div className={row}>
-                {filtering ? <Button variant="secondary" onPress={clearFilters}>Limpar busca e filtros</Button> : <>
+              {view.filtered.length === 0 && <EmptyState title="Nenhuma oportunidade" onClear={filtering ? clearFilters : undefined} action={!filtering && <>
                   <Button variant="accent" onPress={() => { window.location.hash = '#/origin-living-dex?missing=all'; }}>Ver faltantes na Origin Dex</Button>
                   {!prefs.includeNotAssessed && <Button variant="secondary" isDisabled={!data || !!busy || !prefs.modules.length} onPress={() => { const next = { ...prefs, includeNotAssessed: true }; savePrefs(next); void generate(next); }}>Incluir não avaliados</Button>}
-                </>}
-              </div></div>}
+              </>}>{opps!.length === 0 ? 'Não há pendências com espécie definida nos módulos escolhidos. Marque pendências confirmadas nos módulos ou inclua os objetivos não avaliados.' : 'Ajuste ou limpe os filtros.'}</EmptyState>}
 
               {view.buckets.map((b) => {
                 const shown = limit[b.key] ?? PAGE;
@@ -366,7 +376,7 @@ export default function CapturePlanner() {
                   {result.suggestions && (
                     <div className={col}>
                       <p className={muted} role="status">
-                        Cobertura da busca de candidatos: {result.suggestions.analyzed} de {result.suggestions.total} movimento(s) aberto(s) analisado(s) (lotes de {result.suggestions.batchSize}, mais urgentes primeiro; habilidades sempre incluídas) em {(result.suggestions.elapsedMs / 1000).toFixed(1)} s.
+                        Cobertura da busca de candidatos: {result.suggestions.analyzed} de {plural(result.suggestions.total, 'movimento aberto analisado', 'movimentos abertos analisados')} (lotes de {result.suggestions.batchSize}, mais urgentes primeiro; habilidades sempre incluídas) em {(result.suggestions.elapsedMs / 1000).toFixed(1)} s.
                         {result.suggestions.failed.length > 0 ? ` ${result.suggestions.failed.length} sem dados de aprendizado (arquivo indisponível).` : ''}
                         {result.suggestions.pending.length > 0 ? ` Pendentes de análise: ${result.suggestions.pending.slice(0, 5).map((o) => openTitles.get(o.id) ?? o.title).join(', ')}${result.suggestions.pending.length > 5 ? '…' : ''}.` : ''}
                       </p>
@@ -386,7 +396,7 @@ export default function CapturePlanner() {
                               <Button variant="secondary" size="S" isDisabled={inList([o.id])} onPress={() => addOpen(o)}>{inList([o.id]) ? 'Na lista' : 'Adicionar à lista'}</Button>
                             </span>
                             <span className={muted}>
-                              {o.move ? `${o.learnersTotal ?? 0} Pokémon aprendem este movimento nos dados; nenhum está entre os seus objetivos ou possuídos.` : o.ability ? `${o.holdersTotal ?? 0} espécie(s) armazenável(is) possuem esta habilidade; nenhuma está entre os seus objetivos ou possuídos.` : o.action ?? ''}
+                              {o.move ? `${o.learnersTotal ?? 0} Pokémon aprendem este movimento nos dados; nenhum está entre os seus objetivos ou possuídos.` : o.ability ? `${plural(o.holdersTotal ?? 0, 'espécie armazenável possui', 'espécies armazenáveis possuem')} esta habilidade; nenhuma está entre os seus objetivos ou possuídos.` : o.action ?? ''}
                               {o.gaps.length ? ` Lacunas: ${o.gaps.join(' ')}` : ''}
                             </span>
                             {result.suggestions?.byObjective.has(o.id) && (

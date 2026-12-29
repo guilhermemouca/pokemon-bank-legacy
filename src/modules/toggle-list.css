@@ -4,7 +4,7 @@
 .pbl-checks small{font-variant-numeric:tabular-nums;font-weight:400;opacity:.8}
 .pbl-check-grid{display:flex;flex-direction:column;gap:4px}
 .pbl-entry{background:var(--card,var(--surface));display:flex;width:100%;border-radius:9px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 21%,transparent);content-visibility:auto;contain-intrinsic-size:auto 42px}
-.pbl-entry[data-selected=true]{outline:2px solid #3985ed}
+.pbl-entry[data-selected=true]{outline:2px solid var(--accent-ui);outline-offset:-2px}
 .pbl-entry button{background:transparent;color:inherit;border:0;font:inherit;cursor:pointer;display:flex;align-items:center;min-height:42px;border-radius:8px}
 .pbl-entry button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
 .pbl-entry button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
@@ -13,7 +13,7 @@
 .pbl-info{width:34px;justify-content:center}
 @media(max-width:767px){.pbl-check span>small{display:block;font-size:12px}.pbl-dot{display:none}.pbl-info{width:44px}}
 .pbl-check-icon{box-sizing:border-box;width:17px;height:17px;flex:none;border-radius:5px;border:1px solid currentColor;display:grid;place-content:center;font:bold 13px system-ui}
-.pbl-entry:has([aria-pressed=true]){background:color-mix(in srgb,var(--mark) 14%,var(--card,var(--surface)))}
-.pbl-check[aria-pressed=true] .pbl-check-icon,.pbl-check[aria-pressed=mixed] .pbl-check-icon{background:var(--mark);color:white;border-color:var(--mark)}
+.pbl-entry[data-active=true]{background:color-mix(in srgb,var(--mark) 14%,var(--card,var(--surface)))}
+.pbl-entry:is([data-active=true],[data-active=mixed]) .pbl-check-icon{background:var(--mark);color:white;border-color:var(--mark)}
 @media(forced-colors:active){.pbl-entry{border:1px solid ButtonText}}
 .pbl-entry .pbl-suggested{flex:none;align-self:center;min-height:28px;padding:2px 8px;border:2px dashed light-dark(#a44a00,#f0a050);border-radius:999px;font-size:12px}

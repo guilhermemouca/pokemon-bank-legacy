@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { Sprites } from '../../data/catalog';
 import type { Family } from '../../domain/families';
@@ -10,7 +11,7 @@ import { EntryCell } from './EntryCell';
 
 export default function FamiliesView({families, visible, sprites, spriteIds, selectedKey, onSelect, empty}: {
   families:Family[]; visible:Set<string>; sprites:Sprites; spriteIds:ReadonlySet<number>;
-  selectedKey:string|null; onSelect:(key:string)=>void; empty:string;
+  selectedKey:string|null; onSelect:(key:string)=>void; empty:ReactNode;
 }) {
   const [limit,setLimit] = useState(18);
   const ref=useRef<HTMLDivElement>(null);
@@ -23,7 +24,7 @@ export default function FamiliesView({families, visible, sprites, spriteIds, sel
     io.observe(el);
     return ()=>io.disconnect();
   },[limit,ids]);
-  if(!families.length) return <p className={style({ textAlign: 'center' })}>{empty}</p>;
+  if(!families.length) return empty;
   return <div className={style({ paddingTop: 4, paddingBottom: 24 })}>
     <div className="family-sheets">
     {families.slice(0,limit).map(f=>{

@@ -1,3 +1,4 @@
+import { plural } from '../../domain/text';
 import { localDay } from '../../domain/local-date';
 import { useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
@@ -179,7 +180,7 @@ export default function BoxEditor({ base, data, sprites, spriteIds, onChange, on
             })}
           </ul>
           <div className={row} role="group" aria-label="Mover seleção (alternativa ao arrastar)">
-            <span className={muted}>{sel.length} selecionada(s)</span>
+            <span className={muted}>{plural(sel.length, 'selecionada', 'selecionadas')}</span>
             <Picker aria-label="Caixa de destino" selectedKey={target.box} onSelectionChange={(k) => setTarget((t) => ({ ...t, box: String(k) }))} styles={style({ width: 200 })}>
               {data.boxes.map((b) => <PickerItem key={b.id} id={b.id}>{b.name}</PickerItem>)}
             </Picker>
@@ -213,7 +214,7 @@ export default function BoxEditor({ base, data, sprites, spriteIds, onChange, on
               {recoverable.map((k) => <li key={k} className={row}><span>{base.entries.get(k)?.label ?? k}</span><ActionButton isQuiet onPress={() => placeRecoverable(k)}>Colocar</ActionButton></li>)}
             </ul>
           )}
-          {m.unknown.length > 0 && <p className={muted}>{m.unknown.length} posição(ões) referem objetivos que não existem no catálogo atual; foram preservadas no layout.</p>}
+          {m.unknown.length > 0 && <p className={muted}>{plural(m.unknown.length, 'posição refere objetivo que não existe', 'posições referem objetivos que não existem')} no catálogo atual; foram preservadas no layout.</p>}
         </section>
       </div>
 

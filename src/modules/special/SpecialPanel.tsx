@@ -1,3 +1,4 @@
+import { plural } from '../../domain/text';
 import { useMemo, useSyncExternalStore } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Button } from '@react-spectrum/s2/Button';
@@ -99,7 +100,7 @@ export default function SpecialPanel({ entry: e, bootstrap, now, mode }: Props) 
         {STATUS_LABEL_SP[av.status]} (catálogo, em {e.availability.asOf}){av.reason === 'announced-opened-unverified' ? ' — a data anunciada já chegou, mas a disponibilidade e a compatibilidade com o HOME seguem não verificadas' : ''}
         {e.availability.closesAt ? ` · encerra em ${e.availability.closesAt}` : ''}{e.availability.opensOn ? ` · anunciado a partir de ${e.availability.opensOn}` : ''}. {e.availability.note ?? ''}
       </p>
-      {e.bank === 'required' && <p className={small}>{av.bankClosed ? 'O prazo do Bank já passou: novos exemplares por esta via não chegam mais ao HOME. Exemplares já obtidos continuam registráveis.' : `Depende do Bank: restam ${days} dia(s) até 26/02/2027 03:00 UTC. Um método encerrado hoje não impede registrar um exemplar que você já tenha.`}</p>}
+      {e.bank === 'required' && <p className={small}>{av.bankClosed ? 'O prazo do Bank já passou: novos exemplares por esta via não chegam mais ao HOME. Exemplares já obtidos continuam registráveis.' : `Depende do Bank: restam ${plural(days, 'dia', 'dias')} até 26/02/2027 03:00 UTC. Um método encerrado hoje não impede registrar um exemplar que você já tenha.`}</p>}
       {e.bankNote && <p className={small}>{e.bankNote}</p>}
       {e.acquisition === 'announced-alternative' && <InlineAlert variant="notice"><AlertHeading>Alternativa futura anunciada</AlertHeading><AlertContent>Não está disponível antes do evento, não presume compatibilidade com o HOME e não substitui a origem histórica desejada.</AlertContent></InlineAlert>}
 

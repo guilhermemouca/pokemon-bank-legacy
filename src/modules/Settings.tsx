@@ -1,3 +1,4 @@
+import { plural } from '../domain/text';
 import { localDay } from '../domain/local-date';
 import { flushAll } from '../app/flush';
 import { settingSection, choices, quickIds } from '../app/quick-nav';
@@ -246,7 +247,7 @@ export default function Settings() {
             onPrimaryAction={() => void restore()}
             onCancel={() => setPending(null)}
           >
-            {(() => { const x = summarizeBackup(pending.backup); return `Backup de ${x.exportedAt ? new Date(x.exportedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'data desconhecida'} (esquema v${x.schemaVersion}): ${x.goals} objetivo(s), ${x.specimens} exemplar(es), ${x.registrations} registro(s), ${x.ownedGames} jogo(s), ${x.personalActions} ação(ões) pessoal(is), ${x.plannerTasks} tarefa(s) do Planner, ${x.customBoxes} caixa(s) personalizada(s) e ${x.settings} configuração(ões). `; })()}
+            {(() => { const x = summarizeBackup(pending.backup); return `Backup de ${x.exportedAt ? new Date(x.exportedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'data desconhecida'} (esquema v${x.schemaVersion}): ${plural(x.goals, 'objetivo', 'objetivos')}, ${plural(x.specimens, 'exemplar', 'exemplares')}, ${plural(x.registrations, 'registro', 'registros')}, ${plural(x.ownedGames, 'jogo', 'jogos')}, ${plural(x.personalActions, 'ação pessoal', 'ações pessoais')}, ${plural(x.plannerTasks, 'tarefa', 'tarefas')} do Planner, ${plural(x.customBoxes, 'caixa personalizada', 'caixas personalizadas')} e ${plural(x.settings, 'configuração', 'configurações')}. `; })()}
             Restaurar substitui todo o progresso atual neste navegador (a operação é atômica: se falhar, nada muda). Exporte um backup antes se quiser guardar o estado atual.
           </AlertDialog>
         )}

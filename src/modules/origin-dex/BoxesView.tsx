@@ -222,8 +222,8 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
   };
   const selectionMenu = (
     <MenuTrigger>
-      <ActionButton size={narrow ? 'M' : 'S'} styles={style({ flexShrink: 0 })}>{narrow ? 'Mais' : 'Seleção'}</ActionButton>
-      <Menu aria-label="Ações de seleção" onAction={(id) => {
+      <ActionButton size={narrow ? 'M' : 'S'} styles={style({ flexShrink: 0 })}>Mais</ActionButton>
+      <Menu aria-label="Mais ações das caixas" onAction={(id) => {
         if (id === 'next') goNext();
         else if (id === 'tap') setTapMarks((v) => !v);
         else if (id === 'mark') markBox();

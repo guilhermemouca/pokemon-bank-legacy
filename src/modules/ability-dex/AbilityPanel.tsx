@@ -1,3 +1,4 @@
+import { plural } from '../../domain/text';
 import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { useMemo, useSyncExternalStore } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
@@ -79,7 +80,7 @@ export default function AbilityPanel({ view, bootstrap, cat, methodPrefs, store,
         <h3 id="ab-facts" className={h3}>O que cada fato significa</h3>
         <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
           <li><strong>Existe nos dados:</strong> sim (PokéAPI{view.row.mainSeries ? '' : '; fora da série principal'}). Existir não implica registro.</li>
-          <li><strong>Associação a espécies/formas:</strong> {view.holders.length ? `${normalHolders} variedade(s) armazenável(is) com a habilidade comum, ${hiddenHolders} com Hidden Ability${pastHolders ? `, ${pastHolders} só em gerações antigas` : ''}${temporaryHolders.length ? `, ${temporaryHolders.length} Mega/forma só de batalha (não armazenável)` : ''}.` : 'nenhuma variedade nos dados.'}{view.onlyAlternateForms ? ' Só em forma(s) alternativa(s).' : ''}</li>
+          <li><strong>Associação a espécies/formas:</strong> {view.holders.length ? `${plural(normalHolders, 'variedade armazenável', 'variedades armazenáveis')} com a habilidade comum, ${hiddenHolders} com Hidden Ability${pastHolders ? `, ${pastHolders} só em gerações antigas` : ''}${temporaryHolders.length ? `, ${temporaryHolders.length} Mega/forma só de batalha (não armazenável)` : ''}.` : 'nenhuma variedade nos dados.'}{view.onlyAlternateForms ? ' Só em forma(s) alternativa(s).' : ''}</li>
           <li><strong>Registro no HOME:</strong> {ELIGIBILITY_LABEL[view.eligibility]}. {view.eligibility === 'eligible' ? cat.registration.general.text : 'Fora do denominador: consultável, sem afirmar que seja ou não registrável. Não poder armazenar uma forma não prova que a habilidade seja irregistrável, e vice-versa.'}</li>
           <li><strong>Obtenção:</strong> {ABILITY_BANK_LABEL[view.bank]} ({evidenceLabel(view.grade)}). Rotas derivadas dos dados e das regras de item; não presumem distribuição uniforme nem que um exemplar possuído tenha esta habilidade.</li>
           <li><strong>Registro confirmado:</strong> {STATUS_LABEL[status]} (somente por ação sua). Registrar a habilidade não exige possuir todos os Pokémon que a têm, nem OT próprio.</li>
@@ -110,7 +111,7 @@ export default function AbilityPanel({ view, bootstrap, cat, methodPrefs, store,
       <section aria-labelledby="ab-routes" className={col}>
         <h3 id="ab-routes" className={h3}>Rotas de obtenção ou alteração (derivadas)</h3>
         <p className={muted}>“Possuído” vem da sua Living Dex; não presume que o exemplar tenha esta habilidade. Rotas que alteram um exemplar (Capsule/Patch) valem só se ele for de uma variedade listada e estiver em um dos jogos indicados.</p>
-        <span role="status" aria-live="polite" className={small}>{routeRows.length} rota(s){routeRows.length > MAX_ROWS ? ` (exibindo ${MAX_ROWS})` : ''}</span>
+        <span role="status" aria-live="polite" className={small}>{plural(routeRows.length, 'rota', 'rotas')}{routeRows.length > MAX_ROWS ? ` (exibindo ${MAX_ROWS})` : ''}</span>
         <div className={style({ height: 320 })}>
           <TableView aria-label={`Rotas para ${view.name}`} density="compact" overflowMode="truncate" styles={style({ width: 'full', height: 'full' })}>
             <TableHeader>

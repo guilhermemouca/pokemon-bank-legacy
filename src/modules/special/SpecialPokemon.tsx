@@ -1,11 +1,11 @@
-import { num } from '../../domain/text';
+import { num, plural } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
-import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
-import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
+import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
@@ -14,7 +14,8 @@ import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/Segme
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
-import { ToastQueue, undoToast } from '../../app/toasts';
+import { ToastQueue } from '../../app/toasts';
+import { undoable } from '../../ui/undoable';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { contextActions } from '../../ui/context-menu';
 import { GameGrid, type GameRow } from '../../ui/GameProgress';
@@ -33,6 +34,9 @@ import {
 } from '../../domain/special';
 import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { FillControls } from '../../ui/FillControls';
+import { SelectionBar } from '../../ui/SelectionBar';
+import { ActiveFilters, CollectionHeader, EmptyState, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
+import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { setModuleFill } from '../../progress/fill-prefs';
 import { CATEGORY_ORDER, STATUS_BADGE, STATUS_LABEL } from './labels';
 
@@ -59,7 +63,8 @@ export default function SpecialPokemon() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set(['species-forms']));
   const deferred = useDeferredValue(f.query);
   const [byGame, setByGame] = useState(() => { try { return sessionStorage.getItem('pbl-sp-view') !== 'category'; } catch { return true; } });
-  const [bulk, setBulk] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const searchField = useRef<TextFieldRef>(null);
   const wide = useDetailLayout(500);
   const prefs = fillPrefs.modules['special-pokemon'];
   const now = useMemo(() => new Date().toISOString().replace(/\.\d+Z$/, 'Z'), []);
@@ -104,13 +109,40 @@ export default function SpecialPokemon() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries, enabled, version]);
 
+  const patch = (p: Partial<SpFilters>) => setF((x) => ({ ...x, ...p }));
+  const setMissing = (onlyMissing: boolean) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing }));
+  /** Limpa busca e filtros; a ordem escolhida continua. */
+  const clearAll = () => { setF((x) => ({ ...NO_SP_FILTERS, sort: x.sort })); setMissing(false); };
+  const tags: FilterTag[] = [
+    f.dex !== null && { label: `Espécie: ${speciesName(f.dex) ?? f.dex}`, clear: () => patch({ dex: null }) },
+    f.game !== null && { label: `Jogo: ${f.game}`, clear: () => patch({ game: null }) },
+    f.generation !== null && { label: `Geração ${f.generation}`, clear: () => patch({ generation: null }) },
+    f.category !== null && { label: `Categoria: ${cat?.categories.find((c) => c.id === f.category)?.label ?? f.category}`, clear: () => patch({ category: null }) },
+    f.availability !== null && { label: `Disponibilidade: ${STATUS_LABEL_SP[f.availability]}`, clear: () => patch({ availability: null }) },
+    f.bank !== null && { label: `Bank: ${BANK_LABEL[f.bank]}`, clear: () => patch({ bank: null }) },
+    f.group !== null && { label: `Grupo: ${GROUP_LABEL[f.group]}`, clear: () => patch({ group: null }) },
+    f.status !== null && { label: `Registro: ${STATUS_LABEL[f.status]}`, clear: () => patch({ status: null }) },
+  ].flatMap((x) => (x ? [x] : []));
+  const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing;
+  /** Ordem do guia: a mesma das categorias na tela. */
+  const guideIds = cats.filter((c) => enabled.has(c)).flatMap((c) => list.filter((e) => e.category === c).map((e) => e.id));
+  const step = (by: number) => { const i = open ? guideIds.indexOf(open) : -1; const next = i < 0 ? undefined : guideIds[i + by]; if (next) setOpen(next); };
+  useCollectionShortcuts({
+    search: () => searchField.current?.focus(),
+    undo: () => replay(special, 'undo'), redo: () => replay(special, 'redo'),
+    selectAll: () => setSelected(new Set(list.map((e) => e.id))),
+    escape: () => {
+      if (selected.size) setSelected(new Set()); else if (picking) setPicking(false); else if (open) setOpen(null); else return false;
+      return true;
+    },
+    previous: () => step(-1), next: () => step(1),
+  });
+
   if (loadError || dataError) {
     return <div className={style({ padding: 16 })}><InlineAlert variant="negative"><AlertHeading>Falha ao carregar os dados</AlertHeading><AlertContent>{loadError ?? dataError} <Button variant="secondary" onPress={() => window.location.reload()}>Tentar novamente</Button></AlertContent></InlineAlert></div>;
   }
   if (!cat || !data) return <Loading />;
 
-  const patch = (p: Partial<SpFilters>) => setF((x) => ({ ...x, ...p }));
-  const filtering = JSON.stringify({ ...f, query: '' }) !== JSON.stringify({ ...NO_SP_FILTERS, query: '' }) || prefs.onlyMissing;
   const current = open ? entries.find((e) => e.id === open) ?? null : null;
   const mode = prefs.mode;
   const keys = list.map((e) => e.id);
@@ -118,8 +150,10 @@ export default function SpecialPokemon() {
   const games = [...new Set(entries.flatMap((e) => e.games))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const speciesOpts = [...new Set(entries.map((e) => e.dex).filter((d): d is number => d !== undefined))].sort((a, b) => a - b)
     .map((d) => ({ id: String(d), name: `#${d} ${speciesName(d) ?? ''}`.trim() }));
-  const toggle = (e: SpEntry) => { const r = special.set(e.id, nextStatus(statusOf(e.id), mode)); if (!r.ok) ToastQueue.negative(r.error); else undoToast(`${e.name} atualizado.`, () => { special.undo(); }); };
-  const filteringText = f.query.trim().length > 0 || filtering;
+  const toggle = (e: SpEntry) => { const r = special.set(e.id, nextStatus(statusOf(e.id), mode)); if (!r.ok) ToastQueue.negative(r.error); else undoable(special, `${e.name}: marcação atualizada.`); };
+  /** Busca ou filtro além do jogo escolhido na vista “Por jogo”. */
+  const filteringText = f.query.trim() !== '' || prefs.onlyMissing || tags.some((t) => !byGame || !t.label.startsWith('Jogo: '));
+  const enabledCount = entries.filter((e) => enabled.has(e.category)).length;
 
   const note = (
     <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0 })} role="note">
@@ -151,7 +185,7 @@ export default function SpecialPokemon() {
   );
 
   const fillBar = <FillControls moduleId="special-pokemon" store={special} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="objetivos" />;
-  const controls = current && <GuideBar ids={cats.filter(c => enabled.has(c)).flatMap(c => list.filter(e => e.category === c).map(e => e.id))} current={current.id}
+  const controls = current && <GuideBar ids={guideIds} current={current.id}
     title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
@@ -167,7 +201,7 @@ export default function SpecialPokemon() {
         ...(isMarkable(e) ? [{ id: 'mark', label: controlChecked(st, mode) ? `Desmarcar: ${controlLabel(mode)}` : `Marcar: ${controlLabel(mode)}`, run: () => toggle(e) }] : []),
         ...e.games.map((game, i) => ({ id: 'game' + i, label: `Ver só ${game}`, run: () => { setByGame(true); patch({ game }); } })),
       ])}>
-        {bulk && <span className="sp-select"><Checkbox aria-label={`Selecionar ${e.name}`} isSelected={selected.has(e.id)} onChange={(on) => setSelected((s) => { const n = new Set(s); if (on) n.add(e.id); else n.delete(e.id); return n; })} /></span>}
+        {(picking || selected.size > 0) && <span className="sp-select"><Checkbox aria-label={`Selecionar ${e.name}`} isSelected={selected.has(e.id)} onChange={(on) => setSelected((s) => { const n = new Set(s); if (on) n.add(e.id); else n.delete(e.id); return n; })} /></span>}
         <button type="button" className="sp-open" onClick={() => setOpen(e.id)} aria-label={`Abrir guia de ${e.name}`}>
           <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={spriteIdOf(e)} fallbackId={e.dex} size={72} formKey={e.form} />
           <span className="sp-name">{e.name}</span>
@@ -183,7 +217,7 @@ export default function SpecialPokemon() {
       </li>
     );
   };
-  const showGames = byGame && !filteringText;
+  const showGames = byGame && !filteringText && !f.game;
   const chooseView = (next: boolean) => {
     setByGame(next); patch({ game: null });
     try { sessionStorage.setItem('pbl-sp-view', next ? 'game' : 'category'); } catch { /* vale só nesta tela */ }
@@ -192,25 +226,24 @@ export default function SpecialPokemon() {
 
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, overflow: 'auto' })}>
-      <div className="registry-summary">
-        <div className="registry-title"><h1 className={style({ font: 'heading-lg', margin: 0, marginEnd: 8 })}>Special Pokémon</h1>
-        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{((total) => (list.length === total ? `${num(total)} objetivos` : `${num(list.length)} de ${num(total)} objetivos`))(entries.filter((e) => enabled.has(e.category)).length)}</span></div>
-        <Meter size="S" label="Registrados elegíveis" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${num(progress.registered)} de ${num(progress.eligible)}`} styles={style({ width: 'full', minWidth: 0 })} />
-      </div>
+      <CollectionHeader title="Special Pokémon" label="Registrados no HOME" done={progress.registered} total={progress.eligible} history={historyOf(special)}
+        status={`${list.length === enabledCount ? plural(enabledCount, 'objetivo', 'objetivos') : `${num(list.length)} de ${plural(enabledCount, 'objetivo', 'objetivos')}`} · ${num(progress.eligible - progress.registered)} faltantes`} />
       <div role="search" aria-label="Buscar objetivos especiais" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>
-        <SearchField aria-label="Pesquisar objetivo, espécie ou jogo" placeholder="Objetivo, espécie ou jogo" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 160, flexGrow: 1, maxWidth: 340 })} />
-        <ToggleButton isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing }))}>Só faltantes</ToggleButton>
-        {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_SP_FILTERS); setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
+        <SearchField ref={searchField} aria-label="Pesquisar objetivo, espécie ou jogo" placeholder={searchHint('Objetivo, espécie ou jogo')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 160 }, flexGrow: 1, maxWidth: { default: 'full', sm: 340 } })} />
+        <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
+        <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
+        {mode === 'missing' && <strong>Marcando pendentes</strong>}
       </div>
+      <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
       {awaiting > 0 && <Disclosure><DisclosureTitle>{`A confirmar (${awaiting})`}</DisclosureTitle><DisclosurePanel><CrossLinkPrompts /></DisclosurePanel></Disclosure>}
-      <Disclosure><DisclosureTitle>{filtering ? 'Filtros (ativos)' : 'Filtros'}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure>
-      <Disclosure isExpanded={bulk} onExpandedChange={(v) => { setBulk(v); if (!v) setSelected(new Set()); }}><DisclosureTitle>Marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>
+      <Disclosure><DisclosureTitle>{filtersLabel(tags.length)}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure>
+      <Disclosure><DisclosureTitle>Marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>
         <SegmentedControl aria-label="Acompanhar" selectedKey={byGame ? 'game' : 'category'} onSelectionChange={(k) => chooseView(k === 'game')}>
           <SegmentedControlItem id="game">Por jogo</SegmentedControlItem>
           <SegmentedControlItem id="category">Por categoria</SegmentedControlItem>
         </SegmentedControl>
-        {f.game && <ActionButton onPress={() => patch({ game: null })}>{`← Todos os jogos · ${f.game}`}</ActionButton>}
+        {f.game && <ActionButton onPress={() => patch({ game: null })}>{`Voltar a todos os jogos`}</ActionButton>}
       </div>
       <div className={style({ display: 'flex', flexGrow: 1, gap: 8, paddingBottom: 8, alignItems: 'start' })} style={byGame && !f.game ? { flexGrow: 0 } : undefined}>
         <section aria-label="Checklist de objetivos especiais" className={style({ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
@@ -222,7 +255,7 @@ export default function SpecialPokemon() {
             if (rows.length === 0 && filteringText) return null;
             return (
               <Disclosure key={c} isExpanded={isOpen(c)} onExpandedChange={(v) => setExpanded((s) => { const n = new Set(s); if (v) n.add(c); else n.delete(c); return n; })}>
-                <DisclosureTitle>{`${def.label} — ${rows.length} objetivo(s)`}</DisclosureTitle>
+                <DisclosureTitle>{`${def.label} (${num(rows.length)})`}</DisclosureTitle>
                 <DisclosurePanel>
                   <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0, paddingBottom: 4 })}>{def.description}</p>
                   <ul aria-label={def.label} className="sp-tiles">{rows.map(tile)}</ul>
@@ -230,7 +263,7 @@ export default function SpecialPokemon() {
               </Disclosure>
             );
           })}
-          {!showGames && list.length === 0 && <div className={style({ padding: 24, textAlign: 'center' })}>Nenhum objetivo corresponde à busca e aos filtros (ou todas as categorias estão desativadas).</div>}
+          {!showGames && list.length === 0 && <EmptyState title="Nenhum objetivo" onClear={filtering ? clearAll : undefined}>{filtering ? 'Nada corresponde à busca e aos filtros.' : 'Ative uma categoria em “Categorias da coleção e progresso”.'}</EmptyState>}
         </section>
         {wide && current && (
           <aside aria-label="Guia de obtenção do objetivo" className={style({ width: 500, flexShrink: 0, maxHeight: 'screen', overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
@@ -239,6 +272,7 @@ export default function SpecialPokemon() {
           </aside>
         )}
       </div>
+      <SelectionBar store={special} items={items} keys={selected} count={selected.size} done="registrados" onClear={() => setSelected(new Set())} />
       <div className={style({ flexShrink: 0, paddingBottom: 16 })}>
       <Disclosure><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>
       <Disclosure>

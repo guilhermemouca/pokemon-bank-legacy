@@ -420,3 +420,11 @@ Ordem, dados e progresso não mudam. A marca de origem fica discreta no canto da
 - `--page-top` define a posição do título em todas as telas; `.page-card` dá a painéis avulsos a moldura do estilo ativo; `.page-sticky` só recebe fundo do tema fora do estilo Original (que não define `--page`).
 - "Somente faltantes" saiu da barra de preenchimento: gravava a mesma preferência de "Só faltantes", já visível na página.
 - O texto "Caixas 1–2 de N" saiu da navegação; a posição continua na placa de cada caixa.
+
+## D-057 — Linguagem única de interface (v0.58.0)
+
+- Peças comuns em `src/ui/Collection.tsx` (cabeçalho, histórico, "Só faltantes", "Selecionar", filtros ativos, estado vazio), `SelectionBar.tsx`, `shortcuts.ts` e `undoable.ts`; os módulos não criam variações próprias. Glossário e padrões: docs/DESIGN.md §7.
+- O estilo Original é a base de projeto e conferência; os outros estilos só mudam superfícies e molduras.
+- "Pendente" (conferido e ausente) substitui "Falta" no controle de marcação dos registros, porque "faltante" inclui também os não avaliados. Dados e contagens não mudam.
+- Desfazer pelo aviso só age se nada mudou depois (antes só na Origin; agora também nos registros).
+- "Limpar busca e filtros" preserva a ordem escolhida; ordem não conta como filtro ativo.

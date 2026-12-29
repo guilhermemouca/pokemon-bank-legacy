@@ -136,5 +136,5 @@ export function useGoData() {
     return () => { document.removeEventListener('visibilitychange', onVisible); abort.current?.abort(); };
   }, [ready, refresh]);
 
-  return { state, update, act, undo: () => travel('undo'), redo: () => travel('redo'), canUndo: hist.undo.length > 0, canRedo: hist.redo.length > 0, ready, cache, busy, problems, saveError, refresh };
+  return { state, update, act, undo: () => travel('undo'), redo: () => travel('redo'), canUndo: hist.undo.length > 0, canRedo: hist.redo.length > 0, nextUndo: hist.undo.at(-1)?.label, nextRedo: hist.redo.at(-1)?.label, ready, cache, busy, problems, saveError, refresh };
 }

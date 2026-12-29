@@ -1,3 +1,4 @@
+import { plural } from '../domain/text';
 import type { AppCtx } from '../app/context';
 import { loadBreeding, loadMoveLearnMany, loadMoves, loadPokemonTable, loadPreferred, loadSpeciesBank, type Bootstrap } from '../data/catalog';
 import { learnOptions } from '../domain/movedex';
@@ -63,7 +64,7 @@ export class OpenAnalyzer {
     const { ctx, pk, moveId } = await this.context();
     const batch = this.order.filter((o) => o.move && !this.done.has(o.id)).slice(0, BATCH_SIZE);
     const ids = batch.map((o) => moveId.get(o.move!) ?? 0).filter(Boolean);
-    progress(`Candidatos: lendo dados de ${batch.length} movimento(s)…`);
+    progress(`Candidatos: lendo dados de ${plural(batch.length, 'movimento', 'movimentos')}…`);
     const shards = await loadMoveLearnMany(ids, { signal, onShard: (d, t) => progress(`Candidatos: dados de aprendizado ${d}/${t}`) });
     for (const o of batch) {
       if (signal.aborted) break;

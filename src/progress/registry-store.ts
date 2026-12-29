@@ -76,6 +76,9 @@ export class RegistryStore {
   // ---- escrita (cada chamada isolada é uma ação reversível; `batch` agrupa várias)
   canUndo = () => this.undoStack.length > 0;
   canRedo = () => this.redoStack.length > 0;
+  /** Rótulos da próxima ação a desfazer/refazer (para a interface). */
+  nextUndo = () => this.undoStack[this.undoStack.length - 1]?.label;
+  nextRedo = () => this.redoStack[this.redoStack.length - 1]?.label;
 
   batch<T>(label: string, fn: () => T): T {
     if (this.recording) return fn();

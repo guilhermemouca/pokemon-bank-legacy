@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import type { BoxEntry } from '../../domain/boxes';
@@ -11,7 +12,7 @@ const STEP = 120;
  * (IntersectionObserver) para não montar milhares de células de uma vez; sprites com `loading="lazy"`.
  */
 export function GridView({ entries, resetKey, sprites, spriteIds, selectedKey, onSelect, empty }: {
-  entries: BoxEntry[]; resetKey: string; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string) => void; empty: string;
+  entries: BoxEntry[]; resetKey: string; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string) => void; empty: ReactNode;
 }) {
   const [shown, setShown] = useState(STEP);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -23,7 +24,7 @@ export function GridView({ entries, resetKey, sprites, spriteIds, selectedKey, o
     io.observe(el);
     return () => io.disconnect();
   }, [shown, entries.length]);
-  if (entries.length === 0) return <p className={style({ padding: 24, textAlign: 'center', margin: 0 })}>{empty}</p>;
+  if (entries.length === 0) return empty;
   return (
     <div role="list" aria-label="Grade de entradas" className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 4, paddingY: 4 })}>
       {entries.slice(0, shown).map((e) => (

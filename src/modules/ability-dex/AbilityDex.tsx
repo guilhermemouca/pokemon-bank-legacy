@@ -1,13 +1,12 @@
-import { num } from '../../domain/text';
+import { num, plural } from '../../domain/text';
 import { titleCase } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { ToggleList } from '../ToggleList';
-import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
-import { ActionButton } from '@react-spectrum/s2/ActionButton';
-import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
+import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
@@ -33,6 +32,9 @@ import { AVAILABILITY_LABEL, type Availability } from '../../domain/movedex';
 import { POSSESSED_STATES } from '../../domain/movedex-owned';
 import { evidenceLabel } from '../../domain/evidence';
 import { FillControls } from '../../ui/FillControls';
+import { SelectionBar } from '../../ui/SelectionBar';
+import { ActiveFilters, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
+import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { STATUS_LABEL } from './labels';
 import { setModuleFill } from '../../progress/fill-prefs';
 
@@ -56,6 +58,8 @@ export default function AbilityDex() {
   const [open, setOpen] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const deferred = useDeferredValue(f.query);
+  const [picking, setPicking] = useState(false);
+  const searchField = useRef<TextFieldRef>(null);
   const wide = useDetailLayout(500);
   const prefs = fillPrefs.modules['ability-dex'];
 
@@ -98,16 +102,43 @@ export default function AbilityDex() {
   }, [items, views]);
   const unverified = items.filter((i) => !i.eligible).length;
 
+  const patch = (p: Partial<AbilityFilters>) => setF((x) => ({ ...x, ...p }));
+  const setMissing = (onlyMissing: boolean) => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing }));
+  /** Limpa busca e filtros; a ordem escolhida continua. */
+  const clearAll = () => { setF((x) => ({ ...NO_ABILITY_FILTERS, sort: x.sort })); setMissing(false); };
+  const step = (by: number) => { const i = list.findIndex((x) => x.key === open); const next = i < 0 ? undefined : list[i + by]; if (next) setOpen(next.key); };
+  useCollectionShortcuts({
+    search: () => searchField.current?.focus(),
+    undo: () => replay(abilityDex, 'undo'), redo: () => replay(abilityDex, 'redo'),
+    selectAll: () => setSelected(new Set(list.map((x) => x.key))),
+    escape: () => {
+      if (selected.size) setSelected(new Set()); else if (picking) setPicking(false); else if (open) setOpen(null); else return false;
+      return true;
+    },
+    previous: () => step(-1), next: () => step(1),
+  });
+
   if (loadError || dataError) {
     return <div className={style({ padding: 16 })}><InlineAlert variant="negative"><AlertHeading>Falha ao carregar os dados</AlertHeading><AlertContent>{loadError ?? dataError} <Button variant="secondary" onPress={() => window.location.reload()}>Tentar novamente</Button></AlertContent></InlineAlert></div>;
   }
   if (!views || !cat || !data) return <Loading />;
 
-  const patch = (p: Partial<AbilityFilters>) => setF((x) => ({ ...x, ...p }));
-  const filtering = JSON.stringify({ ...f, query: '' }) !== JSON.stringify({ ...NO_ABILITY_FILTERS, query: '' }) || prefs.onlyMissing;
+  const vgLabel = (id: number) => { const g = data.core.versionGroups.find((x) => x.id === id); return g ? data.core.versions.filter((v) => v.versionGroupId === id).map((v) => v.name ?? titleCase(v.identifier)).join(' / ') || titleCase(g.identifier) : String(id); };
+  const tags: FilterTag[] = [
+    f.generation !== null && { label: `Geração ${f.generation}`, clear: () => patch({ generation: null }) },
+    f.vg !== null && { label: `Jogo: ${vgLabel(f.vg)}`, clear: () => patch({ vg: null }) },
+    f.method !== null && { label: `Método: ${ROUTE_METHOD_LABEL[f.method]}`, clear: () => patch({ method: null }) },
+    f.category !== null && { label: CATEGORY_LABEL[f.category], clear: () => patch({ category: null }) },
+    f.availability !== null && { label: AVAILABILITY_LABEL[f.availability], clear: () => patch({ availability: null }) },
+    f.bank !== null && { label: `Bank: ${ABILITY_BANK_LABEL[f.bank]}`, clear: () => patch({ bank: null }) },
+    f.grade !== null && { label: `Evidência: ${({ documented: 'Documentado', inferred: 'Hipótese', unverified: 'Não verificado' } as Record<string, string>)[f.grade] ?? f.grade}`, clear: () => patch({ grade: null }) },
+    f.eligibility !== null && { label: ELIGIBILITY_LABEL[f.eligibility], clear: () => patch({ eligibility: null }) },
+    f.status !== null && { label: `Registro: ${STATUS_LABEL[f.status]}`, clear: () => patch({ status: null }) },
+    f.ownedChange && { label: 'Possuídos com rota de alteração', clear: () => patch({ ownedChange: false }) },
+  ].flatMap((x) => (x ? [x] : []));
+  const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing;
   const current = open ? views.find((v) => v.key === open) ?? null : null;
   const gens = [...new Set(views.map((v) => v.row.generationId))].sort((a, b) => a - b);
-  const vgLabel = (id: number) => { const g = data.core.versionGroups.find((x) => x.id === id); return g ? data.core.versions.filter((v) => v.versionGroupId === id).map((v) => v.name ?? titleCase(v.identifier)).join(' / ') || titleCase(g.identifier) : String(id); };
   const vgs = [...new Set(views.flatMap((v) => v.games))].sort((a, b) => a - b);
   const keys = list.map((v) => v.key);
   const mode = prefs.mode;
@@ -118,8 +149,7 @@ export default function AbilityDex() {
   );
 
   const searchBar = (
-    <div role="search" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 12 })}>
-      
+    <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 12 })}>
       <Picker aria-label="Filtrar por geração de introdução" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: pick(k) === null ? null : Number(k) })} styles={style({ width: 150 })}
         items={all('Geração: todas', gens.map((g) => ({ id: String(g), name: `Geração ${g}` })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo de uma rota de obtenção" selectedKey={f.vg === null ? 'all' : String(f.vg)} onSelectionChange={(k) => patch({ vg: pick(k) === null ? null : Number(k) })} styles={style({ width: 230 })}
@@ -144,7 +174,7 @@ export default function AbilityDex() {
     </div>
   );
 
-  const fillBar = <FillControls moduleId="ability-dex" store={abilityDex} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="habilidades" />;
+  const fillBar = <FillControls moduleId="ability-dex" store={abilityDex} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="habilidades" done="registradas" />;
   const controls = current && <GuideBar ids={keys} current={current.key}
     title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} />;
   const panel = current && (
@@ -154,28 +184,29 @@ export default function AbilityDex() {
   );
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
-      <div className="registry-summary">
-        <div className="registry-title"><h1 className={style({ font: 'heading-lg', margin: 0, marginEnd: 8 })}>Ability Dex</h1>
-        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{list.length === views.length ? `${num(views.length)} habilidades` : `${num(list.length)} de ${num(views.length)} habilidades`}</span></div>
-        <Meter size="S" label="Registradas no HOME" value={progress.registered} minValue={0} maxValue={Math.max(progress.eligible, 1)} valueLabel={`${num(progress.registered)} de ${num(progress.eligible)}`} styles={style({ width: 'full', minWidth: 0 })} />
-      </div>
+      <CollectionHeader title="Ability Dex" label="Registradas no HOME" done={progress.registered} total={progress.eligible} history={historyOf(abilityDex)}
+        status={`${list.length === views.length ? plural(views.length, 'habilidade', 'habilidades') : `${num(list.length)} de ${plural(views.length, 'habilidade', 'habilidades')}`} · ${num(progress.eligible - progress.registered)} faltantes`} />
       <div role="search" aria-label="Buscar habilidades" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
-        <SearchField aria-label="Pesquisar por habilidade ou Pokémon" placeholder="Habilidade ou Pokémon" value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: 160, flexGrow: 1, maxWidth: 340 })} />
-        <ToggleButton isSelected={prefs.onlyMissing} onChange={(onlyMissing) => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing }))}>Só faltantes</ToggleButton>
-        {(filtering || f.query) && <ActionButton isQuiet onPress={() => { setF(NO_ABILITY_FILTERS); setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing: false })); }}>Limpar filtros</ActionButton>}
-        {abilityDex.canUndo() && <ActionButton isQuiet onPress={() => { abilityDex.undo(); }}>Desfazer</ActionButton>}
-        {mode === 'missing' && <strong>Marcando faltantes</strong>}
+        <SearchField ref={searchField} aria-label="Pesquisar por habilidade ou Pokémon" placeholder={searchHint('Habilidade ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 160 }, flexGrow: 1, maxWidth: { default: 'full', sm: 340 } })} />
+        <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
+        <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
+        {mode === 'missing' && <strong>Marcando pendentes</strong>}
       </div>
+      <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
       <GameDisclosure selected={f.vg === null ? null : String(f.vg)} onSelect={(id) => patch({ vg: id === null ? null : Number(id) })}
         note="Habilidades com rota de obtenção em cada jogo. Uma habilidade conta em vários jogos."
         rows={() => vgs.map((g) => { const own = views.filter((v) => v.eligibility === 'eligible' && v.games.includes(g)); return { id: String(g), name: vgLabel(g), total: own.length, done: own.filter((v) => abilityDex.statusOf(v.key) === 'registered').length }; })} />
       <div className={style({ maxHeight: '[min(50vh, 440px)]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
       <Disclosure>
-        <DisclosureTitle>{filtering ? 'Filtros e seleção (ativos)' : 'Filtros e seleção'}</DisclosureTitle>
+        <DisclosureTitle>{filtersLabel(tags.length)}</DisclosureTitle>
         <DisclosurePanel>
         {searchBar}
+        </DisclosurePanel>
+      </Disclosure>
+      <Disclosure>
+        <DisclosureTitle>Marcação em massa e progresso</DisclosureTitle>
+        <DisclosurePanel>
         {fillBar}
-        <p className={style({ display: { default: 'none', md: 'block' }, font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Ctrl/⌘ + clique para selecionar vários itens.</p>
         <Disclosure styles={style({ marginTop: 4 })}>
         <DisclosureTitle>Progresso por categoria</DisclosureTitle>
         <DisclosurePanel>
@@ -191,7 +222,7 @@ export default function AbilityDex() {
       </Disclosure>
       </div>
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
-        <ToggleList label="Ability Dex" store={abilityDex} missing={mode === 'missing'}
+        <ToggleList label="Ability Dex" done="Registrada" picking={picking} clear={clearAll} store={abilityDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
           entries={list.map(v => ({ id:v.key, name:v.name, keys:[v.key], extra:v.eligibility === 'eligible' ? '' : 'fora da contagem', suggested:crossLinks.has(`ab:${v.key}`) }))} />
         {wide && current && (
@@ -201,6 +232,7 @@ export default function AbilityDex() {
           </aside>
         )}
       </div>
+      <SelectionBar store={abilityDex} items={items} keys={selected} count={selected.size} done="registradas" onClear={() => setSelected(new Set())} />
       {!wide && (
         <DialogContainer onDismiss={() => setOpen(null)}>
           {current && <Dialog isDismissible size="L"><Heading>{current.name}</Heading><DialogContent>{controls}{panel}</DialogContent></Dialog>}

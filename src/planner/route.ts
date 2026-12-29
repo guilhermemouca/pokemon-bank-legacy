@@ -1,3 +1,4 @@
+import { plural } from '../domain/text';
 import type { AppCtx } from '../app/context';
 import { loadEncounters, loadLocations, loadOrigins, loadSeed, type Bootstrap } from '../data/catalog';
 import { decodeCandidates, encounterLines, originLabel, originVersionIdentifier, prettify, versionNameMap } from '../data/origins-view';
@@ -92,7 +93,7 @@ export async function resolveRoutes(opps: Opportunity[], env: RouteEnv, progress
       const desired = need?.games?.[0] ?? need?.groups[0] ?? cands[0]!.origin;
       const guide = buildGuide(cands, { desired, prefs: env.app.methodPrefs });
       const { info, entry } = pickRoute(o, guide.entries, env, need ? (need.games ?? need.groups).map(env.label).join(' / ') : env.label(desired));
-      if (guide.hidden.byPrefs) info.caveats.push(`${guide.hidden.byPrefs} rota(s) ocultadas pelas suas preferências de métodos.`);
+      if (guide.hidden.byPrefs) info.caveats.push(`${plural(guide.hidden.byPrefs, 'rota ocultada', 'rotas ocultadas')} pelas suas preferências de métodos.`);
       o.route = info;
       entries.set(o.id, entry);
     } catch (e) {

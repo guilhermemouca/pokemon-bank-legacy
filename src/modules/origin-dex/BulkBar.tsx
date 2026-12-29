@@ -9,6 +9,8 @@ import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { TextField } from '@react-spectrum/s2/TextField';
 import { ToastQueue } from '../../app/toasts';
+import { undoable } from '../../ui/undoable';
+import { plural } from '../../domain/text';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../../app/context';
 import { useMediaQuery } from '../../app/routes';
@@ -36,7 +38,7 @@ export default function BulkBar({ keys, layout, onClear }: { keys: ReadonlySet<s
   const narrow = useMediaQuery('(max-width: 599px)');
   return (
     <div role="toolbar" aria-label="Edição em massa" className={row}>
-      <strong role="status" aria-live="polite">{keys.size} selecionado(s)</strong>
+      <strong role="status" aria-live="polite">{plural(keys.size, 'selecionado', 'selecionados')}</strong>
       {(narrow ? ['obtained', 'home'] as Kind[] : ['home', 'obtained', 'obtained-origin', 'ot', 'desired', 'transfer', 'pending'] as Kind[]).map((k) => <ActionButton key={k} size="S" onPress={() => setKind(k)}>{(k === 'home' || k === 'obtained') && <ProgressIcon state={k === 'home' ? 'registration_confirmed' : 'obtained'} />}<span>{TITLE[k]}{k === 'transfer' || k === 'desired' || k === 'obtained-origin' || k === 'ot' ? '…' : ''}</span></ActionButton>)}
       {narrow && <MenuTrigger>
         <ActionButton size="S">Mais ações</ActionButton>
@@ -44,8 +46,6 @@ export default function BulkBar({ keys, layout, onClear }: { keys: ReadonlySet<s
           {(['obtained-origin', 'ot', 'desired', 'transfer', 'pending'] as Kind[]).map((k) => <MenuItem key={k} id={k}>{TITLE[k]}</MenuItem>)}
         </Menu>
       </MenuTrigger>}
-      {!narrow && <><ActionButton size="S" isDisabled={!store.canUndo()} onPress={() => { const l = store.undo(); if (l) ToastQueue.info(`Desfeito: ${l}`); }}>Desfazer</ActionButton>
-      <ActionButton size="S" isDisabled={!store.canRedo()} onPress={() => { const l = store.redo(); if (l) ToastQueue.info(`Refeito: ${l}`); }}>Refazer</ActionButton></>}
       <ActionButton size="S" onPress={onClear}>Limpar seleção</ActionButton>
       <DialogContainer onDismiss={() => setKind(null)}>
         {kind && <BulkDialog kind={kind} keys={keys} layout={layout} onDone={() => setKind(null)} />}
@@ -90,7 +90,8 @@ function BulkDialog({ kind, keys, layout, onDone }: { kind: Kind; keys: Readonly
 
   const apply = () => {
     const failed = store.applyBulk(op, toApply, `${TITLE[kind]} (${toApply.length})`);
-    ToastQueue.positive(`${toApply.length - failed.length} objetivo(s) alterado(s)${failed.length ? `; ${failed.length} recusado(s) pela validação` : ''}. Desfazer: Ctrl/Cmd+Z.`);
+    if (failed.length) ToastQueue.negative(`Não foi possível salvar ${failed.length} de ${toApply.length}.`);
+    else undoable(store, `${plural(toApply.length, 'objetivo alterado', 'objetivos alterados')}.`);
     onDone();
   };
   return (

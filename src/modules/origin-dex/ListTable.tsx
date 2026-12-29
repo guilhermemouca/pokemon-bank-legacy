@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { GigantamaxToggle } from './GigantamaxToggle';
 import { ProgressIcon } from './ProgressIcon';
 import { useMemo } from 'react';
@@ -17,7 +18,7 @@ import { Sprite } from './Sprite';
 /** Tabela compacta e virtualizada (TableView do Spectrum 2): sprite, número, nome, forma, origens, estado e caixa. */
 export function ListTable({ entries, layout, core, sprites, spriteIds, selectedKey, onSelect, empty, inlinePanel, narrow }: {
   narrow: boolean;
-  inlinePanel: boolean; entries: BoxEntry[]; layout: BoxLayout; core: Core; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string | null) => void; empty: string;
+  inlinePanel: boolean; entries: BoxEntry[]; layout: BoxLayout; core: Core; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string | null) => void; empty: ReactNode;
 }) {
   const { store, methodPrefs } = useApp();
   const preferred = usePreferred();
@@ -69,7 +70,7 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
         <Column id="desired" width={230} minWidth={140}>Origem desejada</Column>
         <Column id="obtained" width={230} minWidth={140}>Origem obtida</Column>
       </TableHeader>
-      <TableBody items={rows} dependencies={[version, names, preferred, methodPrefs.equivalences]} renderEmptyState={() => <div className={style({ padding: 24, textAlign: 'center' })}>{empty}</div>}>
+      <TableBody items={rows} dependencies={[version, names, preferred, methodPrefs.equivalences]} renderEmptyState={() => empty}>
         {(r) => (
           <Row id={r.id} textValue={r.entry.label}>
             <Cell><span className={style({ display: 'flex', alignItems: 'center', gap: 4 })}>

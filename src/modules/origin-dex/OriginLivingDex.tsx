@@ -1,4 +1,4 @@
-import { num } from '../../domain/text';
+import { num, plural } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { buildFamilies, familyGeneration } from '../../domain/families';
@@ -9,10 +9,9 @@ import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { TextArea } from '@react-spectrum/s2/TextArea';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
-import { ActionButton, Text } from '@react-spectrum/s2/ActionButton';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
-import { Meter } from '@react-spectrum/s2/Meter';
 import { Popover } from '@react-spectrum/s2/Popover';
 import { DialogContainer, DialogTrigger, Dialog, Heading, Footer, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
@@ -45,6 +44,8 @@ import { PreferredContext, SelectionContext, type SelectionApi } from './knowled
 import { EMPTY_SELECTION, boxKeys, addKeys, applyPick, extendTo, replaceKeys, selectionOrder, toggleKey, type SelState } from '../../domain/selection';
 import './entry-selection.css';
 import { ToastQueue } from '../../app/toasts';
+import { ActiveFilters, CollectionHeader, EmptyState, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
+import { isEditable, searchHint } from '../../ui/shortcuts';
 import { indexBoxEntries, locationText, primaryLocation, type BoxEntry } from '../../domain/boxes';
 import { dexShortcuts, indexDexSearch, searchDex } from '../../domain/dex-search';
 import { detailNeighbors } from '../../domain/detail-navigation';
@@ -78,7 +79,6 @@ const FamiliesView = lazy(()=>import('./FamiliesView'));
 const AreaPanel = lazy(() => import('./AreaPanel'));
 const ReviewPanel = lazy(() => import('./ReviewDialog'));
 const BulkBar = lazy(() => import('./BulkBar'));
-const isEditable = (t: EventTarget | null) => { const el = t as HTMLElement | null; if (el?.matches?.('input[type="checkbox"]')) return false; return !!el?.closest?.('input, textarea, select, [contenteditable="true"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="listbox"], [role="dialog"]'); };
 const markNames = Object.values(MARKS).map((m) => ({ id: m.id as string, name: m.id === 'none' ? m.name : `${m.short} · ${m.name}` }));
 const DESIRED_MARK_ITEMS = [{ id: 'all', name: 'Marca desejada: todas' }, ...markNames];
 const OBTAINED_MARK_ITEMS = [{ id: 'all', name: 'Marca obtida: todas' }, ...markNames];
@@ -229,11 +229,6 @@ export default function OriginLivingDex() {
     add: (ks) => setSelState((s) => addKeys(s, ks)),
     clear: () => setSelState(EMPTY_SELECTION),
   }), [selState, order, quick]);
-  const replay = (redo: boolean) => {
-    const label = redo ? store.redo() : store.undo();
-    if (label) ToastQueue.info((redo ? 'Refeito: ' : 'Desfeito: ') + label);
-    else ToastQueue.info(redo ? 'Nada a refazer.' : 'Nada a desfazer.');
-  };
   const onShortcut = (ev: KeyboardEvent) => {
     if (isEditable(ev.target)) return; // nunca em campos editáveis, comboboxes ou diálogos
     const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
@@ -249,8 +244,8 @@ export default function OriginLivingDex() {
       else requestAnimationFrame(() => searchField.current?.focus());
       return;
     }
-    if (mod && k === 'z' && !ev.shiftKey) { ev.preventDefault(); replay(false); }
-    else if ((mod && k === 'y') || (mod && ev.shiftKey && k === 'z')) { ev.preventDefault(); replay(true); }
+    if (mod && k === 'z' && !ev.shiftKey) { ev.preventDefault(); replay(store, 'undo'); }
+    else if ((mod && k === 'y') || (mod && ev.shiftKey && k === 'z')) { ev.preventDefault(); replay(store, 'redo'); }
     else if (mod && k === 'a' && layout) {
       ev.preventDefault();
       const boxes = view === 'boxes' ? layout.boxes.slice(prefs.box, prefs.box + (document.querySelectorAll('[data-box]').length || prefs.boxCount || 1)).flatMap((b) => boxKeys(layout, b.index)) : flat.map((e) => e.key);
@@ -352,7 +347,6 @@ export default function OriginLivingDex() {
   const species = entry ? speciesById.get(entry.speciesId) ?? null : null;
   const hasPanel = !!(entry && species);
   const generations = data.core.generations;
-  const emptyText = 'Nenhuma entrada corresponde à busca e aos filtros.';
   const advancedFiltering = !!f.speciesOnly || f.generation !== null || f.region !== null || f.state !== null || f.desiredMark !== null || f.obtainedMark !== null || !!f.desiredGroup;
   const filtering = advancedFiltering || f.onlyMissing;
   const hiddenByFilters = search.active && matching.length === 0 && search.hits.length > 0;
@@ -395,12 +389,11 @@ export default function OriginLivingDex() {
     <Picker aria-label="Filtrar por marca obtida" selectedKey={f.obtainedMark ?? 'all'} onSelectionChange={(k) => setFilter({ obtainedMark: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 170 } })} items={OBTAINED_MARK_ITEMS}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
-    {filtering && <ActionButton isQuiet onPress={() => setPref('filters', DEFAULT_FILTERS)}>Remover filtros</ActionButton>}
   </div>
   );
 
-  const quickSwitch = <Switch isSelected={quick} onChange={(v) => { setSelected(null); setQuick(v); }}>{`Seleção rápida${quick && selState.keys.size ? ` (${selState.keys.size})` : ''}`}</Switch>;
-  const missingSwitch = <Switch isSelected={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v, ...(v && f.state && isObtainedState(f.state as GoalState) ? { state: null } : {}) })}>Somente faltantes</Switch>;
+  const selectToggle = <SelectToggle value={quick} count={selState.keys.size} onChange={(v) => { setSelected(null); setQuick(v); }} />;
+  const missingToggle = <MissingToggle value={f.onlyMissing} onChange={(v) => setFilter({ onlyMissing: v, ...(v && f.state && isObtainedState(f.state as GoalState) ? { state: null } : {}) })} />;
   const stagePicker = (
     <Picker aria-label="Etapa da coleção" size="S" selectedKey={f.state ?? 'all'} onSelectionChange={(k) => {
               const state = k === 'all' ? null : k as GoalState;
@@ -428,33 +421,31 @@ export default function OriginLivingDex() {
   const huntButton = (hunting > 0 || f.state === 'planned') && <ToggleButton styles={style({ flexShrink: 0 })} size="S" isSelected={f.state === 'planned'}
     onChange={(on) => { setFilter({ state: on ? 'planned' : null, onlyMissing: false }); if (on && view === 'boxes') setPref('view', 'grid'); }}>{narrow ? `Caça (${hunting})` : `Minha caça (${hunting})`}</ToggleButton>;
   const clearCriteria = () => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); };
-  const activeFilters = advancedFiltering && <div role="group" aria-label="Filtros ativos" className={style({ display: 'flex', flexWrap: 'wrap', gap: 4 })}>
-    {filterTags.map((tag, i) => tag && <ActionButton key={i} size="S" aria-label={`Remover filtro: ${tag.label}`} onPress={() => { setFilter(tag.clear); if (!narrow) searchField.current?.focus(); }}>
-      <Close /><Text>{tag.label}</Text>
-    </ActionButton>)}
-  </div>;
+  const tags: FilterTag[] = filterTags.flatMap((tag) => (tag ? [{ label: tag.label, clear: () => { setFilter(tag.clear); if (!narrow) searchField.current?.focus(); } }] : []));
+  const activeFilters = <ActiveFilters tags={tags} canClear={!!query || filtering} onClear={clearCriteria} />;
+  const emptyState = <EmptyState title="Nenhum resultado" onClear={query || filtering ? clearCriteria : undefined}>Nada corresponde à busca e aos filtros.</EmptyState>;
   const searchAll = hiddenByFilters && <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', font: 'body-sm' })}>
     <span>Há resultados fora dos filtros.</span>
     <ActionButton isQuiet onPress={() => { setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); }}>Buscar em todos</ActionButton>
   </div>;
   const filterMenu = (
     <DialogTrigger>
-      <ActionButton>{narrow ? (filtering ? `Filtros (${filterTags.filter(Boolean).length + (f.onlyMissing ? 1 : 0)})` : 'Filtros') : advancedFiltering ? 'Filtros e opções (ativos)' : 'Filtros e opções'}</ActionButton>
+      <ActionButton>{filtersLabel(tags.length + (narrow && f.onlyMissing ? 1 : 0))}</ActionButton>
       <Popover size="L" placement={narrow ? 'top end' : 'bottom start'}>
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 })}>
           {narrow && <>
             <h3 className="filter-section">Mostrar</h3>
             {originPicker}
             {trainerHint}
-            <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}>{quickSwitch}{missingSwitch}{stagePicker}</div>
+            <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}><div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>{missingToggle}{selectToggle}</div>{stagePicker}</div>
             {activeFilters}
-            <h3 className="filter-section">Refinar e organizar</h3>
-            <ActionButton size="S" onPress={() => setFocusMode(true)}>Ocultar controles</ActionButton>
-            {(query || filtering) && <ActionButton isQuiet onPress={clearCriteria}>Limpar busca e filtros</ActionButton>}
+            <h3 className="filter-section">Refinar</h3>
           </>}
           {searchBar}
           <Switch isSelected={!!f.speciesOnly} onChange={speciesOnly => setFilter({ speciesOnly })}>Uma entrada por espécie</Switch>
+          <h3 className="filter-section">{view === 'boxes' ? 'Caixas e listas' : 'Listas'}</h3>
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 4 })}>
+            {narrow && <ActionButton size="S" onPress={() => setFocusMode(true)}>Ocultar controles</ActionButton>}
             {view === 'boxes' && <>
               <Picker aria-label="Layout das caixas" size="S" selectedKey={bl.setting.active} onSelectionChange={(k) => bl.setSetting({ ...bl.setting, active: String(k) as PresetId })} styles={style({ width: 250, maxWidth: 'full' })}>
                 {(['classic', 'optimized', 'national', 'custom'] as PresetId[]).map((id) => <PickerItem key={id} id={id} isDisabled={id === 'custom' && !bl.setting.custom}>{PRESET_LABEL[id]}</PickerItem>)}
@@ -477,16 +468,7 @@ export default function OriginLivingDex() {
       </Popover>
     </DialogTrigger>
   );
-  const historyControls = <div className="dex-history" role="group" aria-label="Histórico de edições">
-    <ActionButton isQuiet aria-label={'Desfazer' + (store.nextUndo() ? ': ' + store.nextUndo() : '')}
-      isDisabled={!store.canUndo()} onPress={() => replay(false)}>
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3 2.5 7.5 7 12M3 7.5h9a5 5 0 0 1 0 10H9"/></svg>
-    </ActionButton>
-    <ActionButton isQuiet aria-label={'Refazer' + (store.nextRedo() ? ': ' + store.nextRedo() : '')}
-      isDisabled={!store.canRedo()} onPress={() => replay(true)}>
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M13 3 17.5 7.5 13 12M17 7.5H8a5 5 0 0 0 0 10h3"/></svg>
-    </ActionButton>
-  </div>;
+  const history = historyOf(store);
   const viewPicker = (
     <Picker aria-label="Modo de visualização" size="M" menuWidth={168} selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 96, flexShrink: 0 })}>
       <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem><PickerItem id="areas">Por área</PickerItem>
@@ -520,27 +502,15 @@ export default function OriginLivingDex() {
     <PreferredContext.Provider value={preferred}>
     <SelectionContext.Provider value={selApi}>
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
-      {narrow ? (
-        <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 8 })}>
-          <div className="dex-title"><h1>Origin Living Dex</h1>{historyControls}</div>
-          <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+      <CollectionHeader title="Origin Living Dex" label={narrow ? `Obtidos · ${num(scope.length - doneInView)} faltantes` : 'Obtidos'} done={doneInView} total={scope.length} history={history}
+        status={!narrow && <>{view === 'boxes' ? `${num(layout.boxes.length)} caixas · ${num(ordered.length)} objetivos` : view === 'families' ? `${plural(familyView.families.length, 'família', 'famílias')} · ${plural(flat.length, 'objetivo', 'objetivos')}` : `${num(flat.length)} de ${num(ordered.length)} objetivos`} · {num(scope.length - doneInView)} faltantes</>}
+        beside={narrow && <>
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
-            <Meter size="S" label={`${num(scope.length - doneInView)} faltantes`} value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} · ${(doneInView / Math.max(scope.length, 1) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`} styles={style({ flexGrow: 1, minWidth: 0 })} />
             {!focusMode && originGroup && <ActionButton size="S" aria-label={'Remover origem: ' + originGroup.label} onPress={() => setFilter({ desiredGroup: null })} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{originGroup.label} ×</span></ActionButton>}
             {!focusMode && huntButton}
-          </div>
-        </div>
-      ) : (
-      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, paddingBottom: 4 })}>
-        <h1 className={style({ font: 'heading-lg', margin: 0 })}>Origin Living Dex</h1>
-        <Meter size="S" label="Obtidos" value={doneInView} minValue={0} maxValue={Math.max(scope.length, 1)} valueLabel={`${num(doneInView)} de ${num(scope.length)} (${(doneInView / Math.max(scope.length, 1) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%)`} styles={style({ width: 200, flexGrow: 1, maxWidth: 420 })} />
-        {historyControls}
-        <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-          {view === 'boxes' ? `${layout.boxes.length} caixas · ${num(ordered.length)} objetivos` : view === 'families' ? `${familyView.families.length} ${familyView.families.length===1?'família':'famílias'} · ${flat.length} ${flat.length===1?'objetivo':'objetivos'}` : `${num(flat.length)} de ${num(ordered.length)} entradas`} · {num(scope.length - doneInView)} faltantes
-        </span>
-        <ActionButton size="S" isQuiet aria-expanded={!focusMode} onPress={() => setFocusMode((v) => !v)}>{focusMode ? 'Mostrar controles' : 'Ocultar controles'}</ActionButton>
-      </div>
-      )}
+        </>}>
+        {!narrow && <ActionButton size="S" isQuiet aria-expanded={!focusMode} onPress={() => setFocusMode((v) => !v)}>{focusMode ? 'Mostrar controles' : 'Ocultar controles'}</ActionButton>}
+      </CollectionHeader>
       {!narrow && editing && view === 'boxes' && (
         <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 4 })}>
         <SegmentedControl aria-label="Modo de visualização" isJustified={narrow} styles={style({ width: { default: 'full', sm: 'auto' } })} selectedKey={view} onSelectionChange={(k) => setPref('view', k as typeof prefs.view)}>
@@ -563,12 +533,11 @@ export default function OriginLivingDex() {
               <SegmentedControlItem id="list">Lista</SegmentedControlItem>
               <SegmentedControlItem id="areas">Por área</SegmentedControlItem>
             </SegmentedControl>
-            {quickSwitch}
+            {selectToggle}
             </div>
           <div role="search" aria-label="Buscar na Origin Living Dex" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, gap: 8, alignItems: 'center', flexGrow: { default: 1, sm: 0 } })}>
-            <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder="Nome, nº ou intervalo (/)" value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: { default: 'auto', sm: 280 }, flexGrow: { default: 1, sm: 0 }, minWidth: { default: 80, sm: 280 }, maxWidth: 'full' })} />
-            {originPicker}{huntButton}{missingSwitch}{stagePicker}
-            {(query || filtering) && <ActionButton isQuiet onPress={clearCriteria}>Limpar busca e filtros</ActionButton>}
+            <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder={searchHint('Nome, nº ou intervalo')} value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: { default: 'auto', sm: 280 }, flexGrow: { default: 1, sm: 0 }, minWidth: { default: 80, sm: 280 }, maxWidth: 'full' })} />
+            {originPicker}{huntButton}{missingToggle}{stagePicker}
             {filterMenu}
           </div>
           </div>
@@ -612,11 +581,11 @@ export default function OriginLivingDex() {
                 selectedKeys={quick ? selState.keys : new Set(selected ? [selected] : [])} />
             </Suspense>
           ) : view === 'families' ? (
-            <Suspense fallback={<Loading />}><FamiliesView families={familyView.families} visible={familyView.visible} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText}/></Suspense>
+            <Suspense fallback={<Loading />}><FamiliesView families={familyView.families} visible={familyView.visible} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyState}/></Suspense>
           ) : view === 'grid' ? (
-            <GridView entries={flat} resetKey={JSON.stringify([deferred, f, bl.setting.active])} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
+            <GridView entries={flat} resetKey={JSON.stringify([deferred, f, bl.setting.active])} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyState} />
           ) : (
-            <ListTable narrow={narrow} inlinePanel={wide} entries={flat} layout={layout} core={data.core} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyText} />
+            <ListTable narrow={narrow} inlinePanel={wide} entries={flat} layout={layout} core={data.core} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyState} />
           )}
         </section>
         {wide && hasPanel && (

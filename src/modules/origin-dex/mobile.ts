@@ -1,16 +1,8 @@
 import { useEffect, useRef, type TouchEvent } from 'react';
-import { ToastQueue, undoToast } from '../../app/toasts';
-import type { ProgressStore } from '../../progress/store';
 
-/** “Desfazer” do aviso só age se nada mudou depois; nunca desfaz outra marcação por engano. */
-export function undoable(store: ProgressStore, message: string) {
-  const version = store.getVersion();
-  navigator.vibrate?.(15);
-  undoToast(message, () => {
-    if (store.getVersion() === version) store.undo();
-    else ToastQueue.info('Houve outra alteração depois. Use a seta de desfazer para voltar passo a passo.');
-  });
-}
+import { ToastQueue } from '../../app/toasts';
+
+export { undoable } from '../../ui/undoable';
 
 let holders = 0;
 /** No celular, o botão voltar fecha a ficha ou a busca em vez de sair da Dex. */

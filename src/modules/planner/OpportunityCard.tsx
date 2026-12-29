@@ -1,3 +1,4 @@
+import { plural } from '../../domain/text';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Button } from '@react-spectrum/s2/Button';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
@@ -42,10 +43,10 @@ export function OpportunityCard({ o, now, expanded, onExpanded, inList, onAdd, v
       <DisclosureTitle>
         <span className={row}>
           <strong>{o.speciesName}{o.form ? ` (${prettify(o.form.split('/')[1] ?? o.form)})` : ''}</strong>
-          <span className={muted}>{o.objectives.length} objetivo(s) · {mods.map((m) => MODULE_LABEL[m]).join(', ')}</span>
+          <span className={muted}>{plural(o.objectives.length, 'objetivo', 'objetivos')} · {mods.map((m) => MODULE_LABEL[m]).join(', ')}</span>
           {bankBadge(o, now)}
           <Badge variant={o.assessment === 'confirmed' ? 'informative' : 'neutral'} fillStyle="subtle">{ASSESSMENT_LABEL[o.assessment]}</Badge>
-          {r?.status === 'resolved' && <span className={muted}>{r.startLabel} · {r.steps} etapa(s)</span>}
+          {r?.status === 'resolved' && <span className={muted}>{r.startLabel} · {plural(r.steps, 'etapa', 'etapas')}</span>}
           {o.specimensForSpecies > 1 && <Badge variant="notice" fillStyle="subtle">{`${o.specimensForSpecies} exemplares para a espécie`}</Badge>}
           {o.owned.length > 0 && <Badge variant="positive" fillStyle="subtle">Possuído relacionado</Badge>}
         </span>
@@ -79,7 +80,7 @@ export function OpportunityCard({ o, now, expanded, onExpanded, inList, onAdd, v
               <dd className={dd}>
                 {r?.status === 'resolved' ? <>{r.startLabel}{r.generation ? ` (geração ${r.generation})` : ''}</> : <span>{r?.message ?? 'Rota ainda não calculada.'}</span>}
                 {enc?.status === 'ready' && (
-                  <ul className={ul}>{enc.lines.slice(0, 12).map((l, i) => <li key={i}>{l.location}{l.area ? ` — ${l.area}` : ''}</li>)}{enc.lines.length > 12 && <li>… e mais {enc.lines.length - 12} linha(s)</li>}</ul>
+                  <ul className={ul}>{enc.lines.slice(0, 12).map((l, i) => <li key={i}>{l.location}{l.area ? ` — ${l.area}` : ''}</li>)}{enc.lines.length > 12 && <li>… e mais {plural(enc.lines.length - 12, 'linha', 'linhas')}</li>}</ul>
                 )}
                 {encounterLoading && <span className={muted}> Carregando encontros…</span>}
                 {enc && enc.status !== 'ready' && <div className={muted}>{enc.note}</div>}
@@ -116,7 +117,7 @@ export function OpportunityCard({ o, now, expanded, onExpanded, inList, onAdd, v
               <dd className={dd}>
                 {r?.status === 'resolved' ? (
                   <>{[r.startLabel, ...r.hopLabels.map((h) => h.split(' → ').slice(1).join(' → '))].join(' → ')}{r.hops.length === 0 ? ' (sem regra de transferência conhecida: lacuna)' : ''}
-                    <div className={muted}>Origem resultante: {r.originLabel}. {r.alternatives > 0 ? `${r.alternatives} rota(s) alternativa(s) no guia da Origin Living Dex.` : ''}</div></>
+                    <div className={muted}>Origem resultante: {r.originLabel}. {r.alternatives > 0 ? `${plural(r.alternatives, 'rota alternativa', 'rotas alternativas')} no guia da Origin Living Dex.` : ''}</div></>
                 ) : '—'}
               </dd>
               <dt className={dt}>Dependência do Bank</dt>

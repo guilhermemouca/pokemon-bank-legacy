@@ -1,3 +1,4 @@
+import { plural } from '../../domain/text';
 import { editionItem } from '../../ui/Edition';
 import { CaptureLocations } from './CaptureLocations';
 import { canRank, type Spot } from '../../domain/rank-spots';
@@ -158,7 +159,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
       </div>
       {sort === 'chance' && !info && <ProgressCircle isIndeterminate aria-label="Calculando chances" />}
       {sorted.length === 0 && (
-        <InlineAlert variant="notice"><Heading>Nenhum método para exibir</Heading><Content>Não há método compatível com esta origem nos dados atuais ou os filtros/preferências o ocultam{hidden.byPrefs ? ` (${hidden.byPrefs} oculto(s) pelas Configurações)` : ''}. Isso não significa impossibilidade.</Content></InlineAlert>
+        <InlineAlert variant="notice"><Heading>Nenhum método para exibir</Heading><Content>Não há método compatível com esta origem nos dados atuais ou os filtros/preferências o ocultam{hidden.byPrefs ? ` (${plural(hidden.byPrefs, 'oculto', 'ocultos')} pelas Configurações)` : ''}. Isso não significa impossibilidade.</Content></InlineAlert>
       )}
       {byCat.map(([c, list]) => (
         <section key={c} aria-label={CATEGORY_LABEL[c]} className={col}>
@@ -175,7 +176,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
                 <DisclosureTitle>
                   <span className={row}>
                     <span>{label(e.start)}</span>
-                    <Badge variant="neutral" fillStyle="subtle">{e.directness === 'direct' ? 'Direta' : `Indireta · ${e.steps} etapa(s)`}</Badge>
+                    <Badge variant="neutral" fillStyle="subtle">{e.directness === 'direct' ? 'Direta' : `Indireta · ${plural(e.steps, 'etapa', 'etapas')}`}</Badge>
                     {e.owned === true && <Badge variant="positive" fillStyle="subtle">Possuo</Badge>}
                     {e.owned === false && <Badge variant="gray" fillStyle="subtle">Não possuo</Badge>}
                     {sort === 'chance' && info?.chance.get(e.id) != null && <Badge variant="informative" fillStyle="subtle">{`até ${info.chance.get(e.id)}% de aparição`}</Badge>}
@@ -216,8 +217,8 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
       ))}
       {(hidden.byPrefs > 0 || hidden.byGift > 0) && (
         <p className={muted}>
-          {hidden.byPrefs > 0 ? `${hidden.byPrefs} método(s) oculto(s) pelas preferências (Configurações → Métodos e recursos de obtenção). ` : ''}
-          {hidden.byGift > 0 ? `${hidden.byGift} presente(s)/distribuição(ões) de origem equivalente oculto(s) (opt-in nas Configurações). ` : ''}
+          {hidden.byPrefs > 0 ? `${plural(hidden.byPrefs, 'método oculto', 'métodos ocultos')} pelas preferências (Configurações → Métodos e recursos de obtenção). ` : ''}
+          {hidden.byGift > 0 ? `${plural(hidden.byGift, 'presente ou distribuição de origem equivalente oculto', 'presentes ou distribuições de origem equivalente ocultos')} (opt-in nas Configurações). ` : ''}
           Ocultar não apaga nada.
         </p>
       )}

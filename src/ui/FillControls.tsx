@@ -4,6 +4,8 @@ import { Button, ButtonGroup, Dialog, DialogContainer, Heading, Content } from '
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
 import { ToastQueue } from '../app/toasts';
+import { undoable } from './undoable';
+import { num, plural } from '../domain/text';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { fillProgress, invertSelection, planFill, planInitializeRegistered, type FillItem, type FillMode, type FillModuleId, type FillOp, type FillPlan } from '../domain/fill';
 import type { RegistryStore } from '../progress/registry-store';
@@ -25,6 +27,8 @@ export interface FillControlsProps {
   onSelect: (keys: Set<string>) => void;
   /** Substantivo plural da unidade (ex.: "movimentos", "níveis"). */
   noun: string;
+  /** Palavra do registro no plural; muda só o texto. */
+  done?: string;
   /** Falso quando o módulo não tem seleção múltipla (escopo só "resultados filtrados"). */
   selectable?: boolean;
 }
@@ -34,7 +38,7 @@ export interface FillControlsProps {
  * operações em massa sobre selecionados ou resultados filtrados com contagem prévia, inicialização e desfazer/refazer.
  * A lógica é do domínio (`domain/fill.ts`); este componente só orquestra e confirma.
  */
-export function FillControls({ moduleId, store, items, filteredKeys, selected, onSelect, noun, selectable = true }: FillControlsProps) {
+export function FillControls({ moduleId, store, items, filteredKeys, selected, onSelect, noun, done = 'registrados', selectable = true }: FillControlsProps) {
   const { fillPrefs, setFillPrefs } = useApp();
   useSyncExternalStore(store.subscribe, store.getVersion);
   const prefs = fillPrefs.modules[moduleId];
@@ -43,38 +47,36 @@ export function FillControls({ moduleId, store, items, filteredKeys, selected, o
   const hasSelection = selected.size > 0;
   useEffect(() => { if (selectable && hasSelection) setScope('selected'); }, [selectable, hasSelection]); // seleção feita ⇒ escopo "Selecionados" (a contagem é confirmada antes de aplicar)
   const progress = fillProgress(items);
+  const Done = done[0]!.toUpperCase() + done.slice(1);
 
   const scopeKeys = selectable && scope === 'selected' ? new Set(selected) : new Set(filteredKeys);
   const ask = (op: FillOp, title: string, label: string) => setPending({ title, label, plan: planFill(op, items, scopeKeys) });
-  const scopeLabel = selectable && scope === 'selected' ? `${selected.size} selecionado(s)` : `${filteredKeys.length} resultado(s) filtrado(s)`;
+  const scopeLabel = selectable && scope === 'selected' ? plural(selected.size, 'selecionado', 'selecionados') : plural(filteredKeys.length, 'resultado filtrado', 'resultados filtrados');
 
   const confirm = () => {
     if (!pending) return;
     const failed = store.applyChanges(`${pending.label} (${pending.plan.counts.change})`, pending.plan.changes);
-    ToastQueue.positive(`${pending.plan.counts.change - failed.length} ${noun} alterado(s)${failed.length ? `; ${failed.length} recusado(s) pela validação` : ''}. Desfazer: botão Desfazer.`);
+    if (failed.length) ToastQueue.negative(`Não foi possível salvar ${failed.length} de ${pending.plan.counts.change}.`);
+    else undoable(store, `Alteração salva em ${num(pending.plan.counts.change)} ${noun}.`);
     setPending(null);
   };
-  const undo = () => { const l = store.undo(); if (l) ToastQueue.info(`Desfeito: ${l}`); };
-  const redo = () => { const l = store.redo(); if (l) ToastQueue.info(`Refeito: ${l}`); };
 
   return (
     <div role="toolbar" aria-label="Preenchimento e marcação em massa" className={bar}>
       <span aria-hidden="true" className={style({ font: 'ui' })}>Modo</span>
       <SegmentedControl aria-label="Modo de marcação" selectedKey={prefs.mode} onSelectionChange={(k) => setFillPrefs((p) => setModuleFill(p, moduleId, { mode: String(k) as FillMode }))}>
-        <SegmentedControlItem id="registered">Registrados</SegmentedControlItem>
-        <SegmentedControlItem id="missing">Faltantes</SegmentedControlItem>
+        <SegmentedControlItem id="registered">{Done}</SegmentedControlItem>
+        <SegmentedControlItem id="missing">Pendentes</SegmentedControlItem>
       </SegmentedControl>
       {selectable && <Picker aria-label="Aplicar a" selectedKey={scope} onSelectionChange={(k) => setScope(String(k) as Scope)} styles={style({ width: 200 })}
         items={[{ id: 'filtered', name: 'Resultados filtrados' }, { id: 'selected', name: 'Selecionados' }]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>}
-      <ActionButton size="S" onPress={() => ask('mark-registered', 'Marcar como registrados', 'Marcar como registrados')}>Marcar registrados</ActionButton>
+      <ActionButton size="S" onPress={() => ask('mark-registered', `Marcar como ${done}`, `Marcar como ${done}`)}>{`Marcar ${done}`}</ActionButton>
       <ActionButton size="S" onPress={() => ask('mark-pending', 'Marcar como pendentes', 'Marcar como pendentes')}>Marcar pendentes</ActionButton>
-      <ActionButton size="S" onPress={() => ask('toggle', 'Inverter marcação (registrado ⇄ pendente)', 'Inverter marcação')}>Inverter marcação</ActionButton>
+      <ActionButton size="S" onPress={() => ask('toggle', 'Inverter marcação', 'Inverter marcação')}>Inverter marcação</ActionButton>
       {selectable && <ActionButton size="S" onPress={() => onSelect(invertSelection(filteredKeys, selected))}>Inverter seleção</ActionButton>}
-      <ActionButton size="S" onPress={() => setPending({ title: 'Inicializar coleção como registrada', label: 'Inicializar como registrado', plan: planInitializeRegistered(items) })}>Inicializar tudo como registrado…</ActionButton>
-      <ActionButton size="S" isDisabled={!store.canUndo()} onPress={undo}>Desfazer</ActionButton>
-      <ActionButton size="S" isDisabled={!store.canRedo()} onPress={redo}>Refazer</ActionButton>
+      <ActionButton size="S" onPress={() => setPending({ title: 'Inicializar a coleção', label: `Inicializar como ${done}`, plan: planInitializeRegistered(items) })}>{`Inicializar tudo como ${done}…`}</ActionButton>
       <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-        {progress.registered} registrados · {progress.pending} pendentes · {progress.unassessed} não avaliados (de {progress.eligible} elegíveis)
+        {`${num(progress.registered)} ${done} · ${num(progress.pending)} pendentes · ${num(progress.unassessed)} não avaliados, de ${num(progress.eligible)}`}
       </span>
       <DialogContainer onDismiss={() => setPending(null)}>
         {pending && (
@@ -88,7 +90,7 @@ export function FillControls({ moduleId, store, items, filteredKeys, selected, o
                   <li>Sem alteração (já no estado ou não avaliados na inversão): {pending.plan.counts.skip}</li>
                   <li>Não elegíveis (nunca alterados em massa): {pending.plan.counts.ineligible}</li>
                 </ul>
-                {pending.title.startsWith('Inicializar') && <p className={style({ font: 'body-sm', margin: 0 })}>Pendências confirmadas e registros existentes são preservados. Itens adicionados ao catálogo no futuro chegam como “não avaliados”, nunca como registrados. Depois, marque somente os que faltam.</p>}
+                {pending.title.startsWith('Inicializar') && <p className={style({ font: 'body-sm', margin: 0 })}>Pendências confirmadas e registros existentes são preservados. Itens adicionados ao catálogo no futuro chegam como “não avaliados”, nunca como {done}. Depois, marque somente os que faltam.</p>}
                 <p className={style({ font: 'body-sm', margin: 0 })}>Isto é uma declaração sua sobre o HOME; o aplicativo não consulta sua conta. A ação é reversível.</p>
               </div>
             </Content>

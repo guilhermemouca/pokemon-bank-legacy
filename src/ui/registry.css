@@ -1,16 +1,15 @@
-.registry-summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 32%);
-  align-items: center;
-  gap: 8px 20px;
-  padding: 0 0 4px;
-}
-.registry-title { display: grid; gap: 4px; min-width: 0; }
-#main[data-page]:has(.registry-summary) { container-type: inline-size; }
-@container (width < 620px) {
-  .registry-summary { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .registry-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .registry-title h1 { margin-inline-end: 0; }
+/* Cabeçalho comum das coleções: título e contagem, progresso, histórico e ações. */
+.collection-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-block-end: 4px; }
+.collection-title { display: grid; gap: 4px; min-width: 0; }
+.collection-meter { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; min-width: 0; max-width: 420px; }
+.collection-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+@media (max-width: 767px) {
+  .collection-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; padding-block-end: 8px; }
+  .collection-title { display: contents; }
+  .collection-title > h1 { grid-area: 1 / 1; }
+  .collection-actions { grid-area: 1 / 2; }
+  .collection-title > [role="status"] { grid-column: 1 / -1; grid-row: 2; }
+  .collection-meter { grid-column: 1 / -1; grid-row: 3; max-width: none; }
 }
 .guide-controls {
   display: flex;

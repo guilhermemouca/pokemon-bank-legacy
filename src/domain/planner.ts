@@ -1,3 +1,4 @@
+import { plural } from './text';
 import { fold } from './text';
 import type { EvidenceGrade } from '../catalog/schema';
 import { groupOf } from './origin-equivalence';
@@ -425,7 +426,7 @@ export function gapsOf(o: Opportunity): string[] {
 /** Resumo de "o que é satisfeito por um exemplar × o que exige exemplares distintos" para uma espécie. */
 export function specimenSummary(o: Opportunity): string {
   if (o.specimensForSpecies <= 1) return o.objectives.length > 1 ? `Um único exemplar pode satisfazer ${o.objectives.length} objetivos (compatibilidade conforme as restrições listadas).` : 'Um exemplar para este objetivo.';
-  return `${o.specimensForSpecies} exemplares distintos são necessários para esta espécie; este cobre ${o.objectives.length} objetivo(s).`;
+  return `${o.specimensForSpecies} exemplares distintos são necessários para esta espécie; este cobre ${plural(o.objectives.length, 'objetivo', 'objetivos')}.`;
 }
 
 /** Texto curto de requisitos para tarefas e exibição. */

@@ -1,6 +1,8 @@
 import type { RegistryStore } from '../progress/registry-store';
 import { toggleCompletion } from '../progress/row-completion';
-import { ToastQueue, undoToast } from '../app/toasts';
+import { ToastQueue } from '../app/toasts';
+import { undoable } from '../ui/undoable';
+import { EmptyState } from '../ui/Collection';
 import './toggle-list.css';
 import { contextActions } from '../ui/context-menu';
 
@@ -8,12 +10,17 @@ type Entry = { id: string; name: string; keys: string[]; group?: string; extra?:
 type Props = {
   label: string; entries: Entry[]; store: RegistryStore; missing: boolean;
   selected: ReadonlySet<string>; select: (ids: Set<string>) => void; details: (id: string) => void;
+  /** Palavra do registro neste módulo, ex.: "Registrado". */
+  done: string;
+  /** Modo de seleção: o toque escolhe em vez de marcar. */
+  picking: boolean;
+  clear: () => void;
 };
-export function ToggleList({label, entries, store, missing, selected, select, details}: Props) {
+export function ToggleList({label, entries, store, missing, selected, select, details, done, picking, clear}: Props) {
   const target = missing ? 'pending' : 'registered';
   const quick = (name: string, keys: string[]) => {
     if (toggleCompletion(store, keys, target).length) ToastQueue.negative('Falha ao atualizar o registro.');
-    else undoToast(`${name} atualizado.`, () => { store.undo(); });
+    else undoable(store, `${name}: marcação atualizada.`);
   };
   const groups = new Map<string, Entry[]>();
   for (const entry of entries) {
@@ -22,7 +29,7 @@ export function ToggleList({label, entries, store, missing, selected, select, de
     groups.get(title)!.push(entry);
   }
   return <section className="pbl-checks" aria-label={label} data-missing={missing}>
-    {!entries.length && <p role="status">Nenhum resultado para estes filtros.</p>}
+    {!entries.length && <EmptyState title="Nenhum resultado" onClear={clear}>Nada corresponde à busca e aos filtros.</EmptyState>}
     {[...groups].map(([title, items]) => <div key={title}>
       {title && <h2 lang="en">{title} <small>· {items.length}</small></h2>}
       <div className="pbl-check-grid" data-long={!!title}>
@@ -31,15 +38,15 @@ export function ToggleList({label, entries, store, missing, selected, select, de
           const active = count === keys.length;
           const mixed = count > 0 && !active;
           const menu = contextActions(name, () => [
-            { id: 'toggle', label: active ? 'Desmarcar' : missing ? 'Marcar como falta' : 'Marcar como concluído', run: () => quick(name, keys) },
+            { id: 'toggle', label: active ? 'Desmarcar' : missing ? 'Marcar como pendente' : `Marcar como ${done.toLowerCase()}`, run: () => quick(name, keys) },
             { id: 'details', label: 'Ver detalhes', run: () => details(id) },
             { id: 'select', label: selected.has(id) ? 'Tirar da seleção' : 'Selecionar', run: () => { const ids = new Set(selected); if (!ids.delete(id)) ids.add(id); select(ids); } },
           ]);
-          return <div key={id} className="pbl-entry" data-selected={selected.has(id)} {...menu}>
-            <button type="button" className="pbl-check" aria-pressed={mixed ? 'mixed' : active}
-              aria-label={(missing ? 'Falta · ' : 'Concluído · ') + name}
+          return <div key={id} className="pbl-entry" data-selected={selected.has(id)} data-active={mixed ? 'mixed' : active} {...menu}>
+            <button type="button" className="pbl-check" aria-pressed={picking ? selected.has(id) : mixed ? 'mixed' : active}
+              aria-label={`${picking ? 'Selecionar' : missing ? 'Pendente' : done} · ${name}`}
               onClick={e => {
-                if (e.ctrlKey || e.metaKey || e.shiftKey) {
+                if (picking || e.ctrlKey || e.metaKey || e.shiftKey) {
                   const ids = new Set(selected);
                   if (!ids.delete(id)) ids.add(id);
                   select(ids);

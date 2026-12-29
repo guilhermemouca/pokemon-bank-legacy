@@ -117,7 +117,7 @@ describe('Candidatos para objetivos abertos', () => {
     const c = suggestCandidates(five, p, ctx()).combined[0]!;
     expect(c.moveIds).toHaveLength(4);
     expect(c.caveats.join(' ')).toContain('transferências');
-    expect(c.caveats.join(' ')).toContain('não cabem');
+    expect(c.caveats.join(' ')).toContain('não cabe no mesmo exemplar');
   });
 });
 

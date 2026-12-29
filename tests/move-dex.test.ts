@@ -190,7 +190,7 @@ describe('Preenchimento: modos, operações em massa e inicialização', () => {
     const before = [item('a', 'registered'), item('b', 'pending'), item('c', 'unassessed')];
     const snap = JSON.stringify(before);
     expect(controlLabel('registered')).toBe('Registrado');
-    expect(controlLabel('missing')).toBe('Falta');
+    expect(controlLabel('missing')).toBe('Pendente');
     expect(controlChecked('registered', 'registered')).toBe(true);
     expect(controlChecked('registered', 'missing')).toBe(false);
     expect(controlChecked('pending', 'missing')).toBe(true);

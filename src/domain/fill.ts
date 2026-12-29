@@ -20,7 +20,7 @@ export interface FillPlan { changes: FillChange[]; counts: { change: number; ski
 
 /** Rótulo do alvo do controle de marcação por item, conforme o modo. */
 export const controlTarget = (mode: FillMode): Exclude<FillStatus, 'unassessed'> => (mode === 'registered' ? 'registered' : 'pending');
-export const controlLabel = (mode: FillMode) => (mode === 'registered' ? 'Registrado' : 'Falta');
+export const controlLabel = (mode: FillMode) => (mode === 'registered' ? 'Registrado' : 'Pendente');
 
 /** Próximo estado ao acionar o controle individual: alterna entre o alvo do modo e "não avaliado" (sem inverter o outro estado). */
 export function nextStatus(current: FillStatus, mode: FillMode): FillStatus {

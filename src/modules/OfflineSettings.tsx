@@ -1,3 +1,4 @@
+import { plural } from '../domain/text';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { ProgressBar } from '@react-spectrum/s2/ProgressBar';
@@ -64,9 +65,9 @@ export default function OfflineSettings() {
       <p className={muted}>Só os sprites já vistos ficam em cache.</p>
       <div className={row}>
         <NumberField label="Limite do cache (MB)" minValue={1} maxValue={1024} value={limit} onChange={(v) => { if (Number.isFinite(v)) { setLimit(v); setLimitMb(v); } }} styles={style({ width: 180 })} />
-        <Button variant="secondary" onPress={() => void enforceLimit().then((n) => { ToastQueue.neutral(n ? `${n} sprite(s) antigos removidos.` : 'Dentro do limite.'); return reload(); })}>Aplicar limite</Button>
+        <Button variant="secondary" onPress={() => void enforceLimit().then((n) => { ToastQueue.neutral(n ? `${plural(n, 'sprite antigo removido', 'sprites antigos removidos')}.` : 'Dentro do limite.'); return reload(); })}>Aplicar limite</Button>
         <Button variant="secondary" fillStyle="outline" onPress={() => void clearSprites().then(reload)}>Limpar sprites em cache</Button>
-        <Button variant="secondary" fillStyle="outline" onPress={() => void clearOldCaches().then((n) => { ToastQueue.neutral(n ? `${n} cache(s) de versões antigas removidos.` : 'Nenhum cache antigo.'); return reload(); })}>Limpar versões antigas</Button>
+        <Button variant="secondary" fillStyle="outline" onPress={() => void clearOldCaches().then((n) => { ToastQueue.neutral(n ? `${plural(n, 'cache de versão antiga removido', 'caches de versões antigas removidos')}.` : 'Nenhum cache antigo.'); return reload(); })}>Limpar versões antigas</Button>
       </div>
       {info && <p className={muted}>Em cache: estrutura {fmtBytes(info.shell)} · catálogos {fmtBytes(info.data)} · sprites {fmtBytes(info.sprites)}{info.quota ? ` · espaço do navegador: ${fmtBytes(info.usage ?? 0)} usados de ${fmtBytes(info.quota)} (estimativa)` : ''}.</p>}
     </div>

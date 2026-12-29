@@ -1,3 +1,4 @@
+import { plural } from './text';
 import { commonLearnVg, levelFor, type BankDep, type LearnOpt, type Objective } from './planner';
 
 /**
@@ -75,7 +76,7 @@ function caveatsOf(c: { nPicked: number; mineCount: number; needsBreeding: boole
   if (c.needsBreeding) out.push('Há movimento aprendido só por ovo: exige reprodução (herança e exceções por geração não verificadas).');
   if (c.hidden) out.push('Habilidade oculta: exige um método que a conceda (conferir Ability Dex).');
   if (c.status === 'unverified') out.push('A espécie tem candidatos de obtenção nos dados, mas a rota não foi detalhada nem verificada aqui: adicione-a como objetivo para ver o guia.');
-  if (c.nPicked < c.mineCount) out.push(`${c.mineCount - c.nPicked} outro(s) movimento(s) desta espécie não cabem no mesmo exemplar (limite de ${MAX_MOVES} ou sem grupo de versões comum).`);
+  if (c.nPicked < c.mineCount) out.push(`${plural(c.mineCount - c.nPicked, 'outro movimento desta espécie não cabe', 'outros movimentos desta espécie não cabem')} no mesmo exemplar (limite de ${MAX_MOVES} ou sem grupo de versões comum).`);
   return out;
 }
 
