@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v0.56.0
+
+Novo estilo visual **Pokémon Scarlet**.
+
+- Disponível no botão Tema: vermelho e laranja, faixas diagonais nos títulos, painéis com cantos assimétricos e caixas listradas, nos modos claro e escuro.
+
 ## v0.55.0
 
 20 melhorias visuais na Origin Living Dex.

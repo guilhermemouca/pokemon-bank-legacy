@@ -29,6 +29,7 @@ export default function ThemePicker() {
             <Radio value="go">Pokémon GO</Radio>
             <Radio value="home">Pokémon HOME</Radio>
             <Radio value="3ds">Nintendo 3DS</Radio>
+            <Radio value="scarlet">Pokémon Scarlet</Radio>
           </RadioGroup>
         </div>
       </Popover>

@@ -98,6 +98,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 [data-look="3ds"] { --accent-ui: var(--led); }
 [data-look="home"] { --accent-ui: var(--mint); }
 [data-look="go"] { --accent-ui: var(--sky); }
+[data-look="scarlet"] { --accent-ui: light-dark(#b8122b, #ff8a6b); }
 [data-look] > aside {
   border-inline-end: 1px solid var(--rim);
 }

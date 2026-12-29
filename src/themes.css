@@ -1,14 +1,14 @@
 /*
- * Aparências inspiradas nas interfaces do Pokémon GO, do Pokémon HOME e do Pokémon Bank (3DS), sobre Spectrum 2.
+ * Aparências inspiradas nas interfaces do Pokémon GO, do Pokémon HOME, do Pokémon Bank (3DS) e do Pokémon Scarlet, sobre Spectrum 2.
  * Só superfícies, molduras e formas: componentes, foco e tipografia continuam os do S2. Formas em CSS, sem arte dos jogos.
  * Cores próprias em light-dark() são a exceção registrada em docs/DECISIONS.md.
  */
-:is([data-look="go"], [data-look="home"], [data-look="3ds"]) {
+:is([data-look="go"], [data-look="home"], [data-look="3ds"], [data-look="scarlet"]) {
   --wash: color-mix(in srgb, var(--accent-ui) 14%, var(--surface));
   --line: color-mix(in srgb, var(--accent-ui) 40%, var(--surface));
 }
-:is([data-look="go"], [data-look="home"], [data-look="3ds"]) #main { background-color: var(--page); }
-:is([data-look="go"], [data-look="home"], [data-look="3ds"]) #main :is(.overview-widgets > section[aria-labelledby]:not([aria-labelledby="ov-reg"]),
+:is([data-look="go"], [data-look="home"], [data-look="3ds"], [data-look="scarlet"]) #main { background-color: var(--page); }
+:is([data-look="go"], [data-look="home"], [data-look="3ds"], [data-look="scarlet"]) #main :is(.overview-widgets > section[aria-labelledby]:not([aria-labelledby="ov-reg"]),
   .overview-registers > li, aside[aria-label]:has(.guide-controls), .interface-options, .area-hint, .family-sheet, .area-card, .overview-backup,
   .settings-fold[id], .sp-tiles li:not([data-done]), .game-progress li button:not([aria-pressed="true"])) {
   background-color: var(--card);
@@ -16,14 +16,14 @@
   border-radius: var(--card-radius);
   box-shadow: var(--card-depth);
 }
-:is([data-look="go"], [data-look="home"], [data-look="3ds"]) #main [data-box] [role="grid"] {
+:is([data-look="go"], [data-look="home"], [data-look="3ds"], [data-look="scarlet"]) #main [data-box] [role="grid"] {
   background: var(--box-bg);
   border: var(--box-border);
   border-radius: var(--card-radius);
   box-shadow: var(--card-depth);
   padding: 6px;
 }
-:is([data-look="go"], [data-look="home"], [data-look="3ds"]) #main [data-box] > div:first-child {
+:is([data-look="go"], [data-look="home"], [data-look="3ds"], [data-look="scarlet"]) #main [data-box] > div:first-child {
   background: var(--plate);
   border: var(--plate-border);
   border-radius: var(--plate-radius);
@@ -181,7 +181,50 @@
 [data-look="3ds"] > header nav[aria-label="Atalhos"] a[aria-current] > span,
 [data-look="3ds"] > header nav[aria-label="Atalhos"] button:has([data-current="true"]) [data-shortcut] { border-radius: 8px; background: var(--plate); box-shadow: inset 0 0 0 3px light-dark(#d4570f, #ff9d4d); }
 
+/* ───────── Pokémon Scarlet: vermelho e laranja da Academia Naranja, faixas diagonais, painéis arredondados ───────── */
+[data-look="scarlet"] {
+  --accent-ui: light-dark(#b8122b, #ff8a6b);
+  --page: light-dark(#fff4ec, #1d1214);
+  --card: light-dark(#ffffff, #2a1a1d);
+  --card-line: light-dark(#f2b8a2, #5a2f33);
+  --card-depth: 0 3px 0 light-dark(#f0c3ae, #0e0809);
+  --stripe: linear-gradient(115deg, light-dark(#c8102e, #a3192a) 0 calc(100% - 22px), light-dark(#ff8a1f, #c85a14) calc(100% - 22px) calc(100% - 11px), light-dark(#ffc23a, #8a5a12) calc(100% - 11px));
+  --box-bg: repeating-linear-gradient(135deg, light-dark(#ffe8dc, #2e1b1e) 0 14px, light-dark(#ffdccb, #331e21) 14px 28px);
+  --box-border: 3px solid light-dark(#e0242f, #a3192a);
+  --plate: linear-gradient(115deg, light-dark(#ffe1d4, #4a2227) 0 70%, light-dark(#ffd08a, #5a3a14) 70%);
+  --plate-border: 2px solid light-dark(#e0242f, #c63a3f);
+  --plate-radius: 14px 4px 14px 4px;
+  --plate-depth: 0 3px 0 light-dark(#f0a58a, #0e0809);
+}
+[data-look="scarlet"] #main {
+  --card-radius: 18px 6px 18px 6px;
+  background-image: linear-gradient(115deg, transparent 0 82%, light-dark(rgb(224 36 47 / .07), rgb(255 138 107 / .05)) 82% 90%, transparent 90%);
+  background-attachment: fixed;
+}
+[data-look="scarlet"] > header { background: var(--card); box-shadow: inset 0 -4px light-dark(#e0242f, #a3192a), inset 0 -7px light-dark(#ff8a1f, #c85a14); }
+[data-look="scarlet"] > aside { background: var(--card); border-inline-end: 3px solid light-dark(#f2b8a2, #5a2f33); }
+[data-look="scarlet"] > aside nav a[aria-current="page"] > span { border-radius: 12px 4px 12px 4px; background: var(--plate); box-shadow: inset 0 0 0 2px var(--accent-ui); }
+[data-look="scarlet"] > aside nav a[aria-current="page"] > span::before { content: none; }
+[data-look="scarlet"] #main h1 {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 28px 4px 14px;
+  border-radius: 4px;
+  color: #fff;
+  background: var(--stripe);
+  box-shadow: 0 3px 0 light-dark(#8e0d20, #0e0809);
+}
+[data-look="scarlet"] #main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry:not([data-active], [data-done]) {
+  border-radius: 10px 3px 10px 3px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+}
+[data-look="scarlet"] #main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry[data-active] { box-shadow: inset 0 0 0 3px light-dark(#ff8a1f, #ffb35c); }
+[data-look="scarlet"] #main .sp-tiles li { border-radius: 16px 5px 16px 5px; }
+[data-look="scarlet"] .game-track > span { background: linear-gradient(90deg, #e0242f, #ff8a1f); }
+[data-look="scarlet"] > header nav[aria-label="Atalhos"] { background: var(--card); border: 2px solid var(--card-line); border-radius: 14px 4px 14px 4px; }
+
 @media (forced-colors: active) {
-  :is([data-look="go"], [data-look="home"]) #main h1 { background: none; }
+  :is([data-look="go"], [data-look="home"], [data-look="scarlet"]) #main h1 { background: none; color: CanvasText; }
   [data-look="go"] > header nav[aria-label="Atalhos"] button [data-shortcut] svg, [data-look="go"] > header nav[aria-label="Atalhos"] button [data-shortcut] svg * { color: ButtonText; fill: currentColor; background: none; outline: 0; }
 }

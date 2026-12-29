@@ -412,3 +412,5 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 ## D-055 — Densidade visual da Origin Living Dex
 
 Ordem, dados e progresso não mudam. A marca de origem fica discreta no canto da célula; o esmaecimento de faltantes é reforço (o estado segue indicado pelo controle de marcação e pelo texto). No celular o aviso permanece no topo, para não cobrir as células durante a marcação.
+
+- v0.56.0 · Estilo visual "Pokémon Scarlet" (`data-look="scarlet"`, `src/themes.css`): mesmas regras dos demais estilos — só superfícies, molduras e formas em CSS, sem arte do jogo; componentes, foco e tipografia do S2. Texto branco do título fica só sobre o vermelho (contraste AA); em `forced-colors` a faixa é removida.
