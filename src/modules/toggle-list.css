@@ -1,9 +1,11 @@
-.pbl-checks{flex:1;min-width:0;overflow:auto;padding:4px 6px 24px 0;--mark:#087451;user-select:none}
+.pbl-checks{container-type:inline-size;flex:1;min-width:0;overflow:auto;padding:4px 6px 24px 0;--mark:#087451;user-select:none}
 .pbl-checks[data-missing=true]{--mark:#b44c00}
 .pbl-checks h2{font-size:15px;margin:14px 0 8px}
 .pbl-checks small{font-variant-numeric:tabular-nums;font-weight:400;opacity:.8}
-.pbl-check-grid{display:flex;flex-direction:column;gap:4px}
-.pbl-entry{background:var(--card,var(--surface));display:flex;width:100%;border-radius:9px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 21%,transparent);content-visibility:auto;contain-intrinsic-size:auto 42px}
+/* Colunas conforme o espaço da lista: abrir o guia ao lado reduz as colunas, não a leitura. */
+.pbl-check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:6px}
+.pbl-check-grid[data-long=true]{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+.pbl-entry{background:var(--card,var(--surface));display:flex;width:100%;border-radius:9px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 21%,transparent);content-visibility:auto;contain-intrinsic-size:auto 48px}
 .pbl-entry[data-selected=true]{outline:2px solid var(--accent-ui);outline-offset:-2px}
 .pbl-entry button{background:transparent;color:inherit;border:0;font:inherit;cursor:pointer;display:flex;align-items:center;min-height:42px;border-radius:8px}
 .pbl-entry button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
@@ -11,7 +13,9 @@
 .pbl-check{flex:1;text-align:left;gap:9px;padding:8px 10px;overflow-wrap:anywhere;min-width:0}
 .pbl-check small:last-child{margin-left:auto}
 .pbl-info{width:34px;justify-content:center}
-@media(max-width:767px){.pbl-check span>small{display:block;font-size:12px}.pbl-dot{display:none}.pbl-info{width:44px}}
+.pbl-name{display:grid;gap:1px;min-width:0}
+.pbl-name>small{font-size:12px}
+@media(max-width:767px){.pbl-info{width:44px}}
 .pbl-check-icon{box-sizing:border-box;width:17px;height:17px;flex:none;border-radius:5px;border:1px solid currentColor;display:grid;place-content:center;font:bold 13px system-ui}
 .pbl-entry[data-active=true]{background:color-mix(in srgb,var(--mark) 14%,var(--card,var(--surface)))}
 .pbl-entry:is([data-active=true],[data-active=mixed]) .pbl-check-icon{background:var(--mark);color:white;border-color:var(--mark)}

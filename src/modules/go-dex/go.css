@@ -1,5 +1,7 @@
 /* Pokémon GO Living Dex: faixa de oportunidades, filtros, painel lateral e painel "como obter". */
 .go-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+.go-chances { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; }
+.go-chances > .go-scroll { width: 100%; box-sizing: border-box; }
 .go-scroll > * { flex: 0 0 auto; }
 .go-chance { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1px solid light-dark(#dadada, #444); border-radius: 999px; background: light-dark(#fff, #222); color: inherit; font: inherit; font-size: 0.8125rem; line-height: 1.25; text-align: start; cursor: pointer; }
 .go-chance[data-hovered] { border-color: currentColor; }
@@ -32,3 +34,8 @@
 .go-num { position: absolute; inset-inline-start: 6px; top: 4px; font-size: 0.6875rem; opacity: 0.75; }
 /* Filtros quebram linha no celular em vez de ficarem escondidos na rolagem lateral. */
 .go-filters > * { flex-wrap: wrap; row-gap: 4px; }
+/* Com largura, o carrossel fica ao lado do retrato e o cartão ocupa menos altura. */
+@media (min-width: 768px) {
+  .guide-card:has(.go-chances) > .guide-portrait { grid-row: span 2; align-self: center; }
+  .guide-card:has(.go-chances) > .guide-extra { grid-column: 2; }
+}

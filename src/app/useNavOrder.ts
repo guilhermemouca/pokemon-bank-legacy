@@ -4,6 +4,13 @@ import './navOrder.css';
 
 const HOLD_MS = 500;
 
+/** Item sob o ponteiro ou o mais próximo dele: serve para a lista do computador e para a grade do celular. */
+export function nearest(boxes: readonly Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>[], x: number, y: number) {
+  const away = (from: number, to: number, at: number) => Math.max(from - at, 0, at - to);
+  const distances = boxes.map(b => Math.hypot(away(b.left, b.right, x), away(b.top, b.bottom, y)));
+  return distances.indexOf(Math.min(...distances));
+}
+
 export function useNavOrder(saved: string[] | undefined, save: (ids: string[]) => void) {
   const order = Array.isArray(saved) ? saved : [];
   const rank = (id: string) => order.includes(id) ? order.indexOf(id) : order.length;
@@ -53,6 +60,7 @@ export function useNavOrder(saved: string[] | undefined, save: (ids: string[]) =
       if (!link) return;
       const from = links.indexOf(link);
       let to = from;
+      let x = e.clientX;
       let y = e.clientY;
       let frame = 0;
       let dragging = false;
@@ -63,8 +71,7 @@ export function useNavOrder(saved: string[] | undefined, save: (ids: string[]) =
         const bounds = scroll.getBoundingClientRect();
         const step = y < bounds.top + 28 ? -6 : y > bounds.bottom - 28 ? 6 : 0;
         if (step) scroll.scrollTop += step;
-        const next = links.findIndex(a => a.getBoundingClientRect().bottom >= y);
-        const index = next < 0 ? links.length - 1 : next;
+        const index = nearest(links.map(a => a.getBoundingClientRect()), x, y);
         if (to !== index) {
           delete links[to]!.dataset.drop;
           to = index;
@@ -93,9 +100,10 @@ export function useNavOrder(saved: string[] | undefined, save: (ids: string[]) =
       }, { ...options, passive: false });
       window.addEventListener('pointermove', event => {
         if (event.pointerId !== e.pointerId) return;
+        x = event.clientX;
         y = event.clientY;
         if (!dragging) {
-          if (Math.hypot(event.clientX - e.clientX, y - e.clientY) > 8) {
+          if (Math.hypot(x - e.clientX, y - e.clientY) > 8) {
             blockClick.current = true;
             stop();
           }

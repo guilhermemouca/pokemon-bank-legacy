@@ -1,0 +1,5 @@
+/* Duas oportunidades por linha; a que estiver aberta usa a largura toda. */
+@media (min-width: 1024px) {
+  .planner-cards { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .planner-cards > li:has([aria-expanded="true"]) { grid-column: 1 / -1; }
+}

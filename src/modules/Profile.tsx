@@ -5,6 +5,8 @@ import { FileTrigger } from '@react-spectrum/s2/FileTrigger';
 import { TextField } from '@react-spectrum/s2/TextField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
+import { ICON_URL } from '../app/links';
+import { PageTitle } from '../ui/Assistant';
 import TrainerSettings from './TrainerSettings';
 
 const row = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 });
@@ -43,11 +45,11 @@ export default function Profile() {
     }
   }
   const code = profiles.friendCode ?? '';
-  return <div className={style({ display: 'flex', flexDirection: 'column', gap: 24, padding: { default: 12, sm: 24 }, maxWidth: 1080, width: 'full', marginX: 'auto', boxSizing: 'border-box' })}>
-    <h1 className={style({ font: 'heading-lg', margin: 0 })}>Perfil</h1>
+  return <div className={style({ display: 'flex', flexDirection: 'column', gap: 24, padding: { default: 12, sm: 24 }, width: 'full', boxSizing: 'border-box' })}>
+    <PageTitle>Perfil</PageTitle>
     <section aria-label="Pokémon HOME" className={'page-card ' + style({ display: 'flex', flexDirection: 'column', gap: 16, padding: 16 })}>
       <div className={row}>
-        <Avatar size={80} src={profiles.avatar ?? import.meta.env.BASE_URL + 'icons/icon-192.png?v=2'} alt="Avatar" />
+        <Avatar size={80} src={profiles.avatar ?? ICON_URL} alt="Avatar" />
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
           <h2 className={style({ font: 'heading', margin: 0, truncate: true })}>{profiles.nickname || 'Pokémon HOME'}</h2>
           <div className={row}>

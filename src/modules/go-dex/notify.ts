@@ -1,3 +1,4 @@
+import { ICON_URL } from '../../app/links';
 import { EMPTY_NOTIFY, normalizeNotify, type NotifyMemory } from '../../domain/go-dex';
 
 const ON_KEY = 'pbl-go-notify';
@@ -13,7 +14,7 @@ export async function showNotice(lines: readonly string[]) {
   if (lines.length === 0 || !notifySupported() || Notification.permission !== 'granted') return;
   const title = lines.length === 1 ? 'Pokémon GO: faltante em jogo' : `Pokémon GO: ${lines.length} novidades nos faltantes`;
   const body = lines.slice(0, 6).join('\n') + (lines.length > 6 ? `\n… e mais ${lines.length - 6}` : '');
-  const opts: NotificationOptions = { body, tag: 'pbl-go-missing', icon: `${import.meta.env.BASE_URL}icons/icon-192.png` };
+  const opts: NotificationOptions = { body, tag: 'pbl-go-missing', icon: ICON_URL };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) await reg.showNotification(title, opts); else new Notification(title, opts);

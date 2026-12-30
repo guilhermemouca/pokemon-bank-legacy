@@ -3,6 +3,9 @@ import { Accordion, AccordionItem, AccordionItemPanel, AccordionItemTitle } from
 import { Link } from '@react-spectrum/s2/Link';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { ISSUES_URL, REPO_URL } from '../app/links';
+import { GUIDES } from '../domain/assistant';
+import { PageTitle, Portrait } from '../ui/Assistant';
+import { SectionIndex } from '../ui/Toolbox';
 import { BANK_DEADLINE } from '../domain/special';
 import './about.css';
 
@@ -43,14 +46,19 @@ const SERVICES: [name: string, text: string][] = [
   ['GitHub Pages', 'hospeda o site.'],
   ['jsDelivr e GitHub', 'fornecem os sprites, os símbolos e parte dos dados do Pokémon GO.'],
   ['Adobe Fonts', 'fornece a fonte da interface.'],
-  ['Nintendo e Pokémon Showdown', 'fornecem capas dos jogos e retratos de treinadores, nas telas que os mostram.'],
+  ['Nintendo e Pokémon Showdown', 'fornecem capas dos jogos, retratos de treinadores e os da Brigette e do Willow, nas telas que os mostram.'],
   ['pokemon-go-api e PoGoAPI', 'fornecem a lista de espécies, na tela do Pokémon GO.'],
   ['Google', 'só ao abrir a seção Google Drive ou se você já ativou a sincronização. O site acessa apenas a própria pasta de dados no Drive e guarda o e-mail da conta neste aparelho.'],
 ];
 
+const SECTIONS = [
+  { id: 'ab-modules', label: 'O que há em cada tela' }, { id: 'ab-guides', label: 'Quem ajuda você' }, { id: 'ab-faq', label: 'Perguntas frequentes' }, { id: 'ab-terms', label: 'Termos usados' },
+  { id: 'ab-privacy', label: 'Privacidade' }, { id: 'ab-limits', label: 'O que ainda falta' }, { id: 'ab-credits', label: 'Fontes e créditos' },
+];
+
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return <section aria-labelledby={id} className={'page-card about-section ' + style({ font: 'body' })}>
-    <h2 id={id} className={style({ font: 'heading', margin: 0 })}>{title}</h2>
+    <h2 id={id} tabIndex={-1} className={style({ font: 'heading', margin: 0 })}>{title}</h2>
     {children}
   </section>;
 }
@@ -58,12 +66,20 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export default function About() {
   return (
     <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 })}>
-      <h1 className={style({ font: 'heading-lg', margin: 0 })}>Ajuda e sobre</h1>
+      <PageTitle>Ajuda e sobre</PageTitle>
+      <SectionIndex items={SECTIONS} onSelect={(id) => { const h = document.getElementById(id); h?.focus({ preventScroll: true }); h?.scrollIntoView({ block: 'start' }); }} />
       <p className={style({ font: 'body', margin: 0 })}>
-        O Pokémon Bank Legacy ajuda a completar coleções do Pokémon HOME, com prioridade para o que depende do Pokémon Bank. É gratuito e não oficial.
+        O PokéBridge ajuda a completar coleções do Pokémon HOME, com prioridade para o que depende do Pokémon Bank. É gratuito e não oficial.
       </p>
       <Section id="ab-modules" title="O que há em cada tela">
         <dl className="about-list">{MODULES.map(([title, href, text]) => <div key={href}><dt><Link href={href}>{title}</Link></dt><dd>{text}</dd></div>)}</dl>
+      </Section>
+      <Section id="ab-guides" title="Quem ajuda você">
+        <ul className="about-guides">
+          <li><Portrait guide={GUIDES.brigette} size={64} zoom={2} /><p><strong>Brigette</strong> é a anfitriã do Pokémon Bank nos jogos. Aqui, ela resume o que é mais urgente e dá dicas em cada tela.</p></li>
+          <li><Portrait guide={GUIDES.willow} size={64} zoom={2} /><p><strong>Professor Willow</strong> é o professor do Pokémon GO. Ele cuida da tela do GO e avisa o que está disponível agora.</p></li>
+        </ul>
+        <p>Os recados são textos deste site, não falas dos jogos. Você pode escondê-los em <Link href="#/settings?section=navigation">Interface e navegação</Link>.</p>
       </Section>
       <Section id="ab-faq" title="Perguntas frequentes">
         <Accordion allowsMultipleExpanded>

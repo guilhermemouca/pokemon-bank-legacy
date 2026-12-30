@@ -227,7 +227,7 @@ export function parseLayoutImport(text: string): { ok: true; data: LayoutData } 
   let j: unknown;
   try { j = JSON.parse(text); } catch { return { ok: false, error: 'O arquivo não é um JSON válido.' }; }
   const o = j as { app?: unknown; layout?: unknown } | null;
-  if (!o || o.app !== LAYOUT_EXPORT_APP) return { ok: false, error: 'O arquivo não é um layout do Pokémon Bank Legacy (um backup pessoal não pode ser importado aqui).' };
+  if (!o || o.app !== LAYOUT_EXPORT_APP) return { ok: false, error: 'O arquivo não é um layout do PokéBridge (um backup pessoal não pode ser importado aqui).' };
   const data = normalizeLayoutData(o.layout);
   return data ? { ok: true, data } : { ok: false, error: 'O layout está malformado e não foi importado.' };
 }

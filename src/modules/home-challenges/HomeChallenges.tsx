@@ -9,7 +9,7 @@ import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
-import { GameDisclosure } from '../../ui/GameProgress';
+import { GamePanel } from '../../ui/GameProgress';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
@@ -29,6 +29,7 @@ import {
 import { allRulesList } from './seed-view';
 import { FillControls } from '../../ui/FillControls';
 import { SelectionBar } from '../../ui/SelectionBar';
+import { Toolbox } from '../../ui/Toolbox';
 import { ActiveFilters, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { hcKey } from '../../progress/registry-store';
@@ -144,7 +145,7 @@ export default function HomeChallenges() {
   const current = selected ? cat.challenges.find((c) => c.id === selected) ?? null : null;
 
   const searchBar = (
-    <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 12 })}>
+    <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
       <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
         items={[{ id: 'all', name: 'Geração: todas' }, ...gens.map((g) => ({ id: String(g), name: `Geração ${g}` }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo" selectedKey={f.game ?? 'all'} onSelectionChange={(k) => patch({ game: k === 'all' ? null : String(k) })} styles={style({ width: 190 })}
@@ -168,42 +169,36 @@ export default function HomeChallenges() {
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <CollectionHeader title="HOME Challenges" label="Concluídos no HOME" done={totals.done} total={totals.total} unit="níveis" history={historyOf(challenges.registry)}
+        brief={list.length !== cat.challenges.length && `${num(list.length)} de ${plural(cat.challenges.length, 'desafio', 'desafios')}`}
         status={`${list.length === cat.challenges.length ? plural(cat.challenges.length, 'desafio', 'desafios') : `${num(list.length)} de ${plural(cat.challenges.length, 'desafio', 'desafios')}`} · ${num(totals.total - totals.done)} níveis faltantes`} />
-      <div role="search" aria-label="Buscar desafios" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
-        <SearchField ref={searchField} aria-label="Pesquisar desafios" placeholder={searchHint('Desafio, Pokémon ou texto')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 160 }, flexGrow: 1, maxWidth: { default: 'full', sm: 340 } })} />
-        <MissingToggle value={onlyMissing} onChange={setMissing} />
-        <SelectToggle value={picking} count={multi.size} onChange={setPicking} />
-        {mode === 'missing' && <strong>Marcando pendentes</strong>}
-      </div>
+      <Toolbox label="Buscar desafios" result={`Ver ${plural(list.length, 'desafio', 'desafios')}`}
+        search={<SearchField ref={searchField} aria-label="Pesquisar desafios" placeholder={searchHint('Desafio, Pokémon ou texto')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
+        toggles={<>
+          <MissingToggle value={onlyMissing} onChange={setMissing} />
+          <SelectToggle value={picking} count={multi.size} onChange={setPicking} />
+          {mode === 'missing' && <strong>Marcando pendentes</strong>}
+        </>}
+        tools={[
+          { id: 'filters', label: filtersLabel(tags.length), content: () => searchBar },
+          { id: 'games', label: 'Por jogo', content: (close) => <GamePanel selected={f.game} onSelect={(game) => { patch({ game }); close(); }}
+            note="Níveis de desafios que citam cada jogo."
+            rows={gameList.map((g) => ({ id: g, name: seed.games.get(g)?.title ?? g, ...progressOf(cat.challenges.filter((c) => gamesOf(c.requirement).includes(g)), confirmedOf) }))} /> },
+          { id: 'bulk', label: 'Em massa', content: () => <>
+            <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={selectedTiers} onSelect={(keys) => setMulti(new Set([...keys].map((k) => k.slice(0, k.lastIndexOf('#')))))} noun="níveis" done="concluídos" selectable />
+            <Disclosure styles={style({ marginTop: 4 })}>
+              <DisclosureTitle>Progresso por categoria</DisclosureTitle>
+              <DisclosurePanel>
+                <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
+                  {[...byCategory].sort((a, b) => a[0].localeCompare(b[0])).map(([k, p]) => (
+                    <Meter key={k} size="S" label={CATEGORY_LABEL[k] ?? k} value={p.done} minValue={0} maxValue={Math.max(p.total, 1)} valueLabel={`${p.done} de ${p.total}`} />
+                  ))}
+                </div>
+              </DisclosurePanel>
+            </Disclosure>
+            <p lang="en">{cat.manifest.coverageNote}</p>
+          </> },
+        ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
-      <GameDisclosure selected={f.game} onSelect={(game) => patch({ game })}
-        note="Níveis de desafios que citam cada jogo."
-        rows={() => gameList.map((g) => ({ id: g, name: seed.games.get(g)?.title ?? g, ...progressOf(cat.challenges.filter((c) => gamesOf(c.requirement).includes(g)), confirmedOf) }))} />
-      <div className={style({ maxHeight: '[min(50vh, 440px)]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
-      <Disclosure>
-        <DisclosureTitle>{filtersLabel(tags.length)}</DisclosureTitle>
-        <DisclosurePanel>
-        {searchBar}
-        </DisclosurePanel>
-      </Disclosure>
-      <Disclosure>
-        <DisclosureTitle>Marcação em massa e progresso</DisclosureTitle>
-        <DisclosurePanel>
-        <FillControls moduleId="home-challenges" store={challenges.registry} items={fillItems} filteredKeys={filteredKeys} selected={selectedTiers} onSelect={(keys) => setMulti(new Set([...keys].map((k) => k.slice(0, k.lastIndexOf('#')))))} noun="níveis" done="concluídos" selectable />
-        <Disclosure styles={style({ marginTop: 4 })}>
-        <DisclosureTitle>Progresso por categoria</DisclosureTitle>
-        <DisclosurePanel>
-          <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
-            {[...byCategory].sort((a, b) => a[0].localeCompare(b[0])).map(([k, p]) => (
-              <Meter key={k} size="S" label={CATEGORY_LABEL[k] ?? k} value={p.done} minValue={0} maxValue={Math.max(p.total, 1)} valueLabel={`${p.done} de ${p.total}`} />
-            ))}
-          </div>
-        </DisclosurePanel>
-      </Disclosure>
-        <p lang="en">{cat.manifest.coverageNote}</p>
-        </DisclosurePanel>
-      </Disclosure>
-      </div>
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="HOME Challenges" done="Concluído" picking={picking} clear={clearAll} store={challenges.registry} missing={mode === 'missing'}
           selected={multi} select={setMulti} details={setSelected}

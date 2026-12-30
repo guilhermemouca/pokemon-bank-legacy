@@ -47,5 +47,6 @@ temp/
 
 # Backups e dados pessoais (nunca publicar)
 pokemon-bank-legacy-backup-*.json
+pokebridge-backup-*.json
 *.pbl-backup.json
 backups/

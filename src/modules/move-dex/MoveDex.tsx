@@ -9,7 +9,7 @@ import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
-import { GameDisclosure } from '../../ui/GameProgress';
+import { GamePanel } from '../../ui/GameProgress';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
@@ -29,6 +29,7 @@ import { evidenceLabel } from '../../domain/evidence';
 import { normalizeText } from '../../domain/challenges';
 import { FillControls } from '../../ui/FillControls';
 import { SelectionBar } from '../../ui/SelectionBar';
+import { Toolbox } from '../../ui/Toolbox';
 import { ActiveFilters, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { METHOD_LABEL, STATUS_LABEL } from './labels';
@@ -139,9 +140,10 @@ export default function MoveDex() {
   const vgs = data.core.versionGroups.filter((g) => views.some((v) => hasBit(v.row.vgMask, g.id - 1)));
   const keys = list.map((v) => v.key);
   const mode = prefs.mode;
+  const learning = speciesMoves.loading ? ` · carregando aprendizado de ${speciesMoves.names.join(', ')}…` : speciesMoves.ids ? ` · incluindo aprendizes de ${speciesMoves.names.join(', ')}` : '';
 
   const searchBar = (
-    <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 12 })}>
+    <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
       <Picker aria-label="Filtrar por tipo" selectedKey={f.type === null ? 'all' : String(f.type)} onSelectionChange={(k) => patch({ type: pick(k) === null ? null : Number(k) })} styles={style({ width: 140 })}
         items={all('Tipo: todos', Object.entries(TYPE_NAME).filter(([id]) => views.some((v) => v.row.typeId === Number(id))).map(([id, n]) => ({ id, name: n })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por categoria" selectedKey={f.cls === null ? 'all' : String(f.cls)} onSelectionChange={(k) => patch({ cls: pick(k) === null ? null : Number(k) })} styles={style({ width: 160 })}
@@ -178,46 +180,40 @@ export default function MoveDex() {
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <CollectionHeader title="Move Dex" label="Registrados no HOME" done={progress.registered} total={progress.eligible} history={historyOf(moveDex)}
-        status={`${list.length === views.length ? plural(views.length, 'movimento', 'movimentos') : `${num(list.length)} de ${plural(views.length, 'movimento', 'movimentos')}`} · ${num(progress.eligible - progress.registered)} faltantes${speciesMoves.loading ? ` · carregando aprendizado de ${speciesMoves.names.join(', ')}…` : speciesMoves.ids ? ` · incluindo aprendizes de ${speciesMoves.names.join(', ')}` : ''}`} />
-      <div role="search" aria-label="Buscar movimentos" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
-        <SearchField ref={searchField} aria-label="Pesquisar por movimento ou Pokémon" placeholder={searchHint('Movimento ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 160 }, flexGrow: 1, maxWidth: { default: 'full', sm: 340 } })} />
-        <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
-        <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
-        {mode === 'missing' && <strong>Marcando pendentes</strong>}
-      </div>
+        brief={list.length !== views.length && `${num(list.length)} de ${plural(views.length, 'movimento', 'movimentos')}${learning}`}
+        status={`${list.length === views.length ? plural(views.length, 'movimento', 'movimentos') : `${num(list.length)} de ${plural(views.length, 'movimento', 'movimentos')}`} · ${num(progress.eligible - progress.registered)} faltantes${learning}`} />
+      <Toolbox label="Buscar movimentos" result={`Ver ${plural(list.length, 'movimento', 'movimentos')}`}
+        search={<SearchField ref={searchField} aria-label="Pesquisar por movimento ou Pokémon" placeholder={searchHint('Movimento ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
+        toggles={<>
+          <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
+          <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
+          {mode === 'missing' && <strong>Marcando pendentes</strong>}
+        </>}
+        tools={[
+          { id: 'filters', label: filtersLabel(tags.length), content: () => searchBar },
+          { id: 'games', label: 'Por jogo', content: (close) => <GamePanel selected={f.vg === null ? null : String(f.vg)} onSelect={(id) => { patch({ vg: id === null ? null : Number(id) }); close(); }}
+            note="Movimentos que algum Pokémon aprende em cada jogo. Um movimento conta em vários jogos."
+            rows={vgs.map((g) => { const own = views.filter((v) => v.eligibility === 'eligible' && hasBit(v.row.vgMask, g.id - 1)); return { id: String(g.id), name: vgLabel(g.id), total: own.length, done: own.filter((v) => moveDex.statusOf(v.key) === 'registered').length }; })} /> },
+          { id: 'bulk', label: 'Em massa', content: () => <>
+            {fillBar}
+            <Disclosure styles={style({ marginTop: 4 })}>
+              <DisclosureTitle>Progresso por categoria</DisclosureTitle>
+              <DisclosurePanel>
+                <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
+                  {[...byClass].map(([c, p]) => (
+                    <Meter key={c} size="S" label={CLASS_NAME[c]!} value={p.registered} minValue={0} maxValue={Math.max(p.eligible, 1)} valueLabel={`${p.registered} de ${p.eligible} (${p.pending} pendentes)`} />
+                  ))}
+                </div>
+              </DisclosurePanel>
+            </Disclosure>
+            <p>{cat.manifest.coverageNote}</p>
+          </> },
+        ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
-      <GameDisclosure selected={f.vg === null ? null : String(f.vg)} onSelect={(id) => patch({ vg: id === null ? null : Number(id) })}
-        note="Movimentos que algum Pokémon aprende em cada jogo. Um movimento conta em vários jogos."
-        rows={() => vgs.map((g) => { const own = views.filter((v) => v.eligibility === 'eligible' && hasBit(v.row.vgMask, g.id - 1)); return { id: String(g.id), name: vgLabel(g.id), total: own.length, done: own.filter((v) => moveDex.statusOf(v.key) === 'registered').length }; })} />
-      <div className={style({ maxHeight: '[min(50vh, 440px)]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
-      <Disclosure>
-        <DisclosureTitle>{filtersLabel(tags.length)}</DisclosureTitle>
-        <DisclosurePanel>
-        {searchBar}
-        </DisclosurePanel>
-      </Disclosure>
-      <Disclosure>
-        <DisclosureTitle>Marcação em massa e progresso</DisclosureTitle>
-        <DisclosurePanel>
-        {fillBar}
-        <Disclosure styles={style({ marginTop: 4 })}>
-        <DisclosureTitle>Progresso por categoria</DisclosureTitle>
-        <DisclosurePanel>
-          <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
-            {[...byClass].map(([c, p]) => (
-              <Meter key={c} size="S" label={CLASS_NAME[c]!} value={p.registered} minValue={0} maxValue={Math.max(p.eligible, 1)} valueLabel={`${p.registered} de ${p.eligible} (${p.pending} pendentes)`} />
-            ))}
-          </div>
-        </DisclosurePanel>
-      </Disclosure>
-        <p>{cat.manifest.coverageNote}</p>
-        </DisclosurePanel>
-      </Disclosure>
-      </div>
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="Move Dex" done="Registrado" picking={picking} clear={clearAll} store={moveDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
-          entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
+          entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], facts:`${TYPE_NAME[v.row.typeId] ?? '—'} · ${CLASS_NAME[v.row.classId] ?? '—'} · Geração ${v.row.generationId}`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção do movimento" className={style({ width: 480, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             {controls}

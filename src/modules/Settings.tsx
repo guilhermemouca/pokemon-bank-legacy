@@ -19,6 +19,8 @@ import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
 import ThemePicker from '../app/ThemePicker';
+import { PageTitle } from '../ui/Assistant';
+import { SectionIndex } from '../ui/Toolbox';
 import { useMediaQuery } from '../app/routes';
 import { loadManifest } from '../data/catalog';
 import MethodSettings from './MethodSettings';
@@ -30,6 +32,11 @@ import { NumberField } from '@react-spectrum/s2/NumberField';
 
 interface Storage { persisted: boolean | null; usage: number | null; quota: number | null }
 const mb = (n: number | null) => (n === null ? 'indisponível' : `${(n / 1048576).toFixed(1)} MB`);
+
+const SECTIONS = [
+  { id: 'navigation', label: 'Interface e navegação' }, { id: 'backup', label: 'Backup' }, { id: 'drive', label: 'Google Drive' }, { id: 'storage', label: 'Armazenamento' },
+  { id: 'offline', label: 'Uso offline' }, { id: 'methods', label: 'Métodos de obtenção' }, { id: 'keyboard', label: 'Atalhos de teclado' }, { id: 'about', label: 'Sobre' },
+];
 
 export default function Settings() {
   const { db, store, challenges, moveDex, abilityDex, special, specialLinks, dbProblem, prefs, setPref } = useApp();
@@ -95,7 +102,7 @@ export default function Settings() {
       const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `pokemon-bank-legacy-backup-${localDay(file.exportedAt)}.json`;
+      a.download = `pokebridge-backup-${localDay(file.exportedAt)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setLastBackup(file.exportedAt); setLast(file.exportedAt);
@@ -145,15 +152,19 @@ export default function Settings() {
 
   return (
     <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 720 })}>
-      <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, justifyContent: 'space-between' })}>
-        <h1 className={style({ font: 'heading-lg', margin: 0 })}>Configurações</h1>
-        {narrow && <ThemePicker />}
-      </div>
+      <PageTitle>Configurações</PageTitle>
+      <SectionIndex items={SECTIONS} onSelect={(id) => {
+        const href = '#/settings?section=' + id;
+        if (window.location.hash === href) window.dispatchEvent(new Event('pbl-setting-focus'));
+        else window.location.hash = href;
+      }} />
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
       <section id="section-navigation" aria-labelledby="st-navigation" className="interface-options">
         <h2 tabIndex={-1} id="st-navigation" className={style({ font: 'heading', margin: 0 })}>Interface e navegação</h2>
+        {narrow && <div><ThemePicker /></div>}
         <Switch isSelected={prefs.compactLayout === true} onChange={on => setPref('compactLayout', on)}>Layout compacto</Switch>
-        <span className={style({ font: 'body-sm' })}>Escolha os dois atalhos da barra inferior e da busca de módulos. Selecionar o outro atalho troca as posições.</span>
+        <Switch isSelected={prefs.assistant !== false} onChange={on => setPref('assistant', on)}>Dicas da Brigette e do Professor Willow</Switch>
+        <span className={style({ font: 'body-sm' })}>Escolha os dois atalhos da barra inferior e da busca de telas. Selecionar o outro atalho troca as posições.</span>
         <div className="shortcut-pickers">
           {pins.map((id, i) => <Picker key={i} label={'Atalho ' + (i + 1)} selectedKey={id}
             styles={style({ width: 'full', minWidth: 0 })}
@@ -222,7 +233,7 @@ export default function Settings() {
       <div id="section-keyboard" className="settings-fold">
         <Disclosure {...disclosure('keyboard')}>
         <DisclosureTitle>Atalhos de teclado</DisclosureTitle>
-        <DisclosurePanel><p>Ctrl + K ou ⌘ + K abre a busca de módulos. Enter abre o primeiro resultado.</p><ShortcutsReference /></DisclosurePanel>
+        <DisclosurePanel><p>Ctrl + K ou ⌘ + K abre a busca de telas. Enter abre o primeiro resultado.</p><ShortcutsReference /></DisclosurePanel>
         </Disclosure>
       </div>
       <div id="section-about" className="settings-fold">

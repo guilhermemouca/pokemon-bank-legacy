@@ -11,7 +11,9 @@ import Redo from '@react-spectrum/s2/icons/Redo';
 import Undo from '@react-spectrum/s2/icons/Undo';
 import NoSearchResults from '@react-spectrum/s2/illustrations/linear/NoSearchResults';
 import { ToastQueue } from '../app/toasts';
+import { useMediaQuery } from '../app/routes';
 import { num, percent } from '../domain/text';
+import { MobileAssistant } from './Assistant';
 import './registry.css';
 
 /** Linguagem comum das coleções (docs/DESIGN.md §7): mesmo cabeçalho, histórico, filtros, seleção e estado vazio em todos os módulos. */
@@ -42,24 +44,30 @@ export function HistoryControls({ history: h }: { history: HistorySource }) {
 interface HeaderProps {
   title: string; label: string; done: number; total: number; unit?: string;
   status?: ReactNode; history: HistorySource;
+  /** Situação resumida no celular, onde os faltantes já vão junto do progresso; ex.: "12 de 938 movimentos". */
+  brief?: ReactNode;
   /** Ações próprias do módulo, depois do histórico. */
   children?: ReactNode;
   /** Controles ao lado do progresso (barra do celular). */
   beside?: ReactNode;
+  /** Falso quando o auxiliar já aparece na própria tela. */
+  tips?: boolean;
 }
 /** Título e contagem, progresso com total e porcentagem, desfazer/refazer. */
-export function CollectionHeader({ title, label, done, total, unit, status, history, children, beside }: HeaderProps) {
+export function CollectionHeader({ title, label, done, total, unit, status, brief, history, children, beside, tips = true }: HeaderProps) {
+  const narrow = useMediaQuery('(max-width: 767px)');
+  const line = narrow ? brief : status;
   return <div className="collection-header">
     <div className="collection-title">
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>{title}</h1>
-      {status && <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{status}</span>}
+      {line && <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{line}</span>}
     </div>
     <div className="collection-meter">
-      <Meter size="S" label={label} value={done} minValue={0} maxValue={Math.max(total, 1)}
+      <Meter size="S" label={narrow ? `${label} · ${num(total - done)} faltantes` : label} value={done} minValue={0} maxValue={Math.max(total, 1)}
         valueLabel={`${num(done)} de ${num(total)}${unit ? ` ${unit}` : ''} · ${percent(done, total)}`} styles={style({ width: 'full', minWidth: 0, flexGrow: 1 })} />
       {beside}
     </div>
-    <div className="collection-actions"><HistoryControls history={history} />{children}</div>
+    <div className="collection-actions"><HistoryControls history={history} />{children}{tips && <MobileAssistant />}</div>
   </div>;
 }
 
@@ -87,7 +95,7 @@ export function EmptyState({ title, children, onClear, action }: { title: string
       <NoSearchResults />
       <Heading>{title}</Heading>
       {children && <Content>{children}</Content>}
-      {(onClear || action) && <ButtonGroup>
+      {(onClear || action) && <ButtonGroup align="center">
         {onClear && <Button variant="secondary" onPress={onClear}>Limpar busca e filtros</Button>}
         {action}
       </ButtonGroup>}

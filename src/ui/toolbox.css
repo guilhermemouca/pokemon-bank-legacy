@@ -1,0 +1,25 @@
+.toolbox { flex-shrink: 0; padding-block: 8px; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.toolbox-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.toolbox-panel { max-height: min(50vh, 440px); overflow: auto; }
+.toolbox-panel > p, .toolbox-dialog p { margin: 0 0 8px; font-size: .8125rem; }
+.toolbox-dialog { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+.toolbox-dialog h3 { margin: 0 0 8px; font-size: 1rem; }
+/* Na janela do celular cada filtro ocupa a linha inteira. */
+.toolbox-dialog [role="group"][aria-label="Filtros"] { flex-direction: column; align-items: stretch; padding-block: 0; }
+.toolbox-dialog [role="group"][aria-label="Filtros"] > * { width: 100% !important; }
+
+.section-index { display: none; }
+@media (min-width: 1240px) {
+  #main:is([data-page="settings"], [data-page="about"]) > div:has(> .section-index) {
+    display: grid; grid-template-columns: 200px minmax(0, 860px); column-gap: 32px; max-width: 1156px; align-content: start;
+  }
+  #main > div:has(> .section-index) > * { grid-column: 2; }
+  #main > div:has(> .section-index) > .page-title { grid-column: 1 / -1; }
+  #main > div > .section-index { display: block; grid-column: 1; grid-row: 2 / span 30; align-self: start; position: sticky; top: 16px; }
+  .section-index ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+  .section-index button { width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .section-index button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+}
+
+/* Barra do celular: quatro botões em uma linha a partir de 360 px, mesmo com "Filtros (n)". */
+[data-look] .toolbox-bar > button { padding-inline: 10px; }

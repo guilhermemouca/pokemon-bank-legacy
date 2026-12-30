@@ -8,3 +8,7 @@
 .about-list dd { margin: 0; }
 @media (max-width: 599px) { .about-list > div { grid-template-columns: minmax(0, 1fr); } }
 @media (pointer: coarse) { .about-list dt a { display: inline-block; min-height: 24px; } }
+.about-guides { list-style: none; padding: 0 !important; }
+.about-guides li { display: flex; align-items: center; gap: 12px; }
+.about-guides p { margin: 0; }
+.about-guides .guide-portrait { border-radius: 14px; }

@@ -35,6 +35,7 @@ import {
 import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { FillControls } from '../../ui/FillControls';
 import { SelectionBar } from '../../ui/SelectionBar';
+import { Toolbox } from '../../ui/Toolbox';
 import { ActiveFilters, CollectionHeader, EmptyState, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { setModuleFill } from '../../progress/fill-prefs';
@@ -162,7 +163,7 @@ export default function SpecialPokemon() {
   );
 
   const searchBar = (
-    <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 8 })}>
+    <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
       <Picker aria-label="Filtrar por espécie" selectedKey={f.dex === null ? 'all' : String(f.dex)} onSelectionChange={(k) => patch({ dex: pick(k) === null ? null : Number(k) })} styles={style({ width: 200 })}
         items={all('Espécie: todas', speciesOpts)}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo" selectedKey={f.game ?? 'all'} onSelectionChange={(k) => patch({ game: pick(k) })} styles={style({ width: 230 })}
@@ -227,17 +228,37 @@ export default function SpecialPokemon() {
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, overflow: 'auto' })}>
       <CollectionHeader title="Special Pokémon" label="Registrados no HOME" done={progress.registered} total={progress.eligible} history={historyOf(special)}
+        brief={list.length !== enabledCount && `${num(list.length)} de ${plural(enabledCount, 'objetivo', 'objetivos')}`}
         status={`${list.length === enabledCount ? plural(enabledCount, 'objetivo', 'objetivos') : `${num(list.length)} de ${plural(enabledCount, 'objetivo', 'objetivos')}`} · ${num(progress.eligible - progress.registered)} faltantes`} />
-      <div role="search" aria-label="Buscar objetivos especiais" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>
-        <SearchField ref={searchField} aria-label="Pesquisar objetivo, espécie ou jogo" placeholder={searchHint('Objetivo, espécie ou jogo')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 160 }, flexGrow: 1, maxWidth: { default: 'full', sm: 340 } })} />
-        <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
-        <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
-        {mode === 'missing' && <strong>Marcando pendentes</strong>}
-      </div>
+      <Toolbox label="Buscar objetivos especiais" result={`Ver ${plural(list.length, 'objetivo', 'objetivos')}`}
+        search={<SearchField ref={searchField} aria-label="Pesquisar objetivo, espécie ou jogo" placeholder={searchHint('Objetivo, espécie ou jogo')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
+        toggles={<>
+          <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
+          <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
+          {mode === 'missing' && <strong>Marcando pendentes</strong>}
+        </>}
+        tools={[
+          { id: 'filters', label: filtersLabel(tags.length), content: () => searchBar },
+          { id: 'categories', label: 'Categorias', content: () => <>
+          <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 8 })}>
+            {cats.map((c) => {
+              const def = cat.categories.find((x) => x.id === c)!;
+              const p = byCat.find((x) => x.category === c);
+              return (
+                <div key={c} className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+                  <Checkbox isSelected={enabled.has(c)} onChange={(on) => setSpecialPrefs((s) => toggleCategory(s, c, on))}>{`${def.label} (${entries.filter((e) => e.category === c).length})`}</Checkbox>
+                  {p && p.eligible > 0 && <Meter size="S" label="Registrados" value={p.registered} minValue={0} maxValue={p.eligible} valueLabel={`${p.registered} de ${p.eligible} (${p.pending} pendentes${p.optionalRegistered ? `; ${p.optionalRegistered} extras` : ''})`} />}
+                  {p && p.eligible === 0 && enabled.has(c) && <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Sem objetivos elegíveis (só opcionais, não verificados ou registros exclusivos).</span>}
+                </div>
+              );
+            })}
+          </div>
+          </> },
+          { id: 'bulk', label: 'Em massa', content: () => fillBar },
+          { id: 'coverage', label: 'Cobertura', content: () => note },
+        ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
       {awaiting > 0 && <Disclosure><DisclosureTitle>{`A confirmar (${awaiting})`}</DisclosureTitle><DisclosurePanel><CrossLinkPrompts /></DisclosurePanel></Disclosure>}
-      <Disclosure><DisclosureTitle>{filtersLabel(tags.length)}</DisclosureTitle><DisclosurePanel>{searchBar}</DisclosurePanel></Disclosure>
-      <Disclosure><DisclosureTitle>Marcação em massa</DisclosureTitle><DisclosurePanel>{fillBar}</DisclosurePanel></Disclosure>
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>
         <SegmentedControl aria-label="Acompanhar" selectedKey={byGame ? 'game' : 'category'} onSelectionChange={(k) => chooseView(k === 'game')}>
           <SegmentedControlItem id="game">Por jogo</SegmentedControlItem>
@@ -263,7 +284,7 @@ export default function SpecialPokemon() {
               </Disclosure>
             );
           })}
-          {!showGames && list.length === 0 && <EmptyState title="Nenhum objetivo" onClear={filtering ? clearAll : undefined}>{filtering ? 'Nada corresponde à busca e aos filtros.' : 'Ative uma categoria em “Categorias da coleção e progresso”.'}</EmptyState>}
+          {!showGames && list.length === 0 && <EmptyState title="Nenhum objetivo" onClear={filtering ? clearAll : undefined}>{filtering ? 'Nada corresponde à busca e aos filtros.' : 'Ative uma categoria em “Categorias”.'}</EmptyState>}
         </section>
         {wide && current && (
           <aside aria-label="Guia de obtenção do objetivo" className={style({ width: 500, flexShrink: 0, maxHeight: 'screen', overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
@@ -273,27 +294,6 @@ export default function SpecialPokemon() {
         )}
       </div>
       <SelectionBar store={special} items={items} keys={selected} count={selected.size} done="registrados" onClear={() => setSelected(new Set())} />
-      <div className={style({ flexShrink: 0, paddingBottom: 16 })}>
-      <Disclosure><DisclosureTitle>Cobertura e avisos</DisclosureTitle><DisclosurePanel>{note}</DisclosurePanel></Disclosure>
-      <Disclosure>
-        <DisclosureTitle>Categorias da coleção e progresso</DisclosureTitle>
-        <DisclosurePanel>
-          <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 8 })}>
-            {cats.map((c) => {
-              const def = cat.categories.find((x) => x.id === c)!;
-              const p = byCat.find((x) => x.category === c);
-              return (
-                <div key={c} className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
-                  <Checkbox isSelected={enabled.has(c)} onChange={(on) => setSpecialPrefs((s) => toggleCategory(s, c, on))}>{`${def.label} (${entries.filter((e) => e.category === c).length})`}</Checkbox>
-                  {p && p.eligible > 0 && <Meter size="S" label="Registrados" value={p.registered} minValue={0} maxValue={p.eligible} valueLabel={`${p.registered} de ${p.eligible} (${p.pending} pendentes${p.optionalRegistered ? `; ${p.optionalRegistered} extras` : ''})`} />}
-                  {p && p.eligible === 0 && enabled.has(c) && <span className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Sem objetivos elegíveis (só opcionais, não verificados ou registros exclusivos).</span>}
-                </div>
-              );
-            })}
-          </div>
-        </DisclosurePanel>
-      </Disclosure>
-      </div>
       {!wide && (
         <DialogContainer onDismiss={() => setOpen(null)}>
           {current && <Dialog isDismissible size="L"><Heading>{current.name}</Heading><DialogContent>{controls}{panel}</DialogContent></Dialog>}

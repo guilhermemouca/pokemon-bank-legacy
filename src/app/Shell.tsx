@@ -4,24 +4,12 @@ import Search from '@react-spectrum/s2/icons/Search';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { toastNegative } from './lazy-toast';
 import { useNavOrder } from './useNavOrder';
-import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconContext } from '@react-spectrum/s2/Icon';
 import { Avatar } from '@react-spectrum/s2/Avatar';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import User from '@react-spectrum/s2/icons/User';
-import Home from '@react-spectrum/s2/icons/Home';
-import Apps from '@react-spectrum/s2/icons/Apps';
-import Layers from '@react-spectrum/s2/icons/Layers';
-import Flag from '@react-spectrum/s2/icons/Flag';
-import Properties from '@react-spectrum/s2/icons/Properties';
-import Star from '@react-spectrum/s2/icons/Star';
-import Target from '@react-spectrum/s2/icons/Target';
-import Location from '@react-spectrum/s2/icons/Location';
-import Settings from '@react-spectrum/s2/icons/Settings';
-import FileText from '@react-spectrum/s2/icons/FileText';
-import HelpCircle from '@react-spectrum/s2/icons/HelpCircle';
 import { MobileToolbar, useApp } from './context';
 import { InstallApp } from './InstallApp';
 import { applyUpdate, usePwa } from './pwa';
@@ -31,14 +19,12 @@ import { Text } from '@react-spectrum/s2/Text';
 import { DialogTrigger } from '@react-spectrum/s2/Dialog';
 import { Popover } from '@react-spectrum/s2/Popover';
 import { Link } from '@react-spectrum/s2/Link';
-import Ribbon from '@react-spectrum/s2/icons/Ribbon';
 import MenuHamburger from '@react-spectrum/s2/icons/MenuHamburger';
+import { ROUTE_ICON } from './icons';
+import { APP_NAME, ICON_URL } from './links';
+import { groupTitles } from './nav-groups';
+import { AssistantButton } from '../ui/Assistant';
 import { ROUTES, hrefFor, useMediaQuery, type RouteDef, type RouteId } from './routes';
-
-const ICON: Record<RouteId, typeof Home> = {
-  overview: Home, profile: User, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'hall-of-fame': Ribbon, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings, about: HelpCircle, changelog: FileText,
-};
-
 
 const mobileItem = style({
   display: 'flex', alignItems: 'center', justifyContent: 'center', width: 'full',
@@ -48,11 +34,13 @@ const mobileItem = style({
 
 const navItem = style({
   display: 'flex', alignItems: 'center', gap: 12, borderRadius: 'lg', paddingX: 12,
-  minHeight: { default: 40, md: 48 }, boxSizing: 'border-box', width: 'full',
+  minHeight: 40, boxSizing: 'border-box', width: 'full',
   color: { default: 'neutral', isCurrent: 'accent' },
   backgroundColor: { default: 'transparent', ':hover': 'gray-100', isCurrent: 'accent-subtle' },
   font: 'body-lg',
 });
+
+const COLLECTIONS: RouteId[] = ['origin-living-dex', 'go-living-dex', 'home-challenges', 'move-dex', 'ability-dex', 'special-pokemon', 'capture-planner'];
 
 const DriveStatus=lazy(()=>import('../drive/DriveStatus'));
 const ThemePicker = lazy(() => import('./ThemePicker'));
@@ -77,7 +65,8 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
   const scheme = prefs.theme === 'auto' ? (systemDark ? 'dark' : 'light') : prefs.theme;
   const narrow = useMediaQuery('(max-width: 767px)');
-  const dexBar = useMediaQuery('(max-width: 599px)') && (route.id === 'origin-living-dex' || route.id === 'go-living-dex');
+  /** Telas de coleção: no celular os controles ficam na barra inferior, logo acima dos atalhos. */
+  const dexBar = useMediaQuery('(max-width: 599px)') && COLLECTIONS.includes(route.id);
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
@@ -108,20 +97,25 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   const compact = useMediaQuery('(max-width: 1023px)');
   const collapsed = !narrow && (prefs.navCollapsed ?? compact);
   const { routes, handlers } = useNavOrder(prefs.navOrder, ids => setPref('navOrder', ids));
+  const titles = narrow || collapsed ? null : groupTitles(routes);
   const navigation = (
-    <nav {...handlers} aria-label="Navegação principal" className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+    <nav {...handlers} aria-label="Navegação principal" className={narrow ? 'menu-tiles' : style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
       {routes.map(r => {
-        const Icon = ICON[r.id];
+        const Icon = ROUTE_ICON[r.id];
         const active = r.id === route.id;
-        return <Link key={r.id} href={hrefFor(r)} isStandalone isQuiet variant="secondary"
-          aria-label={r.title} aria-current={active ? 'page' : undefined}
-          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-          onPress={() => setMenuOpen(false)} styles={style({ width: 'full' })}>
-          <span className={navItem({ isCurrent: active })} title={collapsed ? r.title : undefined}>
-            <IconContext.Provider value={{ styles: style({ size: 22 }) }}><Icon /></IconContext.Provider>
-            {!collapsed && (active ? <strong>{r.title}</strong> : r.title)}
-          </span>
-        </Link>;
+        const title = titles?.get(r.id);
+        return <Fragment key={r.id}>
+          {title && <span className="nav-group" aria-hidden="true">{title}</span>}
+          <Link href={hrefFor(r)} isStandalone isQuiet variant="secondary"
+            aria-label={r.title} aria-current={active ? 'page' : undefined}
+            aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+            onPress={() => setMenuOpen(false)} styles={style({ width: 'full' })}>
+            <span className={narrow ? 'menu-tile' : navItem({ isCurrent: active })} title={collapsed ? r.title : undefined}>
+              <IconContext.Provider value={{ styles: style({ size: 22 }) }}><Icon /></IconContext.Provider>
+              {!collapsed && (active ? <strong>{r.title}</strong> : <span>{r.title}</span>)}
+            </span>
+          </Link>
+        </Fragment>;
       })}
     </nav>
   );
@@ -131,12 +125,12 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     setMenuOpen(false);
     if (destination && href === window.location.hash) window.dispatchEvent(new Event('pbl-setting-focus'));
   }
-  const recentLinks = narrow ? recent : recent.filter(id => !pins.includes(id));
+  const recentLinks = recent.filter(id => !pins.includes(id));
   const others = routes.filter(r => !pins.includes(r.id) && !recent.includes(r.id));
   function links(ids: RouteId[], markRecent = false) {
     return ids.map(id => {
       const item = ROUTES.find(r => r.id === id)!;
-      const Icon = ICON[id];
+      const Icon = ROUTE_ICON[id];
       const target = id === 'settings' ? destination : undefined;
       const href = target?.href ?? hrefFor(item);
       return <Link key={id} isStandalone isQuiet variant="secondary" href={href}
@@ -148,7 +142,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     });
   }
   const finder = <div className={'quick-finder ' + style({ font: 'body-sm', color: 'neutral' })}>
-    <SearchField aria-label="Buscar módulo" placeholder="Buscar módulo" autoFocus={!narrow} value={query}
+    <SearchField aria-label="Buscar tela" placeholder="Buscar tela" autoFocus={!narrow} value={query}
       styles={style({ width: 'full', minWidth: 0 })} onChange={setQuery}
       onSubmit={() => {
         if (!query.trim() || !matches[0]) return;
@@ -157,16 +151,16 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         window.location.hash = href;
       }} />
     {query.trim() ? <>
-      <span role="status">{matches.length ? matches.length === 1 ? '1 resultado' : matches.length + ' resultados' : 'Nenhum módulo encontrado. Tente outro termo.'}</span>
+      <span role="status">{matches.length ? matches.length === 1 ? '1 resultado' : matches.length + ' resultados' : 'Nenhuma tela encontrada. Tente outro termo.'}</span>
       {links(matches.map(r => r.id))}
-    </> : <>
-      {!narrow && <><strong>Atalhos</strong>{links(pins, true)}</>}
+    </> : !narrow && <>
+      <strong>Atalhos</strong>{links(pins, true)}
       {recentLinks.length > 0 && <><strong>Recentes</strong>{links(recentLinks)}</>}
-      <strong>{narrow ? "Todos os módulos" : "Outros módulos"}</strong>
-      {!narrow && links(others.map(r => r.id))}
+      <strong>Outras telas</strong>
+      {links(others.map(r => r.id))}
     </>}
   </div>;
-  const avatar = profiles.avatar ?? import.meta.env.BASE_URL + 'icons/icon-192.png?v=2';
+  const avatar = profiles.avatar ?? ICON_URL;
   const account = (
     <Link isStandalone isQuiet variant="secondary" styles={style({ minWidth: 0, maxWidth: 200 })} href="#/profile" aria-label={'Perfil de ' + (profiles.nickname || 'treinador')}
       onPress={() => setMenuOpen(false)}>
@@ -194,18 +188,19 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       <header className={style({ gridArea: 'header', display: 'flex', flexDirection: { default: 'column', md: 'row' }, alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 12, md: 16 }, paddingTop: { default: 4, md: 0 }, minHeight: 48, paddingBottom: { default: '[calc(8px + env(safe-area-inset-bottom, 0px))]', md: 0 }, backgroundColor: 'layer-1' })}>
         {dexBar && <div ref={setToolbar} className={style({ width: 'full' })} />}
         {!narrow && <>
-        <img src={import.meta.env.BASE_URL + 'icons/icon-192.png?v=2'} alt="" width="28" height="28" />
-        <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>Pokémon Bank Legacy</span>
+        <img src={ICON_URL} alt="" width="28" height="28" />
+        <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>{APP_NAME}</span>
         <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
           <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
-            <ActionButton aria-label="Buscar módulo" aria-keyshortcuts="Control+k Meta+k">
+            <ActionButton aria-label="Buscar tela" aria-keyshortcuts="Control+k Meta+k">
               <Search />
-              <Text><span className="finder-trigger">Buscar módulo <kbd>Ctrl K</kbd></span></Text>
+              <Text><span className="finder-trigger">Buscar tela <kbd>Ctrl K</kbd></span></Text>
             </ActionButton>
             <Popover placement="bottom end" size="S" aria-label="Acesso rápido" styles={style({ width: 336 })}>
               <div className="desktop-finder">{finder}</div>
             </Popover>
           </DialogTrigger>
+          <AssistantButton route={route.id} labelled />
           <Suspense fallback={null}><DriveStatus/></Suspense>
           {!pwa.online && <span role="status" className={style({ font: 'detail', color: 'neutral-subdued' })}>Offline</span>}
           {pwa.updateReady && <Button variant="accent" size="S" isDisabled={saving} onPress={() => void update()}>{saving ? "Salvando…" : "Atualizar app"}</Button>}
@@ -218,7 +213,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
           })}>
             {shortcuts.map(id => {
               const item = ROUTES.find(r => r.id === id)!;
-              const Icon = ICON[id];
+              const Icon = ROUTE_ICON[id];
               const active = route.id === id;
               const label = shortName[id];
               return <Link key={id} href={hrefFor(item)} aria-label={item.title} aria-current={active ? 'page' : undefined}
@@ -231,7 +226,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
             })}
             <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
               <ActionButton isQuiet size="L" styles={style({ width: 'full' })} aria-label="Abrir menu de navegação"><span data-shortcut="" data-current={!shortcuts.some(id => id === route.id) && route.id !== 'profile'}><MenuHamburger /><small>Menu</small></span></ActionButton>
-              <Popover placement="top end" size="S" aria-label="Navegação" styles={style({ width: 288 })}>
+              <Popover placement="top end" size="S" aria-label="Navegação" styles={style({ width: '[min(calc(100vw - 24px), 420px)]' })}>
                 <div className={style({ display: 'flex', flexDirection: 'column', paddingX: 12, boxSizing: 'border-box', maxHeight: '[max(120px, calc(var(--app-height) - 120px - env(safe-area-inset-bottom, 0px)))]' })}>
                   <div className={style({ minHeight: 0, overflowY: 'auto', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 12, padding: 4 })}>
                     {finder}
@@ -256,10 +251,10 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       </header>
       {!narrow && (
         <aside className={style({ gridArea: 'sidebar', display: 'flex', flexDirection: 'column', minHeight: 0, padding: 8, backgroundColor: 'layer-1' })}>
-          <div className={collapsed ? style({ width: 52, overflowY: 'auto', flexGrow: 1 }) : style({ width: 272, overflowY: 'auto', flexGrow: 1 })}>
+          <div className={collapsed ? style({ width: 52, overflowY: 'auto', flexGrow: 1 }) : style({ width: 256, overflowY: 'auto', flexGrow: 1 })}>
             {navigation}
           </div>
-          <div className={collapsed ? style({ width: 52, display: 'flex', flexDirection: 'column', alignItems: 'center' }) : style({ width: 272, display: 'flex', alignItems: 'center', justifyContent: 'space-between' })}>
+          <div className={collapsed ? style({ width: 52, display: 'flex', flexDirection: 'column', alignItems: 'center' }) : style({ width: 256, display: 'flex', alignItems: 'center', justifyContent: 'space-between' })}>
             {account}
             <ActionButton isQuiet aria-label={collapsed ? 'Expandir navegação' : 'Recolher navegação'} onPress={() => setPref('navCollapsed', !collapsed)}>
               {collapsed ? <ChevronRight /> : <ChevronLeft />}

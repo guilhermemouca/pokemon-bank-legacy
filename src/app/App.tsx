@@ -17,6 +17,7 @@ import { DEFAULT_METHOD_PREFS, METHOD_PREFS_KEY, normalizeMethodPrefs, type Meth
 import { AppContext, DEFAULT_PREFS, type AppCtx, type Prefs } from './context';
 import { ErrorBoundary } from './ErrorBoundary';
 import { parseHash, useMediaQuery } from './routes';
+import { APP_NAME } from './links';
 import { Shell } from './Shell';
 
 const Profile = lazy(() => import('../modules/Profile'));
@@ -182,7 +183,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
     const path = hash.replace(/^#/, '').split('?')[0]!.replace(/\/+$/, '');
     if (path && route.path !== path) window.history.replaceState(null, '', `#${route.path}`);
   }, [hash, route]);
-  useEffect(() => { document.title = `${route.title} — Pokémon Bank Legacy`; }, [route]);
+  useEffect(() => { document.title = `${route.title} — ${APP_NAME}`; }, [route]);
 
   return (
     <AppContext.Provider value={ctx}>

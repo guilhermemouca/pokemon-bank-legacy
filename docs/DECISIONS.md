@@ -437,3 +437,11 @@ Ordem, dados e progresso não mudam. A marca de origem fica discreta no canto da
 - **Boas-vindas** só sem progresso e sem dispensa (`prefs.welcomed`). Ajuda, privacidade e créditos ficam em uma única tela (`#/about`).
 - **Sem Content-Security-Policy por ora:** o GitHub Pages só permite `<meta>`, e o login do Google não pode ser testado fora do endereço publicado; uma regra errada quebraria a sincronização.
 - Em aberto, por decisão do mantenedor: licença do código.
+
+## D-059 — PokéBridge, auxiliares e revisão de interface (v1.1.0)
+
+- **Nome.** Muda só o que se lê (página, app instalado, ícone, textos, nome do arquivo de backup). Endereço, repositório, prefixo `pbl-`, `BACKUP_APP` e arquivo do Drive ficam: trocá-los perderia o progresso salvo ou quebraria backups antigos.
+- **Auxiliares.** Brigette é a anfitriã do Pokémon Bank nos jogos, sem título de professora; a interface usa só o nome. Willow aparece como "Professor Willow", apenas na tela do GO. Os recados são textos do site, montados com dados já calculados, e podem ser desligados (`prefs.assistant`). Com eles desligados, o aviso de backup e o carrossel do GO continuam.
+- **Retratos** do Pokémon Showdown, por referência. Sem conexão, a inicial do nome ocupa o lugar.
+- **`Toolbox`** substitui os painéis recolhíveis empilhados: no celular, a lista da Move Dex começava perto do meio da tela.
+- **Menu do celular** mostra todas as telas em blocos e deixa de repetir "Recentes" (que segue na busca do computador). Os títulos dos grupos somem se a ordem escolhida pela pessoa misturar os grupos.

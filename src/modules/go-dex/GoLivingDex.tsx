@@ -19,11 +19,13 @@ import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import Refresh from '@react-spectrum/s2/icons/Refresh';
 import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
+import { GUIDES, goMessage } from '../../domain/assistant';
+import { GuideCard } from '../../ui/Assistant';
 import { CollectionHeader, EmptyState, SelectToggle, replay } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { ToastQueue, undoToast } from '../../app/toasts';
 import { contextActions } from '../../ui/context-menu';
-import { MobileToolbar } from '../../app/context';
+import { MobileToolbar, useApp } from '../../app/context';
 import { createPortal } from 'react-dom';
 import { DialogContainer, DialogTrigger, Heading } from '@react-spectrum/s2/Dialog';
 import { Popover } from '@react-spectrum/s2/Popover';
@@ -215,6 +217,8 @@ export default function GoLivingDex() {
   const narrow = useMediaQuery('(max-width: 767px)');
   const dock = useMediaQuery('(min-width: 1100px)');
   const mobileToolbar = useContext(MobileToolbar);
+  const { prefs } = useApp();
+  const [chanceTab, setChanceTab] = useState<'now' | 'soon'>('now');
   const phone = useMediaQuery('(max-width: 599px)');
   const [selected, setSelected] = useState<string | null>(null);
   const [wideCount, setCount] = useState<1 | 2 | 3>(2);
@@ -456,18 +460,24 @@ export default function GoLivingDex() {
       <span><b>{names.get(d) ?? `#${d}`}</b><small>{w.date ? `${w.date.slice(8, 10)}/${w.date.slice(5, 7)} · ` : ''}{w.label}</small></span>
     </AriaButton>
   );
-  const strip = (title: string, items: ReactNode[]) => items.length > 0 && (
-    <section aria-label={title}>
-      <h2 className={style({ font: 'title-sm', margin: 0, marginBottom: 4 })}>{`${title} (${items.length})`}</h2>
-      <div className="go-scroll">{items.slice(0, 30)}</div>
-    </section>
-  );
-  const showStrips = !search.active && view === 'missing' && nSel === 0 && !quick;
+  /** Um carrossel só: o que dá para pegar agora ou o que chega em breve. */
+  const chances = chanceTab === 'soon' && soonList.length || !nowList.length ? 'soon' : 'now';
+  const strip = nowList.length + soonList.length > 0 && <section aria-label="Oportunidades do que falta" className="go-chances">
+    <SegmentedControl aria-label="Quando" selectedKey={chances} onSelectionChange={(k) => setChanceTab(k as 'now' | 'soon')}>
+      <SegmentedControlItem id="now" isDisabled={!nowList.length}>{`Agora (${nowList.length})`}</SegmentedControlItem>
+      <SegmentedControlItem id="soon" isDisabled={!soonList.length}>{`Em breve (${soonList.length})`}</SegmentedControlItem>
+    </SegmentedControl>
+    <div className="go-scroll" key={chances}>{chances === 'now'
+      ? nowList.slice(0, 30).map((d) => chance(d, groupNow(hits.now.get(d)! as Parameters<typeof groupNow>[0])[0]!))
+      : soonList.slice(0, 30).map(([d, w]) => chance(d, w))}</div>
+  </section>;
+  const showStrip = !search.active && view === 'missing' && nSel === 0 && !quick;
+  const advice = prefs.assistant === false || !cache.species.length ? null : goMessage({ available: progress.available, missing: progress.missing, now: nowList.length, soon: soonList.length });
 
   return (
     <SelectionContext.Provider value={selApi}>
       <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 12, minWidth: 0 })}>
-        <CollectionHeader title="Pokémon GO Living Dex" label={phone ? `No HOME · ${num(progress.missing)} faltantes` : 'No HOME'} done={progress.sent} total={progress.available} history={go}
+        <CollectionHeader title="Pokémon GO Living Dex" label="No HOME" done={progress.sent} total={progress.available} history={go}
           status={!phone && `${layout === 'boxes' ? `${total} caixas · ${num(entries.length)} espécies` : `${num(flat.length)} de ${num(entries.length)} espécies`} · ${num(progress.missing)} faltantes`}
           beside={phone && query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => setQuery('')}>{`${query} ×`}</ActionButton>}>
           {!phone && copyButton}
@@ -497,8 +507,7 @@ export default function GoLivingDex() {
             <ActionButton size="S" isPending={go.busy} onPress={() => void go.refresh(true)}>Tentar novamente</ActionButton>
           </div>
         )}
-        {showStrips && strip('Para pegar agora', nowList.map((d) => chance(d, groupNow(hits.now.get(d)! as Parameters<typeof groupNow>[0])[0]!)))}
-        {showStrips && strip('Em breve', soonList.map(([d, w]) => chance(d, w)))}
+        {showStrip && (advice ? <GuideCard guide={GUIDES.willow} extra={strip}>{advice}</GuideCard> : strip)}
 
         {(layout === 'boxes' || quick || nSel > 0) && <div role="group" aria-label={layout === 'boxes' ? 'Navegação entre caixas' : 'Ações da lista'} className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
           {layout === 'boxes' ? (<>

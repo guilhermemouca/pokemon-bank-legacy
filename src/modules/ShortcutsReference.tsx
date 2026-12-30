@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 
 const COMMON: [string, string][] = [
-  ['Ctrl/Cmd + K', 'Buscar módulo, em qualquer tela'],
+  ['Ctrl/Cmd + K', 'Buscar tela, de qualquer lugar'],
   ['/', 'Ir para a busca'],
   ['Ctrl/Cmd + Z', 'Desfazer a última edição (até 100)'],
   ['Ctrl + Y ou Ctrl/Cmd + Shift + Z', 'Refazer'],

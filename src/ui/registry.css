@@ -22,7 +22,7 @@
   z-index: 2;
   border-block-end: 1px solid color-mix(in srgb, currentColor 16%, transparent);
 }
-.guide-position { flex: 1 1 12rem; display: grid; gap: 3px; min-width: 0; font-variant-numeric: tabular-nums; }
+.guide-position { flex: 1 1 5rem; display: grid; gap: 3px; min-width: 0; font-variant-numeric: tabular-nums; }
 .guide-position h2 { margin: 0; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 @media (max-height: 480px) {
   .guide-controls { position: static; }

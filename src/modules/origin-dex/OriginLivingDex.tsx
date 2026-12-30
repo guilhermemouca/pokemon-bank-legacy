@@ -398,14 +398,14 @@ export default function OriginLivingDex() {
     <Picker aria-label="Etapa da coleção" size="S" selectedKey={f.state ?? 'all'} onSelectionChange={(k) => {
               const state = k === 'all' ? null : k as GoalState;
               setFilter({ state, ...(state && isObtainedState(state) ? { onlyMissing: false } : {}) });
-            }} styles={style({ width: { default: 'full', sm: 176 }, maxWidth: 'full' })}
+            }} styles={style({ width: { default: 'full', sm: 152 }, maxWidth: 'full' })}
               items={[{ id: 'all', name: 'Todas as etapas' }, ...GOAL_STATE_ORDER.map((s) => ({ id: s, name: STATE_LABEL[s] }))]}>
               {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
             </Picker>
   );
   const originPicker = (
     <Picker aria-label="Origem desejada" size={narrow ? 'M' : 'S'} selectedKey={f.desiredGroup ?? 'all'} items={originItems}
-      onSelectionChange={(k) => setFilter({ desiredGroup: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 232 }, maxWidth: 'full' })}>
+      onSelectionChange={(k) => setFilter({ desiredGroup: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 160 }, maxWidth: 'full' })}>
       {editionItem}
     </Picker>
   );
@@ -502,7 +502,7 @@ export default function OriginLivingDex() {
     <PreferredContext.Provider value={preferred}>
     <SelectionContext.Provider value={selApi}>
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
-      <CollectionHeader title="Origin Living Dex" label={narrow ? `Obtidos · ${num(scope.length - doneInView)} faltantes` : 'Obtidos'} done={doneInView} total={scope.length} history={history}
+      <CollectionHeader title="Origin Living Dex" label="Obtidos" done={doneInView} total={scope.length} history={history}
         status={!narrow && <>{view === 'boxes' ? `${num(layout.boxes.length)} caixas · ${num(ordered.length)} objetivos` : view === 'families' ? `${plural(familyView.families.length, 'família', 'famílias')} · ${plural(flat.length, 'objetivo', 'objetivos')}` : `${num(flat.length)} de ${num(ordered.length)} objetivos`} · {num(scope.length - doneInView)} faltantes</>}
         beside={narrow && <>
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
@@ -524,7 +524,7 @@ export default function OriginLivingDex() {
       )}
       {!narrow && !focusMode && !(editing && view === 'boxes') && (
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingY: 4 })}>
-          <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: { default: 8, sm: 16 }, rowGap: 8 })}>
+          <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
             <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
             <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as typeof prefs.view)}>
               <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
@@ -535,8 +535,8 @@ export default function OriginLivingDex() {
             </SegmentedControl>
             {selectToggle}
             </div>
-          <div role="search" aria-label="Buscar na Origin Living Dex" className={style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }, gap: 8, alignItems: 'center', flexGrow: { default: 1, sm: 0 } })}>
-            <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder={searchHint('Nome, nº ou intervalo')} value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: { default: 'auto', sm: 280 }, flexGrow: { default: 1, sm: 0 }, minWidth: { default: 80, sm: 280 }, maxWidth: 'full' })} />
+          <div role="search" aria-label="Buscar na Origin Living Dex" className={'search-wide ' + style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', flexGrow: 1, flexBasis: 0 })}>
+            <SearchField ref={searchField} aria-label="Pesquisar por número ou nome" placeholder={searchHint('Nome, nº ou intervalo')} value={query} onChange={updateQuery} onSubmit={submitSearch} styles={style({ width: 160, flexGrow: 1, minWidth: 80, maxWidth: { default: 'full', sm: 320 } })} />
             {originPicker}{huntButton}{missingToggle}{stagePicker}
             {filterMenu}
           </div>

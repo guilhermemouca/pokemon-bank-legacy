@@ -6,7 +6,7 @@
 Compacta, neutra, funcional, responsiva; temas claro e escuro; sprites como principal elemento ilustrativo; densidade equilibrada. Evitar: aparência de landing page, excesso de cartões, gradientes decorativos, títulos gigantes, espaço desperdiçado, animações gratuitas.
 
 ## 2. Layout
-- **Navegação lateral** (SideNav): módulos e seções transversais.
+- **Navegação**: lateral com grupos no computador; no celular, barra inferior com dois atalhos e Menu em blocos com todas as telas.
 - **Área central**: barra de ferramentas (busca, filtros, alternância grade/lista, progresso) + coleção.
 - **Painel contextual retrátil** (direita no desktop; sheet/dialog em telas estreitas).
 - Breakpoints a definir na implementação com tokens do Spectrum; critério: sem rolagem horizontal a 320 CSS px (WCAG 1.4.10).
@@ -51,6 +51,10 @@ Base de projeto: estilo **Original**, claro e escuro; os outros estilos são con
 | Elemento | Padrão |
 |---|---|
 | Cabeçalho | `CollectionHeader`: título; "N itens · N faltantes"; progresso "x de y · z%"; setas de desfazer/refazer |
+| Ferramentas | `Toolbox`: no computador, uma linha com busca, recortes e ferramentas, com um painel aberto por vez; até 599 px, busca no topo, o resto na barra inferior e cada ferramenta em janela. O conteúdo só é calculado ao abrir |
+| Título de tela | `PageTitle` (telas sem coleção); no celular traz o acesso às dicas |
+| Auxiliares | `GuideCard` (recado na página) e `AssistantButton` (dicas da tela). Textos em `domain/assistant.ts`, sempre a partir de dados do app; nunca são a única via de uma informação ou ação |
+| Página longa | `SectionIndex` ao lado do texto a partir de 1240 px |
 | Recorte rápido | `MissingToggle` "Só faltantes" (`ToggleButton`); outros recortes de um toque também são `ToggleButton` |
 | Seleção | `SelectToggle` "Selecionar (n)"; barra "N selecionados … Limpar seleção" |
 | Filtros | "Filtros (n)"; `ActiveFilters` com etiquetas removíveis; uma única ação "Limpar busca e filtros" |

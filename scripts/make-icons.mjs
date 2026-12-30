@@ -1,4 +1,4 @@
-/** Gera os ícones do PWA (Pokébola geométrica com contornos uniformes). Determinístico, sem dependências. Uso: node scripts/make-icons.mjs */
+/** Gera os ícones do PWA (Pokébola cuja metade de baixo é uma ponte de três arcos). Determinístico, sem dependências. Uso: node scripts/make-icons.mjs */
 import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
@@ -19,7 +19,10 @@ function png(size, maskable) {
     if (distance > 1) return outside;
     if (distance < 0.19) return white;
     if (distance < 0.32 || distance > 0.87 || Math.abs(y) < 0.065) return ink;
-    return y < 0 ? red : white;
+    if (y < 0) return red;
+    // A faixa é o tabuleiro da ponte; o que não é arco abaixo dela é pilar.
+    const arch = (cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + (Math.min(y - cy, 0) / ry) ** 2 < 1;
+    return arch(0, 0.8, 0.37, 0.37) || arch(0.69, 0.52, 0.2, 0.33) || arch(-0.69, 0.52, 0.2, 0.33) ? white : ink;
   }
 
   // Amostragem em subpixels mantém o contorno suave nos ícones pequenos.

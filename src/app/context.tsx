@@ -20,6 +20,8 @@ export interface Prefs {
   compactLayout?: boolean;
   /** Boas-vindas dispensadas neste dispositivo. */
   welcomed?: boolean;
+  /** `false` esconde as dicas da Brigette e do Willow. */
+  assistant?: boolean;
   widgets?: string[];
   /** Cartões novos já apresentados a quem tinha uma escolha salva. */
   widgetsSeen?: string[];

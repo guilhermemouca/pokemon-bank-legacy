@@ -17,7 +17,10 @@ import { Link } from '@react-spectrum/s2/Link';
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
-import { PLANNER_TASKS_HREF, originEntryHref } from '../app/routes';
+import { GUIDES, homeMessage } from '../domain/assistant';
+import { BANK_DEADLINE } from '../domain/special';
+import { AssistantButton, GuideCard, PageTitle } from '../ui/Assistant';
+import { PLANNER_TASKS_HREF, originEntryHref, useMediaQuery } from '../app/routes';
 import { useBootstrap } from '../app/useCatalog';
 import { useProgressVersion } from '../app/hooks';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
@@ -249,6 +252,19 @@ const SMALL: WidgetId[] = ['bank', 'collection', 'partner', 'hall', 'planner'];
 /** Cartões criados depois de o usuário poder salvar a escolha: entram uma vez na lista salva, sem mudar o que já havia. */
 const ADDED: WidgetId[] = ['today', 'weather', 'partner', 'hall', 'recent'];
 
+/** Recado da Brigette: o que é mais urgente agora e o atalho para resolver. */
+function Greeting({ backupDue }: { backupDue: boolean }) {
+  const { store, profiles } = useApp();
+  const narrow = useMediaQuery('(max-width: 767px)');
+  let obtained = 0;
+  for (const [, goal] of store.entries()) if (isObtainedState(goal.state)) obtained++;
+  const { title, text, actions } = homeMessage({ nickname: profiles.nickname, obtained, backupDue, left: Date.parse(BANK_DEADLINE) - Date.now() });
+  return <GuideCard guide={GUIDES.brigette} title={title} actions={<>
+    {actions.map((a) => <Link key={a.href} href={a.href}>{a.label}</Link>)}
+    {narrow && <AssistantButton route="overview" labelled />}
+  </>}>{text}</GuideCard>;
+}
+
 export default function Overview() {
   const { prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
   useProgressVersion();
@@ -281,11 +297,14 @@ export default function Overview() {
   }
   const hasData = !store.entries().next().done || [challenges.registry, moveDex, abilityDex, special].some(r => !r.keys().next().done);
   const backupDue = reminderDue(getLastBackup(), getReminderDays(), new Date(), hasData);
+  const welcome = !hasData && !prefs.welcomed;
+  const guided = !welcome && prefs.assistant !== false;
   return (
     <div className={style({ padding: { default: 12, sm: 24 }, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1160, width: 'full', boxSizing: 'border-box', marginX: 'auto' })}>
-      <h1 className={style({ font: 'heading-lg', margin: 0 })}>Visão geral</h1>
-      {!hasData && !prefs.welcomed && <Welcome onDismiss={() => setPref('welcomed', true)} />}
-      {backupDue && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings?section=backup">Abrir backup</Link></div>}
+      <PageTitle tips={!welcome && !guided}>Visão geral</PageTitle>
+      {welcome && <Welcome onDismiss={() => setPref('welcomed', true)} />}
+      {guided && <Greeting backupDue={backupDue} />}
+      {backupDue && !guided && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings?section=backup">Abrir backup</Link></div>}
       <div className="overview-widgets">
         {enabled.map(id => cards[id] ? <div key={id} className="ov-slot" data-size={SMALL.includes(id) && !wide.has(id) ? 'small' : 'medium'}>{cards[id]}</div> : null)}
       </div>

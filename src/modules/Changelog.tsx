@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { PageTitle } from '../ui/Assistant';
 import changelog from '../../CHANGELOG.md?raw';
 
 const releases = changelog.split(/^## /m).slice(1).map((release) => {
@@ -12,7 +13,7 @@ const releases = changelog.split(/^## /m).slice(1).map((release) => {
     if (line.startsWith('### ')) groups.push({ title: line.slice(4), changes: [] });
     else if (line.startsWith('- ')) {
       if (!groups.length) groups.push({ title: '', changes: [] });
-      groups.at(-1)!.changes.push(line.slice(2));
+      groups.at(-1)!.changes.push(line.slice(2).replaceAll('**', ''));
     } else if (line.trim()) intro.push(line.replaceAll('**', ''));
   }
   return { version, intro, groups };
@@ -22,7 +23,7 @@ export default function Changelog() {
   const [all, setAll] = useState(false);
   return (
     <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 720 })}>
-      <h1 className={style({ font: 'heading-lg', margin: 0 })}>Histórico de versões</h1>
+      <PageTitle>Histórico de versões</PageTitle>
       {(all ? releases : releases.slice(0, 5)).map(({ version, intro, groups }) => (
         <section key={version} aria-labelledby={`release-${version}`} className={'page-card ' + style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
           <h2 id={`release-${version}`} className={style({ font: 'heading', margin: 0 })}>{version}</h2>

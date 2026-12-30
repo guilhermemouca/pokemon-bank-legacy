@@ -6,7 +6,7 @@ import { EmptyState } from '../ui/Collection';
 import './toggle-list.css';
 import { contextActions } from '../ui/context-menu';
 
-type Entry = { id: string; name: string; keys: string[]; group?: string; extra?: string; suggested?: boolean };
+type Entry = { id: string; name: string; keys: string[]; group?: string; extra?: string; /** Dados do item, em uma linha discreta abaixo do nome. */ facts?: string; suggested?: boolean };
 type Props = {
   label: string; entries: Entry[]; store: RegistryStore; missing: boolean;
   selected: ReadonlySet<string>; select: (ids: Set<string>) => void; details: (id: string) => void;
@@ -33,7 +33,7 @@ export function ToggleList({label, entries, store, missing, selected, select, de
     {[...groups].map(([title, items]) => <div key={title}>
       {title && <h2 lang="en">{title} <small>· {items.length}</small></h2>}
       <div className="pbl-check-grid" data-long={!!title}>
-        {items.map(({id,name,keys,extra,suggested}) => {
+        {items.map(({id,name,keys,extra,facts,suggested}) => {
           const count = keys.filter(k => store.statusOf(k) === target).length;
           const active = count === keys.length;
           const mixed = count > 0 && !active;
@@ -56,7 +56,7 @@ export function ToggleList({label, entries, store, missing, selected, select, de
                 quick(name, keys);
               }}>
               <span className="pbl-check-icon" aria-hidden="true">{mixed ? '−' : active ? '✓' : ''}</span>
-              <span lang="en">{name}{extra && <small><span className="pbl-dot"> · </span>{extra}</small>}</span>
+              <span className="pbl-name"><span lang="en">{name}</span>{(facts || extra) && <small>{[facts, extra].filter(Boolean).join(' · ')}</small>}</span>
               {keys.length > 1 && <small>{count}/{keys.length}</small>}
             </button>
             {suggested && !active && <button type="button" className="pbl-suggested" aria-label={'A confirmar: ' + name} onClick={() => details(id)}>A confirmar</button>}

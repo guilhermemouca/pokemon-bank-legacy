@@ -1,5 +1,28 @@
 # Histórico de versões
 
+## v1.1.0
+
+O site agora se chama PokéBridge, com a Brigette e o Professor Willow como auxiliares e a interface revista no computador e no celular. O endereço e o seu progresso continuam os mesmos.
+
+### Auxiliares
+- A Brigette recebe você na Visão geral com o que é mais urgente: backup atrasado, prazo do Pokémon Bank e o que já foi obtido.
+- O Professor Willow cuida da Pokémon GO Living Dex e avisa o que falta para você e está disponível agora ou chega em breve.
+- Cada tela tem dicas próprias, no botão "Dicas" (computador) ou no retrato ao lado do título (celular).
+- As dicas podem ser escondidas em Configurações → Interface e navegação.
+
+### No computador
+- HOME Challenges, Move Dex e Ability Dex mostram os itens em colunas, com tipo, categoria, geração ou número de Pokémon em cada um.
+- Filtros, "Por jogo" e "Em massa" ficam em uma única linha, e cada um abre logo abaixo.
+- Origin Living Dex: visualizações, busca e filtros cabem em uma linha nas telas largas.
+- Menu lateral mais estreito e separado por grupos; Configurações e Ajuda ganharam um índice ao lado do texto.
+- Capture Planner mostra duas oportunidades por linha.
+
+### No celular
+- HOME Challenges, Move Dex, Ability Dex, Special Pokémon e Capture Planner têm os controles na barra inferior, e a lista começa logo abaixo da busca.
+- Filtros e ferramentas abrem em uma janela, com o total de resultados no botão.
+- O Menu mostra todas as telas de uma vez, em blocos. Segure um deles para mudar a ordem.
+- Pokémon GO Living Dex: um só carrossel, com "Agora" e "Em breve", no lugar de dois.
+
 ## v1.0.0
 
 Primeira versão pública: mais fácil de entender para quem chega agora e mais resistente a falhas.

@@ -12,6 +12,7 @@ import { TextField } from '@react-spectrum/s2/TextField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { ORIGIN_GROUPS } from '../domain/origin-equivalence';
 import { useApp } from '../app/context';
+import { ICON_URL } from '../app/links';
 import { canonicalGame, gameOptions, type TrainerProfile } from '../progress/trainer-profiles';
 
 const col = style({ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 });
@@ -39,7 +40,7 @@ function Portrait({ profile }: { profile: TrainerProfile }) {
   const { profiles } = useApp();
   const [failed, setFailed] = useState('');
   const url = trainerPortrait(profile);
-  const fallback = profiles.avatar ?? import.meta.env.BASE_URL + 'icons/icon-192.png?v=2';
+  const fallback = profiles.avatar ?? ICON_URL;
   return <img width="80" height="80" alt="" loading="lazy" src={url && url !== failed ? url : fallback}
     onError={() => { if (url) setFailed(url); }} className={style({ objectFit: 'contain', borderRadius: 'lg' })} />;
 }

@@ -1,8 +1,10 @@
-# Pokémon Bank Legacy
+# PokéBridge
 
 Organize sua coleção do Pokémon HOME: veja o que falta, em que jogo capturar cada Pokémon e o que depende do Pokémon Bank, que encerra em 26 de fevereiro de 2027.
 
 **[Abrir o site](https://guilhermemouca.github.io/pokemon-bank-legacy/)** · [Novidades](CHANGELOG.md) · [Relatar um problema](https://github.com/guilhermemouca/pokemon-bank-legacy/issues/new/choose)
+
+Antes chamado Pokémon Bank Legacy; o endereço e os dados salvos continuam os mesmos.
 
 Gratuito, sem conta e sem anúncios. Ferramenta **não oficial**, sem afiliação com Nintendo, Game Freak, Creatures ou The Pokémon Company.
 

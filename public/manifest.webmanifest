@@ -1,6 +1,6 @@
 {
-  "name": "Pokémon Bank Legacy",
-  "short_name": "Bank Legacy",
+  "name": "PokéBridge",
+  "short_name": "PokéBridge",
   "description": "Organize sua coleção do Pokémon HOME e priorize o que depende do Pokémon Bank. Ferramenta não oficial.",
   "lang": "pt-BR",
   "start_url": "./",
@@ -14,8 +14,8 @@
     { "name": "Capture Planner", "short_name": "Plano", "url": "./#/capture-planner" }
   ],
   "icons": [
-    { "src": "icons/icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

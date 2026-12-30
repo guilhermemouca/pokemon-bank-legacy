@@ -64,6 +64,8 @@ html, body, #root { margin: 0; height: 100%; }
 #main h2, #main h3 { text-wrap: pretty; overflow-wrap: anywhere; }
 #main aside[aria-label] { border-radius: var(--panel, 14px); scroll-padding-block: 12px; }
 #main [role="search"] { min-width: 0; }
+/* Busca com muitos filtros: desce inteira para a linha de baixo em vez de se espremer ao lado das visualizações. */
+#main [role="search"].search-wide { min-width: min(100%, 660px); }
 #main [role="status"] { overflow-wrap: anywhere; }
 .skip-main {
   position: fixed; inset: 8px auto auto 8px; z-index: 1000; transform: translateY(-160%);

@@ -1,5 +1,5 @@
 /*
- * Service Worker do Pokémon Bank Legacy. ESCOPO: apenas este projeto (o diretório deste arquivo). Só lê/apaga caches com prefixo `pbl-`
+ * Service Worker do PokéBridge. ESCOPO: apenas este projeto (o diretório deste arquivo). Só lê/apaga caches com prefixo `pbl-`
  * (nunca caches de outros projetos em guilhermemouca.github.io) e nunca toca no IndexedDB (`pbl-progress`).
  * A versão vem da query (`sw.js?v=X.Y.Z`): cada versão tem seus próprios caches `pbl-shell-X` e `pbl-data-X`, evitando misturar arquivos de
  * versões diferentes. A nova versão fica em espera até o usuário aceitar a atualização (mensagem SKIP_WAITING).
@@ -14,7 +14,7 @@ const scopeUrl = new URL(self.registration.scope);
 
 self.addEventListener('install', (event) => {
   // Pré-carrega só a estrutura mínima (o restante entra sob demanda ou pelos downloads escolhidos pelo usuário).
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(['./', './manifest.webmanifest?v=4', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2', './icons/icon-maskable-512.png?v=2', './icons/apple-touch-icon.png?v=2'])).catch(() => undefined));
+  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(['./', './manifest.webmanifest?v=5', './icons/icon-192.png?v=3', './icons/icon-512.png?v=3', './icons/icon-maskable-512.png?v=3', './icons/apple-touch-icon.png?v=3'])).catch(() => undefined));
 });
 
 self.addEventListener('activate', (event) => {

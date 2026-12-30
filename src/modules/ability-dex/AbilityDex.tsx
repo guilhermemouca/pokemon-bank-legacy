@@ -11,7 +11,7 @@ import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
 import { Switch } from '@react-spectrum/s2/Switch';
-import { GameDisclosure } from '../../ui/GameProgress';
+import { GamePanel } from '../../ui/GameProgress';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
@@ -33,6 +33,7 @@ import { POSSESSED_STATES } from '../../domain/movedex-owned';
 import { evidenceLabel } from '../../domain/evidence';
 import { FillControls } from '../../ui/FillControls';
 import { SelectionBar } from '../../ui/SelectionBar';
+import { Toolbox } from '../../ui/Toolbox';
 import { ActiveFilters, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { STATUS_LABEL } from './labels';
@@ -149,7 +150,7 @@ export default function AbilityDex() {
   );
 
   const searchBar = (
-    <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 12 })}>
+    <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
       <Picker aria-label="Filtrar por geração de introdução" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: pick(k) === null ? null : Number(k) })} styles={style({ width: 150 })}
         items={all('Geração: todas', gens.map((g) => ({ id: String(g), name: `Geração ${g}` })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo de uma rota de obtenção" selectedKey={f.vg === null ? 'all' : String(f.vg)} onSelectionChange={(k) => patch({ vg: pick(k) === null ? null : Number(k) })} styles={style({ width: 230 })}
@@ -185,46 +186,40 @@ export default function AbilityDex() {
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <CollectionHeader title="Ability Dex" label="Registradas no HOME" done={progress.registered} total={progress.eligible} history={historyOf(abilityDex)}
+        brief={list.length !== views.length && `${num(list.length)} de ${plural(views.length, 'habilidade', 'habilidades')}`}
         status={`${list.length === views.length ? plural(views.length, 'habilidade', 'habilidades') : `${num(list.length)} de ${plural(views.length, 'habilidade', 'habilidades')}`} · ${num(progress.eligible - progress.registered)} faltantes`} />
-      <div role="search" aria-label="Buscar habilidades" className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingY: 8 })}>
-        <SearchField ref={searchField} aria-label="Pesquisar por habilidade ou Pokémon" placeholder={searchHint('Habilidade ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 160 }, flexGrow: 1, maxWidth: { default: 'full', sm: 340 } })} />
-        <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
-        <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
-        {mode === 'missing' && <strong>Marcando pendentes</strong>}
-      </div>
+      <Toolbox label="Buscar habilidades" result={`Ver ${plural(list.length, 'habilidade', 'habilidades')}`}
+        search={<SearchField ref={searchField} aria-label="Pesquisar por habilidade ou Pokémon" placeholder={searchHint('Habilidade ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
+        toggles={<>
+          <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
+          <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
+          {mode === 'missing' && <strong>Marcando pendentes</strong>}
+        </>}
+        tools={[
+          { id: 'filters', label: filtersLabel(tags.length), content: () => searchBar },
+          { id: 'games', label: 'Por jogo', content: (close) => <GamePanel selected={f.vg === null ? null : String(f.vg)} onSelect={(id) => { patch({ vg: id === null ? null : Number(id) }); close(); }}
+            note="Habilidades com rota de obtenção em cada jogo. Uma habilidade conta em vários jogos."
+            rows={vgs.map((g) => { const own = views.filter((v) => v.eligibility === 'eligible' && v.games.includes(g)); return { id: String(g), name: vgLabel(g), total: own.length, done: own.filter((v) => abilityDex.statusOf(v.key) === 'registered').length }; })} /> },
+          { id: 'bulk', label: 'Em massa', content: () => <>
+            {fillBar}
+            <Disclosure styles={style({ marginTop: 4 })}>
+              <DisclosureTitle>Progresso por categoria</DisclosureTitle>
+              <DisclosurePanel>
+                <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
+                  {[...byCategory].map(([c, p]) => (
+                    <Meter key={c} size="S" label={CATEGORY_LABEL[c]} value={p.registered} minValue={0} maxValue={Math.max(p.eligible, 1)} valueLabel={`${p.registered} de ${p.eligible} (${p.pending} pendentes)`} />
+                  ))}
+                </div>
+              </DisclosurePanel>
+            </Disclosure>
+            {note}
+          </> },
+        ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
-      <GameDisclosure selected={f.vg === null ? null : String(f.vg)} onSelect={(id) => patch({ vg: id === null ? null : Number(id) })}
-        note="Habilidades com rota de obtenção em cada jogo. Uma habilidade conta em vários jogos."
-        rows={() => vgs.map((g) => { const own = views.filter((v) => v.eligibility === 'eligible' && v.games.includes(g)); return { id: String(g), name: vgLabel(g), total: own.length, done: own.filter((v) => abilityDex.statusOf(v.key) === 'registered').length }; })} />
-      <div className={style({ maxHeight: '[min(50vh, 440px)]', overflow: 'auto', flexShrink: 0, paddingBottom: 8 })}>
-      <Disclosure>
-        <DisclosureTitle>{filtersLabel(tags.length)}</DisclosureTitle>
-        <DisclosurePanel>
-        {searchBar}
-        </DisclosurePanel>
-      </Disclosure>
-      <Disclosure>
-        <DisclosureTitle>Marcação em massa e progresso</DisclosureTitle>
-        <DisclosurePanel>
-        {fillBar}
-        <Disclosure styles={style({ marginTop: 4 })}>
-        <DisclosureTitle>Progresso por categoria</DisclosureTitle>
-        <DisclosurePanel>
-          <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 })}>
-            {[...byCategory].map(([c, p]) => (
-              <Meter key={c} size="S" label={CATEGORY_LABEL[c]} value={p.registered} minValue={0} maxValue={Math.max(p.eligible, 1)} valueLabel={`${p.registered} de ${p.eligible} (${p.pending} pendentes)`} />
-            ))}
-          </div>
-        </DisclosurePanel>
-      </Disclosure>
-        {note}
-        </DisclosurePanel>
-      </Disclosure>
-      </div>
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="Ability Dex" done="Registrada" picking={picking} clear={clearAll} store={abilityDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
-          entries={list.map(v => ({ id:v.key, name:v.name, keys:[v.key], extra:v.eligibility === 'eligible' ? '' : 'fora da contagem', suggested:crossLinks.has(`ab:${v.key}`) }))} />
+          entries={list.map(v => ({ id:v.key, name:v.name, keys:[v.key], facts:`Geração ${v.row.generationId} · ${v.holders.length} Pokémon`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem', suggested:crossLinks.has(`ab:${v.key}`) }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção da habilidade" className={style({ width: 500, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             {controls}

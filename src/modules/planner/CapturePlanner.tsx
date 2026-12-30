@@ -21,7 +21,11 @@ import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../../app/context';
 import { useBootstrap } from '../../app/useCatalog';
-import { PLANNER_TASKS_HREF } from '../../app/routes';
+import { PLANNER_TASKS_HREF, useMediaQuery } from '../../app/routes';
+import { GUIDES } from '../../domain/assistant';
+import { GuideCard, PageTitle } from '../../ui/Assistant';
+import { Toolbox } from '../../ui/Toolbox';
+import './planner.css';
 import { Loading } from '../../app/App';
 import { CATEGORY_LABEL } from '../../domain/guide';
 import { prettify } from '../../data/origins-view';
@@ -67,6 +71,7 @@ const activeTab = () => new URLSearchParams(window.location.hash.split('?')[1] ?
 
 /** Capture Planner: cruza as pendências dos cinco módulos, só sob demanda. Recomendações nunca alteram o progresso dos módulos. */
 export default function CapturePlanner() {
+  const phone = useMediaQuery('(max-width: 599px)');
   const app = useApp();
   const { db } = app;
   const [tab, setTab] = useState(activeTab);
@@ -222,6 +227,8 @@ export default function CapturePlanner() {
     f.grade !== null && { label: `Evidência: ${GRADES.find((g) => g.id === f.grade)?.name ?? f.grade}`, clear: () => patch({ grade: null }) },
     f.bank !== null && { label: `Bank: ${BANK_DEP_LABEL[f.bank]}`, clear: () => patch({ bank: null }) },
     f.assessment !== null && { label: `Avaliação: ${ASSESSMENT_LABEL[f.assessment]}`, clear: () => patch({ assessment: null }) },
+    phone && f.ownedGameOnly && { label: 'Só jogos que possuo', clear: () => patch({ ownedGameOnly: false }) },
+    phone && f.ownedOriginOnly && { label: 'Só com exemplar compatível', clear: () => patch({ ownedOriginOnly: false }) },
     f.module !== null && { label: `Módulo: ${MODULE_LABEL[f.module]}`, clear: () => patch({ module: null }) },
   ].flatMap((x) => (x ? [x] : []));
   const filtering = tags.length > 0 || f.ownedGameOnly || f.ownedOriginOnly || f.query !== '';
@@ -273,9 +280,19 @@ export default function CapturePlanner() {
   };
 
   const counts = result?.counts;
+  const ownedToggles = <>
+    <ToggleButton isSelected={f.ownedGameOnly} onChange={(v) => patch({ ownedGameOnly: v })}>Só jogos que possuo</ToggleButton>
+    <ToggleButton isSelected={f.ownedOriginOnly} onChange={(v) => patch({ ownedOriginOnly: v })}>Só com exemplar compatível</ToggleButton>
+  </>;
+  const config = <>
+    <CheckboxGroup aria-label="Módulos que participam do planejamento" value={prefs.modules} onChange={(v) => savePrefs({ ...prefs, modules: PLANNER_MODULES.filter((m) => v.includes(m)) })}>
+      {PLANNER_MODULES.map((m) => <Checkbox key={m} value={m}>{`${MODULE_LABEL[m]}${counts ? ` (${counts[m].confirmed}${counts[m].notAssessed ? ` + ${counts[m].notAssessed}` : ''})` : ''}`}</Checkbox>)}
+    </CheckboxGroup>
+    <Switch isSelected={prefs.includeNotAssessed} onChange={(v) => savePrefs({ ...prefs, includeNotAssessed: v })}>Incluir objetivos ainda não avaliados</Switch>
+  </>;
   return (
     <div className={style({ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0, maxWidth: 1080, width: 'full', marginX: 'auto', boxSizing: 'border-box' })}>
-      <h1 className={style({ font: 'heading-lg', margin: 0 })}>Capture Planner</h1>
+      <PageTitle>Capture Planner</PageTitle>
       {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
 
       <Tabs aria-label="Seções do planejador" selectedKey={tab} onSelectionChange={(k) => selectTab(String(k))}>
@@ -294,31 +311,26 @@ export default function CapturePlanner() {
                 {busy && <span className={row} role="status"><ProgressCircle isIndeterminate size="S" aria-label="Calculando" /><span className={muted}>{busy}</span></span>}
                 {result && !busy && <span className={muted}>Atualizado às {new Date(result.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {result.total} {result.total === 1 ? 'objetivo' : 'objetivos'} no plano</span>}
               </div>
-              <Disclosure isExpanded={configOpen ?? prefs.modules.length === 0} onExpandedChange={setConfigOpen}>
+              {!result && <Disclosure isExpanded={configOpen ?? prefs.modules.length === 0} onExpandedChange={setConfigOpen}>
                 <DisclosureTitle>Configurar plano</DisclosureTitle>
-                <DisclosurePanel>
-                  <CheckboxGroup aria-label="Módulos que participam do planejamento" value={prefs.modules} onChange={(v) => savePrefs({ ...prefs, modules: PLANNER_MODULES.filter((m) => v.includes(m)) })}>
-                    {PLANNER_MODULES.map((m) => <Checkbox key={m} value={m}>{`${MODULE_LABEL[m]}${counts ? ` (${counts[m].confirmed}${counts[m].notAssessed ? ` + ${counts[m].notAssessed}` : ''})` : ''}`}</Checkbox>)}
-                  </CheckboxGroup>
-                  <Switch isSelected={prefs.includeNotAssessed} onChange={(v) => savePrefs({ ...prefs, includeNotAssessed: v })}>Incluir objetivos ainda não avaliados</Switch>
-                </DisclosurePanel>
-              </Disclosure>
+                <DisclosurePanel>{config}</DisclosurePanel>
+              </Disclosure>}
               {prefs.modules.length === 0 ? <p role="status" className={muted}>Selecione um módulo para gerar o plano.</p> : stalePlan && <p role="status" className={muted}>Atualize o plano para aplicar as mudanças.</p>}
             </section>
 
+            {!result && !busy && prefs.modules.length > 0 && <GuideCard guide={GUIDES.brigette} title="Vamos montar o seu plano?">
+              Eu junto o que você marcou como pendente nas coleções e mostro primeiro o que depende do Pokémon Bank. Use “Gerar plano” para começar.
+            </GuideCard>}
+
             {result && view && (<>
-              <section aria-labelledby="pl-view" className={col}>
-                <h2 id="pl-view" className={style({ font: 'heading', margin: 0 })}>Encontrar oportunidades</h2>
-                <div role="search" aria-label="Buscar oportunidades" className={row}>
-                  <SearchField ref={searchField} aria-label="Pesquisar por Pokémon ou objetivo" placeholder={searchHint('Pokémon ou objetivo')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 280 }, maxWidth: 'full' })} />
-                  <ToggleButton isSelected={f.ownedGameOnly} onChange={(v) => patch({ ownedGameOnly: v })}>Só jogos que possuo</ToggleButton>
-                  <ToggleButton isSelected={f.ownedOriginOnly} onChange={(v) => patch({ ownedOriginOnly: v })}>Só com exemplar compatível</ToggleButton>
-                </div>
-                <ActiveFilters tags={tags} canClear={filtering} onClear={clearFilters} />
-                <Disclosure styles={style({ width: 'full' })}>
-                  <DisclosureTitle>{filtersLabel(tags.length)}</DisclosureTitle>
-                  <DisclosurePanel>
-                    <div className={row}>
+              <section aria-label="Encontrar oportunidades" className={col}>
+                <Toolbox label="Buscar oportunidades" result={`Ver ${plural(view.filtered.length, 'oportunidade', 'oportunidades')}`}
+                  search={<SearchField ref={searchField} aria-label="Pesquisar por Pokémon ou objetivo" placeholder={searchHint('Pokémon ou objetivo')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
+                  toggles={!phone && ownedToggles}
+                  tools={[
+                    { id: 'filters', label: filtersLabel(tags.length), content: () => <>
+                      {phone && <div className={row} style={{ marginBottom: 12 }}>{ownedToggles}</div>}
+                    <div role="group" aria-label="Filtros" className={row}>
                       <Filter label="Ordenar por" value={prefs.sort} items={(Object.keys(SORT_LABEL) as PlannerSort[]).map((s) => ({ id: s, name: `Ordem: ${SORT_LABEL[s]}` }))} onChange={(v) => savePrefs({ ...prefs, sort: (v ?? 'urgency') as PlannerSort })} />
                       <Filter label="Agrupar por" value={prefs.group} items={(Object.keys(GROUP_LABEL) as PlannerGroup[]).map((g) => ({ id: g, name: `Grupo: ${GROUP_LABEL[g]}` }))} onChange={(v) => savePrefs({ ...prefs, group: (v ?? 'urgency') as PlannerGroup })} />
                       <Filter game label="Filtrar por jogo de início" value={f.game} items={all('Jogo: todos', games)} onChange={(v) => patch({ game: v })} />
@@ -331,8 +343,10 @@ export default function CapturePlanner() {
                       <Filter label="Filtrar por módulo" value={f.module} items={all('Módulo: todos', PLANNER_MODULES.map((m) => ({ id: m, name: MODULE_LABEL[m] })))} onChange={(v) => patch({ module: v as PlannerModule | null })} />
                     </div>
                     <p className={muted}>Filtros de jogo, geração, método e disponibilidade excluem oportunidades sem rota.</p>
-                  </DisclosurePanel>
-                </Disclosure>
+                    </> },
+                    { id: 'config', label: 'Configurar plano', content: () => config },
+                  ]} />
+                <ActiveFilters tags={tags} canClear={filtering} onClear={clearFilters} />
               </section>
 
               {view.filtered.length === 0 && <EmptyState title="Nenhuma oportunidade" onClear={filtering ? clearFilters : undefined} action={!filtering && <>
@@ -345,7 +359,7 @@ export default function CapturePlanner() {
                 return (
                   <section key={b.key} aria-label={`${GROUP_LABEL[prefs.group]}: ${b.label}`} className={col}>
                     <h3 className={style({ font: 'heading-sm', margin: 0 })}>{b.label} <span className={muted}>({b.items.length})</span></h3>
-                    <ul className={list}>
+                    <ul className={list + ' planner-cards'}>
                       {b.items.slice(0, shown).map((o) => (
                         <li key={o.id}>
                           <OpportunityCard

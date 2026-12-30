@@ -33,7 +33,7 @@ export function parseBackup(text: string): ParsedBackup {
     return { ok: false, error: 'O arquivo não é um JSON válido.' };
   }
   const b = raw as Partial<Backup> | null;
-  if (!b || typeof b !== 'object' || b.app !== BACKUP_APP) return { ok: false, error: 'O arquivo não é um backup do Pokémon Bank Legacy.' };
+  if (!b || typeof b !== 'object' || b.app !== BACKUP_APP) return { ok: false, error: 'O arquivo não é um backup do PokéBridge.' };
   if (typeof b.schemaVersion !== 'number' || b.schemaVersion > SCHEMA_VERSION) {
     return { ok: false, error: `Versão de esquema ${String(b.schemaVersion)} não suportada (esta versão lê até ${SCHEMA_VERSION}). Atualize o aplicativo.` };
   }

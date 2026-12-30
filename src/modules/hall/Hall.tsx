@@ -16,6 +16,8 @@ import { EmptyState } from '../../ui/Collection';
 import { plural } from '../../domain/text';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { Loading } from '../../app/App';
+import { GUIDES } from '../../domain/assistant';
+import { GuideCard, PageTitle } from '../../ui/Assistant';
 import { useApp } from '../../app/context';
 import { ToastQueue } from '../../app/toasts';
 import { useBootstrap } from '../../app/useCatalog';
@@ -31,10 +33,8 @@ import './hall.css';
 
 const page = style({ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 });
 const bar = style({ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' });
-const h1 = style({ font: 'heading-lg', margin: 0 });
 const h2 = style({ font: 'heading-sm', margin: 0 });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
-const empty = style({ font: 'body', margin: 0, maxWidth: 640, color: 'neutral-subdued' });
 const small = style({ font: 'body-sm', margin: 0 });
 const info = style({ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 });
 const badges = style({ display: 'flex', gap: 4, flexWrap: 'wrap' });
@@ -121,7 +121,7 @@ export default function Hall() {
 
   return (
     <div className={page}>
-      <h1 className={h1}>Hall da Fama</h1>
+      <PageTitle>Hall da Fama</PageTitle>
       {dbProblem && <InlineAlert variant="notice"><AlertHeading>Sem armazenamento</AlertHeading><AlertContent>O que for adicionado aqui não será salvo.</AlertContent></InlineAlert>}
       {saves.length > 0 && (
         <div className="hall-stats">
@@ -132,17 +132,17 @@ export default function Hall() {
           {stats.favorite && <LabeledValue label="Mais presente" value={`${speciesName(stats.favorite.species)} (${plural(stats.favorite.times, 'save', 'saves')})`} />}
         </div>
       )}
-      <div className={bar}>
+      {saves.length > 0 && <div className={bar}>
         <Button variant="accent" onPress={create}>Novo save</Button>
-        {saves.length > 0 && <>
           <SearchField ref={searchField} aria-label="Pesquisar saves" placeholder={searchHint('Pokémon, jogo ou save')} value={query} onChange={setQuery} />
           <Picker aria-label="Ordenar por" items={HALL_SORTS} selectedKey={sort} onSelectionChange={(k) => setSort(k as HallSort)}>
             {(o: (typeof HALL_SORTS)[number]) => <PickerItem id={o.id}>{`Ordem: ${o.name[0]!.toLowerCase()}${o.name.slice(1)}`}</PickerItem>}
           </Picker>
           <ToggleButton isSelected={reverse} onChange={setReverse}>Inverter ordem</ToggleButton>
-        </>}
-      </div>
-      {!saves.length && <p className={empty}>Crie um save para cada jornada (o mesmo jogo pode aparecer várias vezes). Depois envie os arquivos dos Pokémon (.pk1 a .pk9, .pb7, .pb8, .pa8, .pa9) ou preencha à mão. Os arquivos são lidos só neste aparelho.</p>}
+      </div>}
+      {!saves.length && <GuideCard guide={GUIDES.brigette} title="Guarde os times que venceram com você" actions={<Button variant="accent" onPress={create}>Novo save</Button>}>
+        Crie um save para cada jornada (o mesmo jogo pode aparecer várias vezes). Depois envie os arquivos dos Pokémon (.pk1 a .pk9, .pb7, .pb8, .pa8, .pa9) ou preencha à mão. Os arquivos são lidos só neste aparelho.
+      </GuideCard>}
       {saves.length > 0 && !shown.length && <EmptyState title="Nenhum save" onClear={() => setQuery('')}>Nada corresponde à busca.</EmptyState>}
       <ul className="hall-saves">
         {shown.map((s) => {
