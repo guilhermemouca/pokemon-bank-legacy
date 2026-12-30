@@ -8,6 +8,7 @@ import { AlertDialog } from '@react-spectrum/s2/AlertDialog';
 import { DialogContainer } from '@react-spectrum/s2/Dialog';
 import { FileTrigger } from '@react-spectrum/s2/FileTrigger';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
+import { Link } from '@react-spectrum/s2/Link';
 import { LabeledValue } from '@react-spectrum/s2/LabeledValue';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -25,6 +26,8 @@ import { loadAbilities, loadMoves, loadSpeciesDetail, spriteUrl } from '../../da
 import {
   HALL_SORTS, filterSaves, gameOfVersion, hallGame, hallStats, memberFromPk, memberSpot, moveMember, newMember, newSave, sortSaves, type HallMember, type HallSave, type HallSort,
 } from '../../domain/hall';
+import { profileOf, suggestTrainer, withTrainer } from '../../domain/hall-trainer';
+import { trainerPortrait } from '../../domain/trainer-art';
 import { NATURES, PK_ACCEPT, parsePk, type PkData } from '../../domain/pkfile';
 import { placeNear, type DropSpot } from '../../domain/reorder';
 import { fileDrop } from '../../ui/file-drop';
@@ -63,7 +66,7 @@ async function abilityFor(d: PkData): Promise<number | undefined> {
 }
 
 export default function Hall() {
-  const { db, dbProblem } = useApp();
+  const { db, dbProblem, profiles: { profiles } } = useApp();
   const { data, error } = useBootstrap();
   const { saves, put, remove } = useHall(db);
   const { view, setView } = useHallView(db);
@@ -96,12 +99,12 @@ export default function Hall() {
 
   const species = useMemo<Named[]>(() => data?.species.map((s) => ({ id: s.id, name: s.name })) ?? [], [data]);
   const speciesName = useMemo(() => { const map = new Map(species.map((s) => [s.id, s.name])); return (id: number) => map.get(id) ?? `#${id}`; }, [species]);
-  const shown = useMemo(() => (view ? sortSaves(filterSaves(saves ?? [], query, speciesName), view.sort, view.reverse, view.ids) : []), [saves, query, speciesName, view]);
+  const shown = useMemo(() => (view ? sortSaves(filterSaves((saves ?? []).map((s) => withTrainer(s, profiles)), query, speciesName), view.sort, view.reverse, view.ids) : []), [saves, profiles, query, speciesName, view]);
 
   if (error || namesError) return <InlineAlert variant="negative"><AlertHeading>Não foi possível carregar o Hall da Fama</AlertHeading><AlertContent>{error ?? namesError}</AlertContent></InlineAlert>;
   if (!data || !names || !saves || !view) return <Loading />;
   const stats = hallStats(saves);
-  const create = () => setOpen({ kind: 'save', isNew: true, save: newSave(uid(), now()) });
+  const create = () => setOpen({ kind: 'save', isNew: true, save: suggestTrainer(newSave(uid(), now()), profiles) });
 
   /** Entre saves, a mudança é avisada e pode ser desfeita; dentro do mesmo, basta arrastar de volta. */
   function moveTo(id: string, to: DropSpot) {
@@ -178,7 +181,8 @@ export default function Hall() {
       <ul className="hall-saves" {...saveSort.list('saves')}>
         {shown.map((s) => {
           const game = hallGame(s.gameId);
-          const trainer = [s.trainer, s.trainerId && `ID ${s.trainerId}`].filter(Boolean).join(' · ');
+          const profile = profileOf(s, profiles), portrait = profile && trainerPortrait(profile);
+          const trainer = [!profile && s.trainer, s.trainerId && `ID ${s.trainerId}`].filter(Boolean).join(' · ');
           const when = [s.fameDate && `Hall da Fama em ${day(s.fameDate)}`, s.playTime && `${s.playTime} de jogo`].filter(Boolean).join(' · ');
           return (
             <li key={s.id} className="hall-save" aria-labelledby={`hall-${s.id}`} {...saveSort.item(s.id)} {...memberSort.list(s.id)} {...fileDrop((files) => { void upload(s, files); })}>
@@ -186,7 +190,10 @@ export default function Hall() {
                 {covers[game.id] && <img className="hall-cover" src={covers[game.id]} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                 <div className={info}>
                   <h2 id={`hall-${s.id}`} className={h2}>{saveName(s)}</h2>
-                  {trainer && <p className={small}>{trainer}</p>}
+                  {(profile || trainer) && <p className={small}>
+                    {portrait && <img className="hall-trainer" src={portrait} alt="" width={32} height={32} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+                    {profile && <Link href="#/profile" aria-label={`${s.trainer}, abrir no Perfil`}>{s.trainer}</Link>}{profile && trainer && ' · '}{trainer}
+                  </p>}
                   {when && <p className={muted}>{when}</p>}
                   {s.challenge && <div className={badges}><Badge variant="informative" size="S">{s.challenge}</Badge></div>}
                 </div>
@@ -220,7 +227,7 @@ export default function Hall() {
         })}
       </ul>
       <DialogContainer onDismiss={() => setOpen((o) => (o?.kind.startsWith('delete') ? o : null))}>
-        {open?.kind === 'save' && <SaveDialog key={open.save.id} initial={open.save} isNew={open.isNew} onSave={(s) => { put(s); setOpen(null); }}
+        {open?.kind === 'save' && <SaveDialog key={open.save.id} profiles={profiles} initial={open.save} isNew={open.isNew} onSave={(s) => { put(s); setOpen(null); }}
           onShift={shown.length > 1 ? (by) => { const near = shown[shown.findIndex((s) => s.id === open.save.id) + by]; if (near) saveSort.move(open.save.id, { list: 'saves', near: near.id, after: by > 0 }); setOpen(null); } : undefined}
           onDelete={() => setOpen({ kind: 'delete-save', save: open.save })} />}
         {open?.kind === 'member' && (

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ToastQueue } from '../../app/toasts';
 import { readHallView, readSave, type HallSave, type HallView } from '../../domain/hall';
+import { linkTrainer, unlinkTrainer } from '../../domain/hall-trainer';
+import type { TrainerProfile } from '../../progress/trainer-profiles';
 import type { ProgressDb } from '../../progress/db';
 
 const PREFIX = 'hall:';
@@ -28,6 +30,14 @@ export function useHall(db: ProgressDb | null) {
     db?.removeSetting(PREFIX + id).catch(failed);
   }, [db]);
   return { saves, put, remove };
+}
+
+/** Antes de remover um treinador do Perfil: os saves dele ficam com o nome e o ID atuais. */
+export async function keepTrainer(db: ProgressDb, profile: TrainerProfile) {
+  for (const raw of await db.listSettings<unknown>(PREFIX)) {
+    const save = readSave(raw);
+    if (save?.profileId === profile.id) await db.setSetting(PREFIX + save.id, unlinkTrainer(linkTrainer(save, profile)));
+  }
 }
 
 /** Ordenação escolhida e ordem manual dos saves, em `settings['hall-view']`. */

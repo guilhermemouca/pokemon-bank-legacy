@@ -38,6 +38,8 @@ export interface HallMember {
 export interface HallSave {
   id: string; gameId: string; title: string; trainer: string; trainerId: string; secretId: string;
   fameDate: string; playTime: string; challenge: string; notes: string; addedAt: string; members: HallMember[];
+  /** Treinador do Perfil vinculado; `trainer` e `trainerId` ficam como cópia. */
+  profileId?: string;
 }
 
 export const newMember = (id: string, now: string): HallMember => ({
@@ -139,6 +141,7 @@ export function readSave(raw: unknown): HallSave | null {
   if (!isObj(raw) || !text(raw.id)) return null;
   const base = newSave(text(raw.id), text(raw.addedAt), text(raw.gameId) || 'other');
   for (const k of ['title', 'trainer', 'trainerId', 'secretId', 'fameDate', 'playTime', 'challenge', 'notes'] as const) base[k] = text(raw[k]);
+  if (text(raw.profileId)) base.profileId = text(raw.profileId);
   base.members = (Array.isArray(raw.members) ? raw.members : []).flatMap((m): HallMember[] => {
     if (!isObj(m) || !text(m.id) || !int(m.species)) return [];
     const file = isObj(m.file) && text(m.file.name) && text(m.file.data) ? { name: text(m.file.name), data: text(m.file.data) } : undefined;

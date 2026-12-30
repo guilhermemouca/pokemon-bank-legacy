@@ -494,3 +494,12 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Arquivos:** `ui/file-drop.ts` com eventos nativos; a `DropZone` do S2 é uma área vazia ilustrada, não um cartão com conteúdo. O envio relê o save antes de gravar. Arquivo fora de uma área é recusado.
 - **Caixas:** favoritas continuam no topo; o arraste não cruza essa divisão.
 - **Fora:** o menu lateral mantém `useNavOrder`, e as posições dentro da caixa mantêm o arraste anterior.
+
+## D-064 — Save do Hall da Fama vinculado a um treinador do Perfil (v1.4.0)
+
+- **`HallSave.profileId`**, opcional. A tela usa os dados atuais do Perfil; `trainer` e `trainerId` ficam no save como cópia, para ele continuar legível sem o Perfil. O esquema não muda.
+- **Remoção do treinador:** antes, os saves dele recebem o nome e o ID atuais e perdem o vínculo.
+- **Jogo:** o Hall não separa Virtual Console nem edições japonesas, então Red aceita treinadores de Red, Red VC e Red Japan. Treinador sem jogo vale para todos; "Outro jogo" aceita qualquer um. Trocar o jogo do save solta um treinador que não serve mais.
+- **Sugestão automática** só em save novo, com nada preenchido e um único treinador do jogo.
+- **ID ausente no Perfil:** vale o do save, editável. O Trainer ID do HOME não é usado, pois não é o do jogo. O ID secreto só existe no save.
+- **Limite:** o Perfil aceita um treinador por edição; dois saves do mesmo jogo com treinadores diferentes exigem digitar um deles.

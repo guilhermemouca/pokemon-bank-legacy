@@ -12,6 +12,8 @@ import { TextField } from '@react-spectrum/s2/TextField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { ORIGIN_GROUPS } from '../domain/origin-equivalence';
 import { useApp } from '../app/context';
+import { ToastQueue } from '../app/toasts';
+import { keepTrainer } from './hall/useHall';
 import { placeNear, type DropSpot } from '../domain/reorder';
 import { SortHandle, useSortable } from '../ui/sortable';
 import { ICON_URL } from '../app/links';
@@ -48,7 +50,7 @@ function Portrait({ profile }: { profile: TrainerProfile }) {
 }
 
 export default function TrainerSettings() {
-  const { profiles, setProfiles, methodPrefs, setMethodPrefs } = useApp();
+  const { db, profiles, setProfiles, methodPrefs, setMethodPrefs } = useApp();
   const [draft, setDraft] = useState<TrainerProfile | null>(null);
   const [removing, setRemoving] = useState<TrainerProfile | null>(null);
   const place = (id: string, to: DropSpot) => setProfiles(p => {
@@ -135,10 +137,11 @@ export default function TrainerSettings() {
     <DialogContainer onDismiss={() => setRemoving(null)}>
       {removing && <Dialog size="S">
         <Heading>{`Remover ${removing.name}?`}</Heading>
-        <Content>{gameTitle(removing)}. Os dados declarados nos exemplares serão preservados.</Content>
+        <Content>{gameTitle(removing)}. Os dados declarados nos exemplares serão preservados, e os saves do Hall da Fama vinculados ficam com o nome e o ID atuais.</Content>
         <ButtonGroup>
           <Button variant="secondary" onPress={() => setRemoving(null)}>Cancelar</Button>
           <Button variant="negative" onPress={() => {
+            if (db) keepTrainer(db, removing).catch((e: Error) => ToastQueue.negative(`Não foi possível atualizar os saves do Hall da Fama: ${e.message}`));
             setProfiles(c => ({ ...c, profiles: c.profiles.filter(p => p.id !== removing.id) }));
             setRemoving(null);
           }}>Remover treinador</Button>

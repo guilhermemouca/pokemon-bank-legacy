@@ -42,7 +42,7 @@ IDs `<tipo>:<slug>` (prefixos: `src game service species form ability move metho
 Stores (v1, proposta):
 | Store | Chave | Conteúdo |
 |---|---|---|
-| `settings` | `key` | tema, visualização, filtros persistidos; `planner-tasks` (lista pessoal do Capture Planner) e `planner-prefs` (D-032); `hall:<id>` (um save por registro) e `hall-view` = `{sort, reverse, ids[]}` (D-063) |
+| `settings` | `key` | tema, visualização, filtros persistidos; `planner-tasks` (lista pessoal do Capture Planner) e `planner-prefs` (D-032); `hall:<id>` (um save por registro; `profileId?` = treinador de `trainer-profiles`, D-064) e `hall-view` = `{sort, reverse, ids[]}` (D-063) |
 | `ownedGames` | `gameId` | possuído, plataforma, notas |
 | `goals` | `id` | `{ module, kind, subjectId, desiredOriginId?, obtainedOriginId?, shiny?, state, transferGameId?, transferRouteRuleIds?, updatedAt }` — `kind` ∈ specimen\|registration\|achievement\|personal-action |
 | `specimens` | `id` | **exemplares** (posse): `{ subjectId, captureGameId?, methodId?, routeRuleIds?, recordedOriginGameId?, originMark?, recordedRegion?, shiny?, currentLocation?, notes }` |

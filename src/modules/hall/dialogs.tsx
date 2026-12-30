@@ -12,6 +12,8 @@ import { TextArea } from '@react-spectrum/s2/TextArea';
 import { TextField } from '@react-spectrum/s2/TextField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { HALL_GAMES, type HallMember, type HallSave } from '../../domain/hall';
+import { changeGame, linkTrainer, profileOf, profilesForGame, suggestTrainer, unlinkTrainer } from '../../domain/hall-trainer';
+import { canonicalGame, gameOptions, type TrainerProfile } from '../../progress/trainer-profiles';
 import { BALLS, NATURES, STAT_ORDER, TERA_TYPES } from '../../domain/pkfile';
 
 export type Named = { id: number; name: string };
@@ -40,21 +42,31 @@ function Choice({ label, items, value, onChange }: { label: string; items: { id:
   );
 }
 
-export function SaveDialog({ initial, isNew, onSave, onDelete, onShift }: { initial: HallSave; isNew: boolean; onSave: (s: HallSave) => void; onDelete: () => void; /** Ausente quando só há um save à vista. */ onShift?: (by: -1 | 1) => void }) {
+/** Nome, ID e edição: Red e Red VC podem ter o mesmo treinador. */
+const profileLabel = (p: TrainerProfile) => [p.name, p.trainerId && `ID ${p.trainerId}`, ...p.games.map((id) => gameOptions.find((g) => g.id === canonicalGame(id))?.name)].filter(Boolean).join(' · ');
+
+export function SaveDialog({ profiles, initial, isNew, onSave, onDelete, onShift }: { profiles: readonly TrainerProfile[]; initial: HallSave; isNew: boolean; onSave: (s: HallSave) => void; onDelete: () => void; /** Ausente quando só há um save à vista. */ onShift?: (by: -1 | 1) => void }) {
   const [s, setS] = useState(initial);
   const set = <K extends keyof HallSave>(k: K, v: HallSave[K]) => setS((p) => ({ ...p, [k]: v }));
+  const linked = profileOf(s, profiles);
+  const options = profilesForGame(profiles, s.gameId).map((p) => ({ id: p.id, name: profileLabel(p) }));
   return (
     <Dialog size="L">
       {({ close }) => (<>
         <Heading slot="title">{isNew ? 'Novo save' : 'Editar save'}</Heading>
         <Content>
           <div className="hall-fields">
-            <Picker label="Jogo" items={HALL_GAMES} selectedKey={s.gameId} onSelectionChange={(k) => set('gameId', String(k))}>
+            <Picker label="Jogo" items={HALL_GAMES} selectedKey={s.gameId} onSelectionChange={(k) => setS((p) => { const next = changeGame(p, String(k), profiles); return isNew ? suggestTrainer(next, profiles) : next; })}>
               {(g: (typeof HALL_GAMES)[number]) => <PickerItem id={g.id}>{g.name}</PickerItem>}
             </Picker>
             <TextField label="Nome do save" description="Ex.: primeira jornada, Nuzlocke 2" value={s.title} onChange={(v) => set('title', v)} />
-            <TextField label="Nome do treinador" value={s.trainer} onChange={(v) => set('trainer', v)} />
-            <TextField label="ID do treinador" inputMode="numeric" value={s.trainerId} onChange={(v) => set('trainerId', v)} />
+            <Picker label="Treinador do Perfil" items={[{ id: 'none', name: 'Nenhum' }, ...options]} selectedKey={linked?.id ?? 'none'} isDisabled={!options.length}
+              description={options.length ? 'Usa o nome e o ID de lá.' : 'Cadastre no Perfil um treinador deste jogo para vincular.'}
+              onSelectionChange={(k) => setS((p) => { const next = profiles.find((x) => x.id === k); return next ? linkTrainer(p, next) : unlinkTrainer(p); })}>
+              {(p: { id: string; name: string }) => <PickerItem id={p.id}>{p.name}</PickerItem>}
+            </Picker>
+            <TextField label="Nome do treinador" isReadOnly={!!linked} description={linked && 'Vem do Perfil.'} value={s.trainer} onChange={(v) => set('trainer', v)} />
+            <TextField label="ID do treinador" inputMode="numeric" isReadOnly={!!linked?.trainerId} description={linked?.trainerId && 'Vem do Perfil.'} value={s.trainerId} onChange={(v) => set('trainerId', v)} />
             <TextField label="ID secreto" inputMode="numeric" value={s.secretId} onChange={(v) => set('secretId', v)} />
             <DateInput label="Data no Hall da Fama" value={s.fameDate} onChange={(v) => set('fameDate', v)} />
             <TextField label="Tempo de jogo" description="Ex.: 42:15" value={s.playTime} onChange={(v) => set('playTime', v)} />

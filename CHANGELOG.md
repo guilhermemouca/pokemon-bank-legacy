@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v1.4.0
+
+Hall da Fama: cada save pode usar um treinador do seu Perfil.
+
+- Em "Novo save" e "Editar save", escolha o treinador do Perfil: nome e ID vêm de lá.
+- Mudou o treinador no Perfil, todos os saves dele acompanham.
+- O save mostra o retrato do treinador, quando há um para o jogo, e um atalho para o Perfil.
+- Em um save novo, o treinador do jogo já vem escolhido se houver só um. Saves existentes não mudam sozinhos.
+- Remover o treinador do Perfil não apaga nada do Hall: os saves ficam com o nome e o ID.
+
 ## v1.3.0
 
 Arrastar para organizar: listas mudam de ordem com mouse, toque ou teclado, e arquivos podem ser soltos direto no lugar certo.
