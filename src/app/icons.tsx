@@ -17,3 +17,9 @@ import type { RouteId } from './routes';
 export const ROUTE_ICON: Record<RouteId, typeof Home> = {
   overview: Home, profile: User, 'origin-living-dex': Apps, 'home-challenges': Flag, 'move-dex': Layers, 'ability-dex': Properties, 'special-pokemon': Star, 'hall-of-fame': Ribbon, 'go-living-dex': Location, 'capture-planner': Target, settings: Settings, about: HelpCircle, changelog: FileText,
 };
+
+export type Tone = 'red' | 'orange' | 'yellow' | 'green' | 'turquoise' | 'cyan' | 'blue' | 'indigo' | 'purple' | 'magenta' | 'pink' | 'brown' | 'gray';
+/** Uma cor por tela, sempre junto do ícone e do nome. */
+export const ROUTE_TONE: Record<RouteId, Tone> = {
+  overview: 'blue', profile: 'indigo', 'origin-living-dex': 'red', 'home-challenges': 'orange', 'move-dex': 'purple', 'ability-dex': 'turquoise', 'special-pokemon': 'yellow', 'hall-of-fame': 'magenta', 'go-living-dex': 'green', 'capture-planner': 'pink', settings: 'gray', about: 'cyan', changelog: 'brown',
+};

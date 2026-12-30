@@ -139,8 +139,8 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
   useLayoutEffect(() => {
     document.documentElement.style.colorScheme = scheme;
     // No celular o header é o menu inferior. Leia a cor após o S2 aplicar
-    // o modo de cor e o CSS resolver o color-mix do estilo selecionado.
-    const bar = mobile ? document.querySelector('[data-look] > header') : null;
+    // o modo de cor e o CSS resolver o color-mix.
+    const bar = mobile ? document.querySelector('[data-scheme] > header') : null;
     const background = bar && getComputedStyle(bar).backgroundColor;
     const color = background && background !== 'rgba(0, 0, 0, 0)'
       ? background
@@ -150,7 +150,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
       meta.content = color;
     });
-  }, [scheme, prefs.appearance, mobile]);
+  }, [scheme, mobile]);
   const setPref = useCallback(<K extends keyof Prefs>(k: K, v: Prefs[K]) => {
     setPrefs((p) => {
       const next = { ...p, [k]: v };

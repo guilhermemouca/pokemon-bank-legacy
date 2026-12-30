@@ -1,3 +1,4 @@
+import { SourceGlyph } from '../../ui/SourceGlyph';
 import { useEffect, useMemo, useState, type Ref } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import Close from '@react-spectrum/s2/icons/Close';
@@ -69,7 +70,7 @@ export function ObtainPanel({ panelRef, dex, name, info, data, at, hits, evo, na
           const notes = [future ? whenText(w.start!, at) : w.end ? `até ${whenText(w.end, at)}` : '', who(w), w.shadow ? 'purifique antes de enviar' : '', w.pool && w.pool > 1 ? `uma entre ${w.pool} recompensas possíveis` : ''].filter(Boolean);
           return (
             <li key={w.src + w.label + (w.start ?? '')}>
-              <span className="go-kind">{KIND[w.src]}</span>
+              <span className="go-kind"><SourceGlyph src={w.src} size={24} />{KIND[w.src]}</span>
               <div>{w.src === 'research' ? w.label.replace(/^Pesquisa: /, '') : w.label}{notes.length > 0 && <small>{notes.join(' · ')}</small>}</div>
             </li>
           );
@@ -84,7 +85,7 @@ export function ObtainPanel({ panelRef, dex, name, info, data, at, hits, evo, na
   const need = requiredForm(dex);
   const evolve = (key: string, who: string, text: string) => (
     <li key={key}>
-      <span className="go-kind">Evoluir</span>
+      <span className="go-kind"><SourceGlyph src="evolve" size={24} />Evoluir</span>
       <div>{who}<small>{text}</small></div>
       <ActionButton size="S" aria-label={`Ver como obter ${nm(parent!)}`} onPress={() => onOpen(parent!)}>Ver</ActionButton>
     </li>

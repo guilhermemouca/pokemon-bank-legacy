@@ -10,7 +10,7 @@ import { Checkbox } from '@react-spectrum/s2/Checkbox';
 import { Meter } from '@react-spectrum/s2/Meter';
 import { Button } from '@react-spectrum/s2/Button';
 import { Badge } from '@react-spectrum/s2/Badge';
-import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
+import { SegmentedControl, SegmentedControlItem, Text } from '@react-spectrum/s2/SegmentedControl';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { DialogContainer, Dialog, Heading, Content as DialogContent } from '@react-spectrum/s2/Dialog';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
@@ -20,6 +20,9 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { contextActions } from '../../ui/context-menu';
 import { GameGrid, type GameRow } from '../../ui/GameProgress';
 import { GuideBar } from '../../ui/GuideBar';
+import { Faces, type Face } from '../../ui/Faces';
+import Apps from '@react-spectrum/s2/icons/Apps';
+import Shapes from '@react-spectrum/s2/icons/Shapes';
 import { useApp } from '../../app/context';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
@@ -97,18 +100,19 @@ export default function SpecialPokemon() {
     [entries, cats, enabled, version]);
 
   const gameRows = useMemo(() => {
-    const rows = new Map<string, GameRow>();
+    const rows = new Map<string, GameRow & { picks: Map<number, Face> }>();
     for (const e of entries) {
       if (!enabled.has(e.category)) continue;
       for (const game of e.games) {
-        const row = rows.get(game) ?? { id: game, name: game, done: 0, total: 0 };
+        const row = rows.get(game) ?? { id: game, name: game, done: 0, total: 0, picks: new Map<number, Face>() };
+        if (e.dex !== undefined && isEligible(e) && !row.picks.has(e.dex)) row.picks.set(e.dex, { id: spriteIdOf(e), species: e.dex, ...(e.form ? { formKey: e.form } : {}) });
         if (isEligible(e)) { row.total++; if (statusOf(e.id) === 'registered') row.done++; }
         rows.set(game, row);
       }
     }
     return [...rows.values()];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries, enabled, version]);
+  }, [entries, enabled, version, forms]);
 
   const patch = (p: Partial<SpFilters>) => setF((x) => ({ ...x, ...p }));
   const setMissing = (onlyMissing: boolean) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing }));
@@ -187,7 +191,7 @@ export default function SpecialPokemon() {
 
   const fillBar = <FillControls moduleId="special-pokemon" store={special} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="objetivos" />;
   const controls = current && <GuideBar ids={guideIds} current={current.id}
-    title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} />;
+    title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} art={current.dex !== undefined && <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={spriteIdOf(current)} fallbackId={current.dex} size={56} formKey={current.form} />} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
       <SpecialPanel key={current.id} entry={current} bootstrap={data} now={now} mode={mode} onClose={() => setOpen(null)} />
@@ -261,14 +265,14 @@ export default function SpecialPokemon() {
       {awaiting > 0 && <Disclosure><DisclosureTitle>{`A confirmar (${awaiting})`}</DisclosureTitle><DisclosurePanel><CrossLinkPrompts /></DisclosurePanel></Disclosure>}
       <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 8 })}>
         <SegmentedControl aria-label="Acompanhar" selectedKey={byGame ? 'game' : 'category'} onSelectionChange={(k) => chooseView(k === 'game')}>
-          <SegmentedControlItem id="game">Por jogo</SegmentedControlItem>
-          <SegmentedControlItem id="category">Por categoria</SegmentedControlItem>
+          <SegmentedControlItem id="game"><Apps /><Text>Por jogo</Text></SegmentedControlItem>
+          <SegmentedControlItem id="category"><Shapes /><Text>Por categoria</Text></SegmentedControlItem>
         </SegmentedControl>
         {f.game && <ActionButton onPress={() => patch({ game: null })}>{`Voltar a todos os jogos`}</ActionButton>}
       </div>
       <div className={style({ display: 'flex', flexGrow: 1, gap: 8, paddingBottom: 8, alignItems: 'start' })} style={byGame && !f.game ? { flexGrow: 0 } : undefined}>
         <section aria-label="Checklist de objetivos especiais" className={style({ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
-          {showGames && <GameGrid rows={gameRows} selected={f.game} onSelect={(game) => patch({ game })} />}
+          {showGames && <GameGrid rows={gameRows.map((r) => ({ ...r, faces: r.picks.size > 0 && <Faces sprites={data.sprites} faces={[...r.picks.values()].slice(0, 3)} /> }))} selected={f.game} onSelect={(game) => patch({ game })} />}
           {!showGames && byGame && f.game && <ul aria-label={f.game} className="sp-tiles">{list.map(tile)}</ul>}
           {!showGames && !(byGame && f.game) && cats.filter((c) => enabled.has(c)).map((c) => {
             const def = cat.categories.find((x) => x.id === c)!;

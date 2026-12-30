@@ -22,4 +22,4 @@
 }
 
 /* Barra do celular: quatro botões em uma linha a partir de 360 px, mesmo com "Filtros (n)". */
-[data-look] .toolbox-bar > button { padding-inline: 10px; }
+[data-scheme] .toolbox-bar > button { padding-inline: 10px; }

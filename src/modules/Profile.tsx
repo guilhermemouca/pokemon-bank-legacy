@@ -8,7 +8,14 @@ import { useApp } from '../app/context';
 import { ICON_URL } from '../app/links';
 import { PageTitle } from '../ui/Assistant';
 import { fileDrop } from '../ui/file-drop';
+import { num } from '../domain/text';
+import { isObtainedState } from '../data/origins-view';
+import { tally } from '../progress/tally';
+import { RouteTile } from '../ui/Tile';
+import { Link } from '@react-spectrum/s2/Link';
+import { useProgressVersion } from '../app/hooks';
 import TrainerSettings from './TrainerSettings';
+import './profile.css';
 
 const row = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 });
 const field = style({ width: 'full', minWidth: 0 });
@@ -31,6 +38,20 @@ async function thumbnail(file: File) {
   }
 }
 
+/** O que já foi marcado em cada coleção, com o atalho para ela. */
+function Marked() {
+  const { store, challenges, moveDex, abilityDex, special } = useApp();
+  useProgressVersion();
+  const items = [
+    ['origin-living-dex', 'Origin Living Dex', [...store.entries()].filter(([, g]) => isObtainedState(g.state)).length],
+    ['home-challenges', 'HOME Challenges', tally(challenges.registry).reg], ['move-dex', 'Move Dex', tally(moveDex).reg],
+    ['ability-dex', 'Ability Dex', tally(abilityDex).reg], ['special-pokemon', 'Special Pokémon', tally(special).reg],
+  ] as const;
+  return <ul className="profile-marked" aria-label="Marcados por coleção">
+    {items.map(([id, title, n]) => <li key={id}><RouteTile id={id} /><b>{num(n)}</b><Link href={'#/' + id}>{title}</Link></li>)}
+  </ul>;
+}
+
 export default function Profile() {
   const { profiles, setProfiles } = useApp();
   const [error, setError] = useState('');
@@ -48,9 +69,9 @@ export default function Profile() {
   const code = profiles.friendCode ?? '';
   return <div className={style({ display: 'flex', flexDirection: 'column', gap: 24, padding: { default: 12, sm: 24 }, width: 'full', boxSizing: 'border-box' })}>
     <PageTitle>Perfil</PageTitle>
-    <section aria-label="Pokémon HOME" {...fileDrop(files => { void upload(files[0]!); })} className={'page-card ' + style({ display: 'flex', flexDirection: 'column', gap: 16, padding: 16 })}>
+    <section aria-label="Pokémon HOME" {...fileDrop(files => { void upload(files[0]!); })} className={'page-card profile-card ' + style({ display: 'flex', flexDirection: 'column', gap: 16, padding: 16 })}>
       <div className={row}>
-        <Avatar size={80} src={profiles.avatar ?? ICON_URL} alt="Avatar" />
+        <Avatar size={112} src={profiles.avatar ?? ICON_URL} alt="Avatar" />
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
           <h2 className={style({ font: 'heading', margin: 0, truncate: true })}>{profiles.nickname || 'Pokémon HOME'}</h2>
           <div className={row}>
@@ -65,6 +86,7 @@ export default function Profile() {
           </div>
         </div>
       </div>
+      <Marked />
       {error && <span role="alert">{error}</span>}
       <div className={style({ display: 'grid', gridTemplateColumns: { default: ['minmax(0, 1fr)'], sm: 'repeat(3, minmax(0, 1fr))' }, gap: 12 })}>
         <TextField styles={field} label="Apelido" value={profiles.nickname ?? ''} onChange={nickname => setProfiles(p => ({ ...p, nickname }))} />

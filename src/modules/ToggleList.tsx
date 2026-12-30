@@ -7,7 +7,7 @@ import { EmptyState } from '../ui/Collection';
 import './toggle-list.css';
 import { contextActions } from '../ui/context-menu';
 
-type Entry = { id: string; name: string; keys: string[]; group?: string; extra?: string; /** Dados do item, em uma linha discreta abaixo do nome. */ facts?: string; /** Etiqueta antes dos dados, ex.: o tipo do movimento. */ tag?: ReactNode; suggested?: boolean };
+type Entry = { id: string; name: string; keys: string[]; group?: string; extra?: string; /** Dados do item, em uma linha discreta abaixo do nome. */ facts?: string; /** Etiqueta antes dos dados, ex.: o tipo do movimento. */ tag?: ReactNode; /** Ilustração do item, antes do nome. */ art?: ReactNode; /** Detalhe visual no fim da linha, ex.: capas dos jogos. */ aside?: ReactNode; suggested?: boolean };
 type Props = {
   label: string; entries: Entry[]; store: RegistryStore; missing: boolean;
   selected: ReadonlySet<string>; select: (ids: Set<string>) => void; details: (id: string) => void;
@@ -16,8 +16,12 @@ type Props = {
   /** Modo de seleção: o toque escolhe em vez de marcar. */
   picking: boolean;
   clear: () => void;
+  /** Símbolo de cada grupo, ao lado do título. */
+  groupArt?: (title: string) => ReactNode;
+  /** Largura reservada à ilustração. */
+  artSize?: 'one' | 'two';
 };
-export function ToggleList({label, entries, store, missing, selected, select, details, done, picking, clear}: Props) {
+export function ToggleList({label, entries, store, missing, selected, select, details, done, picking, clear, groupArt, artSize = 'one'}: Props) {
   const target = missing ? 'pending' : 'registered';
   const quick = (name: string, keys: string[]) => {
     if (toggleCompletion(store, keys, target).length) ToastQueue.negative('Falha ao atualizar o registro.');
@@ -32,9 +36,9 @@ export function ToggleList({label, entries, store, missing, selected, select, de
   return <section className="pbl-checks" aria-label={label} data-missing={missing}>
     {!entries.length && <EmptyState title="Nenhum resultado" onClear={clear}>Nada corresponde à busca e aos filtros.</EmptyState>}
     {[...groups].map(([title, items]) => <div key={title}>
-      {title && <h2 lang="en">{title} <small>· {items.length}</small></h2>}
-      <div className="pbl-check-grid" data-long={!!title}>
-        {items.map(({id,name,keys,extra,facts,tag,suggested}) => {
+      {title && <h2 lang="en">{groupArt?.(title)}{title} <small>· {items.length}</small></h2>}
+      <div className="pbl-check-grid" data-long={!!title} data-art={artSize}>
+        {items.map(({id,name,keys,extra,facts,tag,art,aside,suggested}) => {
           const count = keys.filter(k => store.statusOf(k) === target).length;
           const active = count === keys.length;
           const mixed = count > 0 && !active;
@@ -57,7 +61,9 @@ export function ToggleList({label, entries, store, missing, selected, select, de
                 quick(name, keys);
               }}>
               <span className="pbl-check-icon" aria-hidden="true">{mixed ? '−' : active ? '✓' : ''}</span>
+              {art && <span className="pbl-art" aria-hidden="true">{art}</span>}
               <span className="pbl-name"><span lang="en">{name}</span>{(facts || extra) && <small>{tag}{[facts, extra].filter(Boolean).join(' · ')}</small>}</span>
+              {aside}
               {keys.length > 1 && <small>{count}/{keys.length}</small>}
             </button>
             {suggested && !active && <button type="button" className="pbl-suggested" aria-label={'A confirmar: ' + name} onClick={() => details(id)}>A confirmar</button>}

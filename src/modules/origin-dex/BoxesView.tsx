@@ -21,6 +21,8 @@ import type { Sprites } from '../../data/catalog';
 import { EntryCell } from './EntryCell';
 import { useSwipe, useWakeLock } from './mobile';
 import { ToastQueue } from '../../app/toasts';
+import AlertTriangle from '@react-spectrum/s2/icons/AlertTriangle';
+import { ProgressIcon } from './ProgressIcon';
 import { useSelection } from './knowledge';
 import { undoable } from './mobile';
 import { boxKeys, rangeKeys, selectionOrder } from '../../domain/selection';
@@ -318,27 +320,19 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           );
         })}
       </div>
-      {narrow ? <details className="box-legend"><summary>Legenda</summary>
-      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-        <li className={LEGEND_ITEM}>Desmarcado: pendente</li>
-        <li className={LEGEND_ITEM}>Marcado: obtido</li>
-        <li className={LEGEND_ITEM}>No HOME: registro confirmado</li>
-        <li className={LEGEND_ITEM}>Alerta: outra origem</li>
-        <li className={LEGEND_ITEM}>Pontilhado: reserva</li>
-        {!narrow && <li className={LEGEND_ITEM}>×N: capturas da família</li>}
-        <li className={LEGEND_ITEM}>Registro manual</li>
-      </ul>
-      </details> : (
-      <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'detail-sm', color: 'neutral-subdued' })}>
-        <li className={LEGEND_ITEM}>Desmarcado: pendente</li>
-        <li className={LEGEND_ITEM}>Marcado: obtido</li>
-        <li className={LEGEND_ITEM}>No HOME: registro confirmado</li>
-        <li className={LEGEND_ITEM}>Alerta: outra origem</li>
-        <li className={LEGEND_ITEM}>Pontilhado: reserva</li>
-        {!narrow && <li className={LEGEND_ITEM}>×N: capturas da família</li>}
-        <li className={LEGEND_ITEM}>Registro manual</li>
-      </ul>
-      )}
+      {narrow ? <details className="box-legend"><summary>Legenda</summary><Legend family={false} /></details> : <Legend family />}
     </div>
   );
+}
+
+/** Cada item traz o mesmo desenho que aparece na célula. */
+function Legend({ family }: { family: boolean }) {
+  return <ul aria-label="Legenda" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, margin: 0, paddingX: 4, paddingY: 4, listStyleType: 'none', font: 'body-xs', color: 'neutral' })}>
+    <li className={LEGEND_ITEM}><i className="legend-dot" aria-hidden="true" />Pendente</li>
+    <li className={LEGEND_ITEM}><span aria-hidden="true"><ProgressIcon state="obtained" size={16} /></span>Obtido</li>
+    <li className={LEGEND_ITEM}><span aria-hidden="true"><ProgressIcon state="registration_confirmed" size={16} /></span>No HOME: registro confirmado</li>
+    <li className={LEGEND_ITEM}><span className="legend-icon" aria-hidden="true"><AlertTriangle /></span>Outra origem</li>
+    <li className={LEGEND_ITEM}><i className="legend-dot" data-kind="reserved" aria-hidden="true" />Posição reservada</li>
+    {family && <li className={LEGEND_ITEM}><b aria-hidden="true">×N</b>Capturas da família</li>}
+  </ul>;
 }

@@ -26,7 +26,7 @@
 .go-status[data-tone="no"] { background: light-dark(#ffe9cc, #5a3a06); }
 .go-ways { display: flex; flex-direction: column; gap: 6px; list-style: none; }
 .go-ways li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: light-dark(#f3f3f3, #2a2a2a); }
-.go-kind { flex: 0 0 56px; font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; opacity: 0.7; }
+.go-kind { flex: 0 0 60px; display: grid; justify-items: center; gap: 2px; text-align: center; font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; }
 .go-ways li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .go-ways small { display: block; opacity: 0.75; }
 .go-note { font-size: 0.8125rem; opacity: 0.75; }

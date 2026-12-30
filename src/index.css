@@ -1,6 +1,6 @@
 /* Altura compartilhada pela janela do app e pelos menus em portais. */
 html, body, #root { margin: 0; height: 100%; }
-/* Barras de rolagem finas, com trilho transparente sobre qualquer tema. */
+/* Barras de rolagem finas, com trilho transparente nos dois modos. */
 * { scrollbar-width: thin; }
 :root { scrollbar-color: light-dark(rgb(0 0 0 / .38), rgb(255 255 255 / .42)) transparent; }
 :root { --app-height: min(100dvh, var(--visible-height, 100dvh)); }
@@ -38,7 +38,7 @@ html, body, #root { margin: 0; height: 100%; }
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* A hierarquia e as medidas são compartilhadas pelas quatro aparências. */
+/* A hierarquia e as medidas são compartilhadas pelas telas. */
 #main {
   --page-gap: clamp(16px, 2.5vw, 32px);
   --page-top: 16px;
@@ -99,29 +99,25 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 }
 
 /* Identidade compartilhada pelas páginas, guias e navegação. */
-[data-look] {
-  --accent-ui: var(--ink, var(--led));
+[data-scheme] {
+  --accent-ui: var(--led);
   --rim: color-mix(in srgb, var(--accent-ui) 26%, var(--surface));
   --tint: color-mix(in srgb, var(--accent-ui) 9%, var(--surface));
   --space-ui: 16px;
 }
-[data-look="3ds"] { --accent-ui: var(--led); }
-[data-look="home"] { --accent-ui: var(--mint); }
-[data-look="go"] { --accent-ui: var(--sky); }
-[data-look="scarlet"] { --accent-ui: light-dark(#b8122b, #ff8a6b); }
 /* Barras e cartões na camada clara; a página, um tom abaixo. */
-@media (min-width: 768px) { [data-look="classic"] > header { border-block-end: 1px solid var(--rim); } }
-[data-look] > aside {
+@media (min-width: 768px) { [data-scheme] > header { border-block-end: 1px solid var(--rim); } }
+[data-scheme] > aside {
   border-inline-end: 1px solid var(--rim);
 }
-[data-look] > aside nav a > span { position: relative; }
-[data-look] > aside nav a[aria-current="page"] > span {
+[data-scheme] > aside nav a > span { position: relative; }
+[data-scheme] > aside nav a[aria-current="page"] > span {
   color: var(--text);
   background-color: var(--tint);
   box-shadow: none;
   font-weight: 700;
 }
-[data-look] > aside nav a[aria-current="page"] > span::before {
+[data-scheme] > aside nav a[aria-current="page"] > span::before {
   content: "";
   position: absolute;
   inset-inline-start: 0;
@@ -130,30 +126,26 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   border-radius: 4px;
   background: var(--accent-ui);
 }
-[data-look] > header nav[aria-label="Atalhos"] {
+[data-scheme] > header nav[aria-label="Atalhos"] {
   background: var(--surface);
   border: 1px solid var(--rim);
   border-radius: var(--panel, 20px);
   gap: 2px;
 }
-[data-look] > header nav[aria-label="Atalhos"] a[aria-current] > span,
-[data-look] > header nav[aria-label="Atalhos"] button:has([data-current="true"]) {
+[data-scheme] > header nav[aria-label="Atalhos"] a[aria-current] > span,
+[data-scheme] > header nav[aria-label="Atalhos"] button:has([data-current="true"]) {
   background-color: var(--tint);
   border-radius: var(--tile, 16px);
   box-shadow: inset 0 -3px var(--accent-ui);
   color: var(--text);
 }
-[data-look] > header nav[aria-label="Atalhos"] small {
+[data-scheme] > header nav[aria-label="Atalhos"] small {
   display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 @media (max-height: 480px) {
-  [data-look] > header nav[aria-label="Atalhos"] small { display: none; }
+  [data-scheme] > header nav[aria-label="Atalhos"] small { display: none; }
 }
-#main h1 {
-  padding-inline-start: 10px;
-  border-inline-start: 4px solid var(--accent-ui);
-  letter-spacing: -.015em;
-}
+#main h1 { letter-spacing: -.015em; }
 #main :is(aside[aria-label], .area-card) { border-color: var(--rim); }
 #main .page-card {
   background-color: var(--surface);
@@ -164,7 +156,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 }
 .shortcut-pickers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
 /* Faixas fixas dentro da página usam o fundo da página. */
-[data-look] #main .page-sticky { background-color: var(--page); }
+[data-scheme] #main .page-sticky { background-color: var(--page); }
 .finder-trigger { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .finder-trigger kbd {
   font: inherit; font-size: .8em; padding: 1px 5px;
@@ -215,7 +207,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   [data-density="compact"] > aside nav { gap: 2px; }
 }
 @media (forced-colors: active) {
-  [data-look] nav a[aria-current] > span { outline: 2px solid Highlight; outline-offset: -2px; }
+  [data-scheme] nav a[aria-current] > span { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 .dex-history { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
@@ -223,7 +215,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 @media (pointer: coarse) {
   .dex-history button { min-width: 44px; min-height: 44px; }
 }
-/* Molduras equivalentes compartilham o raio, o contorno e a superfície do tema. */
+/* Molduras equivalentes compartilham o raio, o contorno e a superfície. */
 #main { --card-radius: 12px; }
 #main :is(aside[aria-label]:has(.guide-controls), .page-card, .area-hint, .family-sheet, .area-card,
   .overview-backup) {

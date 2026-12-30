@@ -1,4 +1,7 @@
 import { plural } from '../../domain/text';
+import type { ReactNode } from 'react';
+import { EditionIcon } from '../../ui/Edition';
+import { RouteTile } from '../../ui/Tile';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Button } from '@react-spectrum/s2/Button';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
@@ -22,7 +25,7 @@ const dd = style({ margin: 0, paddingBottom: { default: 8, md: 0 }, minWidth: 0 
 const ul = style({ margin: 0, paddingStart: 20 });
 
 export interface CardProps {
-  o: Opportunity; now: string; expanded: boolean; onExpanded: (b: boolean) => void; inList: boolean; onAdd: () => void;
+  face: ReactNode; o: Opportunity; now: string; expanded: boolean; onExpanded: (b: boolean) => void; inList: boolean; onAdd: () => void;
   vgLabel: (vg: number) => string; label: (origin: string) => string; encounterLoading: boolean;
 }
 
@@ -31,7 +34,7 @@ export function bankBadge(o: Opportunity, now: string) {
   return <Badge variant={u === 0 ? 'negative' : u === 4 ? 'neutral' : u <= 2 ? 'notice' : 'positive'} fillStyle="subtle">{u === 0 ? 'Urgente — Bank' : URGENCY_LABEL[u]}</Badge>;
 }
 
-export function OpportunityCard({ o, now, expanded, onExpanded, inList, onAdd, vgLabel, label, encounterLoading }: CardProps) {
+export function OpportunityCard({ face, o, now, expanded, onExpanded, inList, onAdd, vgLabel, label, encounterLoading }: CardProps) {
   const r = o.route;
   const bank = effectiveBank(o);
   const gaps = gapsOf(o);
@@ -41,15 +44,16 @@ export function OpportunityCard({ o, now, expanded, onExpanded, inList, onAdd, v
   return (
     <Disclosure isExpanded={expanded} onExpandedChange={onExpanded} styles={style({ width: 'full' })}>
       <DisclosureTitle>
-        <span className={row}>
+        <span className="planner-art">{face}<span className={row}>
           <strong>{o.speciesName}{o.form ? ` (${prettify(o.form.split('/')[1] ?? o.form)})` : ''}</strong>
+          <span className="planner-tiles">{mods.map((m) => <RouteTile key={m} id={m} size="S" />)}</span>
           <span className={muted}>{plural(o.objectives.length, 'objetivo', 'objetivos')} · {mods.map((m) => MODULE_LABEL[m]).join(', ')}</span>
           {bankBadge(o, now)}
           <Badge variant={o.assessment === 'confirmed' ? 'informative' : 'neutral'} fillStyle="subtle">{ASSESSMENT_LABEL[o.assessment]}</Badge>
-          {r?.status === 'resolved' && <span className={muted}>{r.startLabel} · {plural(r.steps, 'etapa', 'etapas')}</span>}
+          {r?.status === 'resolved' && <span className={muted}>{r.start && <EditionIcon id={r.start} />}{r.startLabel} · {plural(r.steps, 'etapa', 'etapas')}</span>}
           {o.specimensForSpecies > 1 && <Badge variant="notice" fillStyle="subtle">{`${o.specimensForSpecies} exemplares para a espécie`}</Badge>}
           {o.owned.length > 0 && <Badge variant="positive" fillStyle="subtle">Possuído relacionado</Badge>}
-        </span>
+        </span></span>
       </DisclosureTitle>
       <DisclosurePanel>
         {expanded && (

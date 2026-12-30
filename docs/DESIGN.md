@@ -3,7 +3,7 @@
 Único design system: **Adobe Spectrum 2** via **React Spectrum S2** (`@react-spectrum/s2`). Não misturar outros sistemas. Consultar a Skill `react-spectrum-s2` (instalada em `.agents/skills/`, vinculada em `.claude/skills/`) e os tokens/style macro oficiais antes de criar ou customizar componentes.
 
 ## 1. Princípios
-Compacta, neutra, funcional, responsiva; temas claro e escuro; sprites como principal elemento ilustrativo; densidade equilibrada. Evitar: aparência de landing page, excesso de cartões, gradientes decorativos, títulos gigantes, espaço desperdiçado, animações gratuitas.
+Compacta, visual, funcional, responsiva; temas claro e escuro; sprites como principal elemento ilustrativo; densidade equilibrada. Evitar: aparência de landing page, excesso de cartões, gradientes fora dos cenários da Visão geral (D-066), títulos gigantes, espaço desperdiçado, animações gratuitas.
 
 ## 2. Layout
 - **Navegação**: lateral com grupos no computador; no celular, barra inferior com dois atalhos e Menu em blocos com todas as telas.
@@ -46,7 +46,7 @@ Cada critério é testável (automático = A, manual = M).
 WCAG 2.2 AA; WAI-ARIA APG; heurísticas de Nielsen; MDN; ISO 9241-11/-110/-112/-115 como referência complementar (princípios convertidos nos critérios acima; as normas ISO são pagas e **não** foram lidas — a conversão é interpretação de princípios, a revisar).
 
 ## 7. Linguagem comum das coleções
-Base de projeto: estilo **Original**, claro e escuro; os outros estilos são conferidos depois.
+Há um só visual, claro e escuro (D-066). Todo item de lista tem uma figura do que trata, sem substituir o texto.
 
 | Elemento | Padrão |
 |---|---|
@@ -62,7 +62,11 @@ Base de projeto: estilo **Original**, claro e escuro; os outros estilos são con
 | Reordenar | `useSortable` + `SortHandle`; sempre com botões "Mover" como alternativa ao arraste (WCAG 2.5.7) |
 | Soltar arquivo | `fileDrop` sobre a área que já tem o botão de escolher arquivo; nunca é a única via |
 | Superfícies | Página em `--page` (`layer-1`); barras, cartões e células em `--surface` (`layer-2`) |
-| Tipo | `TypeTag`: cor sempre junto do nome |
+| Tipo | `TypeTag`: cor sempre junto do nome; `TypeTile`: símbolo do tipo em azulejo |
+| Azulejo | `Tile`; `RouteTile` usa o ícone e a cor da tela no menu |
+| Rostos | `Faces` (até três espécies sobrepostas) e `useFace`; `MissingFaces` para o que falta |
+| Fonte do GO | `SourceGlyph`: símbolo com nome |
+| Visão geral | `Hero` na abertura; `Card` com `foot` para as ações; cenários com cor literal só dentro do próprio cartão |
 | Vazio | `EmptyState`: título "Nenhum …", motivo e saída |
 | Retorno | Aviso com "Desfazer" após marcar; "Desfeito: …" / "Refeito: …" |
 | Atalhos | `useCollectionShortcuts`; o campo de busca mostra "(/)" onde há mouse |

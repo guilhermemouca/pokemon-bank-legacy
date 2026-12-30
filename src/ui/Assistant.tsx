@@ -7,6 +7,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
 import { parseHash, useMediaQuery, type RouteId } from '../app/routes';
 import { guideOf, type Guide } from '../domain/assistant';
+import { RouteTile } from './Tile';
 import './assistant.css';
 
 const AssistantTips = lazy(() => import('./AssistantTips'));
@@ -56,7 +57,9 @@ export function AssistantButton({ route, labelled = false }: { route: RouteId; l
 
 /** Título da tela e, no celular, o acesso às dicas. */
 export function PageTitle({ children, actions, tips = true }: { children: ReactNode; actions?: ReactNode; tips?: boolean }) {
+  const narrow = useMediaQuery('(max-width: 767px)');
   return <div className="page-title">
+    <RouteTile id={parseHash(window.location.hash).id} size={narrow ? 'M' : 'L'} />
     <h1 className={style({ font: 'heading-lg', margin: 0 })}>{children}</h1>
     {actions && <div className="page-title-actions">{actions}</div>}
     {tips && <MobileAssistant />}

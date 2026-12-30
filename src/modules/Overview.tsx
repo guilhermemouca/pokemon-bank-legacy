@@ -1,4 +1,4 @@
-import { num } from '../domain/text';
+import { num, plural } from '../domain/text';
 import { EditionIcon, editionItem } from '../ui/Edition';
 import { Card, Icon } from './overview/Card';
 import { useRotation } from './overview/rotate';
@@ -6,6 +6,9 @@ import { Welcome } from './overview/Welcome';
 import { HallTeam, Partner, Today, Weather } from './overview/Extras';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
+import { LinkButton } from '@react-spectrum/s2/LinkButton';
+import { Hero } from './overview/Hero';
+import { RouteTile } from '../ui/Tile';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Picker } from '@react-spectrum/s2/Picker';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
@@ -19,7 +22,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../app/context';
 import { GUIDES, homeMessage } from '../domain/assistant';
 import { BANK_DEADLINE } from '../domain/special';
-import { AssistantButton, GuideCard, PageTitle } from '../ui/Assistant';
+import { AssistantButton, PageTitle } from '../ui/Assistant';
 import { PLANNER_TASKS_HREF, originEntryHref, useMediaQuery } from '../app/routes';
 import { useBootstrap } from '../app/useCatalog';
 import { useProgressVersion } from '../app/hooks';
@@ -36,10 +39,8 @@ import { SortHandle, useSortable } from '../ui/sortable';
 import './overview.css';
 import { PLANNER_TASKS_KEY, normalizeTasks, type PlannerTask } from '../progress/planner-store';
 import { getLastBackup, getReminderDays, reminderDue } from '../progress/backup-reminder';
-import type { RegistryStore } from '../progress/registry-store';
-
-/** Contagens declaradas de um módulo: só o que o usuário marcou (o total do catálogo é parcial, então não há percentual). */
-const tally = (r: RegistryStore) => { let reg = 0, pend = 0; for (const k of r.keys()) { const st = r.statusOf(k); if (st === 'registered') reg++; else if (st === 'pending') pend++; } return { reg, pend }; };
+import { tally } from '../progress/tally';
+import { useFace } from '../ui/useFace';
 
 /** Iniciais de cada geração: o trio que ilustra o progresso. */
 const STARTERS = [[1, 4, 7], [152, 155, 158], [252, 255, 258], [387, 390, 393], [495, 498, 501], [650, 653, 656], [722, 725, 728], [810, 813, 816], [906, 909, 912]];
@@ -57,14 +58,14 @@ function Planner() {
   const { db } = useApp();
   const [tasks, setTasks] = useState<PlannerTask[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const face = useFace(useBootstrap(!!tasks?.length).data);
   useEffect(() => { let alive = true; void db?.getSetting<unknown>(PLANNER_TASKS_KEY).then((v) => alive && setTasks(normalizeTasks(v).tasks.filter((t) => !t.done).slice(0, 3)), () => { if (alive) setFailed(true); }); return () => { alive = false; }; }, [db]);
   return (
-    <Card id="ov-next" title="Missões" tone="green">
+    <Card id="ov-next" title="Missões" tone="green" foot={<LinkButton size="S" variant="secondary" href={PLANNER_TASKS_HREF}>Minha lista</LinkButton>}>
       {failed || !db ? <span>Não foi possível ler a lista neste dispositivo.</span>
         : !tasks ? <span role="status">Carregando lista…</span>
-        : !tasks.length ? <span className="ov-empty">Sem tarefas pendentes</span>
-        : <ol className="ov-quests">{tasks.map((t) => <li key={t.id}>{t.title}</li>)}</ol>}
-      <Link href={PLANNER_TASKS_HREF}>Minha lista</Link>
+        : !tasks.length ? <div className="ov-empty"><RouteTile id="capture-planner" size="L" />Sem tarefas pendentes</div>
+        : <ol className="ov-quests">{tasks.map((t) => <li key={t.id}>{face(t.species, null, 40)}<span><b>{t.title}</b>{t.steps.length > 0 && <em>{t.steps.filter((x) => x.done).length} de {plural(t.steps.length, 'etapa', 'etapas')}</em>}</span></li>)}</ol>}
     </Card>
   );
 }
@@ -81,7 +82,7 @@ function Registries() {
     <Card id="ov-reg" title="Cartão de Treinador" tone="blue">
       <ul className="overview-registers">
         {modules.map((m) => <li key={m.id}>
-          {data && <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={m.mascot} size={40} />}
+          {data && <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={m.mascot} size={56} />}
           <b>{num(m.reg)}</b>
           <Link href={`#/${m.id}`}>{m.title}</Link>
           <em>{num(m.pend)} pend.</em>
@@ -153,16 +154,15 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
   return {
         partner: enabled.includes('partner') && <Partner art={art} data={data} store={store} />,
     hall: enabled.includes('hall') && <HallTeam art={art} data={data} />,
-    collection: enabled.includes('collection') && <Card id="ov-prog" title="Pokédex" tone="red" aside={<>{`${percent}%`}<span aria-hidden="true" className="ov-leds"><i /><i /><i /></span></>}>
-      <Link isStandalone isQuiet variant="secondary" href="#/origin-living-dex" aria-label={`Abrir coleção: ${done} de ${data.species.length} espécies obtidas`}>
-        <span className="ov-screen">
-          {next && <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={next.id} size={56} />}
+    collection: enabled.includes('collection') && <Card id="ov-prog" title="Pokédex" tone="red" aside={<>{`${percent}%`}<span aria-hidden="true" className="ov-leds"><i /><i /><i /></span></>} foot={<>
+      {next && <LinkButton size="S" variant="secondary" staticColor="white" href={originEntryHref(next.identifier)}>{`Falta: ${next.name}`}</LinkButton>}
+      <LinkButton size="S" variant="secondary" fillStyle="outline" staticColor="white" href={done < data.species.length ? '#/origin-living-dex?missing=all' : '#/origin-living-dex'}>{done < data.species.length ? 'Ver faltantes' : 'Abrir coleção'}</LinkButton>
+    </>}>
+      <span className="ov-screen">
+          {next && <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={next.id} size={72} />}
           <span><strong>{num(done)}</strong><small>{`de ${num(data.species.length)}`}</small></span>
         </span>
-      </Link>
-      <Meter aria-label="Progresso da coleção" size="S" value={done} minValue={0} maxValue={data.species.length} styles={style({ width: 'full' })} />
-      {next && <Link href={originEntryHref(next.identifier)}>{`Falta: ${next.name}`}</Link>}
-      {done < data.species.length && <Link href="#/origin-living-dex?missing=all">Ver faltantes</Link>}
+      <Meter aria-label="Progresso da coleção" staticColor="white" size="S" value={done} minValue={0} maxValue={data.species.length} styles={style({ width: 'full' })} />
     </Card>,
     captures: captures && <Captures turn={lastPage} onTurn={() => setPage(currentPage >= lastPage ? 0 : currentPage + 1)} aside={
       <Picker aria-label="Geração das próximas capturas" size="S" selectedKey={gen}
@@ -179,19 +179,19 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
           {group.missing.slice(start, start + 3).map(species => <li key={species.identifier}>
             <Link isStandalone isQuiet variant="secondary" href={originEntryHref(species.identifier)} aria-label={'Abrir ' + species.name + (store.stateOf(species.identifier) === 'planned' ? ', planejado' : '')}>
               <span>
-                <span className="ov-grass"><Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={56} /></span>
+                <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={96} />
                 <b>{store.stateOf(species.identifier) === 'planned' ? '★ ' : ''}{species.name}</b>
               </span>
             </Link>
           </li>)}
         </ul>
         <div className="ov-pager">
-          <Link href={'#/origin-living-dex?generation=' + gen + '&missing=all'} variant="secondary">{`${group.done}/${group.total} em ${region}`}</Link>
+          <LinkButton size="S" variant="secondary" href={'#/origin-living-dex?generation=' + gen + '&missing=all'}>{`${group.done}/${group.total} em ${region}`}</LinkButton>
           {lastPage > 0 && <>
-            <button type="button" className="ov-mini" aria-label="Capturas anteriores" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>‹</button>
+            <ActionButton size="S" isQuiet aria-label="Capturas anteriores" isDisabled={!currentPage} onPress={() => setPage(currentPage - 1)}><ChevronLeft /></ActionButton>
             <span role="status" aria-live={live}>{currentPage + 1}/{lastPage + 1}</span>
             {rotationButton}
-            <button type="button" className="ov-mini" aria-label="Próximas três capturas" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>›</button>
+            <ActionButton size="S" isQuiet aria-label="Próximas três capturas" isDisabled={currentPage === lastPage} onPress={() => setPage(currentPage + 1)}><ChevronRight /></ActionButton>
           </>}
         </div>
       </> : <div className={row}>
@@ -206,7 +206,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
           const name = regionName(id) || 'Geração ' + id;
           return <li key={id} data-complete={done === total || undefined}>
             <span className="ov-badge" style={{ '--p': `${done * 100 / total}%` } as CSSProperties}>
-              <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={STARTERS[id - 1]?.[0] ?? 0} size={32} />
+              <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={STARTERS[id - 1]?.[0] ?? 0} size={56} />
             </span>
             <Link variant="secondary" href={'#/origin-living-dex?generation=' + id} aria-label={`${name}: ${done} de ${total}`}>{name}</Link>
             <em>{done === total ? 'Completa' : `${done}/${total}`}</em>
@@ -217,7 +217,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
     recent: recent && <Card id="ov-recent" title="Caixa recente" tone="blue" icon="clock">
       {!stats.updates.length ? <><span className="ov-slots" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} />)}</span><span>As espécies que você editar aparecem aqui.</span></> : <ul className="ov-recent" tabIndex={0} aria-label="Últimas espécies editadas">
         {stats.updates.map(({ species, goal }) => <li key={species.identifier} data-obtained={isObtainedState(goal.state) || undefined}>
-          <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={40} />
+          <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={56} />
           <Link href={originEntryHref(species.identifier)}>{species.name}</Link>
           <time dateTime={goal.updatedAt}>{isObtainedState(goal.state) && <Icon name="ball" />}{dayLabel(goal.updatedAt)}</time>
           <span className="ov-sr">{STATE_LABEL[goal.state]}</span>
@@ -261,10 +261,10 @@ function Greeting({ backupDue }: { backupDue: boolean }) {
   let obtained = 0;
   for (const [, goal] of store.entries()) if (isObtainedState(goal.state)) obtained++;
   const { title, text, actions } = homeMessage({ nickname: profiles.nickname, obtained, backupDue, left: Date.parse(BANK_DEADLINE) - Date.now() });
-  return <GuideCard guide={GUIDES.brigette} title={title} actions={<>
-    {actions.map((a) => <Link key={a.href} href={a.href}>{a.label}</Link>)}
+  return <Hero guide={GUIDES.brigette} title={title} actions={<>
+    {actions.map((a, i) => <LinkButton key={a.href} variant={i ? 'secondary' : 'accent'} href={a.href}>{a.label}</LinkButton>)}
     {narrow && <AssistantButton route="overview" labelled />}
-  </>}>{text}</GuideCard>;
+  </>}>{text}</Hero>;
 }
 
 export default function Overview() {

@@ -511,3 +511,12 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Faltantes menos apagados** (revê a intensidade de D-055): dessaturação de 85% para 55%. O estado segue indicado pelo contorno verde e pela Poké Ball do obtido.
 - **Gigantamax** vai para o canto inferior esquerdo nas caixas compactas do computador, para não cobrir o sprite.
 - **Visão geral** (revê D-052): ícones em azulejo, como em Configurações, e a mesma moldura em todos os cartões. A Pokédex perde a borda vermelha; a tela e as luzes ficam. Cartão vazio usa o pontilhado das posições reservadas.
+
+## D-066 — Só o visual original e telas mais visuais (v1.6.0)
+
+- **Estilos removidos** a pedido (GO, HOME, 3DS e Scarlet). Restam claro, escuro e sistema (`ModeChoice`). Cópia do código em `docs/arquivo/temas-v1.5.0/`, fora do build. A preferência de estilo já gravada no aparelho é ignorada; nenhum dado pessoal é tocado.
+- **Imagem com significado:** cada item ganha a figura do que trata: espécie, Poké Ball, tipo, Nature, jogo ou fonte do GO. A regra de escolha para desafios fica em `domain/challenge-art.ts`, com testes; sem figura segura, usa o ícone da categoria. O texto permanece (D-02) e a figura repetida é decorativa para leitores de tela.
+- **Peças comuns:** `Tile`/`RouteTile`, `TypeTile`, `Faces`, `useFace`, `SourceGlyph`, `MissingFaces` (DESIGN §7).
+- **Visão geral** (revê a moldura única de D-065): abertura `Hero` e widgets com cenário próprio. Continuam os mesmos dados, a ordem, a escolha de cartões e o arraste.
+- **Cores literais** só em cenários (céu, Bank, Pokédex, gramado, ponte), que retratam objetos e não têm token equivalente. Texto, superfícies e controles usam tokens e componentes do S2.
+- **Contraste** medido na Visão geral, claro e escuro: nenhum texto abaixo de 4,5:1 contra a pior cor do gradiente do cartão.

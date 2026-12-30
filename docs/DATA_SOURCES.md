@@ -119,3 +119,7 @@ Capas e ícones das edições (2026-12-20) — referências externas ao [catálo
 ## Entrega das imagens (2026-12-29)
 
 [jsDelivr](https://www.jsdelivr.com/) (`cdn.jsdelivr.net/gh/...`): CDN gratuita que entrega os mesmos arquivos dos repositórios do GitHub já citados (PokeAPI/sprites, pokesprite, PKHeX, Libretro Thumbnails), na mesma revisão. Não é uma fonte nova de dados; as licenças e os titulares são os da origem. Ver D-058.
+
+## Figuras dos desafios (2026-12-30)
+
+Imagens das Poké Balls: PokeAPI/sprites (`sprites/items`), mesma fonte e entrega dos demais sprites; 35 de 35 responderam. Efeito das Natures (atributo que sobe e que desce) conferido com `natures.csv` da PokéAPI.

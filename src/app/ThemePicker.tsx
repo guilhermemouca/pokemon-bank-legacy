@@ -1,37 +1,27 @@
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { DialogTrigger, Popover } from '@react-spectrum/s2/Popover';
-import { Radio, RadioGroup } from '@react-spectrum/s2/RadioGroup';
 import { Text } from '@react-spectrum/s2/Text';
-import BrightnessContrast from '@react-spectrum/s2/icons/BrightnessContrast';
+import Contrast from '@react-spectrum/s2/icons/Contrast';
+import DeviceDesktopMobile from '@react-spectrum/s2/icons/DeviceDesktopMobile';
+import Lighten from '@react-spectrum/s2/icons/Lighten';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { useApp, type ThemePref, type Prefs } from './context';
+import { ModeChoice } from '../ui/ModeChoice';
+import { useApp } from './context';
 
-const modes = { dark: 'Escuro', light: 'Claro', auto: 'Sistema' };
+const modes = { dark: ['Escuro', Contrast], light: ['Claro', Lighten], auto: ['Sistema', DeviceDesktopMobile] } as const;
 
-/** Seletor de tema em chunk próprio (carregado após a primeira renderização do shell). */
+/** Seletor de modo de cor em chunk próprio (carregado após a primeira renderização do shell). */
 export default function ThemePicker() {
-  const { prefs, setPref } = useApp();
+  const { prefs } = useApp();
+  const [name, Icon] = modes[prefs.theme];
   return (
     <DialogTrigger>
-      <ActionButton styles={style({ flexShrink: 0 })}>
-        <BrightnessContrast />
-        <Text>{`Tema · ${modes[prefs.theme]}`}</Text>
+      <ActionButton aria-label={`Modo de cor: ${name}`} styles={style({ flexShrink: 0 })}>
+        <Icon />
+        <Text>{name}</Text>
       </ActionButton>
-      <Popover aria-label="Tema" placement="bottom end" styles={style({ width: 264 })}>
-        <div className={style({ display: 'flex', flexDirection: 'column', gap: 16, padding: 16 })}>
-          <RadioGroup label="Modo de cor" value={prefs.theme}
-            onChange={value => setPref('theme', value as ThemePref)}>
-            {Object.entries(modes).map(([id, label]) => <Radio key={id} value={id}>{label}</Radio>)}
-          </RadioGroup>
-          <RadioGroup label="Estilo visual" value={prefs.appearance ?? 'classic'}
-            onChange={value => setPref('appearance', value as Prefs['appearance'])}>
-            <Radio value="classic">Original</Radio>
-            <Radio value="go">Pokémon GO</Radio>
-            <Radio value="home">Pokémon HOME</Radio>
-            <Radio value="3ds">Nintendo 3DS</Radio>
-            <Radio value="scarlet">Pokémon Scarlet</Radio>
-          </RadioGroup>
-        </div>
+      <Popover aria-label="Modo de cor" placement="bottom end">
+        <div className={style({ padding: 16 })}><ModeChoice label="Modo de cor" /></div>
       </Popover>
     </DialogTrigger>
   );

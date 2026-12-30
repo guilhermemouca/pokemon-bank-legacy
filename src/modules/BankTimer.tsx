@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from '@react-spectrum/s2/Link';
+import { LinkButton } from '@react-spectrum/s2/LinkButton';
 import { BANK_DEADLINE } from '../domain/special';
 import { Icon } from './overview/Card';
 
@@ -40,8 +40,8 @@ export default function BankTimer() {
       <div className="ov-ball" role="timer" aria-label={seconds > 0 ? `${days} dias, ${hours} horas e ${minutes} minutos até o encerramento` : 'Encerrado'}>
         <span className="ov-ball-button" aria-hidden="true"><strong>{seconds > 0 ? days : '×'}</strong><small>{seconds > 0 ? (days === 1 ? 'dia' : 'dias') : 'fechado'}</small></span>
       </div>
-      {seconds > 0 && <b className="ov-ball-clock" aria-hidden="true">{`${two(hours)}:${two(minutes)}:${two(secs)}`}</b>}
-      <Link href="#/capture-planner">{seconds > 0 ? `Até ${endDate}` : 'Ver alternativas'}</Link>
+      {seconds > 0 && <b className="ov-ball-clock" aria-hidden="true">{[hours, minutes, secs].map((n, i) => <span key={i}>{two(n)}</span>)}</b>}
+      <div className="ov-foot"><LinkButton size="S" variant="secondary" staticColor="white" href="#/capture-planner">{seconds > 0 ? `Até ${endDate}` : 'Ver alternativas'}</LinkButton></div>
     </section>
   );
 }

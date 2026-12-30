@@ -16,7 +16,7 @@ import { Switch } from '@react-spectrum/s2/Switch';
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { ActiveFilters, EmptyState, filtersLabel, type FilterTag } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
-import { Tabs, TabList, Tab, TabPanel } from '@react-spectrum/s2/Tabs';
+import { Tabs, TabList, Tab, TabPanel, Text } from '@react-spectrum/s2/Tabs';
 import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { useApp } from '../../app/context';
@@ -25,6 +25,11 @@ import { PLANNER_TASKS_HREF, useMediaQuery } from '../../app/routes';
 import { GUIDES } from '../../domain/assistant';
 import { GuideCard, PageTitle } from '../../ui/Assistant';
 import { Toolbox } from '../../ui/Toolbox';
+import { MissingFaces } from '../../ui/MissingFaces';
+import { RouteTile } from '../../ui/Tile';
+import { useFace } from '../../ui/useFace';
+import Discover from '@react-spectrum/s2/icons/Discover';
+import ListNumbered from '@react-spectrum/s2/icons/ListNumbered';
 import './planner.css';
 import { Loading } from '../../app/App';
 import { CATEGORY_LABEL } from '../../domain/guide';
@@ -75,9 +80,10 @@ export default function CapturePlanner() {
   const app = useApp();
   const { db } = app;
   const [tab, setTab] = useState(activeTab);
-  const { data, error: dataError, retry: retryData } = useBootstrap(tab === 'opps');
   const [prefs, setPrefs] = useState<PlannerPrefs | null>(null);
   const [tasks, setTasks] = useState<PlannerTasks | null>(null);
+  const { data, error: dataError, retry: retryData } = useBootstrap(tab === 'opps' || !!tasks?.tasks.some((t) => t.species));
+  const face = useFace(data);
   const [result, setResult] = useState<PlanResult | null>(null);
   const [generatedFor, setGeneratedFor] = useState<string | null>(null);
   /** Fechado por padrão: o plano é gerado ao abrir. Sem módulos escolhidos, começa aberto. */
@@ -286,7 +292,7 @@ export default function CapturePlanner() {
   </>;
   const config = <>
     <CheckboxGroup aria-label="Módulos que participam do planejamento" value={prefs.modules} onChange={(v) => savePrefs({ ...prefs, modules: PLANNER_MODULES.filter((m) => v.includes(m)) })}>
-      {PLANNER_MODULES.map((m) => <Checkbox key={m} value={m}>{`${MODULE_LABEL[m]}${counts ? ` (${counts[m].confirmed}${counts[m].notAssessed ? ` + ${counts[m].notAssessed}` : ''})` : ''}`}</Checkbox>)}
+      {PLANNER_MODULES.map((m) => <Checkbox key={m} value={m}><span className="planner-module"><RouteTile id={m} size="S" />{`${MODULE_LABEL[m]}${counts ? ` (${counts[m].confirmed}${counts[m].notAssessed ? ` + ${counts[m].notAssessed}` : ''})` : ''}`}</span></Checkbox>)}
     </CheckboxGroup>
     <Switch isSelected={prefs.includeNotAssessed} onChange={(v) => savePrefs({ ...prefs, includeNotAssessed: v })}>Incluir objetivos ainda não avaliados</Switch>
   </>;
@@ -297,8 +303,8 @@ export default function CapturePlanner() {
 
       <Tabs aria-label="Seções do planejador" selectedKey={tab} onSelectionChange={(k) => selectTab(String(k))}>
         <TabList aria-label="Seções">
-          <Tab id="opps">{`Oportunidades${view ? ` (${view.filtered.length})` : ''}`}</Tab>
-          <Tab id="list">{`Minha lista (${tasks.tasks.length})`}</Tab>
+          <Tab id="opps"><Discover /><Text>{`Oportunidades${view ? ` (${view.filtered.length})` : ''}`}</Text></Tab>
+          <Tab id="list"><ListNumbered /><Text>{`Minha lista (${tasks.tasks.length})`}</Text></Tab>
         </TabList>
         <TabPanel id="opps">
           <div className={col} style={{ paddingTop: 12 }}>
@@ -349,7 +355,7 @@ export default function CapturePlanner() {
                 <ActiveFilters tags={tags} canClear={filtering} onClear={clearFilters} />
               </section>
 
-              {view.filtered.length === 0 && <EmptyState title="Nenhuma oportunidade" onClear={filtering ? clearFilters : undefined} action={!filtering && <>
+              {view.filtered.length === 0 && <EmptyState art={!filtering && data && <MissingFaces data={data} />} title="Nenhuma oportunidade" onClear={filtering ? clearFilters : undefined} action={!filtering && <>
                   <Button variant="accent" onPress={() => { window.location.hash = '#/origin-living-dex?missing=all'; }}>Ver faltantes na Origin Dex</Button>
                   {!prefs.includeNotAssessed && <Button variant="secondary" isDisabled={!data || !!busy || !prefs.modules.length} onPress={() => { const next = { ...prefs, includeNotAssessed: true }; savePrefs(next); void generate(next); }}>Incluir não avaliados</Button>}
               </>}>{opps!.length === 0 ? 'Não há pendências com espécie definida nos módulos escolhidos. Marque pendências confirmadas nos módulos ou inclua os objetivos não avaliados.' : 'Ajuste ou limpe os filtros.'}</EmptyState>}
@@ -363,7 +369,7 @@ export default function CapturePlanner() {
                       {b.items.slice(0, shown).map((o) => (
                         <li key={o.id}>
                           <OpportunityCard
-                            o={o} now={now} vgLabel={vgLabel} label={result.env.label} expanded={expanded.has(o.id)} encounterLoading={encLoading.has(o.id)} inList={inList(o.objectives.map((x) => x.id))} onAdd={() => addTask(o)}
+                            face={face(o.species, o.form, 56)} o={o} now={now} vgLabel={vgLabel} label={result.env.label} expanded={expanded.has(o.id)} encounterLoading={encLoading.has(o.id)} inList={inList(o.objectives.map((x) => x.id))} onAdd={() => addTask(o)}
                             onExpanded={(e) => { setExpanded((s) => { const n = new Set(s); if (e) n.add(o.id); else n.delete(o.id); return n; }); if (e) void loadEncounter(o); }}
                           />
                         </li>
@@ -383,7 +389,7 @@ export default function CapturePlanner() {
                       <DisclosureTitle>{`Pokémon que satisfazem vários objetivos abertos (${result.suggestions.combined.length}${result.suggestions.combinedTotal > result.suggestions.combined.length ? ` de ${result.suggestions.combinedTotal}` : ''})`}</DisclosureTitle>
                       <DisclosurePanel>
                         <p className={muted}>Prioridade por objetivos, urgência do Bank, posse e rota. Confira a compatibilidade antes de capturar.</p>
-                        <CandidateList candidates={result.suggestions.combined} titleOf={titleOf} isSaved={savedCandidate} onSave={saveCandidate} />
+                        <CandidateList candidates={result.suggestions.combined} titleOf={titleOf} face={face} isSaved={savedCandidate} onSave={saveCandidate} />
                       </DisclosurePanel>
                     </Disclosure>
                   )}
@@ -404,7 +410,7 @@ export default function CapturePlanner() {
                         {result.open.slice(0, 200).map((o) => (
                           <li key={o.id} className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
                             <span className={row}>
-                              <Link href={MODULE_PATH[o.module]}>{o.title}</Link>
+                              <RouteTile id={o.module} size="S" /><Link href={MODULE_PATH[o.module]}>{o.title}</Link>
                               <Badge variant="neutral" fillStyle="subtle">{BANK_DEP_LABEL[o.bank]}</Badge>
                               <Badge variant={o.assessment === 'confirmed' ? 'informative' : 'neutral'} fillStyle="subtle">{ASSESSMENT_LABEL[o.assessment]}</Badge>
                               <Button variant="secondary" size="S" isDisabled={inList([o.id])} onPress={() => addOpen(o)}>{inList([o.id]) ? 'Na lista' : 'Adicionar à lista'}</Button>
@@ -416,7 +422,7 @@ export default function CapturePlanner() {
                             {result.suggestions?.byObjective.has(o.id) && (
                               <details>
                                 <summary>Candidatos compatíveis ({result.suggestions.byObjective.get(o.id)!.length})</summary>
-                                <CandidateList candidates={result.suggestions.byObjective.get(o.id)!} titleOf={titleOf} isSaved={savedCandidate} onSave={saveCandidate} />
+                                <CandidateList candidates={result.suggestions.byObjective.get(o.id)!} titleOf={titleOf} face={face} isSaved={savedCandidate} onSave={saveCandidate} />
                               </details>
                             )}
                           </li>
@@ -433,7 +439,7 @@ export default function CapturePlanner() {
         <TabPanel id="list">
           <div className={col}>
             <p className={muted}>Sua lista pessoal de prioridades, com anotações e etapas. Fica salva neste navegador e entra nos backups. Marcar etapas aqui <strong>não</strong> altera os módulos.</p>
-            <TaskList tasks={tasks} update={updateTasks} hideDone={prefs.hideDone} onHideDone={(v) => savePrefs({ ...prefs, hideDone: v })} />
+            <TaskList face={face} tasks={tasks} update={updateTasks} hideDone={prefs.hideDone} onHideDone={(v) => savePrefs({ ...prefs, hideDone: v })} />
           </div>
         </TabPanel>
       </Tabs>

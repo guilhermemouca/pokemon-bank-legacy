@@ -7,10 +7,19 @@ import { Content, Dialog, DialogContainer, Heading } from '@react-spectrum/s2/Di
 import { Text } from '@react-spectrum/s2/Text';
 import ChevronDown from '@react-spectrum/s2/icons/ChevronDown';
 import ChevronUp from '@react-spectrum/s2/icons/ChevronUp';
+import Apps from '@react-spectrum/s2/icons/Apps';
+import Filter from '@react-spectrum/s2/icons/Filter';
+import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
+import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
+import Settings from '@react-spectrum/s2/icons/Settings';
+import Shapes from '@react-spectrum/s2/icons/Shapes';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { MobileToolbar } from '../app/context';
 import { useMediaQuery } from '../app/routes';
 import './toolbox.css';
+
+/** Um símbolo por ferramenta, o mesmo em todas as coleções. */
+const TOOL_ICON: Record<string, typeof Filter> = { filters: Filter, games: Apps, types: Shapes, categories: Shapes, bulk: ListMultiSelect, coverage: InfoCircle, config: Settings };
 
 export interface Tool { id: string; label: string; content: (close: () => void) => ReactNode }
 
@@ -30,9 +39,9 @@ export function Toolbox({ label, search, toggles, tools, result }: { label: stri
     return <div className="toolbox">
       <div role="search" aria-label={label} className="toolbox-row">
         {search}{toggles}
-        {tools.map((t) => <ActionButton key={t.id} aria-expanded={t.id === open} aria-controls={t.id === open ? id : undefined} onPress={() => setOpen(t.id === open ? null : t.id)}>
-          <Text>{t.label}</Text>{t.id === open ? <ChevronUp /> : <ChevronDown />}
-        </ActionButton>)}
+        {tools.map((t) => { const Icon = TOOL_ICON[t.id]; return <ActionButton key={t.id} aria-expanded={t.id === open} aria-controls={t.id === open ? id : undefined} onPress={() => setOpen(t.id === open ? null : t.id)}>
+          {Icon && <Icon />}<Text>{t.label}</Text>{t.id === open ? <ChevronUp /> : <ChevronDown />}
+        </ActionButton>; })}
       </div>
       {current && <section id={id} aria-label={current.label} className="toolbox-panel page-card">{current.content(close)}</section>}
     </div>;

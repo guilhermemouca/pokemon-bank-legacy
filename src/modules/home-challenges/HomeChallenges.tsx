@@ -21,7 +21,15 @@ import { useBootstrap } from '../../app/useCatalog';
 import { useChallengeVersion, useProgressVersion } from '../../app/hooks';
 import { Loading } from '../../app/App';
 import { loadHcCatalog, type HcCatalog } from '../../catalog/hc';
-import { loadSeed } from '../../data/catalog';
+import { loadPokemonTable, loadSeed } from '../../data/catalog';
+import { challengeArtist, type ArtDex } from '../../domain/challenge-art';
+import { ChallengeGames, ChallengePicture } from './ChallengePicture';
+import { Tile } from '../../ui/Tile';
+import type { Tone } from '../../app/icons';
+import Apps from '@react-spectrum/s2/icons/Apps';
+import History from '@react-spectrum/s2/icons/History';
+import More from '@react-spectrum/s2/icons/More';
+import Switch from '@react-spectrum/s2/icons/Switch';
 import {
   NO_FILTERS, bankInfoOf, buildContexts, completionOf, evaluateChallenge, filterChallenges, gamesOf, lifecycleOf, progressBy, progressOf, tiersOf,
   type Completion, type Continuity, type HcFilters, type Lifecycle,
@@ -36,6 +44,8 @@ import { hcKey } from '../../progress/registry-store';
 import type { FillItem } from '../../domain/fill';
 import { CATEGORY_LABEL, COMPLETION_LABEL, CONTINUITY_LABEL, LIFECYCLE_LABEL, SECTION_LABEL } from './labels';
 
+const SECTION_ART: Record<string, [Tone, typeof Apps]> = { 'Pokémon': ['red', Apps], Trade: ['cyan', Switch], Others: ['purple', More], Legacy: ['brown', History] };
+const sectionArt = (title: string) => { const [tone, Icon] = SECTION_ART[title] ?? SECTION_ART.Others!; return <Tile tone={tone} size="S"><Icon /></Tile>; };
 const ChallengePanel = lazy(() => import('./ChallengePanel'));
 type Seed = Awaited<ReturnType<typeof loadSeed>>;
 const all = <T extends string>(label: string, ids: readonly T[], names: Record<string, string>) => [{ id: 'all', name: label }, ...ids.map((i) => ({ id: i as string, name: names[i] ?? i }))];
@@ -69,6 +79,14 @@ export default function HomeChallenges() {
 
   const speciesByIdent = useMemo(() => new Map((data?.species ?? []).map((s) => [s.identifier, s])), [data]);
   const speciesName = useMemo(() => (id: string) => speciesByIdent.get(id.replace(/^species:/, ''))?.name ?? id.replace(/^species:/, ''), [speciesByIdent]);
+  /** Formas regionais nas ilustrações; sem a tabela, elas usam o sprite da espécie. */
+  const [varieties, setVarieties] = useState<ArtDex['pokemon']>([]);
+  useEffect(() => { let alive = true; loadPokemonTable().then((t) => { if (alive) setVarieties(t.rows); }, () => undefined); return () => { alive = false; }; }, []);
+  const arts = useMemo(() => {
+    if (!data || !cat) return null;
+    const artist = challengeArtist({ species: data.species, pokemon: varieties });
+    return new Map(cat.challenges.map((c) => [c.id, artist(c)]));
+  }, [data, cat, varieties]);
   const rules = useMemo(() => (seed ? allRulesList(seed) : []), [seed]);
 
   const contexts = useMemo(() => {
@@ -128,7 +146,7 @@ export default function HomeChallenges() {
   if (loadError || dataError) {
     return <div className={style({ padding: 16 })}><InlineAlert variant="negative"><AlertHeading>Falha ao carregar os dados</AlertHeading><AlertContent>{loadError ?? dataError} <Button variant="secondary" onPress={() => window.location.reload()}>Tentar novamente</Button></AlertContent></InlineAlert></div>;
   }
-  if (!cat || !seed || !data || !contexts) return <Loading />;
+  if (!cat || !seed || !data || !contexts || !arts) return <Loading />;
 
   const tags: FilterTag[] = [
     f.generation !== null && { label: `Geração ${f.generation}`, clear: () => patch({ generation: null }) },
@@ -164,7 +182,7 @@ export default function HomeChallenges() {
   );
 
   const controls = current && <GuideBar ids={list.map(c => c.id)} current={current.id}
-    title={current.label} visit={setSelected} close={wide ? () => setSelected(null) : undefined} />;
+    title={current.label} visit={setSelected} close={wide ? () => setSelected(null) : undefined} art={<ChallengePicture art={arts.get(current.id)!} sprites={data.sprites} />} />;
   const panel = current && <Suspense fallback={<Loading />}><ChallengePanel key={current.id} challenge={current} bootstrap={data} seed={seed} rules={rules} contexts={contexts} speciesName={speciesName} methodPrefs={methodPrefs} /></Suspense>;
   return (
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
@@ -202,7 +220,8 @@ export default function HomeChallenges() {
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="HOME Challenges" done="Concluído" picking={picking} clear={clearAll} store={challenges.registry} missing={mode === 'missing'}
           selected={multi} select={setMulti} details={setSelected}
-          entries={list.map(c => ({ id:c.id, name:c.label, group:SECTION_LABEL[c.section] ?? c.section,
+          groupArt={sectionArt}
+          entries={list.map(c => ({ id:c.id, name:c.label, art:<ChallengePicture art={arts.get(c.id)!} sprites={data.sprites} />, aside:<ChallengeGames art={arts.get(c.id)!} />, group:SECTION_LABEL[c.section] ?? c.section,
             extra:lifecycleOf(c) === 'unverified' ? 'Unverified' : c.levels.map(l => l.target).filter(Boolean).join(' / '),
             keys:tiersOf(c).map(t => hcKey(c.id,t)), suggested:crossLinks.has(`hc:${c.id}`) }))} />
         {wide && current && (

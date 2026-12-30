@@ -1,0 +1,10 @@
+/* Pokémon que ilustram um item: sobrepostos para caber, com a sombra do chão. */
+.faces { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 0; }
+.faces > :is(img, div) { flex: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--text, currentColor) 16%, transparent), transparent) center 88% / 70% 16% no-repeat; }
+.faces:not([data-trade]) > :is(img, div) + :is(img, div) { margin-inline-start: -14px; }
+.faces > small { align-self: end; font-size: .75rem; font-weight: 700; }
+.faces-swap { flex: none; margin-inline: -4px; }
+.faces-star { position: absolute; inset: -4px -4px auto auto; font-size: .875rem; line-height: 1; color: light-dark(#8a5a00, #f2c94c); }
+
+.missing-faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.missing-faces li { display: grid; justify-items: center; gap: 4px; width: 96px; padding: 8px 4px; box-sizing: border-box; border: 1px solid var(--rim); border-radius: 12px; background: var(--surface); font-size: .875rem; }

@@ -1,0 +1,3 @@
+.release-title { display: flex; align-items: center; gap: 12px; }
+.release-changes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.release-changes li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }

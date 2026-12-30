@@ -10,6 +10,8 @@ import { Badge } from '@react-spectrum/s2/Badge';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
+import { RouteTile } from '../../ui/Tile';
+import type { FaceOf } from '../../ui/useFace';
 import { EmptyState } from '../../ui/Collection';
 import { placeNear } from '../../domain/reorder';
 import { SortHandle, useSortable } from '../../ui/sortable';
@@ -31,7 +33,7 @@ function readOriginDraft() {
 }
 
 /** Lista pessoal de tarefas prioritárias: anotações e etapas próprias. Nunca altera o progresso dos módulos. */
-export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: PlannerTasks; update: (f: (t: PlannerTasks) => PlannerTasks) => void; hideDone: boolean; onHideDone: (v: boolean) => void }) {
+export function TaskList({ face, tasks, update, hideDone, onHideDone }: { face: FaceOf; tasks: PlannerTasks; update: (f: (t: PlannerTasks) => PlannerTasks) => void; hideDone: boolean; onHideDone: (v: boolean) => void }) {
   const [draft, setDraft] = useState(readOriginDraft);
   const [newTitle, setNewTitle] = useState(draft?.title ?? '');
   const [query, setQuery] = useState('');
@@ -79,7 +81,7 @@ export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: Plann
       {draft && <ActionButton isQuiet onPress={cancelDraft}>Cancelar rascunho</ActionButton>}
     </div>
   );
-  if (!tasks.tasks.length) return <div className={col}>{toolbar}<p className={muted}>Sua lista está vazia. Crie uma tarefa acima ou adicione oportunidades pela aba “Oportunidades”. A ordem da lista é a sua prioridade.</p></div>;
+  if (!tasks.tasks.length) return <div className={col}>{toolbar}<EmptyState art={<RouteTile id="capture-planner" size="L" />} title="Sua lista está vazia">Crie uma tarefa acima ou adicione oportunidades pela aba “Oportunidades”. A ordem da lista é a sua prioridade.</EmptyState></div>;
   return (
     <div className={col}>
     {toolbar}
@@ -100,11 +102,11 @@ export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: Plann
             {shown.length > 1 && <SortHandle sort={taskSort} label={t.title} />}
             <Disclosure isExpanded={open.has(t.id)} onExpandedChange={(b) => setOpen((s) => { const n = new Set(s); if (b) n.add(t.id); else n.delete(t.id); return n; })} styles={style({ flexGrow: 1, minWidth: 0 })}>
               <DisclosureTitle>
-                <span className={row}>
+                <span className="planner-art">{face(t.species)}<span className={row}>
                   <span>{i + 1}.</span><strong>{t.title}</strong>
                   {t.done && <Badge variant="positive" fillStyle="subtle">Concluída</Badge>}
                   <span className={muted}>{t.steps.length ? `${done}/${t.steps.length} etapas` : 'sem etapas'}</span>
-                </span>
+                </span></span>
               </DisclosureTitle>
               <DisclosurePanel>
                 <div className={col}>

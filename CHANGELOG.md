@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## v1.6.0
+
+Todas as telas mais visuais, com a Visão geral redesenhada e só o visual original.
+
+- Os estilos alternativos saíram. Ficam o claro, o escuro e o automático, que segue o aparelho. Seu progresso não muda.
+- Visão geral: nova abertura com a Brigette e seus Pokémon mais recentes atravessando a ponte, e cartões redesenhados, como o céu das cidades, o Pokémon Bank, a Pokédex e os encontros no gramado.
+- HOME Challenges, Move Dex, Ability Dex e Special Pokémon: cada item tem uma imagem, como o Pokémon, a Poké Ball, o tipo ou o efeito da Nature.
+- Move Dex: a nova ferramenta "Por tipo" filtra pelos 18 tipos.
+- Capture Planner, Hall da Fama e Perfil: mais retratos, capas e contagens ilustradas.
+- Origin e Pokémon GO Living Dex: legenda com símbolos e ícones em cada forma de obter.
+- Ajuda e Histórico de versões: ícone de cada tela ao lado do texto.
+
 ## v1.5.0
 
 Visual mais claro e colorido, com os Pokémon em destaque.

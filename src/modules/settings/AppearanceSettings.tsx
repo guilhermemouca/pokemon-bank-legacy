@@ -1,41 +1,21 @@
 import { Button } from '@react-spectrum/s2/Button';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
-import { Radio, RadioGroup } from '@react-spectrum/s2/RadioGroup';
-import { SegmentedControl, SegmentedControlItem, Text } from '@react-spectrum/s2/SegmentedControl';
-import Asset from '@react-spectrum/s2/icons/Asset';
 import BrightnessContrast from '@react-spectrum/s2/icons/BrightnessContrast';
-import Contrast from '@react-spectrum/s2/icons/Contrast';
-import DeviceDesktopMobile from '@react-spectrum/s2/icons/DeviceDesktopMobile';
 import Lightbulb from '@react-spectrum/s2/icons/Lightbulb';
-import Lighten from '@react-spectrum/s2/icons/Lighten';
 import LineHeight from '@react-spectrum/s2/icons/LineHeight';
 import PinOn from '@react-spectrum/s2/icons/PinOn';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { useApp, type Prefs, type ThemePref } from '../../app/context';
+import { useApp } from '../../app/context';
 import { choices, quickIds } from '../../app/quick-nav';
-import { useMediaQuery } from '../../app/routes';
-import { LOOKS } from './labels';
+import { ModeChoice } from '../../ui/ModeChoice';
 import { SettingCard, SettingRow, SwitchRow } from './parts';
 
 export default function AppearanceSettings() {
   const { prefs, setPref } = useApp();
-  const phone = useMediaQuery('(max-width: 599px)'); // sem ícones, as três opções cabem
   const pins = quickIds(prefs.quickModules);
   return <>
     <SettingCard title="Aparência">
-      <SettingRow icon={BrightnessContrast} title="Modo de cor" text="“Sistema” acompanha o aparelho.">
-        <SegmentedControl aria-label="Modo de cor" selectedKey={prefs.theme} onSelectionChange={(k) => setPref('theme', k as ThemePref)}>
-          <SegmentedControlItem id="light">{!phone && <Lighten />}<Text>Claro</Text></SegmentedControlItem>
-          <SegmentedControlItem id="dark">{!phone && <Contrast />}<Text>Escuro</Text></SegmentedControlItem>
-          <SegmentedControlItem id="auto">{!phone && <DeviceDesktopMobile />}<Text>Sistema</Text></SegmentedControlItem>
-        </SegmentedControl>
-      </SettingRow>
-      <SettingRow icon={Asset} title="Estilo visual" text="Muda cores e molduras. As funções são as mesmas." below={
-        <RadioGroup aria-label="Estilo visual" orientation="horizontal" value={prefs.appearance ?? 'classic'} onChange={(v) => setPref('appearance', v as Prefs['appearance'])}>
-          {LOOKS.map(([id, name]) => <Radio key={id} value={id}>
-            <span className="look-choice"><span className="look-preview" data-look={id} aria-hidden="true"><i /><i /><i /></span><span>{name}</span></span>
-          </Radio>)}
-        </RadioGroup>} />
+      <SettingRow icon={BrightnessContrast} title="Modo de cor" text="“Sistema” acompanha o aparelho." below={<ModeChoice />} />
       <SwitchRow icon={LineHeight} title="Layout compacto" text="Menos espaço entre os itens, para ver mais de uma vez."
         isSelected={prefs.compactLayout === true} onChange={(on) => setPref('compactLayout', on)} />
     </SettingCard>

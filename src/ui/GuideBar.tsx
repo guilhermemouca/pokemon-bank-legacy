@@ -1,5 +1,5 @@
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
@@ -12,9 +12,11 @@ interface GuideBarProps {
   current: string;
   title: string;
   visit: (id: string) => void;
-  close?: () => void;
+  close?: (() => void) | undefined;
+  /** A mesma ilustração do item na lista. */
+  art?: ReactNode;
 }
-export function GuideBar({ids, current, title, visit, close}: GuideBarProps) {
+export function GuideBar({ids, current, title, visit, close, art}: GuideBarProps) {
   const bar = useRef<HTMLDivElement>(null);
   const {label, previous, next} = guidePosition(ids, current);
   useLayoutEffect(() => {
@@ -28,6 +30,7 @@ export function GuideBar({ids, current, title, visit, close}: GuideBarProps) {
     }
   }, [current]);
   return <div className={'guide-controls ' + style({ backgroundColor: 'layer-1', font: 'body-sm' })} ref={bar} role="group" aria-label="Navegar pelos resultados">
+    {art && <span className="guide-art" aria-hidden="true">{art}</span>}
     <div className="guide-position" role="status" aria-atomic="true">
       {close && <h2 className={style({ font: 'heading-sm', margin: 0 })} title={title}>{title}</h2>}
       <span>{label}</span>

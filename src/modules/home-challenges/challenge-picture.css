@@ -1,0 +1,7 @@
+.hc-ball { image-rendering: pixelated; object-fit: contain; }
+.hc-covers { display: inline-flex; gap: 4px; flex: none; }
+.hc-cover { border-radius: 6px; object-fit: contain; }
+/* Atributo que sobe e o que desce, em vez de um ícone que não diria nada. */
+.hc-nature { display: grid; justify-items: center; font-size: .6875rem; line-height: 1.25; white-space: nowrap; }
+.hc-nature > i { font-style: normal; }
+.hc-nature > b:only-child { font-size: 1.25rem; }

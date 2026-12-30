@@ -1,5 +1,6 @@
 import { num, plural } from '../../domain/text';
 import { useMediaQuery } from '../../app/routes';
+import { SourceGlyph } from '../../ui/SourceGlyph';
 import { memo, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -11,7 +12,10 @@ import { Meter } from '@react-spectrum/s2/Meter';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { ToggleButtonGroup } from '@react-spectrum/s2/ToggleButtonGroup';
-import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
+import { SegmentedControl, SegmentedControlItem, Text } from '@react-spectrum/s2/SegmentedControl';
+import Archive from '@react-spectrum/s2/icons/Archive';
+import ViewGrid from '@react-spectrum/s2/icons/ViewGrid';
+import ViewList from '@react-spectrum/s2/icons/ViewList';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
@@ -83,15 +87,15 @@ const VIEWS: { id: View; name: string }[] = [
 ];
 
 interface CellProps {
-  entry: GoEntry; idx: number; info: ReleaseInfo; sent: boolean; way: { short: string; long: string } | undefined; seen: SeenMap[string] | undefined; selected: boolean; dim: boolean; active: boolean;
+  entry: GoEntry; idx: number; info: ReleaseInfo; sent: boolean; way: { short: string; long: string; src: string } | undefined; seen: SeenMap[string] | undefined; selected: boolean; dim: boolean; active: boolean;
   sprites: Sprites; spriteIds: ReadonlySet<number>; onSelect: (key: string, idx: number) => void; onToggleSent: (dex: number, on: boolean) => void;
 }
 
 /** Texto da célula para uma oportunidade: curto na tela, completo para leitor de tela. */
 const cellWay = (w: Way, at: Date, debut: boolean) => {
   const future = !!w.start && Date.parse(w.start) > at.getTime();
-  if (future) { const when = whenText(w.start!, at); return { short: `${debut ? 'estreia ' : ''}${when}`, long: `${debut ? 'Estreia no GO' : 'Chega'}: ${when}, ${w.label}` }; }
-  return { short: w.src === 'raid' ? w.label.toLowerCase() : SRC[w.src]!, long: `Disponível agora: ${w.label}` };
+  if (future) { const when = whenText(w.start!, at); return { src: w.src, short: `${debut ? 'estreia ' : ''}${when}`, long: `${debut ? 'Estreia no GO' : 'Chega'}: ${when}, ${w.label}` }; }
+  return { src: w.src, short: w.src === 'raid' ? w.label.toLowerCase() : SRC[w.src]!, long: `Disponível agora: ${w.label}` };
 };
 
 /** Uma espécie numa célula; mesma mecânica da Origin Living Dex (clique abre, Ctrl/Shift seleciona, Espaço alterna a seleção, caixa de marcação = No HOME). */
@@ -121,7 +125,7 @@ const GoCell = memo(function GoCell({ entry, idx, info, sent, way, seen, selecte
         </span>
         <span className={nameCls}>{entry.name}</span>
         <span className="go-num">#{pad(entry.dex)}</span>
-        <span className={statusCls({ isDone: sent })} aria-hidden="true">{text}</span>
+        <span className={statusCls({ isDone: sent })} aria-hidden="true">{!sent && situation !== 'blocked' && way && <SourceGlyph src={way.src} size={12} />} {text}</span>
         {sel.quick && multi && <span aria-hidden="true" className={corner}><CheckmarkCircle /></span>}
       </AriaButton>
       {!sel.quick && (
@@ -482,7 +486,7 @@ export default function GoLivingDex() {
   const chance = (d: number, w: Way, debut = false) => { const when = w.start && Date.parse(w.start) > at.getTime() ? whenText(w.start, at) : ''; return (
     <AriaButton key={d} className="go-chance" onPress={() => openObtain(d)} aria-label={`${names.get(d) ?? '#' + d}: ${debut ? 'estreia no GO, ' : ''}${w.label}${w.direct ? '' : `, evoluindo ${w.via.map((v) => names.get(v.dex) ?? '#' + v.dex).join(' ou ')}`}${when ? `, ${when}` : w.end ? `, até ${whenText(w.end, at)}` : ''}. Ver como obter`}>
       <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={d} size={40} />
-      <span><b>{names.get(d) ?? `#${d}`}</b><small>{[when, debut ? 'Estreia' : '', w.label, w.direct ? '' : `evolua ${names.get(w.via[0]!.dex) ?? '#' + w.via[0]!.dex}`, !when && w.end ? `até ${whenText(w.end, at)}` : ''].filter(Boolean).join(' · ')}</small></span>
+      <span><b>{names.get(d) ?? `#${d}`}</b><small><SourceGlyph src={w.src} size={12} /> {[when, debut ? 'Estreia' : '', w.label, w.direct ? '' : `evolua ${names.get(w.via[0]!.dex) ?? '#' + w.via[0]!.dex}`, !when && w.end ? `até ${whenText(w.end, at)}` : ''].filter(Boolean).join(' · ')}</small></span>
     </AriaButton>
   ); };
   /** Um carrossel só: o que dá para pegar agora ou o que chega em breve. */
@@ -511,9 +515,9 @@ export default function GoLivingDex() {
           <div role="search" aria-label="Buscar na Pokémon GO Living Dex" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
             {searchField}
             <SegmentedControl aria-label="Modo de visualização" selectedKey={layout} onSelectionChange={(k) => changeLayout(k as Layout)}>
-              <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
-              <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
-              <SegmentedControlItem id="list">Lista</SegmentedControlItem>
+              <SegmentedControlItem id="boxes"><Archive /><Text>Caixas</Text></SegmentedControlItem>
+              <SegmentedControlItem id="grid"><ViewGrid /><Text>Grade</Text></SegmentedControlItem>
+              <SegmentedControlItem id="list"><ViewList /><Text>Lista</Text></SegmentedControlItem>
             </SegmentedControl>
             {selectToggle}
           </div>

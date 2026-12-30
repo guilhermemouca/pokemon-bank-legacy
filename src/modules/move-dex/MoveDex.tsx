@@ -2,6 +2,7 @@ import { num, plural } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { TypeTag } from '../../ui/TypeTag';
+import { ClassGlyph, TypeTile } from '../../ui/TypeTile';
 import { ToggleList } from '../ToggleList';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -172,7 +173,7 @@ export default function MoveDex() {
 
   const fillBar = <FillControls moduleId="move-dex" store={moveDex} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="movimentos" />;
   const controls = current && <GuideBar ids={keys} current={current.key}
-    title={current.row.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} />;
+    title={current.row.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} art={<TypeTile typeId={current.row.typeId} size="L" />} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
       <MovePanel key={current.key} view={current} bootstrap={data} cat={cat} seed={seed} methodPrefs={methodPrefs} store={store} moveDex={moveDex} mode={mode} />
@@ -192,6 +193,9 @@ export default function MoveDex() {
         </>}
         tools={[
           { id: 'filters', label: filtersLabel(tags.length), content: () => searchBar },
+          { id: 'types', label: 'Por tipo', content: (close) => <GamePanel noun={['tipo', 'tipos']} selected={f.type === null ? null : String(f.type)} onSelect={(id) => { patch({ type: id === null ? null : Number(id) }); close(); }}
+            note="Movimentos de cada tipo que contam para o registro."
+            rows={Object.entries(TYPE_NAME).flatMap(([id, name]) => { const own = views.filter((v) => v.eligibility === 'eligible' && v.row.typeId === Number(id)); return own.length ? [{ id, name, art: <TypeTile typeId={Number(id)} size="L" />, total: own.length, done: own.filter((v) => moveDex.statusOf(v.key) === 'registered').length }] : []; })} /> },
           { id: 'games', label: 'Por jogo', content: (close) => <GamePanel selected={f.vg === null ? null : String(f.vg)} onSelect={(id) => { patch({ vg: id === null ? null : Number(id) }); close(); }}
             note="Movimentos que algum Pokémon aprende em cada jogo. Um movimento conta em vários jogos."
             rows={vgs.map((g) => { const own = views.filter((v) => v.eligibility === 'eligible' && hasBit(v.row.vgMask, g.id - 1)); return { id: String(g.id), name: vgLabel(g.id), total: own.length, done: own.filter((v) => moveDex.statusOf(v.key) === 'registered').length }; })} /> },
@@ -214,7 +218,7 @@ export default function MoveDex() {
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="Move Dex" done="Registrado" picking={picking} clear={clearAll} store={moveDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
-          entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], tag:<TypeTag typeId={v.row.typeId} />, facts:`${CLASS_NAME[v.row.classId] ?? '—'} · Geração ${v.row.generationId}`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
+          entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], art:<TypeTile typeId={v.row.typeId} size="L" />, tag:<><TypeTag typeId={v.row.typeId} /><ClassGlyph classId={v.row.classId} /></>, facts:`${CLASS_NAME[v.row.classId] ?? '—'} · Geração ${v.row.generationId}`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção do movimento" className={style({ width: 480, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             {controls}

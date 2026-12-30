@@ -9,10 +9,16 @@ import { DialogContainer } from '@react-spectrum/s2/Dialog';
 import { FileTrigger } from '@react-spectrum/s2/FileTrigger';
 import { InlineAlert, Heading as AlertHeading, Content as AlertContent } from '@react-spectrum/s2/InlineAlert';
 import { Link } from '@react-spectrum/s2/Link';
-import { LabeledValue } from '@react-spectrum/s2/LabeledValue';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
+import Archive from '@react-spectrum/s2/icons/Archive';
+import Apps from '@react-spectrum/s2/icons/Apps';
+import Collection from '@react-spectrum/s2/icons/Collection';
+import Star from '@react-spectrum/s2/icons/Star';
+import { Tile } from '../../ui/Tile';
+import { Faces } from '../../ui/Faces';
+import type { Tone } from '../../app/icons';
 import { EmptyState } from '../../ui/Collection';
 import { plural } from '../../domain/text';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
@@ -36,6 +42,9 @@ import { SortHandle, useSortable } from '../../ui/sortable';
 import { MemberDialog, SaveDialog, type Named } from './dialogs';
 import { useHall, useHallView } from './useHall';
 import './hall.css';
+
+/** Pokébola vazia: um lugar no time ainda por preencher. */
+const Slots = ({ n }: { n: number }) => <span className="hall-slots" aria-hidden="true">{Array.from({ length: n }, (_, i) => <svg key={i} viewBox="0 0 32 32" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="16" cy="16" r="13" /><path d="M3 16h8M21 16h8" /><circle cx="16" cy="16" r="5" /></svg>)}</span>;
 
 const page = style({ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 });
 const bar = style({ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' });
@@ -156,13 +165,11 @@ export default function Hall() {
       <PageTitle>Hall da Fama</PageTitle>
       {dbProblem && <InlineAlert variant="notice"><AlertHeading>Sem armazenamento</AlertHeading><AlertContent>O que for adicionado aqui não será salvo.</AlertContent></InlineAlert>}
       {saves.length > 0 && (
-        <div className="hall-stats">
-          <LabeledValue label="Saves" value={stats.saves} />
-          <LabeledValue label="Pokémon" value={stats.members} />
-          <LabeledValue label="Espécies" value={stats.species} />
-          <LabeledValue label="Shiny" value={stats.shiny} />
-          {stats.favorite && <LabeledValue label="Mais presente" value={`${speciesName(stats.favorite.species)} (${plural(stats.favorite.times, 'save', 'saves')})`} />}
-        </div>
+        <dl className="hall-stats">
+          {([['Saves', stats.saves, 'magenta', Archive], ['Pokémon', stats.members, 'red', Apps], ['Espécies', stats.species, 'turquoise', Collection], ['Shiny', stats.shiny, 'yellow', Star]] as [string, number, Tone, typeof Star][]).map(([label, value, tone, Icon]) =>
+            <div key={label}><Tile tone={tone}><Icon /></Tile><dt>{label}</dt><dd>{value}</dd></div>)}
+          {stats.favorite && <div><Faces sprites={data.sprites} faces={[{ id: stats.favorite.species }]} /><dt>Mais presente</dt><dd>{speciesName(stats.favorite.species)} <small>({plural(stats.favorite.times, 'save', 'saves')})</small></dd></div>}
+        </dl>
       )}
       {saves.length > 0 && <div className={bar}>
         <Button variant="accent" onPress={create}>Novo save</Button>
@@ -172,7 +179,7 @@ export default function Hall() {
           </Picker>
           <ToggleButton isSelected={view.reverse} onChange={(reverse) => setView({ ...view, reverse })}>Inverter ordem</ToggleButton>
       </div>}
-      {!saves.length && <GuideCard guide={GUIDES.brigette} title="Guarde os times que venceram com você" actions={<Button variant="accent" onPress={create}>Novo save</Button>}>
+      {!saves.length && <GuideCard extra={<Slots n={6} />} guide={GUIDES.brigette} title="Guarde os times que venceram com você" actions={<Button variant="accent" onPress={create}>Novo save</Button>}>
         Crie um save para cada jornada (o mesmo jogo pode aparecer várias vezes). Depois envie os arquivos dos Pokémon (.pk1 a .pk9, .pb7, .pb8, .pa8, .pa9) ou preencha à mão. Os arquivos são lidos só neste aparelho.
       </GuideCard>}
       {saves.length > 0 && !shown.length && <EmptyState title="Nenhum save" onClear={() => setQuery('')}>Nada corresponde à busca.</EmptyState>}
@@ -214,7 +221,7 @@ export default function Hall() {
                     </li>
                   ))}
                 </ul>
-              ) : <p className={muted}>Nenhum Pokémon ainda.<span className="for-mouse"> Solte os arquivos aqui ou use os botões.</span></p>}
+              ) : <><Slots n={6} /><p className={muted}>Nenhum Pokémon ainda.<span className="for-mouse"> Solte os arquivos aqui ou use os botões.</span></p></>}
               <div className={bar}>
                 <FileTrigger allowsMultiple acceptedFileTypes={PK_ACCEPT} onSelect={(f) => { void upload(s, Array.from(f ?? [])); }}>
                   <Button variant="primary" aria-label={`Enviar arquivos para ${saveName(s)}`}>Enviar arquivos</Button>

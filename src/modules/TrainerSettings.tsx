@@ -49,6 +49,9 @@ function Portrait({ profile }: { profile: TrainerProfile }) {
     onError={() => { if (url) setFailed(url); }} className={style({ objectFit: 'contain', borderRadius: 'lg' })} />;
 }
 
+/** Protagonistas que ilustram a lista vazia. */
+const SAMPLE = [['red', 'male'], ['crystal', 'female'], ['emerald', 'male'], ['platinum', 'female'], ['x', 'male'], ['sword', 'female']] as const;
+
 export default function TrainerSettings() {
   const { db, profiles, setProfiles, methodPrefs, setMethodPrefs } = useApp();
   const [draft, setDraft] = useState<TrainerProfile | null>(null);
@@ -80,7 +83,7 @@ export default function TrainerSettings() {
       <Button variant="accent" onPress={() => setDraft({ id: crypto.randomUUID(), games: [], name: profiles.nickname ?? '' })}>Adicionar treinador</Button>
     </div>
     <Switch isSelected={methodPrefs.preferOwnOt} onChange={v => setMethodPrefs(c => ({ ...c, preferOwnOt: v }))}>Priorizar métodos com OT próprio no guia</Switch>
-    {!profiles.profiles.length && <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Nenhum treinador por jogo ainda. Adicione um para usar o OT certo em cada jogo.</p>}
+    {!profiles.profiles.length && <div className="trainer-empty"><span aria-hidden="true">{SAMPLE.map(([game, gender]) => <img key={game} src={trainerPortrait({ id: game, name: '', games: ['version:' + game], gender })} alt="" width="72" height="72" loading="lazy" onError={(e) => { e.currentTarget.hidden = true; }} />)}</span><p className={style({ font: 'body', margin: 0 })}>Nenhum treinador por jogo ainda. Adicione um para usar o OT certo em cada jogo.</p></div>}
     {sort.live}
     <div {...sort.list('trainers')} className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 12 })}>
       {profiles.profiles.map(p => <section key={p.id} {...sort.item(p.id)} aria-label={gameTitle(p)}

@@ -3,3 +3,9 @@
   .planner-cards { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .planner-cards > li:has([aria-expanded="true"]) { grid-column: 1 / -1; }
 }
+
+/* Pokémon à esquerda, texto ao lado. */
+.planner-art { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; justify-items: start; gap: 12px; }
+.planner-art > :first-child { justify-self: center; }
+.planner-tiles { display: inline-flex; gap: 4px; }
+.planner-module { display: inline-flex; align-items: center; gap: 8px; }

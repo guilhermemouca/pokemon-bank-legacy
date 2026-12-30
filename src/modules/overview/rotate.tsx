@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import Pause from '@react-spectrum/s2/icons/Pause';
+import Play from '@react-spectrum/s2/icons/Play';
 import { useMediaQuery } from '../../app/routes';
 
 /** Passa sozinho; pausa com mouse ou foco em cima, com a aba oculta e pelo botão. Com movimento reduzido começa parado. */
-export function useRotation(step: () => void, ms = 6000) {
+export function useRotation(step: () => void, ms = 6000, white = false) {
   const reduce = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [choice, setChoice] = useState<boolean | null>(null);
   const [held, setHeld] = useState(false);
@@ -22,6 +25,6 @@ export function useRotation(step: () => void, ms = 6000) {
       onFocus: (e: FocusEvent) => { if (e.target.matches(':focus-visible')) setHeld(true); },
       onBlur: () => setHeld(false),
     },
-    button: <button type="button" className="ov-mini" aria-label={playing ? 'Pausar rotação' : 'Retomar rotação'} onClick={() => setChoice(!playing)}>{playing ? '❚❚' : '▶'}</button>,
+    button: <ActionButton size="S" isQuiet {...(white ? { staticColor: 'white' as const } : {})} aria-label={playing ? 'Pausar rotação' : 'Retomar rotação'} onPress={() => setChoice(!playing)}>{playing ? <Pause /> : <Play />}</ActionButton>,
   };
 }

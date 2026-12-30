@@ -3,6 +3,9 @@ import { titleCase } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { ToggleList } from '../ToggleList';
+import { Faces, type Face } from '../../ui/Faces';
+import { Tile } from '../../ui/Tile';
+import Properties from '@react-spectrum/s2/icons/Properties';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -42,6 +45,12 @@ import { setModuleFill } from '../../progress/fill-prefs';
 const AbilityPanel = lazy(() => import('./AbilityPanel'));
 type Opt = { id: string; name: string };
 const all = (label: string, opts: Opt[]): Opt[] => [{ id: 'all', name: label }, ...opts];
+/** Um rosto por espécie, na ordem da Pokédex, para ilustrar quem tem a habilidade. */
+const facesOf = (v: AbilityView): Face[] => {
+  const out = new Map<number, Face>();
+  for (const h of v.holders) if (!out.has(h.speciesId)) out.set(h.speciesId, { id: h.pokemonId, species: h.speciesId });
+  return [...out.values()].sort((a, b) => a.species! - b.species!);
+};
 const pick = (id: string | number | null) => (id === 'all' || id === null ? null : String(id));
 
 /** Ability Dex: checklist de habilidades com preenchimento reutilizado da Move Dex (RegistryStore + FillControls). */
@@ -175,9 +184,10 @@ export default function AbilityDex() {
     </div>
   );
 
+  const art = (v: AbilityView) => { const faces = facesOf(v).slice(0, 2); return faces.length ? <Faces sprites={data.sprites} faces={faces} /> : <Tile tone="gray" size="L"><Properties /></Tile>; };
   const fillBar = <FillControls moduleId="ability-dex" store={abilityDex} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="habilidades" done="registradas" />;
   const controls = current && <GuideBar ids={keys} current={current.key}
-    title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} />;
+    title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} art={art(current)} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
       <AbilityPanel key={current.key} view={current} bootstrap={data} cat={cat} methodPrefs={methodPrefs} store={store} abilityDex={abilityDex} mode={mode} ownedSpecies={ownedSpecies} />
@@ -217,9 +227,9 @@ export default function AbilityDex() {
         ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
-        <ToggleList label="Ability Dex" done="Registrada" picking={picking} clear={clearAll} store={abilityDex} missing={mode === 'missing'}
+        <ToggleList artSize="two" label="Ability Dex" done="Registrada" picking={picking} clear={clearAll} store={abilityDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
-          entries={list.map(v => ({ id:v.key, name:v.name, keys:[v.key], facts:`Geração ${v.row.generationId} · ${v.holders.length} Pokémon`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem', suggested:crossLinks.has(`ab:${v.key}`) }))} />
+          entries={list.map(v => ({ id:v.key, name:v.name, art:art(v), keys:[v.key], facts:`Geração ${v.row.generationId} · ${v.holders.length} Pokémon`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem', suggested:crossLinks.has(`ab:${v.key}`) }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção da habilidade" className={style({ width: 500, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             {controls}

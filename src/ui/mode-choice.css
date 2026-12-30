@@ -1,0 +1,10 @@
+.mode-choice { display: inline-grid; gap: 4px; justify-items: center; padding-block: 2px 6px; }
+/* Miniatura: barra, menu e dois cartões, nos tons das camadas de cada modo. "Sistema" mostra as duas metades. */
+.mode-preview { display: flex; width: 72px; height: 48px; overflow: hidden; border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+.mode-preview > span { flex: 1; display: grid; grid-template: 8px 1fr 1fr / 1fr 2fr; gap: 3px; padding: 4px; }
+.mode-preview > [data-mode="light"] { background: #f3f3f3; --line: #ffffff; --mark: #3b63fb; }
+.mode-preview > [data-mode="dark"] { background: #1b1b1b; --line: #3a3a3a; --mark: #6e8dff; }
+.mode-preview i { border-radius: 2px; background: var(--line); }
+.mode-preview i:nth-child(1) { grid-column: 1 / -1; background: var(--mark); }
+.mode-preview i:nth-child(2) { grid-row: 2 / -1; }
+.mode-preview i:nth-child(3) { grid-row: 2 / -1; }

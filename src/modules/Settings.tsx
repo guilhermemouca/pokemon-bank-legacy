@@ -27,7 +27,7 @@ import MethodSettings from './MethodSettings';
 import ShortcutsReference from './ShortcutsReference';
 import AppearanceSettings from './settings/AppearanceSettings';
 import BackupSettings from './settings/BackupSettings';
-import { LOOKS, MODES } from './settings/labels';
+import { MODES } from './settings/labels';
 import { SettingCard, SettingRow, type SettingIcon } from './settings/parts';
 import StorageSettings from './settings/StorageSettings';
 import './settings/settings.css';
@@ -64,8 +64,8 @@ export default function Settings() {
 
   const groups: [string, Section[]][] = [
     ['Aparência', [
-      { id: 'navigation', label: 'Interface e navegação', icon: Brush, text: 'Cores, estilo, dicas e atalhos.',
-        now: `${MODES[prefs.theme]} · ${LOOKS.find(([k]) => k === (prefs.appearance ?? 'classic'))![1]}` },
+      { id: 'navigation', label: 'Interface e navegação', icon: Brush, text: 'Modo de cor, dicas e atalhos.',
+        now: `Modo de cor: ${MODES[prefs.theme].toLowerCase()}` },
     ]],
     ['Seus dados', [
       { id: 'backup', label: 'Backup', icon: SaveFloppy, text: 'Guarde o progresso em um arquivo ou volte a uma cópia.', now: last ? `Último em ${new Date(last).toLocaleDateString('pt-BR')}` : 'Nenhum neste aparelho', alert: !last },

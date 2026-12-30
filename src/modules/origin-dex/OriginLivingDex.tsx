@@ -8,7 +8,13 @@ import { SearchField } from '@react-spectrum/s2/SearchField';
 import type { TextFieldRef } from '@react-spectrum/s2/TextField';
 import { TextArea } from '@react-spectrum/s2/TextArea';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
-import { SegmentedControl, SegmentedControlItem } from '@react-spectrum/s2/SegmentedControl';
+import { SegmentedControl, SegmentedControlItem, Text } from '@react-spectrum/s2/SegmentedControl';
+import Archive from '@react-spectrum/s2/icons/Archive';
+import UserGroup from '@react-spectrum/s2/icons/UserGroup';
+import Filter from '@react-spectrum/s2/icons/Filter';
+import ViewGrid from '@react-spectrum/s2/icons/ViewGrid';
+import ViewList from '@react-spectrum/s2/icons/ViewList';
+import Location from '@react-spectrum/s2/icons/Location';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
@@ -430,7 +436,7 @@ export default function OriginLivingDex() {
   </div>;
   const filterMenu = (
     <DialogTrigger>
-      <ActionButton>{filtersLabel(tags.length + (narrow && f.onlyMissing ? 1 : 0))}</ActionButton>
+      <ActionButton>{!narrow && <Filter />}<Text>{filtersLabel(tags.length + (narrow && f.onlyMissing ? 1 : 0))}</Text></ActionButton>
       <Popover size="L" placement={narrow ? 'top end' : 'bottom start'}>
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 })}>
           {narrow && <>
@@ -514,11 +520,11 @@ export default function OriginLivingDex() {
       {!narrow && editing && view === 'boxes' && (
         <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 4 })}>
         <SegmentedControl aria-label="Modo de visualização" isJustified={narrow} styles={style({ width: { default: 'full', sm: 'auto' } })} selectedKey={view} onSelectionChange={(k) => setPref('view', k as typeof prefs.view)}>
-          <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
-          <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
-          <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
-          <SegmentedControlItem id="list">Lista</SegmentedControlItem>
-              <SegmentedControlItem id="areas">Por área</SegmentedControlItem>
+          <SegmentedControlItem id="boxes"><Archive /><Text>Caixas</Text></SegmentedControlItem>
+          <SegmentedControlItem id="families"><UserGroup /><Text>Famílias</Text></SegmentedControlItem>
+          <SegmentedControlItem id="grid"><ViewGrid /><Text>Grade</Text></SegmentedControlItem>
+          <SegmentedControlItem id="list"><ViewList /><Text>Lista</Text></SegmentedControlItem>
+              <SegmentedControlItem id="areas"><Location /><Text>Por área</Text></SegmentedControlItem>
         </SegmentedControl>
         </div>
       )}
@@ -527,11 +533,11 @@ export default function OriginLivingDex() {
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
             <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 })}>
             <SegmentedControl aria-label="Modo de visualização" selectedKey={view} onSelectionChange={(k) => setPref('view', k as typeof prefs.view)}>
-              <SegmentedControlItem id="boxes">Caixas</SegmentedControlItem>
-              <SegmentedControlItem id="families">Famílias</SegmentedControlItem>
-              <SegmentedControlItem id="grid">Grade</SegmentedControlItem>
-              <SegmentedControlItem id="list">Lista</SegmentedControlItem>
-              <SegmentedControlItem id="areas">Por área</SegmentedControlItem>
+              <SegmentedControlItem id="boxes"><Archive /><Text>Caixas</Text></SegmentedControlItem>
+              <SegmentedControlItem id="families"><UserGroup /><Text>Famílias</Text></SegmentedControlItem>
+              <SegmentedControlItem id="grid"><ViewGrid /><Text>Grade</Text></SegmentedControlItem>
+              <SegmentedControlItem id="list"><ViewList /><Text>Lista</Text></SegmentedControlItem>
+              <SegmentedControlItem id="areas"><Location /><Text>Por área</Text></SegmentedControlItem>
             </SegmentedControl>
             {selectToggle}
             </div>

@@ -7,13 +7,16 @@ import { Meter } from '@react-spectrum/s2/Meter';
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
+import SelectMulti from '@react-spectrum/s2/icons/SelectMulti';
+import Target from '@react-spectrum/s2/icons/Target';
 import Redo from '@react-spectrum/s2/icons/Redo';
 import Undo from '@react-spectrum/s2/icons/Undo';
 import NoSearchResults from '@react-spectrum/s2/illustrations/linear/NoSearchResults';
 import { ToastQueue } from '../app/toasts';
-import { useMediaQuery } from '../app/routes';
+import { parseHash, useMediaQuery } from '../app/routes';
 import { num, percent } from '../domain/text';
 import { MobileAssistant } from './Assistant';
+import { RouteTile } from './Tile';
 import './registry.css';
 
 /** Linguagem comum das coleções (docs/DESIGN.md §7): mesmo cabeçalho, histórico, filtros, seleção e estado vazio em todos os módulos. */
@@ -59,6 +62,7 @@ export function CollectionHeader({ title, label, done, total, unit, status, brie
   const line = narrow ? brief : status;
   return <div className="collection-header">
     <div className="collection-title">
+      <RouteTile id={parseHash(window.location.hash).id} size={narrow ? 'M' : 'L'} />
       <h1 className={style({ font: 'heading-lg', margin: 0 })}>{title}</h1>
       {line && <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{line}</span>}
     </div>
@@ -72,10 +76,12 @@ export function CollectionHeader({ title, label, done, total, unit, status, brie
 }
 
 export function MissingToggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
-  return <ToggleButton isSelected={value} onChange={onChange}>Só faltantes</ToggleButton>;
+  const icons = useMediaQuery('(min-width: 768px)');
+  return <ToggleButton isSelected={value} onChange={onChange}>{icons && <Target />}<Text>Só faltantes</Text></ToggleButton>;
 }
 export function SelectToggle({ value, count, onChange }: { value: boolean; count: number; onChange: (v: boolean) => void }) {
-  return <ToggleButton isSelected={value} onChange={onChange}>{count ? `Selecionar (${count})` : 'Selecionar'}</ToggleButton>;
+  const icons = useMediaQuery('(min-width: 768px)');
+  return <ToggleButton isSelected={value} onChange={onChange}>{icons && <SelectMulti />}<Text>{count ? `Selecionar (${count})` : 'Selecionar'}</Text></ToggleButton>;
 }
 
 export interface FilterTag { label: string; clear: () => void }
@@ -89,10 +95,11 @@ export function ActiveFilters({ tags, canClear, onClear }: { tags: readonly Filt
   </div>;
 }
 
-export function EmptyState({ title, children, onClear, action }: { title: string; children?: ReactNode; onClear?: (() => void) | undefined; action?: ReactNode }) {
-  return <div role="status" className={style({ display: 'flex', justifyContent: 'center', padding: 24 })}>
+export function EmptyState({ title, children, onClear, action, art }: { /** Desenho no lugar da lupa. */ art?: ReactNode; title: string; children?: ReactNode; onClear?: (() => void) | undefined; action?: ReactNode }) {
+  return <div role="status" className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 24 })}>
+    {art}
     <IllustratedMessage size="S">
-      <NoSearchResults />
+      {!art && <NoSearchResults />}
       <Heading>{title}</Heading>
       {children && <Content>{children}</Content>}
       {(onClear || action) && <ButtonGroup align="center">

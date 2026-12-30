@@ -12,8 +12,8 @@ const ICONS = {
 export type IconName = keyof typeof ICONS;
 export const Icon = ({ name }: { name: IconName }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{ICONS[name]}</svg>;
 
-/** Moldura comum dos widgets: faixa colorida com ícone, título e um resumo curto. */
-export function Card({ id, title, tone, icon = 'ball', aside, children }: { id: string; title: string; tone: Tone; icon?: IconName; aside?: ReactNode; children: ReactNode }) {
+/** Moldura comum dos widgets: fundo tingido, ícone, título, um resumo curto e os atalhos. */
+export function Card({ id, title, tone, icon = 'ball', aside, foot, children }: { id: string; title: string; tone: Tone; icon?: IconName; aside?: ReactNode; /** Atalhos, no pé do cartão. */ foot?: ReactNode; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="ov-card" data-tone={tone}>
       <header>
@@ -22,6 +22,7 @@ export function Card({ id, title, tone, icon = 'ball', aside, children }: { id: 
         {aside !== undefined && <span className="ov-aside">{aside}</span>}
       </header>
       {children}
+      {foot && <div className="ov-foot">{foot}</div>}
     </section>
   );
 }

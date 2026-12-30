@@ -1,0 +1,7 @@
+/* Uma cor por origem no GO, sempre com o nome ao lado. */
+.source-glyph { flex: none; vertical-align: -2px; }
+.source-glyph[data-src="raid"] { color: light-dark(#b3261e, #ff8f85); }
+.source-glyph[data-src="egg"] { color: light-dark(#0b7055, #6fdcb8); }
+.source-glyph[data-src="event"] { color: light-dark(#6d4bc4, #b69cff); }
+.source-glyph[data-src="research"] { color: light-dark(#1c62a8, #8cc4ff); }
+.source-glyph[data-src="evolve"] { color: light-dark(#a34a00, #ffb074); }

@@ -1,182 +1,182 @@
-/* Visão geral como tela inicial de celular: grade de widgets pequenos (1 coluna) e médios (2 colunas). */
-.overview-widgets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* Visão geral: abertura larga e uma grade de widgets pequenos (1 coluna) e médios (2 colunas), cada um com cenário próprio. */
+.overview-widgets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .overview-widgets:empty { display: none; }
 @media (min-width: 1100px) { .overview-widgets { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .ov-slot { position: relative; display: grid; min-width: 0; }
 .ov-slot[data-size="medium"] { grid-column: span 2; }
-.ov-slot > * { box-sizing: border-box; min-width: 0; margin: 0; padding: 10px; border-radius: 18px; overflow-wrap: anywhere; }
-.ov-slot > .ov-fill { display: grid; padding: 0; }
-.ov-fill > section { box-sizing: border-box; min-width: 0; padding: 10px; border-radius: 18px; border: 1px solid var(--divider); background: var(--surface); }
-.ov-slot > section:not(.ov-sky, .ov-bank) { border: 1px solid var(--divider); background: var(--surface); }
+.ov-fill { display: grid; min-width: 0; }
 
-.ov-card { display: flex; flex-direction: column; gap: 6px; }
+/* Abertura */
+.ov-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: 20px; padding: 0 0 0 24px; min-height: 216px; border-radius: 24px; color: var(--text);
+  background: linear-gradient(115deg, light-dark(#dbe6ff, #1c2850), light-dark(#ece4ff, #2f2556) 52%, light-dark(#ffe3d3, #54301f)); }
+.ov-hero-guide { width: 160px; height: 160px; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; }
+.ov-hero-text { align-self: center; display: grid; justify-items: start; gap: 6px; padding-block: 24px; min-width: 0; line-height: 1.5; }
+.ov-hero-name { padding: 2px 10px; border-radius: 99px; font-size: .8125rem; font-weight: 700; background: color-mix(in srgb, var(--surface) 78%, transparent); }
+#main .ov-hero h2 { margin: 0; font-size: clamp(1.375rem, 2.4vw, 2rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; color: var(--text); text-wrap: balance; }
+.ov-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.ov-bridge { position: relative; align-self: end; aspect-ratio: 520 / 200; }
+.ov-bridge > svg { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent, #000 16%); }
+.ov-bridge-frame { stroke: light-dark(#4d4aa8, #a7a4f5); }
+.ov-bridge-water { fill: light-dark(#a9c5f7, #2c3f7a); }
+.ov-walkers { position: absolute; inset: auto 0 23%; display: flex; justify-content: space-evenly; }
+.ov-walkers > * { width: 22%; height: auto; min-width: 0; }
+.ov-hero-extra { grid-column: 1 / -1; margin-inline-start: -24px; padding: 20px 24px; background: color-mix(in srgb, var(--surface) 82%, transparent); }
+@media (max-width: 900px) {
+  .ov-hero { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; padding: 0; }
+  .ov-hero-guide { width: 104px; height: 104px; align-self: center; }
+  .ov-hero-text { padding: 16px 16px 8px 0; }
+  .ov-bridge { grid-column: 1 / -1; }
+  .ov-bridge > svg { mask-image: none; }
+  .ov-hero-extra { margin: 0; padding: 16px; }
+}
+
+/* Passos da primeira visita */
+.ov-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ov-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-content: start; justify-items: start; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--divider); }
+.ov-steps li > :first-child { grid-row: span 3; }
+.ov-steps strong { font-size: 1.0625rem; }
+.ov-steps li > :last-child { margin-top: 6px; }
+
+/* Moldura dos widgets */
+.ov-card, .ov-sky, .ov-bank { position: relative; overflow: hidden; box-sizing: border-box; min-width: 0; margin: 0; padding: 16px; border-radius: 20px; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 12px; }
+.ov-card { border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--surface)); background: linear-gradient(color-mix(in srgb, var(--wash, var(--tone)) 17%, var(--surface)), var(--surface) 62%); }
 .ov-card[data-tone="red"] { --tone: light-dark(#c62f2f, #ff7b72); }
 .ov-card[data-tone="blue"] { --tone: light-dark(#2867c7, #6ea8ff); }
 .ov-card[data-tone="green"] { --tone: light-dark(#2c7d3f, #6fd08a); }
-.ov-card[data-tone="yellow"] { --tone: light-dark(#805900, #f2c94c); }
+.ov-card[data-tone="yellow"] { --tone: light-dark(#805900, #f2c94c); --wash: light-dark(#ffbf00, #f2c94c); }
 .ov-card[data-tone="violet"] { --tone: light-dark(#6d4bc4, #b69cff); }
 .ov-card[data-tone="teal"] { --tone: light-dark(#0b7a83, #5ed0d8); }
-.ov-card > header { display: flex; align-items: center; gap: 8px; }
-.ov-card h2 { margin: 0; flex: 1; min-width: 0; font-size: .82rem; line-height: 1.3; color: var(--text); }
-/* Ícone em azulejo tingido, como nas seções de Configurações. */
-.ov-icon { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, var(--surface)); }
-.ov-icon svg { width: 16px; height: 16px; }
-.ov-aside { font-size: .8rem; font-weight: 700; }
-.ov-card ul, .ov-card ol { margin: 0; padding: 0; list-style: none; }
-.ov-card em { font-style: normal; font-size: .75rem; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.ov-card > header, .ov-bank > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+#main :is(.ov-card, .ov-bank) h2 { margin: 0; flex: 1; min-width: max-content; font-size: 1.0625rem; font-weight: 800; line-height: 1.25; white-space: nowrap; color: inherit; }
+.ov-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: light-dark(#fff, #16161a); background: var(--tone); }
+.ov-aside { display: flex; align-items: center; gap: 6px; font-size: .875rem; font-weight: 700; }
+.ov-card :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.ov-card em { font-style: normal; font-size: .8125rem; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.ov-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
 .ov-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.ov-mini { min-width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; font: inherit; font-size: .9rem; line-height: 1; cursor: pointer; }
-.ov-mini:disabled { opacity: .4; cursor: default; }
-.ov-mini:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.ov-aside { display: flex; align-items: center; gap: 6px; }
-
-/* Clima: app de tempo. */
-.ov-sky { display: flex; flex-direction: column; gap: 6px; color: #fff; background: #1d68a8; }
-.ov-sky[data-sky="rain"] { background: #34527f; }
-.ov-sky[data-sky="snow"] { background: #3f6785; }
-.ov-sky[data-sky="hail"] { background: #485a70; }
+/* Clima: céu, colinas e a previsão em vidro. */
+.ov-sky { color: #fff; background: linear-gradient(#17568f, #2a72ad); }
+.ov-sky[data-sky="rain"] { background: linear-gradient(#263c63, #41608c); }
+.ov-sky[data-sky="snow"] { background: linear-gradient(#335672, #4d7390); }
+.ov-sky[data-sky="hail"] { background: linear-gradient(#374658, #56687d); }
+.ov-sky > * { position: relative; }
+.ov-sky > .ov-land { position: absolute; inset: auto 0 0; width: 100%; height: 58%; }
 .ov-sky header { display: flex; align-items: center; gap: 4px; }
 .ov-sky header > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.ov-sky h2 { margin: 0; font-size: .95rem; line-height: 1.2; }
-.ov-sky span { font-size: .72rem; }
-.ov-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ov-now { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#main .ov-sky h2 { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.2; color: #fff; }
+.ov-sky span { font-size: .875rem; }
+.ov-row { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ov-now { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ov-now > div { display: flex; flex-direction: column; }
-.ov-now strong { font-size: 1rem; line-height: 1.2; }
-.ov-sky ul { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ov-sky li { display: flex; flex-direction: column; align-items: center; }
+.ov-now strong { font-size: 1.625rem; font-weight: 800; line-height: 1.1; }
+.ov-now > svg { width: 88px; height: 88px; }
+.ov-sky ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ov-sky li { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; padding: 8px 4px; border-radius: 14px; background: rgb(0 0 0 / .24); }
+.ov-sky li > svg { width: 32px; height: 32px; }
 
-/* Bank: uma Poké Ball com os dias no botão. */
-.ov-bank { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; border: 1px solid var(--divider); background: var(--surface); --tone: light-dark(#c62f2f, #ff7b72); }
-.ov-bank > header { display: flex; align-items: center; gap: 8px; align-self: stretch; }
-.ov-bank h2 { margin: 0; font-size: .82rem; line-height: 1.3; color: var(--text); white-space: nowrap; }
-.ov-bank > a { margin-top: auto; }
-.ov-ball { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; border: 4px solid #1c1c22; box-sizing: border-box; background: linear-gradient(#d8343c 0 46%, #1c1c22 46% 54%, #f4f4f4 54%); }
-.ov-ball-button { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; border: 4px solid #1c1c22; background: #fff; color: #1c1c22; line-height: 1; }
-.ov-ball-button strong { font-size: 1.35rem; }
-.ov-ball-button small { font-size: .65rem; }
-.ov-ball-clock { font-variant-numeric: tabular-nums; font-size: .9rem; }
+/* Bank: a contagem dentro da Poké Ball. */
+.ov-bank { align-items: center; color: #fff; background: radial-gradient(circle at 50% 46%, #a3283a, #5a1230 72%); }
+.ov-bank > header { align-self: stretch; }
+.ov-bank .ov-icon { color: #5a1230; background: #fff; }
+.ov-ball { display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; border: 5px solid #17171c; box-sizing: border-box; background: linear-gradient(#e5434b 0 46%, #17171c 46% 54%, #f4f4f4 54%); box-shadow: 0 0 0 8px rgb(255 255 255 / .12); }
+.ov-ball-button { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 78px; height: 78px; border-radius: 50%; border: 5px solid #17171c; box-sizing: border-box; background: #fff; color: #17171c; line-height: 1; }
+.ov-ball-button strong { font-size: 1.875rem; font-weight: 800; }
+.ov-ball-button small { font-size: .8125rem; }
+.ov-ball-clock { display: flex; gap: 4px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.ov-ball-clock span { min-width: 2.1em; padding: 4px 2px; border-radius: 8px; box-sizing: border-box; text-align: center; font-size: 1.0625rem; font-weight: 800; background: rgb(0 0 0 / .32); }
 
-/* NPC: caixa de diálogo dos jogos. */
-.ov-talk { border: 3px double color-mix(in srgb, var(--tone) 60%, var(--surface)); border-radius: 10px; padding: 4px 10px; font-size: .82rem; line-height: 1.4; }
-.ov-talk p { margin: 2px 0; }
+/* Hoje: a fita do dia e o evento, cada um com desenho e jogo. */
+.ov-today { flex: 1; display: grid; align-content: stretch; gap: 8px; }
+.ov-today > div { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 8px 14px 8px 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--divider); }
+.ov-today > div > :first-child { justify-self: center; }
+.ov-today p { display: grid; margin: 0; line-height: 1.35; font-size: .9375rem; }
+.ov-today b { font-size: 1.0625rem; }
+.ov-games { display: inline-flex; }
+.ov-games img { width: 32px !important; height: 32px !important; }
+@media (max-width: 599px) { .ov-today > div { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; } .ov-games { display: none; } }
 
-.ov-stage { display: grid; place-items: center; }
-#main [aria-labelledby="ov-partner"] .ov-stage { width: 84px; height: 84px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--text) 30%, transparent); background: linear-gradient(color-mix(in srgb, #d8343c 30%, transparent) 0 48%, color-mix(in srgb, var(--text) 30%, transparent) 48% 52%, transparent 52%); }
-.ov-partner { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+/* Pokémon do dia no holofote. */
+.ov-stage img { max-width: 100%; }
+.ov-partner { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.ov-partner > strong { font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+.ov-stage { display: grid; place-items: center; width: min(128px, 100%); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, light-dark(#ffe38a, #7d5c10) 30%, light-dark(#fff3cd, #3d3113) 31% 62%, color-mix(in srgb, var(--tone) 14%, transparent) 63%); }
 
-/* Pokédex: luzes e tela. */
+/* Pokédex: aparelho vermelho, lente, luzes e tela. */
+#main .ov-card:has(.ov-screen) { color: #fff; border-color: transparent; background: linear-gradient(135deg, #c62f2f, #96202b); }
+.ov-card:has(.ov-screen) .ov-icon { border-radius: 50%; color: transparent; border: 3px solid #fff; box-sizing: border-box; background: radial-gradient(circle at 34% 30%, #d6f1ff 0 16%, #3aa0e8 18% 60%, #1c6fb5); }
 .ov-leds { display: flex; gap: 4px; }
-.ov-leds i { width: 8px; height: 8px; border-radius: 50%; background: #d8343c; }
-.ov-leds i:nth-child(2) { background: #f2c94c; }
-.ov-leds i:nth-child(3) { background: #3cb371; }
-.ov-screen { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 4px; border-radius: 8px; border: 3px solid color-mix(in srgb, var(--text) 35%, transparent); background: color-mix(in srgb, #3cb371 18%, var(--surface)); }
-.ov-screen strong { font-size: 1.5rem; }
-.ov-screen small { font-size: .7rem; }
+.ov-leds i { width: 10px; height: 10px; border-radius: 50%; background: #ff8f85; }
+.ov-leds i:nth-child(2) { background: #ffd75e; }
+.ov-leds i:nth-child(3) { background: #62d98d; }
+.ov-screen { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 92px; padding: 8px; box-sizing: border-box; border-radius: 14px 14px 14px 30px; border: 6px solid #f1f1f4; color: #14301d; background: repeating-linear-gradient(#c9ecd4 0 3px, #bfe5cb 3px 6px); }
 .ov-screen > span { display: flex; flex-direction: column; line-height: 1.1; }
-[aria-labelledby="ov-prog"] > a { font-size: .78rem; }
+.ov-screen strong { font-size: 2rem; font-weight: 800; }
+.ov-screen small { font-size: .875rem; white-space: nowrap; }
 
-/* Encontros na grama alta. */
-.ov-wild { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.ov-wild li { display: flex; justify-content: center; text-align: center; }
-.ov-wild li > a, .ov-wild li > a > span { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; }
-.ov-grass { display: flex; justify-content: center; align-items: end; width: 100%; height: 56px; border-radius: 10px; background: linear-gradient(transparent 62%, color-mix(in srgb, #3cb371 45%, transparent) 62%); }
-.ov-wild b { font-size: .75rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ov-pager { display: flex; align-items: center; gap: 4px; font-size: .78rem; }
-.ov-pager > a { flex: 1; }
+/* Encontros: um campo só, com os três na grama. */
+.ov-wild { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; min-height: 148px; padding: 8px 8px 10px; border-radius: 16px;
+  background: radial-gradient(60% 26% at 20% 74%, #5cb567, transparent 98%), radial-gradient(60% 26% at 80% 74%, #5cb567, transparent 98%), linear-gradient(#aee0f7, #dff4e4 52%, #6cc274 53%, #3c9650); }
+.ov-wild li, .ov-wild li > a, .ov-wild li > a > span { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; text-align: center; }
+.ov-wild img { filter: drop-shadow(0 6px 3px rgb(0 40 10 / .35)); transition: transform .15s; }
+.ov-wild a:is(:hover, :focus-visible) img { transform: translateY(-4px); }
+.ov-wild b { box-sizing: border-box; max-width: 96%; padding: 3px 10px; border-radius: 99px; font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #14301d; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .ov-wild img { transition: none; } }
+.ov-pager { display: flex; align-items: center; gap: 4px; font-size: .875rem; }
+.ov-pager > a { margin-inline-end: auto; }
 
 /* Estojo de insígnias: o anel é o progresso. */
-.ov-regions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 2px; }
-.ov-regions li { display: flex; flex-direction: column; align-items: center; min-width: 0; font-size: .72rem; }
-.ov-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(var(--surface) 0 62%, transparent 64%), conic-gradient(var(--tone) var(--p), var(--divider) 0); }
+.ov-regions { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); align-content: center; gap: 12px 4px; }
+.ov-regions li { display: flex; flex-direction: column; align-items: center; min-width: 0; font-size: .875rem; }
+.ov-badge { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(var(--surface) 0 60%, transparent 62%), conic-gradient(var(--tone) var(--p), color-mix(in srgb, var(--tone) 20%, var(--surface)) 0); }
 .ov-regions li[data-complete] .ov-badge { background: color-mix(in srgb, var(--tone) 35%, transparent); }
 
-/* Caixa do PC. */
-.ov-recent { display: flex; gap: 4px; overflow-x: auto; }
-.ov-recent li { flex: 0 0 72px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2px; border-radius: 10px; font-size: .72rem; background: var(--surface); border: 1px solid var(--divider); }
-.ov-recent time { display: flex; align-items: center; gap: 3px; opacity: .8; }
-.ov-recent time svg { width: 11px; height: 11px; }
+/* Caixa do PC: papel de parede e seis lugares. */
+.ov-recent, .ov-slots { flex: 1; display: grid; gap: 8px; padding: 10px !important; border-radius: 16px; background: repeating-conic-gradient(color-mix(in srgb, var(--tone) 22%, var(--surface)) 0 25%, color-mix(in srgb, var(--tone) 13%, var(--surface)) 0 50%) 0 0 / 32px 32px; }
+.ov-recent { grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); overflow-x: auto; }
+.ov-recent li { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px; border-radius: 12px; font-size: .875rem; background: var(--surface); }
+.ov-recent time { display: flex; align-items: center; gap: 4px; font-size: .8125rem; }
+.ov-recent time svg { width: 13px; height: 13px; }
+.ov-slots { grid-template-columns: repeat(6, minmax(0, 1fr)); min-height: 84px; }
+.ov-slots i { border: 2px dashed color-mix(in srgb, var(--tone) 55%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--surface) 70%, transparent); }
 
-.ov-quests li { font-size: .78rem; padding-block: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ov-quests li::before { content: "▶ "; color: var(--tone); }
-.ov-card > a:last-child { margin-top: auto; }
-/* Os widgets ocupam a altura da linha sem deixar vazios no meio. */
-.ov-sky .ov-row { flex: 1; }
-.ov-card > .ov-talk { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-#main [aria-labelledby="ov-prog"] > a:first-of-type { flex: 1; }
-#main [aria-labelledby="ov-prog"] > a:first-of-type .ov-screen { height: 100%; width: 100%; box-sizing: border-box; }
-#main [aria-labelledby="ov-prog"] > a:last-child { margin-top: 0; }
-.ov-partner { gap: 4px; }
-.ov-wild { padding-top: 8px; }
-.ov-slot section a:not(:has(span)) { min-height: 24px; align-content: center; }
-@media (min-width: 1100px) {
-  .ov-sky h2 { font-size: 1.05rem; }
-  .ov-sky span { font-size: .8rem; }
-  .ov-now strong { font-size: 1.25rem; }
-  .ov-now > svg { width: 64px; height: 64px; }
-  .ov-sky ul { gap: 14px; }
-  .ov-sky li > svg { width: 32px; height: 32px; }
-  .ov-card > .ov-talk { font-size: .85rem; }
-}
+/* Missões e vazios. */
+.ov-quests { flex: 1; display: grid; align-content: start; gap: 6px; }
+.ov-quests li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border-radius: 12px; font-size: .875rem; background: var(--surface); border: 1px solid var(--divider); }
+.ov-quests li > :first-child { justify-self: center; }
+.ov-quests b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; }
+.ov-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 12px; box-sizing: border-box; text-align: center; font-size: .9375rem; }
 
 /* Cartão de Treinador. */
-.overview-registers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.overview-registers li { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; font-size: .7rem; }
-.overview-registers b { font-size: 1rem; }
+.overview-registers { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.overview-registers li { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-width: 0; padding: 10px 4px; border-radius: 14px; font-size: .875rem; background: var(--surface); border: 1px solid var(--divider); }
+.overview-registers b { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+@media (max-width: 599px) { .overview-registers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Hall da Fama: o time no pedestal. */
-.ov-team { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-content: center; flex: 1; border-radius: 10px; background: color-mix(in srgb, #f2c94c 14%, transparent); border-bottom: 4px solid #f2c94c; }
+/* Hall da Fama: o time no pódio. */
+.ov-team { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-content: center; border-radius: 16px; background: radial-gradient(circle at 50% 20%, light-dark(#fff1c2, #6a4d10), light-dark(#f7d774, #35290d)); border-bottom: 8px solid #d9a520; }
 
-.ov-slot section > a, .ov-slot section > a:last-child, .ov-partner > a { font-size: .78rem; }
-.ov-partner > a { font-weight: 700; }
-.overview-backup {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px; padding: 12px 16px; background: var(--surface);
-  border: 1px solid var(--divider); border-inline-start: 4px solid var(--sun);
-  border-radius: var(--tile, 10px);
+.overview-backup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--divider); border-inline-start: 4px solid var(--sun); border-radius: var(--tile, 10px); }
+
+/* Celular: dois pequenos por linha, com menos folga. */
+@media (max-width: 599px) {
+  .ov-quests li { grid-template-columns: 40px minmax(0, 1fr); gap: 4px; }
+  .ov-card, .ov-sky, .ov-bank { padding: 12px; gap: 10px; }
+  .ov-slot[data-size="small"] .ov-icon { width: 28px; height: 28px; border-radius: 9px; }
+  .ov-slot[data-size="small"] .ov-leds { display: none; }
+  #main .ov-slot[data-size="small"] h2 { font-size: .9375rem; }
+  .ov-ball { width: 112px; height: 112px; }
+  .ov-ball-button { width: 68px; height: 68px; }
+  .ov-ball-button strong { font-size: 1.5rem; }
+  .ov-slot[data-size="small"] .ov-screen img { width: 48px; height: 48px; }
+  .ov-slot[data-size="small"] .ov-screen { gap: 2px; padding: 4px; }
+  .ov-slot[data-size="small"] .ov-screen strong { font-size: 1.5rem; }
+  .ov-wild { min-height: 132px; padding-inline: 2px; }
+  .ov-wild img { width: 80px; height: 80px; }
+  .ov-wild b { font-size: .8125rem; padding-inline: 6px; }
+  .ov-now > svg { width: 64px; height: 64px; }
+  .ov-now strong { font-size: 1.375rem; }
+  .ov-row > ul { flex: 1; }
+  .ov-sky li { flex: 1; }
 }
-@media (max-width: 767px) {
-  .overview-widgets button[aria-label]:not(.ov-mini) { min-width: 40px; min-height: 40px; }
-}
-
-/* Celular estreito: título inteiro numa linha; o resto desce se não couber. */
-.ov-card > header { flex-wrap: wrap; }
-.ov-card h2 { white-space: nowrap; overflow-wrap: normal; }
-.ov-screen small { white-space: nowrap; }
-@media (max-width: 420px) { .ov-leds { display: none; } .ov-screen img { width: 40px; height: 40px; } }
-@media (pointer: coarse) { .ov-slot section > a { display: flex; align-items: center; min-height: 32px; } .ov-ball-clock + a { justify-content: center; } }
-#main .ov-card h2 { white-space: nowrap; overflow-wrap: normal; min-width: max-content; }
-
-/* Vazio: o mesmo pontilhado das posições reservadas nas caixas. */
-.ov-empty { flex: 1; display: grid; place-items: center; min-height: 56px; padding: 8px; box-sizing: border-box; text-align: center; font-size: .82rem; border: 1px dashed color-mix(in srgb, var(--text) 30%, transparent); border-radius: 10px; }
-.ov-slots { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; min-height: 56px; }
-.ov-slots i { border: 1px dashed color-mix(in srgb, var(--text) 30%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--tone) 5%, transparent); }
-.ov-slots + span { font-size: .82rem; }
-
-/* Computador: há espaço para letras e desenhos maiores. */
-@media (min-width: 1100px) {
-  .ov-slot > :not(.ov-fill), .ov-fill > section { padding: 12px; }
-  .ov-icon { width: 28px; height: 28px; }
-  #main :is(.ov-card, .ov-bank) h2 { font-size: .95rem; }
-  .ov-card em, .ov-wild b, .ov-pager, .ov-screen small, .ov-ball-button small { font-size: .8125rem; }
-  .ov-slot section > a, .ov-slot section > a:last-child, .ov-partner > a, [aria-labelledby="ov-prog"] > a { font-size: .875rem; }
-  .ov-card > .ov-talk { font-size: .85rem; }
-  .ov-ball { width: 100px; height: 100px; }
-  .ov-ball-button { width: 60px; height: 60px; }
-  .ov-ball-button strong { font-size: 1.6rem; }
-  .ov-screen strong { font-size: 1.75rem; }
-  .ov-grass { height: 62px; }
-  .ov-grass img { transform: scale(1.15); transform-origin: 50% 100%; }
-  .ov-now > svg { width: 80px; height: 80px; }
-  .ov-now strong { font-size: 1.5rem; }
-  .ov-sky span { font-size: .875rem; }
-  .ov-sky li > svg { width: 36px; height: 36px; }
-}
-
-/* Boas-vindas: três passos lado a lado, empilhados em telas estreitas. */
-.ov-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px 24px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
-.ov-steps li { counter-increment: passo; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; align-content: start; justify-items: start; }
-.ov-steps li::before { content: counter(passo); grid-row: span 3; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--tint); border: 1px solid var(--rim); box-sizing: border-box; font-weight: 700; font-size: .85rem; }
-.ov-steps li > * { grid-column: 2; }
-.ov-steps li > a { min-height: 24px; align-content: center; }
+@media (forced-colors: active) { .ov-card, .ov-sky, .ov-bank, .ov-hero { border: 1px solid CanvasText; } }

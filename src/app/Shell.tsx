@@ -24,6 +24,7 @@ import { ROUTE_ICON } from './icons';
 import { APP_NAME, ICON_URL } from './links';
 import { groupTitles } from './nav-groups';
 import { AssistantButton } from '../ui/Assistant';
+import { RouteTile } from '../ui/Tile';
 import { ROUTES, hrefFor, useMediaQuery, type RouteDef, type RouteId } from './routes';
 
 const mobileItem = style({
@@ -101,7 +102,6 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   const navigation = (
     <nav {...handlers} aria-label="Navegação principal" className={narrow ? 'menu-tiles' : style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
       {routes.map(r => {
-        const Icon = ROUTE_ICON[r.id];
         const active = r.id === route.id;
         const title = titles?.get(r.id);
         return <Fragment key={r.id}>
@@ -111,7 +111,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
             aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
             onPress={() => setMenuOpen(false)} styles={style({ width: 'full' })}>
             <span className={narrow ? 'menu-tile' : navItem({ isCurrent: active })} title={collapsed ? r.title : undefined}>
-              <IconContext.Provider value={{ styles: style({ size: 22 }) }}><Icon /></IconContext.Provider>
+              <RouteTile id={r.id} size={narrow ? 'M' : 'S'} />
               {!collapsed && (active ? <strong>{r.title}</strong> : <span>{r.title}</span>)}
             </span>
           </Link>
@@ -130,12 +130,11 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   function links(ids: RouteId[], markRecent = false) {
     return ids.map(id => {
       const item = ROUTES.find(r => r.id === id)!;
-      const Icon = ROUTE_ICON[id];
       const target = id === 'settings' ? destination : undefined;
       const href = target?.href ?? hrefFor(item);
       return <Link key={id} isStandalone isQuiet variant="secondary" href={href}
         aria-current={id === route.id ? 'page' : undefined} onPress={() => closeFinder(href)}>
-        <span className="quick-link"><Icon />{item.title}{target && ' · ' + target.label}
+        <span className="quick-link"><RouteTile id={id} size="S" />{item.title}{target && ' · ' + target.label}
           {markRecent && recent.includes(id) && <small className={style({ marginStart: 'auto', font: 'detail-sm', color: 'neutral-subdued' })}>Recente</small>}
         </span>
       </Link>;
@@ -173,7 +172,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
     </Link>
   );
   return (
-    <div data-scheme={scheme} data-look={prefs.appearance ?? 'classic'} data-density={prefs.compactLayout === true ? 'compact' : 'regular'} className={style({
+    <div data-scheme={scheme} data-density={prefs.compactLayout === true ? 'compact' : 'regular'} className={style({
       '--mint': { type: 'color', value: 'green-600' }, '--sea': { type: 'color', value: 'turquoise-700' },
       '--sun': { type: 'color', value: 'yellow-500' }, '--ball': { type: 'color', value: 'red-600' },
       '--sky': { type: 'color', value: 'cyan-500' }, '--text': { type: 'color', value: 'gray-900' },

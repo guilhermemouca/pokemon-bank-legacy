@@ -200,6 +200,10 @@
 .tap-banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 10px; border: 2px dashed var(--accent-ui); font-size: .85rem; }
 .tap-banner button { min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--divider); background: var(--surface); color: inherit; font: inherit; }
 .box-legend { font-size: .8rem; }
+.legend-dot { flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 3px; }
+.legend-dot[data-kind="reserved"] { border-style: dashed; border-width: 1px; }
+.legend-icon { display: inline-flex; }
+.legend-icon svg { width: 16px; height: 16px; }
 .box-legend summary { cursor: pointer; padding: 8px 4px; }
 @media (max-width: 599px) {
   /* Placa de título como no PC dos jogos. */
