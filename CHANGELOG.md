@@ -1,5 +1,32 @@
 # Histórico de versões
 
+## v1.1.1
+
+Pokémon GO Living Dex revista: o que aparece como disponível agora está certo na hora, no prazo e no que realmente pode ir ao HOME.
+
+### Disponível agora e em breve
+- Reides e eventos respeitam o horário do seu aparelho: começam e saem da lista na hora certa, com "até 05/01" quando há prazo.
+- O carrossel mostra primeiro o que acaba antes.
+- Espécies com estreia anunciada no GO aparecem em "Em breve".
+- Pokémon com fantasia não contam mais, porque não vão para o HOME. Os Shadow trazem o aviso de purificar antes.
+- Basculegion, Archaludon e outros que só evoluem fora do GO mostram quando a pré-evolução aparece.
+
+### Contagens e filtros
+- "Agora" lista só o que falta para você, e todos os filtros mostram a quantidade.
+- O que você já enviou continua contando, mesmo que o lançamento mude nos dados.
+- A busca copiada usa o número da pré-evolução quando a espécie ainda não existe no GO.
+
+### Uso
+- O painel diz qual forma pegar, como Wooper de Paldea para Clodsire, e explica o que está em jogo mas não serve.
+- "Já saiu no GO" corrige o lançamento direto no painel da espécie.
+- "Enviei! Próximo" segue dentro da busca e do filtro em uso.
+- A edição em massa não alcança mais itens escondidos pelo filtro.
+- Os avisos vêm em uma linha por espécie e voltam a sair quando uma reide retorna.
+
+### Confiabilidade
+- Se o progresso não puder ser lido, a tela avisa e não grava nada por cima.
+- Voltar à aba não interrompe mais uma atualização em andamento.
+
 ## v1.1.0
 
 O site agora se chama PokéBridge, com a Brigette e o Professor Willow como auxiliares e a interface revista no computador e no celular. O endereço e o seu progresso continuam os mesmos.

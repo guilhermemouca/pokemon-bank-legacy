@@ -1,5 +1,5 @@
 /* Pokémon GO Living Dex: faixa de oportunidades, filtros, painel lateral e painel "como obter". */
-.go-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+.go-scroll { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
 .go-chances { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; }
 .go-chances > .go-scroll { width: 100%; box-sizing: border-box; }
 .go-scroll > * { flex: 0 0 auto; }
@@ -39,3 +39,4 @@
   .guide-card:has(.go-chances) > .guide-portrait { grid-row: span 2; align-self: center; }
   .guide-card:has(.go-chances) > .guide-extra { grid-column: 2; }
 }
+.go-release { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }

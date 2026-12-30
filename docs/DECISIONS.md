@@ -445,3 +445,19 @@ Ordem, dados e progresso não mudam. A marca de origem fica discreta no canto da
 - **Retratos** do Pokémon Showdown, por referência. Sem conexão, a inicial do nome ocupa o lugar.
 - **`Toolbox`** substitui os painéis recolhíveis empilhados: no celular, a lista da Move Dex começava perto do meio da tela.
 - **Menu do celular** mostra todas as telas em blocos e deixa de repetir "Recentes" (que segue na busca do computador). Os títulos dos grupos somem se a ordem escolhida pela pessoa misturar os grupos.
+
+## D-061 — GO Living Dex: revisão das lógicas
+
+Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as seções «GO Living Dex» acima dizem sobre aparições, contagens e avisos.
+
+- **Aparições com hora.** `GoCache.spots` guarda início e fim como a fonte manda (sem `Z` = hora local; com `Z` = UTC) e `goAt(cache, instante)` separa «agora» de «em breve». Antes valia só o dia, gravado no download: evento das 18h aparecia como atual de manhã, UTC virava o dia errado e evento encerrado seguia ativo até a leitura seguinte. Um único agendamento, para o próximo início ou fim, atualiza a tela aberta (sem polling).
+- **Reide da lista × evento.** A lista de reides não tem prazo; ela assume a janela do evento da mesma reide (espécie, forma, Shadow, Mega) e some quando ele termina. Com vários chefes, o ScrapedDuck deixa `bosses` vazio e só preenche `shinies`, usado então como reserva; fora disso `shinies` é ignorado, pois lista evoluções que não aparecem.
+- **O que não serve para o HOME.** Fantasia de evento e formas bloqueadas capturáveis (Mewtwo Armored, Dialga e Palkia Origin Forme) não contam como oportunidade, nem para as evoluções. Shadow conta com o aviso «purifique antes de enviar»: a informação vem do nome do chefe, não do nível. Fusões de Kyurem e Necrozma e formas Crowned não são filtradas, por falta de fonte sobre qual forma fica com o jogador.
+- **Evolução.** Formas sem efeito na evolução contam como a normal (Deerling → Sawsbuck tinha se perdido). `WHITE_STRIPED` passa a ser forma própria: só ela leva a Basculegion. Espécie que só evolui fora do GO aproveita as aparições da pré-evolução. A tela só diz «não evolui» quando outra forma da mesma espécie comprovadamente evolui; sem aresta, a fonte apenas não informa.
+- **Situação única.** `situationOf` põe cada espécie em exatamente uma: no HOME, falta, não lançada ou bloqueada; filtros, contagens e caixas usam a mesma regra. O que já foi enviado conta mesmo que as fontes o deem como não lançado. «Agora» lista só faltantes, como a contagem já fazia.
+- **Busca do GO.** Quem só evolui fora do GO entra com o número da pré-evolução.
+- **Estreias.** Espécie não lançada com data anunciada aparece em «Em breve».
+- **Avisos.** Um por espécie. A memória guarda só aparições em curso, então a volta de uma reide avisa de novo; correção manual e evolução externa não são «adicionado ao jogo».
+- **Progresso.** Se a leitura de `settings['go-dex']` falhar, a tela mostra o erro e não grava; antes seguia com o estado vazio e a data de aparição podia sobrescrevê-lo. Ao voltar à aba, o estado é relido antes de gravar. O formato salvo e os backups não mudam.
+- **Cache.** `pbl-go-cache` passa ao formato 2; o 1 é convertido, mantém os lançamentos e relê o resto.
+- **Limitações.** Reides e ovos dependem da leitura diária; eventos sem Pokémon na fonte (vários Raid Days e Max Mondays) não aparecem; pesquisas, Rocket e selvagens continuam fora.

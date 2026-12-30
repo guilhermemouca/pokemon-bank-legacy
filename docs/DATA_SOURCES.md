@@ -102,7 +102,9 @@ Fonte: https://www.serebii.net/pokemongo/pokemonhometransfer.shtml (página edit
 - **Bloqueios por condição do exemplar (não por espécie):** Mega Evoluídos, Shadow, capazes de Gigantamax (redação da página), capturados em Safari Ball do GO e com Hyper Training.
 - **Mudam de forma ao transferir:** Castform (Sunny/Rainy/Snowy → Normal); Cherrim (Sunshine → Overcast); Giratina (Origin → Altered); Darmanitan (Zen, e Zen de Galar → Standard e Galar); Keldeo (Resolute → Ordinary); Meloetta (Pirouette → Aria); Genesect (drives → Normal).
 - Custo de energia do GO Transporter (padrão 10; lendário 1000; Ultra Beast/Mítico 2000; adicionais por shiny e CP) não é usado pelo app.
-- Lacuna: a página não indica data de revisão por item; espécies recentes do GO podem não estar cobertas. Não integrado ao app ainda.
+- Relida em 30/12/2026, sem mudança nas listas acima. Não indica data de revisão por item; espécies recentes do GO podem não estar cobertas.
+- **Ajuda oficial do Pokémon GO** (https://scopelyexplore.helpshift.com/hc/faq/1339-sending-pokemon-to-pokemon-home/, consultada em 30/12/2026): não vão ao HOME Spinda, favoritos, Buddy, defensores de ginásio, **com fantasia**, Shadow, Mega Evoluídos e Gigantamax; Lucky e **Purificados vão** e perdem o status. Avisa que a lista pode crescer e não cita Zygarde nem Eternatus.
+- **Conflito:** Safari Ball do GO. A ajuda oficial diz que transfere (a bola vira Strange Ball); o Serebii diz que não. O app informa a divergência.
 
 ## Horários de encontros por área
 
