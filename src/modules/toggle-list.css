@@ -14,7 +14,9 @@
 .pbl-check small:last-child{margin-left:auto}
 .pbl-info{width:34px;justify-content:center}
 .pbl-name{display:grid;gap:1px;min-width:0}
-.pbl-name>small{font-size:12px}
+.pbl-name>small{font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;opacity:1;color:color-mix(in srgb,currentColor 78%,transparent)}
+/* No toque o Spectrum amplia a etiqueta; na lista ela acompanha os dados ao lado. */
+.pbl-name>small>span{font-size:12px;line-height:16px}
 @media(max-width:767px){.pbl-info{width:44px}}
 .pbl-check-icon{box-sizing:border-box;width:17px;height:17px;flex:none;border-radius:5px;border:1px solid currentColor;display:grid;place-content:center;font:bold 13px system-ui}
 .pbl-entry[data-active=true]{background:color-mix(in srgb,var(--mark) 14%,var(--card,var(--surface)))}

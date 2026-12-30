@@ -51,7 +51,7 @@ const dayLabel = (iso: string) => {
 };
 
 const row = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 });
-const panel = style({ backgroundColor: 'layer-1', padding: 16, borderRadius: 'lg', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 });
+const panel = style({ backgroundColor: 'layer-2', padding: 16, borderRadius: 'lg', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 });
 
 function Planner() {
   const { db } = useApp();
@@ -62,7 +62,7 @@ function Planner() {
     <Card id="ov-next" title="Missões" tone="green">
       {failed || !db ? <span>Não foi possível ler a lista neste dispositivo.</span>
         : !tasks ? <span role="status">Carregando lista…</span>
-        : !tasks.length ? <em>Sem tarefas pendentes.</em>
+        : !tasks.length ? <span className="ov-empty">Sem tarefas pendentes</span>
         : <ol className="ov-quests">{tasks.map((t) => <li key={t.id}>{t.title}</li>)}</ol>}
       <Link href={PLANNER_TASKS_HREF}>Minha lista</Link>
     </Card>
@@ -215,7 +215,7 @@ function useCollectionWidgets(enabled: WidgetId[]): Partial<Record<WidgetId, Rea
       </ul>
     </Card>,
     recent: recent && <Card id="ov-recent" title="Caixa recente" tone="blue" icon="clock">
-      {!stats.updates.length ? <em>Nenhuma espécie editada.</em> : <ul className="ov-recent" tabIndex={0} aria-label="Últimas espécies editadas">
+      {!stats.updates.length ? <><span className="ov-slots" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} />)}</span><span>As espécies que você editar aparecem aqui.</span></> : <ul className="ov-recent" tabIndex={0} aria-label="Últimas espécies editadas">
         {stats.updates.map(({ species, goal }) => <li key={species.identifier} data-obtained={isObtainedState(goal.state) || undefined}>
           <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={species.id} size={40} />
           <Link href={originEntryHref(species.identifier)}>{species.name}</Link>

@@ -84,7 +84,7 @@ export default function TrainerSettings() {
     {sort.live}
     <div {...sort.list('trainers')} className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 12 })}>
       {profiles.profiles.map(p => <section key={p.id} {...sort.item(p.id)} aria-label={gameTitle(p)}
-        className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 16, backgroundColor: 'layer-1', borderRadius: 'lg', minWidth: 0 })}>
+        className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 16, backgroundColor: 'layer-2', borderRadius: 'lg', minWidth: 0 })}>
         <div className={row}>
           <Portrait profile={p} />
           <div className={col}>

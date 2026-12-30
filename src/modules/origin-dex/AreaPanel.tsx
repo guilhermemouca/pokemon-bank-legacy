@@ -313,7 +313,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         <ActionButton onPress={() => { setTimeFilter('all'); setLimit(8); }}>Mostrar todos os horários</ActionButton>}
       {visible.map(({stop, groups, done, total}) => <section data-area-id={stopId(stop)} key={stopId(stop)} aria-label={stop.name}
         className="area-card">
-        <header className={style({ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: 8, backgroundColor: 'layer-1' })}>
+        <header className={style({ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: 8, backgroundColor: 'layer-2' })}>
           <h3 className={style({ font: 'title-sm', margin: 0 })}>{stop.name}</h3>
           <AreaHelp stop={stop} game={edition?.identifier ?? ''} spawns={() => spawnsAt(stop)}
             when={!timed || timeFilter === 'all' ? '' : periods ? times[period] ?? '' : 'Agora'} onSelect={onSelect} />

@@ -178,14 +178,14 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       '--sun': { type: 'color', value: 'yellow-500' }, '--ball': { type: 'color', value: 'red-600' },
       '--sky': { type: 'color', value: 'cyan-500' }, '--text': { type: 'color', value: 'gray-900' },
       '--led': { type: 'color', value: 'blue-700' }, '--plastic': { type: 'color', value: 'gray-200' },
-      '--surface': { type: 'color', value: 'gray-50' }, '--edge': { type: 'color', value: 'gray-400' },
+      '--page': { type: 'backgroundColor', value: 'layer-1' }, '--surface': { type: 'backgroundColor', value: 'layer-2' }, '--edge': { type: 'color', value: 'gray-400' },
       display: 'grid', height: 'full',
       gridTemplateAreas: { default: ['main', 'header'], md: ['header header', 'sidebar main'] },
       gridTemplateColumns: { default: ['minmax(0, 1fr)'], md: ['auto', 'minmax(0, 1fr)'] },
       gridTemplateRows: { default: ['minmax(0, 1fr)', 'auto'], md: ['auto', 'minmax(0, 1fr)'] },
     })}>
       <button className="skip-main" onClick={() => main.current?.focus()}>Ir para o conteúdo</button>
-      <header className={style({ gridArea: 'header', display: 'flex', flexDirection: { default: 'column', md: 'row' }, alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 12, md: 16 }, paddingTop: { default: 4, md: 0 }, minHeight: 48, paddingBottom: { default: '[calc(8px + env(safe-area-inset-bottom, 0px))]', md: 0 }, backgroundColor: 'layer-1' })}>
+      <header className={style({ gridArea: 'header', display: 'flex', flexDirection: { default: 'column', md: 'row' }, alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 12, md: 16 }, paddingTop: { default: 4, md: 0 }, minHeight: 48, paddingBottom: { default: '[calc(8px + env(safe-area-inset-bottom, 0px))]', md: 0 }, backgroundColor: 'layer-2' })}>
         {dexBar && <div ref={setToolbar} className={style({ width: 'full' })} />}
         {!narrow && <>
         <img src={ICON_URL} alt="" width="28" height="28" />
@@ -250,7 +250,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         {!narrow && <Suspense fallback={<span className={style({ width: 168, flexShrink: 0 })} />}><ThemePicker /></Suspense>}
       </header>
       {!narrow && (
-        <aside className={style({ gridArea: 'sidebar', display: 'flex', flexDirection: 'column', minHeight: 0, padding: 8, backgroundColor: 'layer-1' })}>
+        <aside className={style({ gridArea: 'sidebar', display: 'flex', flexDirection: 'column', minHeight: 0, padding: 8, backgroundColor: 'layer-2' })}>
           <div className={collapsed ? style({ width: 52, overflowY: 'auto', flexGrow: 1 }) : style({ width: 256, overflowY: 'auto', flexGrow: 1 })}>
             {navigation}
           </div>

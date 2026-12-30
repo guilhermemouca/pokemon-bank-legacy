@@ -206,7 +206,7 @@
   #main .box-plate { border-color: var(--accent-ui); border-radius: 999px; }
   #main .box-plate h2 { text-align: center; }
   /* Quem falta fica apagado; quem já foi obtido, colorido. */
-  #main [data-box] .dex-entry[data-missing] .entry-open > img { filter: grayscale(.85); opacity: .7; }
+  #main [data-box] .dex-entry[data-missing] .entry-open > img { filter: grayscale(.55); opacity: .85; }
   #main [data-box] .dex-entry[data-small] .entry-open .entry-origin > span { font-size: 9px; line-height: 13px; padding: 0 3px; border-radius: 6px; background: color-mix(in srgb, currentColor 12%, transparent); }
 }
 #main [data-box][data-tap] [role="grid"] { border: 2px dashed var(--accent-ui); }
@@ -248,7 +248,9 @@
   /* O número fica legível sobre a arte ampliada. */
   #main [data-box] .dex-entry[data-small] .entry-open > span:not(.entry-origin, .entry-detail) { position: relative; z-index: 1; padding-inline: 4px; border-radius: 6px; background: color-mix(in srgb, var(--card, var(--surface)) 78%, transparent); }
   #main [data-box] .dex-entry[data-small] .entry-open .entry-origin { position: absolute; left: 3px; top: 4px; opacity: .65; pointer-events: none; }
-  #main [data-box] .dex-entry[data-small] .entry-actions [data-gmax] { position: absolute; right: 3px; top: 30px; }
+  #main [data-box] .dex-entry[data-small] .entry-actions [data-gmax] { position: absolute; left: 3px; bottom: 3px; z-index: 1; background: var(--card, var(--surface)); }
   #main [data-box] .dex-entry[data-small] .entry-open .family-x { position: absolute; right: 5px; bottom: 3px; font-size: .7rem; opacity: .8; }
-  #main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry[data-missing] .entry-open > img { filter: grayscale(.85); opacity: .75; }
+  #main :is([data-box], [aria-label="Grade de entradas"]) .dex-entry[data-missing] .entry-open > img { filter: grayscale(.55); opacity: .85; }
+  /* O anel vazio continua legível sobre a arte ampliada. */
+  #main [data-box] .entry-actions .entry-check:not(:has(:checked)) { background: color-mix(in srgb, var(--card, var(--surface)) 72%, transparent); }
 }

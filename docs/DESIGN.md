@@ -61,6 +61,8 @@ Base de projeto: estilo **Original**, claro e escuro; os outros estilos são con
 | Filtros | "Filtros (n)"; `ActiveFilters` com etiquetas removíveis; uma única ação "Limpar busca e filtros" |
 | Reordenar | `useSortable` + `SortHandle`; sempre com botões "Mover" como alternativa ao arraste (WCAG 2.5.7) |
 | Soltar arquivo | `fileDrop` sobre a área que já tem o botão de escolher arquivo; nunca é a única via |
+| Superfícies | Página em `--page` (`layer-1`); barras, cartões e células em `--surface` (`layer-2`) |
+| Tipo | `TypeTag`: cor sempre junto do nome |
 | Vazio | `EmptyState`: título "Nenhum …", motivo e saída |
 | Retorno | Aviso com "Desfazer" após marcar; "Desfeito: …" / "Refeito: …" |
 | Atalhos | `useCollectionShortcuts`; o campo de busca mostra "(/)" onde há mouse |

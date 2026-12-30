@@ -3,6 +3,8 @@
 .collection-title { display: grid; gap: 4px; min-width: 0; }
 .collection-meter { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; min-width: 0; max-width: 420px; }
 .collection-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+/* Títulos de tamanhos diferentes: a barra de progresso começa sempre no mesmo ponto. */
+@media (min-width: 1100px) { .collection-title { min-width: 300px; } .collection-meter { max-width: 480px; } }
 @media (max-width: 767px) {
   .collection-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; padding-block-end: 8px; }
   .collection-title { display: contents; }

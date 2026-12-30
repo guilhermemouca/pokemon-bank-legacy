@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v1.5.0
+
+Visual mais claro e colorido, com os Pokémon em destaque.
+
+- Cartões, barras e caixas agora se destacam do fundo, no modo claro e no escuro.
+- Origin Living Dex: quem falta aparece com mais cor, e o botão de Gigantamax não cobre mais o Pokémon nas caixas do computador.
+- Move Dex: cada movimento mostra o tipo em uma etiqueta colorida.
+- Visão geral: cartões com a mesma moldura, letras e desenhos maiores no computador, e espaços vazios que lembram uma caixa do PC.
+- Nas coleções, a barra de progresso começa sempre no mesmo ponto.
+
 ## v1.4.0
 
 Hall da Fama: cada save pode usar um treinador do seu Perfil.

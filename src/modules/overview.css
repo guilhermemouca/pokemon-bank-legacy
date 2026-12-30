@@ -16,13 +16,14 @@
 .ov-card[data-tone="yellow"] { --tone: light-dark(#805900, #f2c94c); }
 .ov-card[data-tone="violet"] { --tone: light-dark(#6d4bc4, #b69cff); }
 .ov-card[data-tone="teal"] { --tone: light-dark(#0b7a83, #5ed0d8); }
-.ov-card > header { display: flex; align-items: center; gap: 6px; }
-.ov-card h2 { margin: 0; flex: 1; min-width: 0; font-size: .82rem; line-height: 1.3; color: var(--tone); }
-.ov-icon { display: flex; color: var(--tone); }
+.ov-card > header { display: flex; align-items: center; gap: 8px; }
+.ov-card h2 { margin: 0; flex: 1; min-width: 0; font-size: .82rem; line-height: 1.3; color: var(--text); }
+/* Ícone em azulejo tingido, como nas seções de Configurações. */
+.ov-icon { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, var(--surface)); }
 .ov-icon svg { width: 16px; height: 16px; }
 .ov-aside { font-size: .8rem; font-weight: 700; }
 .ov-card ul, .ov-card ol { margin: 0; padding: 0; list-style: none; }
-.ov-card em { font-style: normal; font-size: .75rem; opacity: .8; }
+.ov-card em { font-style: normal; font-size: .75rem; color: color-mix(in srgb, var(--text) 78%, transparent); }
 .ov-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .ov-mini { min-width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; font: inherit; font-size: .9rem; line-height: 1; cursor: pointer; }
@@ -48,8 +49,8 @@
 
 /* Bank: uma Poké Ball com os dias no botão. */
 .ov-bank { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; border: 1px solid var(--divider); background: var(--surface); --tone: light-dark(#c62f2f, #ff7b72); }
-.ov-bank > header { display: flex; align-items: center; gap: 6px; align-self: stretch; }
-.ov-bank h2 { margin: 0; font-size: .82rem; line-height: 1.3; color: var(--tone); }
+.ov-bank > header { display: flex; align-items: center; gap: 8px; align-self: stretch; }
+.ov-bank h2 { margin: 0; font-size: .82rem; line-height: 1.3; color: var(--text); white-space: nowrap; }
 .ov-bank > a { margin-top: auto; }
 .ov-ball { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; border: 4px solid #1c1c22; box-sizing: border-box; background: linear-gradient(#d8343c 0 46%, #1c1c22 46% 54%, #f4f4f4 54%); }
 .ov-ball-button { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; border: 4px solid #1c1c22; background: #fff; color: #1c1c22; line-height: 1; }
@@ -58,15 +59,14 @@
 .ov-ball-clock { font-variant-numeric: tabular-nums; font-size: .9rem; }
 
 /* NPC: caixa de diálogo dos jogos. */
-.ov-talk { border: 3px double var(--tone); border-radius: 10px; padding: 4px 8px; font-size: .78rem; }
+.ov-talk { border: 3px double color-mix(in srgb, var(--tone) 60%, var(--surface)); border-radius: 10px; padding: 4px 10px; font-size: .82rem; line-height: 1.4; }
 .ov-talk p { margin: 2px 0; }
 
 .ov-stage { display: grid; place-items: center; }
 #main [aria-labelledby="ov-partner"] .ov-stage { width: 84px; height: 84px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--text) 30%, transparent); background: linear-gradient(color-mix(in srgb, #d8343c 30%, transparent) 0 48%, color-mix(in srgb, var(--text) 30%, transparent) 48% 52%, transparent 52%); }
 .ov-partner { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 
-/* Pokédex: carcaça vermelha, lente e tela. */
-#main .overview-widgets section[aria-labelledby="ov-prog"] { border: 2px solid var(--tone); }
+/* Pokédex: luzes e tela. */
 .ov-leds { display: flex; gap: 4px; }
 .ov-leds i { width: 8px; height: 8px; border-radius: 50%; background: #d8343c; }
 .ov-leds i:nth-child(2) { background: #f2c94c; }
@@ -93,7 +93,6 @@
 .ov-regions li[data-complete] .ov-badge { background: color-mix(in srgb, var(--tone) 35%, transparent); }
 
 /* Caixa do PC. */
-#main .overview-widgets section[aria-labelledby="ov-recent"] { background: color-mix(in srgb, #2867c7 10%, var(--surface)); }
 .ov-recent { display: flex; gap: 4px; overflow-x: auto; }
 .ov-recent li { flex: 0 0 72px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2px; border-radius: 10px; font-size: .72rem; background: var(--surface); border: 1px solid var(--divider); }
 .ov-recent time { display: flex; align-items: center; gap: 3px; opacity: .8; }
@@ -122,7 +121,6 @@
 }
 
 /* Cartão de Treinador. */
-#main .overview-widgets section[aria-labelledby="ov-reg"] { border: 2px solid var(--tone); background: color-mix(in srgb, var(--tone) 8%, var(--surface)); }
 .overview-registers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .overview-registers li { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; font-size: .7rem; }
 .overview-registers b { font-size: 1rem; }
@@ -149,6 +147,32 @@
 @media (max-width: 420px) { .ov-leds { display: none; } .ov-screen img { width: 40px; height: 40px; } }
 @media (pointer: coarse) { .ov-slot section > a { display: flex; align-items: center; min-height: 32px; } .ov-ball-clock + a { justify-content: center; } }
 #main .ov-card h2 { white-space: nowrap; overflow-wrap: normal; min-width: max-content; }
+
+/* Vazio: o mesmo pontilhado das posições reservadas nas caixas. */
+.ov-empty { flex: 1; display: grid; place-items: center; min-height: 56px; padding: 8px; box-sizing: border-box; text-align: center; font-size: .82rem; border: 1px dashed color-mix(in srgb, var(--text) 30%, transparent); border-radius: 10px; }
+.ov-slots { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; min-height: 56px; }
+.ov-slots i { border: 1px dashed color-mix(in srgb, var(--text) 30%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--tone) 5%, transparent); }
+.ov-slots + span { font-size: .82rem; }
+
+/* Computador: há espaço para letras e desenhos maiores. */
+@media (min-width: 1100px) {
+  .ov-slot > :not(.ov-fill), .ov-fill > section { padding: 12px; }
+  .ov-icon { width: 28px; height: 28px; }
+  #main :is(.ov-card, .ov-bank) h2 { font-size: .95rem; }
+  .ov-card em, .ov-wild b, .ov-pager, .ov-screen small, .ov-ball-button small { font-size: .8125rem; }
+  .ov-slot section > a, .ov-slot section > a:last-child, .ov-partner > a, [aria-labelledby="ov-prog"] > a { font-size: .875rem; }
+  .ov-card > .ov-talk { font-size: .85rem; }
+  .ov-ball { width: 100px; height: 100px; }
+  .ov-ball-button { width: 60px; height: 60px; }
+  .ov-ball-button strong { font-size: 1.6rem; }
+  .ov-screen strong { font-size: 1.75rem; }
+  .ov-grass { height: 62px; }
+  .ov-grass img { transform: scale(1.15); transform-origin: 50% 100%; }
+  .ov-now > svg { width: 80px; height: 80px; }
+  .ov-now strong { font-size: 1.5rem; }
+  .ov-sky span { font-size: .875rem; }
+  .ov-sky li > svg { width: 36px; height: 36px; }
+}
 
 /* Boas-vindas: três passos lado a lado, empilhados em telas estreitas. */
 .ov-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px 24px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }

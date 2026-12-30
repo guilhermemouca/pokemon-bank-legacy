@@ -110,7 +110,7 @@ export function HallTeam({ art, data }: { art: Art; data: Bootstrap }) {
   const save = latest.find((s) => s.members.length) ?? latest[0];
   return (
     <Card id="ov-hall" title="Hall da Fama" tone="red" icon="trophy">
-      {!saves ? <span role="status">Carregando…</span> : !save ? <em>Nenhum save arquivado.</em> : <>
+      {!saves ? <span role="status">Carregando…</span> : !save ? <span className="ov-empty">Nenhum save arquivado</span> : <>
         <ul className="ov-team" aria-label={`Último time: ${hallGame(save.gameId).name}`}>{save.members.slice(0, 6).map((m) => <li key={m.id}>
           <Sprite sprites={art.sprites} ids={art.ids} pokemonId={m.species} female={m.gender === 'F'} size={40} />
           <span className="ov-sr">{m.nickname || speciesName(m.species)}</span>

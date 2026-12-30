@@ -14,7 +14,7 @@ import { setModuleFill } from '../progress/fill-prefs';
 
 type Scope = 'selected' | 'filtered';
 type Pending = { title: string; plan: FillPlan; label: string };
-const bar = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, borderRadius: 'default', backgroundColor: 'layer-1' });
+const bar = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingX: 8, paddingY: 4, borderRadius: 'default', backgroundColor: 'layer-2' });
 
 export interface FillControlsProps {
   moduleId: FillModuleId;

@@ -8,6 +8,7 @@ import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { TableView, TableHeader, Column, TableBody, Row, Cell } from '@react-spectrum/s2/TableView';
+import { TypeTag } from '../../ui/TypeTag';
 import { ToastQueue } from '../../app/toasts';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import type { MvCatalog } from '../../catalog/mv';
@@ -17,7 +18,7 @@ import { allRulesList } from '../home-challenges/seed-view';
 import { bankRouteOf } from '../../domain/challenges';
 import { controlChecked, controlLabel, nextStatus, type FillMode } from '../../domain/fill';
 import {
-  BANK_CLASS_LABEL, CLASS_NAME, ELIGIBILITY_LABEL, KIND_LABEL, TYPE_NAME, VG_REPRESENTATIVE, learnOptions, movesetFor, movesetForRoute, routeTierOf, SWITCH_VGS,
+  BANK_CLASS_LABEL, CLASS_NAME, ELIGIBILITY_LABEL, KIND_LABEL, VG_REPRESENTATIVE, learnOptions, movesetFor, movesetForRoute, routeTierOf, SWITCH_VGS,
   type LearnOption, type MoveView,
 } from '../../domain/movedex';
 import { evidenceLabel } from '../../domain/evidence';
@@ -113,7 +114,7 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
   return (
     <div className={style({ padding: 12, display: 'flex', flexDirection: 'column', gap: 12 })}>
       <div className={col}>
-        <p className={small}>{TYPE_NAME[m.typeId] ?? m.typeId} · {CLASS_NAME[m.classId] ?? m.classId} · introduzido na geração {m.generationId} · {KIND_LABEL[view.kind]}</p>
+        <p className={small}><TypeTag typeId={m.typeId} /> {CLASS_NAME[m.classId] ?? m.classId} · introduzido na geração {m.generationId} · {KIND_LABEL[view.kind]}</p>
         <div className={row}>
           <Badge variant={view.eligibility === 'eligible' ? 'informative' : 'neutral'} fillStyle="subtle">{ELIGIBILITY_LABEL[view.eligibility]}</Badge>
           <Badge variant={view.bank === 'bank-documented' ? 'negative' : view.bank === 'switch' ? 'positive' : 'notice'} fillStyle="subtle">{BANK_CLASS_LABEL[view.bank]}</Badge>

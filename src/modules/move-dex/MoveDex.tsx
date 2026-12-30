@@ -1,6 +1,7 @@
 import { num, plural } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
+import { TypeTag } from '../../ui/TypeTag';
 import { ToggleList } from '../ToggleList';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
@@ -213,7 +214,7 @@ export default function MoveDex() {
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
         <ToggleList label="Move Dex" done="Registrado" picking={picking} clear={clearAll} store={moveDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
-          entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], facts:`${TYPE_NAME[v.row.typeId] ?? '—'} · ${CLASS_NAME[v.row.classId] ?? '—'} · Geração ${v.row.generationId}`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
+          entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], tag:<TypeTag typeId={v.row.typeId} />, facts:`${CLASS_NAME[v.row.classId] ?? '—'} · Geração ${v.row.generationId}`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção do movimento" className={style({ width: 480, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             {controls}

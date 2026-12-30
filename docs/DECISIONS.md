@@ -503,3 +503,11 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Sugestão automática** só em save novo, com nada preenchido e um único treinador do jogo.
 - **ID ausente no Perfil:** vale o do save, editável. O Trainer ID do HOME não é usado, pois não é o do jogo. O ID secreto só existe no save.
 - **Limite:** o Perfil aceita um treinador por edição; dois saves do mesmo jogo com treinadores diferentes exigem digitar um deles.
+
+## D-065 — Camadas, cor e cartões da Visão geral (v1.5.0)
+
+- **Superfícies:** a página usa `layer-1` e as barras, os cartões e as células usam `layer-2` (`--page` e `--surface` no `Shell`). Antes, cartão e barra tinham o mesmo cinza. O estilo Original passa a definir `--page`, então `.page-sticky` vale para todos os estilos (revê D-056).
+- **Tipo do movimento:** `TypeTag` usa os matizes do Spectrum mais próximos dos jogos, sempre com o nome do tipo (D-02). Não são as cores oficiais. Normal e Dark usam cinzas; quem os distingue é o nome.
+- **Faltantes menos apagados** (revê a intensidade de D-055): dessaturação de 85% para 55%. O estado segue indicado pelo contorno verde e pela Poké Ball do obtido.
+- **Gigantamax** vai para o canto inferior esquerdo nas caixas compactas do computador, para não cobrir o sprite.
+- **Visão geral** (revê D-052): ícones em azulejo, como em Configurações, e a mesma moldura em todos os cartões. A Pokédex perde a borda vermelha; a tela e as luzes ficam. Cartão vazio usa o pontilhado das posições reservadas.

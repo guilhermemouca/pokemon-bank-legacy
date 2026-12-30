@@ -46,6 +46,7 @@ html, body, #root { margin: 0; height: 100%; }
   --divider: var(--line, color-mix(in srgb, currentColor 16%, transparent));
   scroll-padding-block: 12px;
   font-variant-numeric: tabular-nums;
+  background-color: var(--page);
 }
 #main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="about"],[data-page="changelog"],[data-page="capture-planner"],[data-page="hall-of-fame"]) > div:has(h1) {
   width: 100%;
@@ -108,6 +109,8 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 [data-look="home"] { --accent-ui: var(--mint); }
 [data-look="go"] { --accent-ui: var(--sky); }
 [data-look="scarlet"] { --accent-ui: light-dark(#b8122b, #ff8a6b); }
+/* Barras e cartões na camada clara; a página, um tom abaixo. */
+@media (min-width: 768px) { [data-look="classic"] > header { border-block-end: 1px solid var(--rim); } }
 [data-look] > aside {
   border-inline-end: 1px solid var(--rim);
 }
@@ -160,8 +163,8 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   box-shadow: var(--depth, none);
 }
 .shortcut-pickers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
-/* Faixas fixas dentro da página usam o fundo do tema, não o do Spectrum. */
-[data-look]:not([data-look="classic"]) #main .page-sticky { background-color: var(--page); }
+/* Faixas fixas dentro da página usam o fundo da página. */
+[data-look] #main .page-sticky { background-color: var(--page); }
 .finder-trigger { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .finder-trigger kbd {
   font: inherit; font-size: .8em; padding: 1px 5px;

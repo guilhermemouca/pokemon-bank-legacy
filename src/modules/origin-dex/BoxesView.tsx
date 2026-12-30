@@ -82,7 +82,7 @@ const NAV = style({ display: 'flex', flexWrap: { default: 'nowrap', sm: 'wrap' }
 const NAV_STICKY = style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'base', paddingY: 4 });
 const boxHeader = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4, paddingX: 8, paddingY: 4, borderRadius: 'default', borderWidth: 2, borderStyle: 'solid', backgroundColor: 'layer-2', borderColor: { default: 'transparent', isCurrent: 'accent-900' } });
 const boxNumber = style({ font: 'detail-sm', backgroundColor: 'accent', color: 'white', borderRadius: 'full', minWidth: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 });
-const LEGEND_ITEM = style({ display: 'inline-flex', alignItems: 'center', gap: 4, paddingX: 8, paddingY: 2, borderRadius: 'default', backgroundColor: 'layer-1' });
+const LEGEND_ITEM = style({ display: 'inline-flex', alignItems: 'center', gap: 4, paddingX: 8, paddingY: 2, borderRadius: 'default', backgroundColor: 'layer-2' });
 const RESERVED = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderWidth: 1, borderStyle: 'dotted', borderColor: 'gray-300', boxSizing: 'border-box' });
 
