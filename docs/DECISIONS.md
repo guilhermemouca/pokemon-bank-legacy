@@ -472,3 +472,13 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Progresso.** Se a leitura de `settings['go-dex']` falhar, a tela mostra o erro e não grava; antes seguia com o estado vazio e a data de aparição podia sobrescrevê-lo. Ao voltar à aba, o estado é relido antes de gravar. O formato salvo e os backups não mudam.
 - **Cache.** `pbl-go-cache` passa ao formato 2; o 1 é convertido, mantém os lançamentos e relê o resto.
 - **Limitações.** Reides e ovos dependem da leitura diária; eventos sem Pokémon na fonte (vários Raid Days e Max Mondays) não aparecem; pesquisas, Rocket e selvagens continuam fora.
+
+## D-062 — GO Living Dex: pesquisas de campo (v1.2.1)
+
+- **Fonte:** `research.min.json` do ScrapedDuck, já usado para reides, ovos e eventos. Em 30/12/2026 tinha 36 tarefas e 187 recompensas. O texto da tarefa fica em inglês, como publicado, sem a marcação HTML.
+- **Uma entre várias:** `Spot.pool` guarda quantas recompensas a tarefa pode dar, e o painel informa. As chances não são publicadas, então nenhuma é estimada.
+- **Sem prazo:** a fonte não informa quando a lista muda. Valem enquanto estão nela, como ovos, e ficam depois de eventos e reides na ordem.
+- **Avisos:** uma chave por espécie; trocar a tarefa não é novidade.
+- **Falha isolada:** se só esta lista falhar, o resto é atualizado, ficam as pesquisas da leitura anterior e a tela oferece tentar de novo. Fora isso, nova tentativa só na atualização diária.
+- **Cache.** `pbl-go-cache` passa ao formato 3; o 2 é mantido e só as aparições são relidas. `seen` aceita a origem `research`; o resto do progresso não muda.
+- Substitui a limitação da D-061 sobre pesquisas. Pesquisas especiais, Rocket e selvagens continuam fora.

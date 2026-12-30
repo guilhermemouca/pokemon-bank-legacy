@@ -2,7 +2,7 @@
  * Pokémon GO Living Dex (lógica pura, sem React/DOM/rede). Fontes lidas em tempo de execução, sem lista montada à mão:
  *  - pokemon-go-api (Game Master): espécies e presença de ícone (`assets`);
  *  - pogoapi.net `released_pokemon`: segunda fonte (pode estar defasada);
- *  - ScrapedDuck (LeekDuck): reides, ovos e eventos atuais/futuros.
+ *  - ScrapedDuck (LeekDuck): reides, ovos, pesquisas de campo e eventos atuais/futuros.
  * "Lançado" é INFERIDO (ver `statusOf`); o usuário pode corrigir por espécie. Nada aqui apaga progresso.
  */
 export const GO_BOX_SIZE = 30;
@@ -10,7 +10,8 @@ export const GO_STATE_KEY = 'go-dex';
 
 export type GoRelease = 'released' | 'likely' | 'unreleased';
 export type GoOverride = 'released' | 'unreleased';
-export type SeenSource = 'raid' | 'egg' | 'event';
+export type SeenSource = 'raid' | 'egg' | 'event' | 'research';
+const SOURCES: readonly unknown[] = ['raid', 'egg', 'event', 'research'];
 
 /** Espécie vista pela API: `a` = há ícone no Game Master; `m` = classe Mítico (só presente quando verdadeiro). */
 export interface GoApiSpecies { d: number; n: string; a: boolean; m?: true }
@@ -21,7 +22,7 @@ export const formOf = (text: unknown): FormKey => { const u = typeof text === 's
 /** Aresta de evolução: [espécie, forma, evolui para espécie, forma resultante]. */
 export type EvoEdge = [number, FormKey, number, FormKey];
 /**
- * Uma aparição (ScrapedDuck). `detail` = nível da reide, tipo de ovo ou nome do evento. `start`/`end` são os horários da fonte:
+ * Uma aparição (ScrapedDuck). `detail` = nível da reide, tipo de ovo, nome do evento ou tarefa da pesquisa de campo. `start`/`end` são os horários da fonte:
  * sem "Z" = hora local do jogador, com "Z" = UTC (os dois entendidos por `Date.parse`). Sem `start` = já vale; sem `end` = fim não informado.
  */
 export interface Spot {
@@ -30,11 +31,13 @@ export interface Spot {
   shadow?: true;
   /** Não serve para o HOME: com fantasia de evento ou em forma bloqueada. */
   noHome?: 'costume' | 'form';
+  /** Pesquisa de campo: quantas recompensas a tarefa pode dar (vem uma só). */
+  pool?: number;
 }
 /** Aparição que serve a uma espécie; `via` = espécie vista, quando é uma pré-evolução; `outside` = parte da evolução só existe fora do GO. */
 export interface Hit extends Spot { via?: number; outside?: true }
 export interface GoCache {
-  version: 2;
+  version: 3;
   /** ISO do último download do Game Master / das fontes de aparições. */
   catalogAt: string | null;
   sightingsAt: string | null;
@@ -48,7 +51,7 @@ export interface GoCache {
   /** Linhas evolutivas por forma (pokemon-go-api); `null` = ainda não baixadas. */
   edges: EvoEdge[] | null;
 }
-export const EMPTY_CACHE: GoCache = { version: 2, catalogAt: null, sightingsAt: null, species: [], released2: null, released3: null, spots: [], edges: null };
+export const EMPTY_CACHE: GoCache = { version: 3, catalogAt: null, sightingsAt: null, species: [], released2: null, released3: null, spots: [], edges: null };
 /** Cache visto num instante: aparições separadas em "agora" e "em breve"; as encerradas saem. */
 export interface GoData extends GoCache { now: Spot[]; soon: Spot[] }
 /** Há alguma fonte de lançamento? Sem nenhuma, "não lançado" significaria apenas "sem dados". */
@@ -68,24 +71,24 @@ export function normalizeState(raw: unknown): GoState {
   if (isObj(raw.overrides)) for (const [k, v] of Object.entries(raw.overrides)) if (/^\d+$/.test(k) && (v === 'released' || v === 'unreleased')) overrides[k] = v;
   const seen: SeenMap = {};
   if (isObj(raw.seen)) for (const [k, v] of Object.entries(raw.seen)) {
-    if (/^\d+$/.test(k) && isObj(v) && typeof v.last === 'string' && DATE.test(v.last) && (v.src === 'raid' || v.src === 'egg' || v.src === 'event')) seen[k] = { last: v.last, src: v.src };
+    if (/^\d+$/.test(k) && isObj(v) && typeof v.last === 'string' && DATE.test(v.last) && SOURCES.includes(v.src)) seen[k] = { last: v.last, src: v.src as SeenSource };
   }
   return { version: 1, sent, overrides, seen };
 }
 
 export function normalizeCache(raw: unknown): GoCache {
-  if (!isObj(raw) || (raw.version !== 1 && raw.version !== 2) || !Array.isArray(raw.species)) return EMPTY_CACHE;
+  if (!isObj(raw) || (raw.version !== 1 && raw.version !== 2 && raw.version !== 3) || !Array.isArray(raw.species)) return EMPTY_CACHE;
   const species = raw.species.filter((s): s is GoApiSpecies => isObj(s) && Number.isInteger(s.d) && typeof s.n === 'string' && typeof s.a === 'boolean' && (s.m === undefined || s.m === true));
   const nums = (x: unknown) => (Array.isArray(x) ? x.filter((n): n is number => Number.isInteger(n)) : null);
   const time = (x: unknown) => x === undefined || (typeof x === 'string' && !Number.isNaN(Date.parse(x)));
   const isForm = (x: unknown) => x === undefined || x === '' || FORMS.includes(x as FormKey);
-  const spots = Array.isArray(raw.spots) ? raw.spots.filter((u): u is Spot => isObj(u) && Number.isInteger(u.dex) && typeof u.detail === 'string' && (u.src === 'raid' || u.src === 'egg' || u.src === 'event')
+  const spots = Array.isArray(raw.spots) ? raw.spots.filter((u): u is Spot => isObj(u) && Number.isInteger(u.dex) && typeof u.detail === 'string' && SOURCES.includes(u.src) && (u.pool === undefined || Number.isInteger(u.pool))
     && time(u.start) && time(u.end) && isForm(u.form) && (u.shadow === undefined || u.shadow === true) && (u.noHome === undefined || u.noHome === 'costume' || u.noHome === 'form')) : [];
   const edges = Array.isArray(raw.edges) ? raw.edges.filter((e): e is EvoEdge => Array.isArray(e) && e.length === 4 && Number.isInteger(e[0]) && Number.isInteger(e[2]) && typeof e[1] === 'string' && typeof e[3] === 'string') : null;
-  const base = { version: 2 as const, species, released2: nums(raw.released2), released3: nums(raw.released3), edges };
+  const base = { version: 3 as const, species, released2: nums(raw.released2), released3: nums(raw.released3), edges };
   // Formato 1: os lançamentos continuam valendo (inclusive sem conexão); aparições e evoluções são lidas de novo na próxima atualização.
   if (raw.version === 1) return { ...base, catalogAt: null, sightingsAt: null, spots: [] };
-  return { ...base, catalogAt: typeof raw.catalogAt === 'string' ? raw.catalogAt : null, sightingsAt: typeof raw.sightingsAt === 'string' ? raw.sightingsAt : null, spots };
+  return { ...base, catalogAt: typeof raw.catalogAt === 'string' ? raw.catalogAt : null, sightingsAt: raw.version === 3 && typeof raw.sightingsAt === 'string' ? raw.sightingsAt : null, spots }; // formato 2: sem pesquisas, então as aparições são relidas
 }
 
 // ------------------------------------------------------------------ destilação das respostas das APIs
@@ -155,10 +158,10 @@ export function distillPvpoke(raw: unknown): number[] {
   return [...ids].sort((a, b) => a - b);
 }
 
-/** Número nacional a partir da URL de um ícone (`pm58.fHISUIAN.icon.png`, `pokemon_icon_252_00.png`). */
+/** Número nacional a partir da URL de um ícone (`pm58.fHISUIAN.icon.png`, `pokemon_icon_252_00.png`, `poke_capture_0824_000_….png`). */
 export function dexFromImage(url: unknown): number | null {
   if (typeof url !== 'string') return null;
-  const m = /\/pm(\d+)\.[^/]*$/.exec(url) ?? /\/pokemon_icon_(\d+)_[^/]*$/.exec(url);
+  const m = /\/pm(\d+)\.[^/]*$/.exec(url) ?? /\/(?:pokemon_icon|poke_capture)_(\d+)_[^/]*$/.exec(url);
   return m ? Number(m[1]) : null;
 }
 
@@ -175,7 +178,7 @@ const NO_HOME_FORMS: Readonly<Record<number, { icon: RegExp; name: RegExp }>> = 
 };
 
 interface Look { spot: Pick<Spot, 'dex' | 'form' | 'shadow' | 'noHome'>; /** mesma aparição em listas diferentes */ key: string }
-/** Lê uma imagem com nome (reide, ovo ou item de evento). `context` = nome do evento, que às vezes é o único a dizer "Shadow". */
+/** Lê uma imagem com nome (reide, ovo, recompensa ou item de evento). `context` = nome do evento, que às vezes é o único a dizer "Shadow". */
 function lookAt(r: Record<string, unknown>, context = ''): Look | null {
   const dex = dexFromImage(r.image);
   if (!dex) return null;
@@ -216,12 +219,26 @@ function tierFromEvent(name: string): string {
   return star ? `${star}-Star Raids` : /\bmega raids?\b/i.test(name) ? 'Mega Raids' : /\bshadow raids?\b/i.test(name) ? 'Shadow Raids' : 'nível não informado';
 }
 
+const ENTITY: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+/** Texto de uma tarefa: a fonte o entrega com marcação (`<span>…</span>`). */
+export const plainText = (html: string) => html.replace(/<[^>]*>/g, ' ')
+  .replace(/&(?:#(\d+)|([a-z]+));/gi, (m, code?: string, name?: string) => (code ? String.fromCodePoint(Math.min(Number(code), 0x10ffff)) : ENTITY[name!.toLowerCase()] ?? m)).replace(/\s+/g, ' ').trim();
+/** Pesquisas de campo: cada tarefa dá uma entre as recompensas listadas. Valem enquanto a fonte as lista; ela não informa prazo. */
+export function researchSpots(research: unknown): Spot[] {
+  if (!Array.isArray(research)) return [];
+  return research.filter(isObj).flatMap((r) => {
+    const looks = (Array.isArray(r.rewards) ? r.rewards : []).filter(isObj).map((w) => lookAt(w)).filter((l): l is Look => !!l);
+    const task = typeof r.text === 'string' ? plainText(r.text) : '';
+    return looks.map((l): Spot => ({ ...l.spot, src: 'research', detail: task || 'tarefa não informada', pool: looks.length }));
+  });
+}
+
 export interface Sightings { seen: SeenItem[]; spots: Spot[] }
 /**
- * ScrapedDuck → aparições em andamento e futuras. Reides e ovos valem agora e não têm horário; eventos têm janela [início, fim]
+ * ScrapedDuck → aparições em andamento e futuras. Reides, ovos e pesquisas de campo valem agora e não têm horário; eventos têm janela [início, fim]
  * (sem início, vale o dia no fim do `eventID`). Uma reide da lista assume a janela do evento da mesma reide: ganha o fim e sai quando ele termina.
  */
-export function sightingsFrom(raids: unknown, eggs: unknown, events: unknown, now: Date): Sightings {
+export function sightingsFrom(raids: unknown, eggs: unknown, events: unknown, now: Date, research: unknown = []): Sightings {
   const t = now.getTime();
   const spots = new Map<string, Spot>();
   const put = (s: Spot) => { const k = [s.dex, s.src, s.detail, s.form ?? '', s.start ?? '', s.noHome ?? ''].join('|'); if (!spots.has(k)) spots.set(k, s); };
@@ -256,6 +273,7 @@ export function sightingsFrom(raids: unknown, eggs: unknown, events: unknown, no
     const { eggType, isAdventureSync, isGiftExchange } = r as Record<string, unknown>;
     put({ ...l.spot, src: 'egg', detail: `Ovo de ${typeof eggType === 'string' ? eggType : 'distância não informada'}${isAdventureSync === true ? ' (Adventure Sync)' : isGiftExchange === true ? ' (presente de Rota)' : ''}` });
   }
+  for (const s of researchSpots(research)) put(s);
   const all = [...spots.values()];
   return { seen: seenIn(all, now), spots: all.filter((s) => !ended(s, t)).sort((a, b) => a.dex - b.dex || (a.start ?? '').localeCompare(b.start ?? '')) };
 }
@@ -353,7 +371,7 @@ function releaseBase(dex: number, data: GoData, state: GoState): ReleaseInfo {
   const o = state.overrides[String(dex)];
   if (o) return { status: o, overridden: true, reason: 'Corrigido por você' };
   const l = lookupOf(data);
-  if (state.seen[String(dex)] || l.live.has(dex)) return { status: 'released', overridden: false, reason: 'Já apareceu no jogo (reide, ovo ou evento)' };
+  if (state.seen[String(dex)] || l.live.has(dex)) return { status: 'released', overridden: false, reason: 'Já apareceu no jogo (reide, ovo, evento ou pesquisa)' };
   // pvpoke marca explicitamente `released` e é atualizado com frequência: confirma sozinho (inclui espécies sem ícone no Game Master, como Minior).
   if (l.third.has(dex)) return { status: 'released', overridden: false, reason: 'Lançada segundo o pvpoke' };
   const api = l.species.get(dex);
@@ -515,30 +533,32 @@ export function uselessFor(dex: number, data: GoData, evo: EvoMap): Useless[] {
 
 /** Uma forma de obter. `direct` = a própria espécie aparece; `via` = pré-evoluções que também servem. */
 export interface WayVia { dex: number; form: FormKey; outside: boolean }
-export interface Way { src: SeenSource; label: string; start?: string; end?: string; shadow: boolean; direct: boolean; via: WayVia[] }
-/** Texto curto de uma aparição: «Reide 5★», «Ovo de 10 km» ou o nome do evento. */
+export interface Way { src: SeenSource; label: string; start?: string; end?: string; shadow: boolean; direct: boolean; via: WayVia[]; /** pesquisa: recompensas possíveis da tarefa */ pool?: number }
+/** Texto curto de uma aparição: «Reide 5★», «Ovo de 10 km», «Pesquisa: Make 3 Great Throws» ou o nome do evento. */
 export function wayLabel(s: Pick<Spot, 'src' | 'detail'>): string {
+  if (s.src === 'research') return `Pesquisa: ${s.detail}`;
   if (s.src !== 'raid') return s.detail;
   const tier = s.detail.replace(/^Reide:\s*/, '').replace(/\s*Raids?$/i, '').replace(/(\d+)-Star/i, '$1★').replace(/^Tier\s+(\d+)/i, '$1★');
   return tier.startsWith('nível não informado') ? `Reide${/shadow/i.test(tier) ? ' Shadow' : ''}` : `Reide ${tier}`;
 }
 /**
  * Junta aparições repetidas (própria e por pré-evolução, ou a mesma reide listada por forma) numa linha só.
- * Ordem: a que começa antes; empatadas, primeiro a própria espécie e depois as que não exigem purificar.
+ * Ordem: a que começa antes; empatadas, primeiro a própria espécie, depois as que não exigem purificar e as pesquisas com menos recompensas possíveis.
  */
 export function waysOf(hits: readonly Hit[]): Way[] {
   const by = new Map<string, Way>();
   const at = (x?: string) => (x ? Date.parse(x) : 0);
   for (const h of hits) {
     const label = wayLabel(h), key = `${h.src}|${label}|${h.start ?? ''}`;
-    const w = by.get(key) ?? by.set(key, { src: h.src, label, ...(h.start ? { start: h.start } : {}), ...(h.end ? { end: h.end } : {}), shadow: !!h.shadow, direct: false, via: [] }).get(key)!;
+    const w = by.get(key) ?? by.set(key, { src: h.src, label, ...(h.start ? { start: h.start } : {}), ...(h.end ? { end: h.end } : {}), shadow: !!h.shadow, direct: false, via: [], ...(h.pool ? { pool: h.pool } : {}) }).get(key)!;
     if (h.end && at(h.end) > at(w.end)) w.end = h.end;
     if (h.via === undefined) w.direct = true;
     else if (!w.via.some((v) => v.dex === h.via && v.form === (h.form ?? ''))) w.via.push({ dex: h.via, form: h.form ?? '', outside: !!h.outside });
   }
   return [...by.values()];
 }
-const rank = (a: Way, b: Way) => Number(b.direct) - Number(a.direct) || Number(a.shadow) - Number(b.shadow);
+const PLACE: Record<SeenSource, number> = { event: 0, raid: 1, research: 2, egg: 3 };
+const rank = (a: Way, b: Way) => Number(b.direct) - Number(a.direct) || Number(a.shadow) - Number(b.shadow) || PLACE[a.src] - PLACE[b.src] || (a.pool ?? 0) - (b.pool ?? 0);
 export const waysNow = (hits: readonly Hit[]): Way[] => waysOf(hits).sort(rank);
 export const waysSoon = (hits: readonly Hit[]): Way[] => waysOf(hits).sort((a, b) => Date.parse(a.start!) - Date.parse(b.start!) || rank(a, b));
 
@@ -546,11 +566,10 @@ export const waysSoon = (hits: readonly Hit[]): Way[] => waysOf(hits).sort((a, b
 export const onText = (iso: string, now: Date) => { const w = whenText(iso, now); return /^\d/.test(w) ? `em ${w}` : w; };
 
 export interface Opportunities { now: { dex: number; way: Way }[]; soon: { dex: number; way: Way; /** ainda não lançada: a aparição é a estreia no GO */ debut: boolean }[] }
-const PLACE: Record<SeenSource, number> = { event: 0, raid: 1, egg: 2 };
-/** Mais urgente primeiro: a própria espécie antes das que exigem evoluir, o que tem prazo mais curto e, por fim, ovos. */
+/** Mais urgente primeiro: a própria espécie antes das que exigem evoluir, o que tem prazo mais curto e, por fim, pesquisas e ovos. */
 const urgency = (a: { dex: number; way: Way }, b: { dex: number; way: Way }) => {
   const until = (w: Way) => (w.end ? Date.parse(w.end) : Number.MAX_SAFE_INTEGER);
-  return Number(b.way.direct) - Number(a.way.direct) || until(a.way) - until(b.way) || PLACE[a.way.src] - PLACE[b.way.src] || Number(a.way.shadow) - Number(b.way.shadow) || a.dex - b.dex;
+  return Number(b.way.direct) - Number(a.way.direct) || until(a.way) - until(b.way) || PLACE[a.way.src] - PLACE[b.way.src] || Number(a.way.shadow) - Number(b.way.shadow) || (a.way.pool ?? 0) - (b.way.pool ?? 0) || a.dex - b.dex;
 };
 /** O que falta e dá para pegar agora ou em breve. Em breve inclui estreias: espécie ainda não lançada com data anunciada. */
 export function opportunities(hits: HitIndex, info: ReadonlyMap<number, ReleaseInfo>, sent: ReadonlySet<number>): Opportunities {
@@ -572,7 +591,7 @@ export function normalizeNotify(raw: unknown): NotifyMemory {
 }
 export interface NotifyPlan { lines: string[]; memory: NotifyMemory }
 /**
- * Avisos, um por espécie: faltante agora em reide/ovo/evento, faltante com data anunciada e espécie nova no jogo. O que já está no HOME nunca avisa.
+ * Avisos, um por espécie: faltante agora em reide/ovo/evento/pesquisa, faltante com data anunciada e espécie nova no jogo. O que já está no HOME nunca avisa.
  * A memória guarda só as aparições ainda válidas: enquanto duram não se repetem; se a espécie sair e voltar, avisa de novo.
  */
 export function planNotifications(hits: HitIndex, info: ReadonlyMap<number, ReleaseInfo>, sent: ReadonlySet<number>, memory: NotifyMemory, names: ReadonlyMap<number, string>, now: Date): NotifyPlan {
@@ -581,7 +600,8 @@ export function planNotifications(hits: HitIndex, info: ReadonlyMap<number, Rele
   const lines: string[] = [];
   const nm = (d: number) => names.get(d) ?? `#${d}`;
   const text = (w: Way) => w.label + (w.direct || !w.via.length ? '' : ` (evolua ${w.via.map((v) => nm(v.dex)).join(' ou ')}${w.via.every((v) => v.outside) ? ' fora do GO' : ''})`);
-  const fresh = (dex: number, kind: string, ways: Way[]) => ways.filter((w) => { const k = `${kind}:${dex}:${w.src}:${w.label}:${w.start ?? ''}`; keys.push(k); return !known.has(k); });
+  // Pesquisa: uma chave por espécie, porque trocar a tarefa não é novidade.
+  const fresh = (dex: number, kind: string, ways: Way[]) => ways.filter((w) => { const k = w.src === 'research' ? `${kind}:${dex}:research` : `${kind}:${dex}:${w.src}:${w.label}:${w.start ?? ''}`; keys.push(k); return !known.has(k); });
   // Lançamento é fato das fontes: correção manual e evolução fora do GO não são "novidade no jogo".
   const released = [...info].filter(([, r]) => r.status !== 'unreleased' && !r.overridden).map(([d]) => d).sort((a, b) => a - b);
   if (memory.available) {

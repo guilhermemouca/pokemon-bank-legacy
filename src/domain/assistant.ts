@@ -57,7 +57,7 @@ export const TIPS: Record<RouteId, Tip[]> = {
   ],
   'go-living-dex': [
     { text: '“Copiar busca” gera um texto com o que falta. Cole na busca do Pokémon GO para filtrar a sua coleção.' },
-    { text: 'Abra uma espécie para ver como conseguir: reides, ovos, eventos ou evolução.' },
+    { text: 'Abra uma espécie para ver como conseguir: reides, ovos, pesquisas, eventos ou evolução.' },
     { text: 'Nem toda espécie pode ir do GO para o HOME. Essas ficam em “Bloqueados”.' },
   ],
   'capture-planner': [
@@ -94,5 +94,5 @@ export function goMessage({ available, missing, now, soon }: GoState): string | 
   if (!missing) return 'Excelente trabalho! Tudo o que pode ir do GO para o HOME já foi enviado.';
   const later = soon ? plural(soon, 'chega em breve', 'chegam em breve') : '';
   if (now) return `${plural(now, 'espécie que falta para você está disponível agora', 'espécies que faltam para você estão disponíveis agora')}${later ? ` e ${later}` : ''}.`;
-  return later ? `Nada do que falta está disponível agora, mas ${later}.` : 'Nada do que falta está em reides, ovos ou eventos agora.';
+  return later ? `Nada do que falta está disponível agora, mas ${later}.` : 'Nada do que falta está em reides, ovos, pesquisas ou eventos agora.';
 }

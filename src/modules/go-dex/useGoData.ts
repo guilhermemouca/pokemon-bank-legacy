@@ -12,6 +12,7 @@ export const GO_SOURCES = {
   pvpoke: 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster/pokemon.json',
   raids: 'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/raids.min.json',
   eggs: 'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/eggs.min.json',
+  research: 'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/research.min.json',
   events: 'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json',
 } as const;
 /** Cache de catálogo é do dispositivo (fora dos backups); progresso e "visto por último" ficam em `settings` (backups). */
@@ -143,9 +144,11 @@ export function useGoData() {
     }
     let seen = seenIn(cur.spots.filter((x) => x.start), now); // eventos que começaram (e talvez terminaram) desde a última leitura
     if (needSight) {
-      tasks.push(Promise.all([getJson(GO_SOURCES.raids, s), getJson(GO_SOURCES.eggs, s), getJson(GO_SOURCES.events, s)]).then(([raids, eggs, events]) => {
-        const r = sightingsFrom(raids, eggs, events, now);
-        next.spots = r.spots; next.sightingsAt = now.toISOString();
+      // Sem a lista de pesquisas, o resto é atualizado e ficam as pesquisas da leitura anterior.
+      const research = getJson(GO_SOURCES.research, s).catch((e: Error) => { failed('pesquisas de campo')(e); return null; });
+      tasks.push(Promise.all([getJson(GO_SOURCES.raids, s), getJson(GO_SOURCES.eggs, s), getJson(GO_SOURCES.events, s), research]).then(([raids, eggs, events, tasksList]) => {
+        const r = sightingsFrom(raids, eggs, events, now, tasksList ?? []);
+        next.spots = tasksList ? r.spots : [...r.spots, ...cur.spots.filter((x) => x.src === 'research')]; next.sightingsAt = now.toISOString();
         seen = [...seen, ...r.seen];
       }).catch(failed('reides, ovos e eventos')));
     }

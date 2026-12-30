@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## v1.2.1
+
+Pokémon GO Living Dex: as recompensas das pesquisas de campo entram em "Agora".
+
+- Cada espécie mostra a tarefa que a dá e quantas recompensas são possíveis, já que só vem uma.
+- Quem evolui de um Pokémon dado em pesquisa também aparece, com a forma regional certa.
+- Reides e eventos com prazo continuam na frente.
+- Os avisos incluem as pesquisas, uma vez por espécie.
+- Se só a lista de pesquisas falhar, o resto é atualizado e fica a última lista lida.
+- Pesquisas especiais, Team GO Rocket e selvagens continuam fora.
+
 ## v1.2.0
 
 Configurações reorganizadas e um botão para deixar o site inteiro pronto para uso sem internet.

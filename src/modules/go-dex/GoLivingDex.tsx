@@ -56,7 +56,7 @@ const ROWS = GO_BOX_SIZE / COLS;
 const pad = (n: number) => String(n).padStart(3, '0');
 const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
 const fmtDateTime = (d: Date | string | null) => (d ? new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'nunca');
-const SRC: Record<string, string> = { raid: 'reide', egg: 'ovo', event: 'evento' };
+const SRC: Record<string, string> = { raid: 'reide', egg: 'ovo', event: 'evento', research: 'pesquisa' };
 
 const cell = style({
   position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
@@ -468,7 +468,7 @@ export default function GoLivingDex() {
     <EmptyState title={search.active ? (elsewhere ? `Nada em “${VIEWS.find((v) => v.id === view)!.name}”` : 'Nenhum resultado') : 'Nada neste filtro'}
       onClear={query && !elsewhere ? () => { setQuery(''); setView('all'); setActive(0); } : undefined}
       action={(elsewhere > 0 || (!search.active && view !== 'all')) && <Button variant="secondary" onPress={() => { setView('all'); setActive(0); }}>{elsewhere ? `Ver os ${elsewhere} em Todos` : 'Ver todos'}</Button>}>
-      {search.active ? (elsewhere ? undefined : 'Nenhuma espécie com essa busca.') : view === 'live' ? (cache.sightingsAt ? 'Nenhum faltante em reides, ovos ou eventos agora.' : 'Reides, ovos e eventos ainda não foram lidos.') : undefined}
+      {search.active ? (elsewhere ? undefined : 'Nenhuma espécie com essa busca.') : view === 'live' ? (cache.sightingsAt ? 'Nenhum faltante em reides, ovos, pesquisas ou eventos agora.' : 'Reides, ovos, pesquisas e eventos ainda não foram lidos.') : undefined}
     </EmptyState>
   );
   const filters = (
@@ -532,7 +532,7 @@ export default function GoLivingDex() {
             <ActionButton size="S" isPending={go.busy} onPress={() => void go.refresh(true)}>Tentar novamente</ActionButton>
           </div>
         )}
-        {go.busy && !cache.sightingsAt && <div role="status" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Lendo reides, ovos e eventos…</div>}
+        {go.busy && !cache.sightingsAt && <div role="status" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>Lendo reides, ovos, pesquisas e eventos…</div>}
         {showStrip && (advice ? <GuideCard guide={GUIDES.willow} extra={strip}>{advice}</GuideCard> : strip)}
 
         {(layout === 'boxes' || quick || nSel > 0) && <div role="group" aria-label={layout === 'boxes' ? 'Navegação entre caixas' : 'Ações da lista'} className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end' })}>
@@ -610,6 +610,7 @@ export default function GoLivingDex() {
               <li>Cinza: ainda não lançado ou não vai do GO para o HOME. Contorno laranja: lançamento corrigido por você.</li>
               <li>«evolui fora»: não lançado, mas a pré-evolução pode ser enviada e evoluída em outro jogo.</li>
               <li>«Agora» e «Em breve» mostram só o que falta para você, no horário do seu aparelho. Pokémon com fantasia não contam; Shadow conta, mas precisa ser purificado.</li>
+              <li>Pesquisa de campo dá só uma das recompensas possíveis da tarefa. A fonte publica as tarefas em inglês e não informa até quando valem.</li>
               <li>Lançamento errado? Abra a espécie e use «Já saiu no GO», ou selecione várias e corrija em massa.</li>
               <li>{narrow ? 'Toque longo abre as ações.' : 'Botão direito abre as ações · Ctrl/Cmd+clique alterna · Shift+clique seleciona intervalo · Ctrl/Cmd+A seleciona o visível · Ctrl/Cmd+Z desfaz.'}</li>
             </ul>

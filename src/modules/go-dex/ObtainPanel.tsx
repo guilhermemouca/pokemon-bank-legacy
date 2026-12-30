@@ -10,7 +10,7 @@ const API = 'https://pokemon-go-api.github.io/pokemon-go-api/api/pokedex/id';
 const pad = (n: number) => String(n).padStart(3, '0');
 const dayMonth = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
 const FORM: Record<FormKey, string> = { '': '', ALOLA: 'de Alola', GALARIAN: 'de Galar', HISUIAN: 'de Hisui', PALDEA: 'de Paldea', WHITE_STRIPED: 'White-Striped' };
-const KIND = { raid: 'Reide', egg: 'Ovo', event: 'Evento' } as const;
+const KIND = { raid: 'Reide', egg: 'Ovo', event: 'Evento', research: 'Pesquisa' } as const;
 const STALE_MS = 36 * 3600_000;
 const memo = new Map<number, Promise<unknown>>(); // requisições em voo/concluídas deduplicadas por sessão
 /** Compartilhada entre espécies com a mesma pré-evolução (Vaporeon, Jolteon…): quem sai do painel não cancela a consulta de quem entra. */
@@ -59,18 +59,18 @@ export function ObtainPanel({ panelRef, dex, name, info, data, at, hits, evo, na
     : soon.length ? { tone: 'soon', text: `${available ? 'Chega' : 'Estreia no GO'} ${onText(soon[0]!.start!, at)}` }
     : info.viaEvolution ? { tone: '', text: 'Evolua fora do GO' }
     : !available ? { tone: 'no', text: 'Ainda não lançado no GO' }
-    : { tone: '', text: data.sightingsAt ? 'Sem reide, ovo ou evento agora' : 'Reides, ovos e eventos ainda não lidos' };
+    : { tone: '', text: data.sightingsAt ? 'Sem aparição listada agora' : 'Aparições ainda não lidas' };
   const who = (w: Way) => (w.via.length ? `${w.direct ? 'Também vale' : 'Pegue'} ${w.via.map((v) => full(v.dex, v.form)).join(' ou ')} e evolua${w.via.every((v) => v.outside) ? ' em outro jogo' : ''}` : '');
   const list = (title: string, ways: Way[], future: boolean) => ways.length > 0 && (
     <>
       <h3>{title}</h3>
       <ul className="go-ways">
         {ways.map((w) => {
-          const notes = [future ? whenText(w.start!, at) : w.end ? `até ${whenText(w.end, at)}` : '', who(w), w.shadow ? 'purifique antes de enviar' : ''].filter(Boolean);
+          const notes = [future ? whenText(w.start!, at) : w.end ? `até ${whenText(w.end, at)}` : '', who(w), w.shadow ? 'purifique antes de enviar' : '', w.pool && w.pool > 1 ? `uma entre ${w.pool} recompensas possíveis` : ''].filter(Boolean);
           return (
             <li key={w.src + w.label + (w.start ?? '')}>
               <span className="go-kind">{KIND[w.src]}</span>
-              <div>{w.label}{notes.length > 0 && <small>{notes.join(' · ')}</small>}</div>
+              <div>{w.src === 'research' ? w.label.replace(/^Pesquisa: /, '') : w.label}{notes.length > 0 && <small>{notes.join(' · ')}</small>}</div>
             </li>
           );
         })}
@@ -117,7 +117,7 @@ export function ObtainPanel({ panelRef, dex, name, info, data, at, hits, evo, na
         </>
       )}
       {available && now.length === 0 && !sent && (
-        <p className="go-note">{lastSeen ? `Visto por último em ${dayMonth(lastSeen.last)}. ` : ''}Selvagens, pesquisas e trocas não são acompanhados aqui.</p>
+        <p className="go-note">{lastSeen ? `Visto por último em ${dayMonth(lastSeen.last)}. ` : ''}Selvagens, pesquisas especiais e trocas não são acompanhados aqui.</p>
       )}
       {!info.blocked && !sent && (info.overridden || info.status === 'likely' || !available) && (
         <div className="go-release">
@@ -126,7 +126,7 @@ export function ObtainPanel({ panelRef, dex, name, info, data, at, hits, evo, na
             : <ActionButton size="S" onPress={() => onRelease(dex, info.status === 'likely' ? 'unreleased' : 'released')}>{info.status === 'likely' ? 'Ainda não saiu' : 'Já saiu no GO'}</ActionButton>}
         </div>
       )}
-      {stale && <p className="go-note">Reides, ovos e eventos lidos em {dayMonth(dayOf(data.sightingsAt!))}; podem ter mudado.</p>}
+      {stale && <p className="go-note">Reides, ovos, pesquisas e eventos lidos em {dayMonth(dayOf(data.sightingsAt!))}; podem ter mudado.</p>}
       {!bare && (
         <div className="go-actions">
           {sent ? <Button variant="secondary" onPress={() => onToggleSent(dex, false)}>Desmarcar do HOME</Button>

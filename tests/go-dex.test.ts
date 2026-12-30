@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EMPTY_CACHE, EMPTY_NOTIFY, EMPTY_STATE, GO_HOME_BLOCKED, buildEntries, chunkBoxes, dexFromImage, distillEdges, distillPokedex, distillPvpoke, distillReleased, evolutionCosts,
   expandHits, formFromImage, goAt, goMissingSearch, goProgress, hitIndex, isAvailable, isCostume, isDue, lastSlot, mergeSeen, nextBoundary, nextSlot, normalizeCache, normalizeState,
-  opportunities, planGoBulk, planNotifications, releaseOf, sightingsFrom, situationOf, uselessFor, wayLabel, waysNow, waysSoon, whenText,
+  opportunities, plainText, planGoBulk, planNotifications, releaseOf, sightingsFrom, situationOf, uselessFor, wayLabel, waysNow, waysSoon, whenText,
   type GoCache, type GoData, type GoState, type NotifyMemory, type Spot,
 } from '../src/domain/go-dex';
 
@@ -191,12 +191,43 @@ describe('go-dex: aparições', () => {
   });
 });
 
+describe('go-dex: pesquisas de campo', () => {
+  const reward = (name: string, file: string) => ({ name, image: icon(file) });
+  const tasks = [
+    { text: '<span>Make 3 Great &amp; Curveball Throws</span>', type: 'throw', rewards: [reward('Kabuto', 'pm140.icon.png'), reward('Omanyte', 'pm138.icon.png'), reward('Stardust', 'stardust.png')] },
+    { text: '<span>Spin 5 PokéStops</span>', rewards: [reward('Blipbug', 'poke_capture_0824_000_mf_n_00000000_f_n.png')] },
+    { text: 'x', rewards: [reward('Galarian Slowpoke', 'pm79.fGALARIAN.icon.png'), reward('Pikachu', 'pm25.cJAN_2023.icon.png')] },
+  ];
+  const r = sightingsFrom([], [], [], NOW, tasks);
+  it('lê a tarefa sem marcação e quantas recompensas ela pode dar', () => {
+    expect(r.spots.find((s) => s.dex === 140)).toEqual({ dex: 140, src: 'research', detail: 'Make 3 Great & Curveball Throws', pool: 2 });
+    expect(r.spots.find((s) => s.dex === 824)).toMatchObject({ detail: 'Spin 5 PokéStops', pool: 1 });
+    expect(r.spots.find((s) => s.dex === 79)?.form).toBe('GALARIAN');
+    expect(r.spots.find((s) => s.dex === 25)?.noHome).toBe('costume');
+    expect(plainText('<b>Catch</b> 5&nbsp;Pok&#233;mon &foo;')).toBe('Catch 5 Pokémon &foo;');
+  });
+  it('conta como vista hoje e vale até a próxima leitura', () => {
+    expect(r.seen.find((s) => s.dex === 140)).toEqual({ dex: 140, date: '2026-12-18', src: 'research' });
+    expect(normalizeState({ seen: { '140': { last: '2026-12-18', src: 'research' } } }).seen['140']?.src).toBe('research');
+    expect(goAt({ ...EMPTY_CACHE, spots: r.spots }, NOW).now).toHaveLength(5);
+  });
+  it('formato inesperado não derruba reides, ovos e eventos', () => {
+    for (const bad of [null, {}, 'x', [1, null, {}, { text: 5, rewards: 'x' }]]) expect(sightingsFrom([{ name: 'Lugia', tier: '5-Star Raids', image: icon('pm249.icon.png') }], [], [], NOW, bad).spots).toHaveLength(1);
+  });
+  it('ordem: reide, pesquisa com menos recompensas possíveis, ovo', () => {
+    const task = (detail: string, pool: number) => spot(2, { src: 'research', detail, pool });
+    expect(waysNow([spot(2, { src: 'egg', detail: 'Ovo de 2 km' }), task('A', 9), task('B', 2), spot(2)]).map((w) => w.label)).toEqual(['Reide 5★', 'Pesquisa: B', 'Pesquisa: A', 'Ovo de 2 km']);
+  });
+});
+
 describe('go-dex: cache', () => {
   it('formato 1 mantém os lançamentos e pede nova leitura; formato 2 vai e volta igual', () => {
     const old = { version: 1, catalogAt: '2026-12-18T12:00:00Z', sightingsAt: '2026-12-18T12:00:00Z', species: [{ d: 1, n: 'A', a: true }], released2: null, released3: [1], active: [1], upcoming: [], sources: [], edges: [] };
     expect(normalizeCache(old)).toEqual({ ...EMPTY_CACHE, species: [{ d: 1, n: 'A', a: true }], released3: [1], edges: [] });
     const cur: GoCache = { ...EMPTY_CACHE, sightingsAt: '2026-12-18T12:00:00Z', spots: [spot(1, { end: '2026-12-20T22:00:00.000', shadow: true }), spot(550, { form: 'WHITE_STRIPED' })] };
     expect(normalizeCache(JSON.parse(JSON.stringify(cur)))).toEqual(cur);
+    // Formato 2 não tinha pesquisas: mantém catálogo e aparições, mas pede nova leitura delas.
+    expect(normalizeCache({ ...cur, version: 2, catalogAt: '2026-12-18T12:00:00Z' })).toEqual({ ...cur, catalogAt: '2026-12-18T12:00:00Z', sightingsAt: null });
     expect(normalizeCache({ ...cur, spots: [{ dex: 1, src: 'raid', detail: 'x', end: 'lixo' }, { dex: 'a' }] }).spots).toEqual([]);
     expect(normalizeCache('x')).toBe(EMPTY_CACHE);
   });
@@ -314,6 +345,13 @@ describe('go-dex: avisos', () => {
     const gone = plan(view({ spots: [] }), first.memory);
     expect(gone.memory.keys).toEqual([]);
     expect(plan(view({ spots: [spot(1)] }), gone.memory).lines).toHaveLength(1);
+  });
+  it('pesquisas: um aviso por espécie, mesmo que a tarefa mude', () => {
+    const task = (detail: string) => spot(1, { src: 'research', detail, pool: 1 });
+    const first = plan(view({ spots: [task('A')] }), EMPTY_NOTIFY);
+    expect(first.lines).toEqual(['A está disponível agora — Pesquisa: A']);
+    expect(plan(view({ spots: [task('B'), task('C')] }), first.memory).lines).toEqual([]);
+    expect(plan(view({ spots: [task('A'), spot(1)] }), first.memory).lines).toEqual(['A está disponível agora — Reide 5★']);
   });
   it('espécie nova só depois da linha de base; correção manual não é novidade', () => {
     const base = plan(view({}), EMPTY_NOTIFY);
