@@ -18,6 +18,9 @@ import {
   BOX_COLORS, PRESET_LABEL, addBox, deleteBox, exportLayout, materialize, moveBox, moveSlots, parseLayoutImport, placeKey, presetData, renameBox, sendToBox, setBoxColor,
   swapSlots, togglePin, unplace, type BoxColor, type LayoutData, type Pos,
 } from '../../domain/box-layouts';
+import { placeNear } from '../../domain/reorder';
+import { fileDrop } from '../../ui/file-drop';
+import { SortHandle, useSortable } from '../../ui/sortable';
 import { Sprite } from './Sprite';
 
 const COLOR_NAME: Record<BoxColor, string> = { none: 'Sem cor', red: 'Vermelho', orange: 'Laranja', yellow: 'Amarelo', green: 'Verde', teal: 'Turquesa', blue: 'Azul', purple: 'Roxo', pink: 'Rosa' };
@@ -64,6 +67,13 @@ export default function BoxEditor({ base, data, sprites, spriteIds, onChange, on
   };
   const undo = () => { const p = past.at(-1); if (!p) return; setPast(past.slice(0, -1)); setFuture((f) => [data, ...f]); onChange(p); setStatus('Desfeito.'); };
   const redo = () => { const f = future[0]; if (!f) return; setFuture(future.slice(1)); setPast((p) => [...p, data]); onChange(f); setStatus('Refeito.'); };
+
+  const boxSort = useSortable('box', (id, to) => {
+    const moving = data.boxes.find((b) => b.id === id), near = data.boxes.find((b) => b.id === to.near);
+    if (!moving || !near) return;
+    if (moving.pinned !== near.pinned) { ToastQueue.info('As caixas favoritas ficam sempre no topo da lista.'); return; }
+    apply({ ...data, boxes: placeNear(data.boxes, moving, to) }, 'Caixa movida.');
+  });
 
   if (!box) return <p className={muted}>Este layout não tem caixas. <ActionButton onPress={() => apply(addBox(data))}>Criar caixa</ActionButton></p>;
   const label = (k: string | null) => { if (!k) return null; const e = base.entries.get(k.replace(/^=/, '')); return e ?? null; };
@@ -115,7 +125,7 @@ export default function BoxEditor({ base, data, sprites, spriteIds, onChange, on
   };
 
   return (
-    <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 8, overflow: 'auto', flexGrow: 1, minHeight: 0 })}>
+    <div {...fileDrop((files) => { void importFile(files[0]); })} className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 8, overflow: 'auto', flexGrow: 1, minHeight: 0 })}>
       <div className={row}>
         <strong>Editando caixas</strong>
         <span className={muted}>Layout personalizado a partir de “{PRESET_LABEL[data.basedOn]}”. As alterações só movem posições; exemplares, origens, OT e progresso não mudam.</span>
@@ -136,9 +146,11 @@ export default function BoxEditor({ base, data, sprites, spriteIds, onChange, on
             <ActionButton onPress={() => { const n = addBox(data, '', box.id); apply(n, 'Caixa criada.'); setBoxId(n.boxes[boxIdx + 1]!.id); setSel([]); }}>Nova caixa</ActionButton>
             <ActionButton onPress={() => setConfirm('delete')}>Excluir</ActionButton>
           </div>
-          <ul className={style({ listStyleType: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 2, maxHeight: 420, overflow: 'auto' })} aria-label="Lista de caixas">
+          {boxSort.live}
+          <ul {...boxSort.list('boxes')} className={style({ listStyleType: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 2, maxHeight: 420, overflow: 'auto' })} aria-label="Lista de caixas">
             {[...data.boxes].sort((a, b) => Number(b.pinned) - Number(a.pinned)).map((b) => (
-              <li key={b.id} onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDropBox(e, b.id)}>
+              <li key={b.id} {...boxSort.item(b.id)} className={style({ display: 'flex', alignItems: 'center', gap: 4 })} onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDropBox(e, b.id)}>
+                {data.boxes.length > 1 && <SortHandle sort={boxSort} label={b.name} />}
                 <button type="button" aria-current={b.id === box.id ? 'true' : undefined} onClick={() => { setBoxId(b.id); setSel([]); setTarget({ box: b.id, slot: 0 }); }}
                   className={listBtn({ isCurrent: b.id === box.id })}
                   style={{ borderInlineStartWidth: 6, borderInlineStartColor: COLOR_HEX[b.color], fontWeight: b.id === box.id ? 700 : 400 }}>

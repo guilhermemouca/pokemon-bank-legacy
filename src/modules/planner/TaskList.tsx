@@ -11,6 +11,8 @@ import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { EmptyState } from '../../ui/Collection';
+import { placeNear } from '../../domain/reorder';
+import { SortHandle, useSortable } from '../../ui/sortable';
 import { undoToast } from '../../app/toasts';
 import { newTaskId, type PlannerTask, type PlannerTasks } from '../../progress/planner-store';
 import { normalize } from '../../domain/planner';
@@ -43,6 +45,14 @@ export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: Plann
     const next = [...p.tasks]; [next[i], next[j]] = [next[j]!, next[i]!];
     return { ...p, tasks: next };
   });
+  const taskSort = useSortable('task', (id, to) => update((p) => {
+    const task = p.tasks.find((t) => t.id === id);
+    return task ? { ...p, tasks: placeNear(p.tasks, task, to) } : p;
+  }));
+  const stepSort = useSortable('task-step', (id, to) => patch(to.list, (t) => {
+    const step = t.steps.find((s) => s.id === id);
+    return step ? { ...t, steps: placeNear(t.steps, step, to) } : t;
+  }));
   const addManual = () => {
     const title = newTitle.trim();
     if (!title) return;
@@ -79,14 +89,16 @@ export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: Plann
     </div>
     <p role="status" className={muted}>{shown.length} de {tasks.tasks.length} tarefas · {completed} concluídas</p>
     {!shown.length && <EmptyState title="Nenhuma tarefa" onClear={() => { setQuery(''); onHideDone(false); }}>{q ? 'Nada corresponde à busca e aos filtros.' : 'As tarefas concluídas estão ocultas.'}</EmptyState>}
-    <ol aria-label="Lista pessoal de tarefas prioritárias" className={style({ margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 8 })}>
+    {taskSort.live}{stepSort.live}
+    <ol aria-label="Lista pessoal de tarefas prioritárias" {...taskSort.list('tasks')} className={style({ margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: 8 })}>
       {shown.map((t) => {
         const i = tasks.tasks.indexOf(t);
         const done = t.steps.filter((s) => s.done).length;
         const originKey = originTaskKey(t.species, t.objectiveIds);
         return (
-          <li key={t.id}>
-            <Disclosure isExpanded={open.has(t.id)} onExpandedChange={(b) => setOpen((s) => { const n = new Set(s); if (b) n.add(t.id); else n.delete(t.id); return n; })} styles={style({ width: 'full' })}>
+          <li key={t.id} {...taskSort.item(t.id)} className={style({ display: 'flex', alignItems: 'start', gap: 4 })}>
+            {shown.length > 1 && <SortHandle sort={taskSort} label={t.title} />}
+            <Disclosure isExpanded={open.has(t.id)} onExpandedChange={(b) => setOpen((s) => { const n = new Set(s); if (b) n.add(t.id); else n.delete(t.id); return n; })} styles={style({ flexGrow: 1, minWidth: 0 })}>
               <DisclosureTitle>
                 <span className={row}>
                   <span>{i + 1}.</span><strong>{t.title}</strong>
@@ -99,9 +111,10 @@ export function TaskList({ tasks, update, hideDone, onHideDone }: { tasks: Plann
                   {originKey && <Link href={originEntryHref(originKey)}>Abrir na Origin Living Dex</Link>}
                   {t.summary.length > 0 && <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>{t.summary.map((s) => <li key={s}>{s}</li>)}</ul>}
                   <Checkbox isSelected={t.done} onChange={(v) => patch(t.id, (x) => ({ ...x, done: v }))}>Tarefa concluída (marca só esta lista; não altera os módulos)</Checkbox>
-                  <div className={col} role="group" aria-label={`Etapas de ${t.title}`}>
+                  <div className={col} role="group" aria-label={`Etapas de ${t.title}`} {...stepSort.list(t.id)}>
                     {t.steps.map((s) => (
-                      <div key={s.id} className={row}>
+                      <div key={s.id} {...stepSort.item(s.id)} className={row}>
+                        {t.steps.length > 1 && <SortHandle sort={stepSort} label={s.text} />}
                         <Checkbox isSelected={s.done} onChange={(v) => patch(t.id, (x) => ({ ...x, steps: x.steps.map((y) => (y.id === s.id ? { ...y, done: v } : y)) }))}>{s.text}</Checkbox>
                         <ActionButton isQuiet aria-label={`Remover etapa: ${s.text}`} onPress={() => patch(t.id, (x) => ({ ...x, steps: x.steps.filter((y) => y.id !== s.id) }))}>Remover</ActionButton>
                       </div>

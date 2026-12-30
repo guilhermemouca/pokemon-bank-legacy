@@ -9,6 +9,7 @@ const COMMON: [string, string][] = [
   ['Ctrl/Cmd + clique', 'Adicionar ou remover da seleção'],
   ['Ctrl/Cmd + A', 'Selecionar os resultados ou as caixas visíveis'],
   ['Esc', 'Limpar a seleção; sem seleção, fechar o painel'],
+  ['Setas, na alça de seis pontos', 'Mudar o item de posição (Alt + setas em um Pokémon do Hall da Fama)'],
   ['[ / ]', 'Resultado anterior / próximo com o painel aberto (exceto Pokémon GO)'],
 ];
 const BOXES: [string, string][] = [

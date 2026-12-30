@@ -1,6 +1,7 @@
 /** Hall da Fama: saves jogados e os Pokémon de cada um. Lógica pura; nada aqui marca posse ou registro em outros módulos. */
 import { fold } from './text';
 import { BALLS, type PkData } from './pkfile';
+import { placeNear, type DropSpot } from './reorder';
 
 export interface HallGame { id: string; name: string; released: string; versions: number[] }
 /** Ordem de lançamento original (Japão). `versions` = identificadores de versão gravados nos arquivos. */
@@ -66,21 +67,44 @@ export function memberFromPk(d: PkData, base: HallMember): HallMember {
   };
 }
 
-export type HallSort = 'release' | 'fame' | 'added';
+export type HallSort = 'release' | 'fame' | 'added' | 'manual';
 export const HALL_SORTS: { id: HallSort; name: string }[] = [
-  { id: 'release', name: 'Lançamento do jogo' }, { id: 'fame', name: 'Data no Hall da Fama' }, { id: 'added', name: 'Inclusão no site' },
+  { id: 'release', name: 'Lançamento do jogo' }, { id: 'fame', name: 'Data no Hall da Fama' }, { id: 'added', name: 'Inclusão no site' }, { id: 'manual', name: 'Manual' },
 ];
+/** Como a lista de saves é mostrada. `ids` é a ordem montada à mão; save fora dela fica no fim, pela data de inclusão. */
+export interface HallView { sort: HallSort; reverse: boolean; ids: string[] }
 /** `reverse` inverte a ordem; saves sem data no Hall da Fama ficam sempre no fim. */
-export function sortSaves(saves: HallSave[], sort: HallSort, reverse: boolean): HallSave[] {
+export function sortSaves(saves: HallSave[], sort: HallSort, reverse: boolean, ids: readonly string[] = []): HallSave[] {
   const dir = reverse ? -1 : 1;
+  const rank = new Map(ids.map((id, i) => [id, i]));
+  const at = (s: HallSave) => rank.get(s.id) ?? ids.length;
   return [...saves].sort((a, b) => {
     if (sort === 'fame') {
       if (!a.fameDate || !b.fameDate) return Number(!a.fameDate) - Number(!b.fameDate) || a.addedAt.localeCompare(b.addedAt);
       return dir * (a.fameDate.localeCompare(b.fameDate) || a.addedAt.localeCompare(b.addedAt));
     }
+    if (sort === 'manual') return dir * (at(a) - at(b) || a.addedAt.localeCompare(b.addedAt));
     if (sort === 'added') return dir * a.addedAt.localeCompare(b.addedAt);
     return dir * (hallGame(a.gameId).order - hallGame(b.gameId).order || (a.fameDate || a.addedAt).localeCompare(b.fameDate || b.addedAt));
   });
+}
+
+/** Leva um Pokémon para outra posição ou outro save. Devolve só os saves que mudaram, o de destino primeiro. */
+export function moveMember(saves: readonly HallSave[], memberId: string, spot: DropSpot): HallSave[] {
+  const from = saves.find((s) => s.members.some((m) => m.id === memberId));
+  const to = saves.find((s) => s.id === spot.list);
+  const member = from?.members.find((m) => m.id === memberId);
+  if (!from || !to || !member) return [];
+  const moved = { ...to, members: placeNear(to.members, member, spot) };
+  return from === to ? [moved] : [moved, { ...from, members: from.members.filter((m) => m !== member) }];
+}
+/** Posição atual de um Pokémon, para poder devolvê-lo ao mesmo lugar. */
+export function memberSpot(saves: readonly HallSave[], memberId: string): DropSpot | null {
+  for (const s of saves) {
+    const i = s.members.findIndex((m) => m.id === memberId);
+    if (i >= 0) return i ? { list: s.id, near: s.members[i - 1]!.id, after: true } : { list: s.id, near: s.members[1]?.id, after: false };
+  }
+  return null;
 }
 
 export function filterSaves(saves: HallSave[], query: string, speciesName: (id: number) => string): HallSave[] {
@@ -101,6 +125,14 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 const text = (v: unknown) => (typeof v === 'string' ? v : '');
 const int = (v: unknown) => (Number.isInteger(v) ? (v as number) : undefined);
 const ints = (v: unknown) => (Array.isArray(v) && v.every(Number.isInteger) ? (v as number[]) : undefined);
+
+export function readHallView(raw: unknown): HallView {
+  const v = isObj(raw) ? raw : {};
+  return {
+    sort: HALL_SORTS.find((s) => s.id === v.sort)?.id ?? 'release', reverse: v.reverse === true,
+    ids: Array.isArray(v.ids) ? [...new Set(v.ids.filter((id): id is string => typeof id === 'string'))] : [],
+  };
+}
 
 /** Lê um save gravado (ou de backup). Campos inválidos viram vazios; registro sem identificação é ignorado. */
 export function readSave(raw: unknown): HallSave | null {

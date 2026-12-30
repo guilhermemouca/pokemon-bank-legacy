@@ -40,7 +40,7 @@ function Choice({ label, items, value, onChange }: { label: string; items: { id:
   );
 }
 
-export function SaveDialog({ initial, isNew, onSave, onDelete }: { initial: HallSave; isNew: boolean; onSave: (s: HallSave) => void; onDelete: () => void }) {
+export function SaveDialog({ initial, isNew, onSave, onDelete, onShift }: { initial: HallSave; isNew: boolean; onSave: (s: HallSave) => void; onDelete: () => void; /** Ausente quando só há um save à vista. */ onShift?: (by: -1 | 1) => void }) {
   const [s, setS] = useState(initial);
   const set = <K extends keyof HallSave>(k: K, v: HallSave[K]) => setS((p) => ({ ...p, [k]: v }));
   return (
@@ -60,7 +60,11 @@ export function SaveDialog({ initial, isNew, onSave, onDelete }: { initial: Hall
             <TextField label="Tempo de jogo" description="Ex.: 42:15" value={s.playTime} onChange={(v) => set('playTime', v)} />
             <TextField label="Desafio" description="Ex.: Nuzlocke, monotype" value={s.challenge} onChange={(v) => set('challenge', v)} />
             <div className="hall-wide"><TextArea label="Anotações" value={s.notes} onChange={(v) => set('notes', v)} styles={style({ width: 'full' })} /></div>
-            {!isNew && <div className="hall-wide hall-actions"><Button variant="negative" fillStyle="outline" onPress={() => { close(); onDelete(); }}>Excluir save</Button></div>}
+            {!isNew && <div className="hall-wide hall-actions">
+              {onShift && <Button variant="secondary" onPress={() => { onShift(-1); close(); }}>Mover para cima</Button>}
+              {onShift && <Button variant="secondary" onPress={() => { onShift(1); close(); }}>Mover para baixo</Button>}
+              <Button variant="negative" fillStyle="outline" onPress={() => { close(); onDelete(); }}>Excluir save</Button>
+            </div>}
           </div>
         </Content>
         <ButtonGroup>

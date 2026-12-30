@@ -19,16 +19,19 @@ import { Loading } from '../../app/App';
 import { GUIDES } from '../../domain/assistant';
 import { GuideCard, PageTitle } from '../../ui/Assistant';
 import { useApp } from '../../app/context';
-import { ToastQueue } from '../../app/toasts';
+import { ToastQueue, undoToast } from '../../app/toasts';
 import { useBootstrap } from '../../app/useCatalog';
 import { loadAbilities, loadMoves, loadSpeciesDetail, spriteUrl } from '../../data/catalog';
 import {
-  HALL_SORTS, filterSaves, gameOfVersion, hallGame, hallStats, memberFromPk, newMember, newSave, sortSaves, type HallMember, type HallSave, type HallSort,
+  HALL_SORTS, filterSaves, gameOfVersion, hallGame, hallStats, memberFromPk, memberSpot, moveMember, newMember, newSave, sortSaves, type HallMember, type HallSave, type HallSort,
 } from '../../domain/hall';
 import { NATURES, PK_ACCEPT, parsePk, type PkData } from '../../domain/pkfile';
+import { placeNear, type DropSpot } from '../../domain/reorder';
+import { fileDrop } from '../../ui/file-drop';
 import { covers } from '../../ui/gameArt';
+import { SortHandle, useSortable } from '../../ui/sortable';
 import { MemberDialog, SaveDialog, type Named } from './dialogs';
-import { useHall } from './useHall';
+import { useHall, useHallView } from './useHall';
 import './hall.css';
 
 const page = style({ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 });
@@ -47,6 +50,7 @@ type Open =
 
 const uid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
+const saveName = (s: HallSave) => [hallGame(s.gameId).name, s.title].filter(Boolean).join(' · ');
 const day = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 
 /** Gen 3 grava só a posição da habilidade; a segunda só é usada se já existia na Gen III (ids 1–76). */
@@ -62,14 +66,24 @@ export default function Hall() {
   const { db, dbProblem } = useApp();
   const { data, error } = useBootstrap();
   const { saves, put, remove } = useHall(db);
+  const { view, setView } = useHallView(db);
+  const latest = useRef(saves);
+  useEffect(() => { latest.current = saves; }, [saves]);
   const [names, setNames] = useState<{ moves: Named[]; abilities: Named[] } | null>(null);
   const [namesError, setNamesError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<HallSort>('release');
-  const [reverse, setReverse] = useState(false);
   const [open, setOpen] = useState<Open | null>(null);
   const searchField = useRef<TextFieldRef>(null);
   useCollectionShortcuts({ search: () => searchField.current?.focus() });
+
+  const saveSort = useSortable('hall-save', (id, to) => {
+    const all = saves && view ? sortSaves(saves, view.sort, view.reverse, view.ids) : [];
+    const save = all.find((s) => s.id === id);
+    if (!save) return;
+    if (view!.sort !== 'manual') ToastQueue.info('A ordem dos saves agora é manual.');
+    setView({ sort: 'manual', reverse: false, ids: placeNear(all, save, to).map((s) => s.id) });
+  });
+  const memberSort = useSortable('hall-member', moveTo, { across: true });
 
   useEffect(() => {
     let alive = true;
@@ -82,21 +96,34 @@ export default function Hall() {
 
   const species = useMemo<Named[]>(() => data?.species.map((s) => ({ id: s.id, name: s.name })) ?? [], [data]);
   const speciesName = useMemo(() => { const map = new Map(species.map((s) => [s.id, s.name])); return (id: number) => map.get(id) ?? `#${id}`; }, [species]);
-  const shown = useMemo(() => sortSaves(filterSaves(saves ?? [], query, speciesName), sort, reverse), [saves, query, speciesName, sort, reverse]);
+  const shown = useMemo(() => (view ? sortSaves(filterSaves(saves ?? [], query, speciesName), view.sort, view.reverse, view.ids) : []), [saves, query, speciesName, view]);
 
   if (error || namesError) return <InlineAlert variant="negative"><AlertHeading>Não foi possível carregar o Hall da Fama</AlertHeading><AlertContent>{error ?? namesError}</AlertContent></InlineAlert>;
-  if (!data || !names || !saves) return <Loading />;
+  if (!data || !names || !saves || !view) return <Loading />;
   const stats = hallStats(saves);
   const create = () => setOpen({ kind: 'save', isNew: true, save: newSave(uid(), now()) });
 
-  async function upload(save: HallSave, files: FileList | null) {
-    if (!files?.length) return;
+  /** Entre saves, a mudança é avisada e pode ser desfeita; dentro do mesmo, basta arrastar de volta. */
+  function moveTo(id: string, to: DropSpot) {
+    const before = latest.current ?? [];
+    const back = memberSpot(before, id);
+    const changed = moveMember(before, id, to);
+    changed.forEach(put);
+    if (!back || changed.length < 2) return;
+    const m = changed[0]!.members.find((x) => x.id === id)!;
+    undoToast(`${m.nickname || speciesName(m.species)} foi para ${saveName(changed[0]!)}.`, () => moveMember(latest.current ?? [], id, back).forEach(put));
+  }
+
+  async function upload(save: HallSave, files: File[]) {
+    if (!files.length) return;
     const added: HallMember[] = [];
     const errors: string[] = [];
     const other = new Set<string>();
-    let next = save;
-    for (const file of Array.from(files)) {
-      const bytes = new Uint8Array(await file.slice(0, 512).arrayBuffer());
+    let owner: HallMember | undefined;
+    for (const file of files) {
+      const buffer = await file.slice(0, 512).arrayBuffer().catch(() => null);
+      if (!buffer) { errors.push(`${file.name}: não foi possível ler o arquivo.`); continue; }
+      const bytes = new Uint8Array(buffer);
       const r = parsePk(file.name, bytes);
       if (!r.ok) { errors.push(r.error); continue; }
       const member = memberFromPk(r.data, newMember(uid(), now()));
@@ -106,10 +133,13 @@ export default function Hall() {
       const game = gameOfVersion(r.data.version);
       if (game && game.id !== save.gameId) other.add(game.name);
       // Primeiro arquivo do próprio jogo do save completa o treinador ainda vazio.
-      if (game?.id === save.gameId && !next.trainer && !next.trainerId) next = { ...next, trainer: member.ot, trainerId: member.trainerId, secretId: member.secretId };
+      if (game?.id === save.gameId) owner ??= member;
     }
-    if (added.length) {
-      put({ ...next, members: [...next.members, ...added] });
+    // O save pode ter mudado durante a leitura (outro envio, outra ordem).
+    const current = latest.current?.find((s) => s.id === save.id);
+    if (added.length && current) {
+      const trainer = owner && !current.trainer && !current.trainerId ? { trainer: owner.ot, trainerId: owner.trainerId, secretId: owner.secretId } : {};
+      put({ ...current, ...trainer, members: [...current.members, ...added] });
       ToastQueue.positive(added.length === 1 ? '1 Pokémon adicionado. Confira os dados preenchidos.' : `${added.length} Pokémon adicionados. Confira os dados preenchidos.`);
     }
     if (other.size) ToastQueue.info(`Há arquivo com origem em ${[...other].join(', ')}, diferente de ${hallGame(save.gameId).name}.`);
@@ -117,7 +147,6 @@ export default function Hall() {
   }
 
   const saveOf = (id: string) => saves.find((s) => s.id === id)!;
-  const saveName = (s: HallSave) => [hallGame(s.gameId).name, s.title].filter(Boolean).join(' · ');
 
   return (
     <div className={page}>
@@ -135,22 +164,24 @@ export default function Hall() {
       {saves.length > 0 && <div className={bar}>
         <Button variant="accent" onPress={create}>Novo save</Button>
           <SearchField ref={searchField} aria-label="Pesquisar saves" placeholder={searchHint('Pokémon, jogo ou save')} value={query} onChange={setQuery} />
-          <Picker aria-label="Ordenar por" items={HALL_SORTS} selectedKey={sort} onSelectionChange={(k) => setSort(k as HallSort)}>
+          <Picker aria-label="Ordenar por" items={HALL_SORTS} selectedKey={view.sort} onSelectionChange={(k) => setView({ ...view, sort: k as HallSort })}>
             {(o: (typeof HALL_SORTS)[number]) => <PickerItem id={o.id}>{`Ordem: ${o.name[0]!.toLowerCase()}${o.name.slice(1)}`}</PickerItem>}
           </Picker>
-          <ToggleButton isSelected={reverse} onChange={setReverse}>Inverter ordem</ToggleButton>
+          <ToggleButton isSelected={view.reverse} onChange={(reverse) => setView({ ...view, reverse })}>Inverter ordem</ToggleButton>
       </div>}
       {!saves.length && <GuideCard guide={GUIDES.brigette} title="Guarde os times que venceram com você" actions={<Button variant="accent" onPress={create}>Novo save</Button>}>
         Crie um save para cada jornada (o mesmo jogo pode aparecer várias vezes). Depois envie os arquivos dos Pokémon (.pk1 a .pk9, .pb7, .pb8, .pa8, .pa9) ou preencha à mão. Os arquivos são lidos só neste aparelho.
       </GuideCard>}
       {saves.length > 0 && !shown.length && <EmptyState title="Nenhum save" onClear={() => setQuery('')}>Nada corresponde à busca.</EmptyState>}
-      <ul className="hall-saves">
+      {shown.length > 0 && <p className={muted}><span className="for-mouse">Arraste um Pokémon para mudar a ordem ou levá-lo a outro save. Arquivos do computador podem ser soltos direto no save.</span><span className="for-touch">Segure e arraste um Pokémon para mudar a ordem ou levá-lo a outro save.</span></p>}
+      {saveSort.live}{memberSort.live}
+      <ul className="hall-saves" {...saveSort.list('saves')}>
         {shown.map((s) => {
           const game = hallGame(s.gameId);
           const trainer = [s.trainer, s.trainerId && `ID ${s.trainerId}`].filter(Boolean).join(' · ');
           const when = [s.fameDate && `Hall da Fama em ${day(s.fameDate)}`, s.playTime && `${s.playTime} de jogo`].filter(Boolean).join(' · ');
           return (
-            <li key={s.id} className="hall-save" aria-labelledby={`hall-${s.id}`}>
+            <li key={s.id} className="hall-save" aria-labelledby={`hall-${s.id}`} {...saveSort.item(s.id)} {...memberSort.list(s.id)} {...fileDrop((files) => { void upload(s, files); })}>
               <div className="hall-head">
                 {covers[game.id] && <img className="hall-cover" src={covers[game.id]} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                 <div className={info}>
@@ -159,13 +190,14 @@ export default function Hall() {
                   {when && <p className={muted}>{when}</p>}
                   {s.challenge && <div className={badges}><Badge variant="informative" size="S">{s.challenge}</Badge></div>}
                 </div>
+                {shown.length > 1 && <SortHandle sort={saveSort} label={saveName(s)} />}
               </div>
               {s.notes && <p className={small}>{s.notes}</p>}
               {s.members.length > 0 ? (
                 <ul className="hall-team">
                   {s.members.map((m) => (
-                    <li key={m.id}>
-                      <button type="button" className="hall-mon" data-mvp={m.mvp || undefined} onClick={() => setOpen({ kind: 'member', saveId: s.id, member: m, isNew: false })}>
+                    <li key={m.id} {...memberSort.item(m.id)}>
+                      <button type="button" {...memberSort.grip(m.nickname || speciesName(m.species))} className="hall-mon" data-mvp={m.mvp || undefined} onClick={() => setOpen({ kind: 'member', saveId: s.id, member: m, isNew: false })}>
                         <img src={spriteUrl(data.sprites, m.species)} alt="" width={72} height={72} loading="lazy" />
                         <strong className={small}>{m.nickname || speciesName(m.species)}{m.shiny && <span aria-label="shiny" role="img"> ★</span>}</strong>
                         <span className={muted}>{[speciesName(m.species), m.level !== undefined && `Lv. ${m.level}`].filter(Boolean).join(' · ')}</span>
@@ -175,9 +207,9 @@ export default function Hall() {
                     </li>
                   ))}
                 </ul>
-              ) : <p className={muted}>Nenhum Pokémon ainda.</p>}
+              ) : <p className={muted}>Nenhum Pokémon ainda.<span className="for-mouse"> Solte os arquivos aqui ou use os botões.</span></p>}
               <div className={bar}>
-                <FileTrigger allowsMultiple acceptedFileTypes={PK_ACCEPT} onSelect={(f) => { void upload(s, f); }}>
+                <FileTrigger allowsMultiple acceptedFileTypes={PK_ACCEPT} onSelect={(f) => { void upload(s, Array.from(f ?? [])); }}>
                   <Button variant="primary" aria-label={`Enviar arquivos para ${saveName(s)}`}>Enviar arquivos</Button>
                 </FileTrigger>
                 <Button variant="secondary" aria-label={`Adicionar Pokémon à mão em ${saveName(s)}`} onPress={() => setOpen({ kind: 'member', saveId: s.id, member: { ...newMember(uid(), now()), ot: s.trainer, trainerId: s.trainerId, secretId: s.secretId }, isNew: true })}>Adicionar à mão</Button>
@@ -188,7 +220,9 @@ export default function Hall() {
         })}
       </ul>
       <DialogContainer onDismiss={() => setOpen((o) => (o?.kind.startsWith('delete') ? o : null))}>
-        {open?.kind === 'save' && <SaveDialog key={open.save.id} initial={open.save} isNew={open.isNew} onSave={(s) => { put(s); setOpen(null); }} onDelete={() => setOpen({ kind: 'delete-save', save: open.save })} />}
+        {open?.kind === 'save' && <SaveDialog key={open.save.id} initial={open.save} isNew={open.isNew} onSave={(s) => { put(s); setOpen(null); }}
+          onShift={shown.length > 1 ? (by) => { const near = shown[shown.findIndex((s) => s.id === open.save.id) + by]; if (near) saveSort.move(open.save.id, { list: 'saves', near: near.id, after: by > 0 }); setOpen(null); } : undefined}
+          onDelete={() => setOpen({ kind: 'delete-save', save: open.save })} />}
         {open?.kind === 'member' && (
           <MemberDialog
             key={open.member.id} initial={open.member} isNew={open.isNew} saveId={open.saveId} saves={sortSaves(saves, 'release', false).map((s) => ({ id: s.id, name: saveName(s) }))}

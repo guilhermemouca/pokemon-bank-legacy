@@ -17,6 +17,7 @@ import { localDay } from '../../domain/local-date';
 import { plural } from '../../domain/text';
 import { makeBackup, parseBackup, type Backup } from '../../progress/backup';
 import { getLastBackup, getReminderDays, setLastBackup, setReminderDays, summarizeBackup } from '../../progress/backup-reminder';
+import { fileDrop } from '../../ui/file-drop';
 import { SettingCard, SettingRow } from './parts';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -53,8 +54,7 @@ export default function BackupSettings() {
     }
   }
 
-  async function chooseFile(files: FileList | null) {
-    const f = files?.[0];
+  async function chooseFile(f: File | undefined) {
     if (!f) return;
     const text = await f.text().catch(() => null);
     if (text === null) return setError('Não foi possível ler o arquivo escolhido.');
@@ -85,13 +85,13 @@ export default function BackupSettings() {
   return <>
     {error && <InlineAlert variant="negative"><Heading>Não foi possível concluir</Heading><Content>{error}</Content></InlineAlert>}
     {!db && <InlineAlert variant="notice"><Heading>Backup indisponível</Heading><Content>Este navegador não permite salvar o progresso; não há o que exportar ou restaurar.</Content></InlineAlert>}
-    <SettingCard>
+    <div {...fileDrop((files) => void chooseFile(files[0]), !!db && !busy)}><SettingCard>
       <SettingRow icon={Download} title="Guardar uma cópia"
         text={<>Último neste aparelho: <strong>{lastBackup ? new Date(lastBackup).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'nunca'}</strong>. Inclui progresso, preferências, perfis, exemplares, tarefas e caixas.</>}>
         <Button variant="accent" isDisabled={!db || busy} onPress={() => void exportBackup()}>Exportar backup</Button>
       </SettingRow>
-      <SettingRow icon={FolderOpen} title="Voltar a uma cópia" text="Substitui o progresso deste navegador pelo do arquivo. Você confirma antes.">
-        <FileTrigger acceptedFileTypes={['application/json', '.json']} onSelect={(f) => void chooseFile(f)}>
+      <SettingRow icon={FolderOpen} title="Voltar a uma cópia" text="Substitui o progresso deste navegador pelo do arquivo. Você confirma antes. No computador, também dá para soltar o arquivo aqui.">
+        <FileTrigger acceptedFileTypes={['application/json', '.json']} onSelect={(f) => void chooseFile(f?.[0])}>
           <Button variant="secondary" isDisabled={!db || busy}>Restaurar de arquivo…</Button>
         </FileTrigger>
       </SettingRow>
@@ -99,7 +99,7 @@ export default function BackupSettings() {
         <NumberField label="Dias entre backups" minValue={0} maxValue={365} value={remind} styles={style({ width: 160 })}
           onChange={(v) => { if (Number.isFinite(v)) { setRemind(v); setReminderDays(v); } }} />
       </SettingRow>
-    </SettingCard>
+    </SettingCard></div>
     <DialogContainer onDismiss={() => setPending(null)}>
       {pending && (
         <AlertDialog title="Substituir o progresso atual?" variant="destructive" primaryActionLabel="Substituir" cancelLabel="Cancelar" autoFocusButton="cancel"

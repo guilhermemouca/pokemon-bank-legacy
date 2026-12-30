@@ -59,6 +59,8 @@ Base de projeto: estilo **Original**, claro e escuro; os outros estilos são con
 | Recorte rápido | `MissingToggle` "Só faltantes" (`ToggleButton`); outros recortes de um toque também são `ToggleButton` |
 | Seleção | `SelectToggle` "Selecionar (n)"; barra "N selecionados … Limpar seleção" |
 | Filtros | "Filtros (n)"; `ActiveFilters` com etiquetas removíveis; uma única ação "Limpar busca e filtros" |
+| Reordenar | `useSortable` + `SortHandle`; sempre com botões "Mover" como alternativa ao arraste (WCAG 2.5.7) |
+| Soltar arquivo | `fileDrop` sobre a área que já tem o botão de escolher arquivo; nunca é a única via |
 | Vazio | `EmptyState`: título "Nenhum …", motivo e saída |
 | Retorno | Aviso com "Desfazer" após marcar; "Desfeito: …" / "Refeito: …" |
 | Atalhos | `useCollectionShortcuts`; o campo de busca mostra "(/)" onde há mouse |

@@ -31,6 +31,8 @@ import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2
 import { STATE_LABEL, GOAL_STATE_ORDER, isObtainedState } from '../data/origins-view';
 import { Loading } from '../app/App';
 import BankTimer from './BankTimer';
+import { placeNear, type DropSpot } from '../domain/reorder';
+import { SortHandle, useSortable } from '../ui/sortable';
 import './overview.css';
 import { PLANNER_TASKS_KEY, normalizeTasks, type PlannerTask } from '../progress/planner-store';
 import { getLastBackup, getReminderDays, reminderDue } from '../progress/backup-reminder';
@@ -295,6 +297,12 @@ export default function Overview() {
     choose(next);
     setNotice(label + ', posição ' + (target + 1) + ' de ' + next.length);
   }
+  function place(id: string, to: DropSpot) {
+    choose(placeNear(enabled.map((key) => ({ id: key as string })), { id }, to).map((x) => x.id));
+  }
+  const labels = new Map<string, string>(widgets);
+  const cardSort = useSortable('widget', place);
+  const rowSort = useSortable('widget-row', place);
   const hasData = !store.entries().next().done || [challenges.registry, moveDex, abilityDex, special].some(r => !r.keys().next().done);
   const backupDue = reminderDue(getLastBackup(), getReminderDays(), new Date(), hasData);
   const welcome = !hasData && !prefs.welcomed;
@@ -305,8 +313,9 @@ export default function Overview() {
       {welcome && <Welcome onDismiss={() => setPref('welcomed', true)} />}
       {guided && <Greeting backupDue={backupDue} />}
       {backupDue && !guided && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings?section=backup">Abrir backup</Link></div>}
-      <div className="overview-widgets">
-        {enabled.map(id => cards[id] ? <div key={id} className="ov-slot" data-size={SMALL.includes(id) && !wide.has(id) ? 'small' : 'medium'}>{cards[id]}</div> : null)}
+      {cardSort.live}{rowSort.live}
+      <div className="overview-widgets" {...cardSort.list('cards')}>
+        {enabled.map(id => cards[id] ? <div key={id} {...cardSort.item(id)} {...cardSort.grip(labels.get(id)!)} className="ov-slot" data-size={SMALL.includes(id) && !wide.has(id) ? 'small' : 'medium'}>{cards[id]}</div> : null)}
       </div>
       {!enabled.length && <div className={panel}>
         <strong>Quais cartões você quer acompanhar?</strong>
@@ -316,11 +325,12 @@ export default function Overview() {
       <Disclosure>
         <DisclosureTitle>{`Personalizar cartões (${enabled.length})`}</DisclosureTitle>
         <DisclosurePanel>
-          <div role="group" aria-label="Widgets" className={style({ maxWidth: 480 })}>
+          <div role="group" aria-label="Widgets" {...rowSort.list('rows')} className={style({ maxWidth: 480 })}>
             {choices.map(([id, label], index) => {
               const active = enabled.includes(id);
               return (
-                <div key={id} className={style({ display: 'flex', alignItems: 'center', gap: 4, minHeight: 36 })}>
+                <div key={id} {...(active ? rowSort.item(id) : {})} className={style({ display: 'flex', alignItems: 'center', gap: 4, minHeight: 36 })}>
+                  {active && enabled.length > 1 ? <SortHandle sort={rowSort} label={label} /> : <span className="sort-handle" style={{ visibility: 'hidden' }} />}
                   <Checkbox isSelected={active} onChange={on => choose(on ? [...enabled, id] : enabled.filter(key => key !== id))}
                     styles={style({ flexGrow: 1, minWidth: 0 })}>{label}</Checkbox>
                   {active && enabled.length > 1 && <>
@@ -330,7 +340,7 @@ export default function Overview() {
                 </div>
               );
             })}
-            <span role="status" className={style({ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' })}>{notice}</span>
+            <span role="status" className="sort-live">{notice}</span>
           </div>
         </DisclosurePanel>
       </Disclosure>

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ToastQueue } from '../../app/toasts';
-import { readSave, type HallSave } from '../../domain/hall';
+import { readHallView, readSave, type HallSave, type HallView } from '../../domain/hall';
 import type { ProgressDb } from '../../progress/db';
 
 const PREFIX = 'hall:';
+const VIEW_KEY = 'hall-view';
 
 /** Um registro `hall:<id>` em `settings` por save: entra em backups e no Drive sem mudar o esquema. */
 export function useHall(db: ProgressDb | null) {
@@ -27,4 +28,20 @@ export function useHall(db: ProgressDb | null) {
     db?.removeSetting(PREFIX + id).catch(failed);
   }, [db]);
   return { saves, put, remove };
+}
+
+/** Ordenação escolhida e ordem manual dos saves, em `settings['hall-view']`. */
+export function useHallView(db: ProgressDb | null) {
+  const [view, setState] = useState<HallView | null>(db ? null : readHallView(null));
+  useEffect(() => {
+    if (!db) return;
+    let alive = true;
+    db.getSetting<unknown>(VIEW_KEY).then((raw) => alive && setState(readHallView(raw)), () => alive && setState(readHallView(null)));
+    return () => { alive = false; };
+  }, [db]);
+  const setView = useCallback((next: HallView) => {
+    setState(next);
+    db?.setSetting(VIEW_KEY, next).catch((e: Error) => { ToastQueue.negative(`Não foi possível salvar a ordem dos saves: ${e.message}`); });
+  }, [db]);
+  return { view, setView };
 }

@@ -1,5 +1,26 @@
 # Histórico de versões
 
+## v1.3.0
+
+Arrastar para organizar: listas mudam de ordem com mouse, toque ou teclado, e arquivos podem ser soltos direto no lugar certo.
+
+### Hall da Fama
+- Solte arquivos de Pokémon (.pk1 a .pk9 e semelhantes) direto no save, sem passar por "Enviar arquivos".
+- Arraste um Pokémon para mudar a ordem do time ou levá-lo a outro save. A troca de save pode ser desfeita.
+- Os saves também mudam de lugar, pela alça de seis pontos. A nova ordem "Manual" e a ordenação escolhida ficam salvas.
+- Dois envios seguidos ao mesmo save não se sobrescrevem mais.
+
+### Outras telas
+- Visão geral: arraste os cartões pelo cabeçalho, ou as linhas em "Personalizar cartões".
+- Capture Planner: tarefas e etapas. Perfil: treinadores por jogo. Editor de caixas: a lista de caixas.
+- Também aceitam arquivo solto: avatar no Perfil, backup em Configurações e layout no editor de caixas.
+- Um arquivo solto no lugar errado não abre mais por cima do site.
+
+### Como usar
+- No celular, segure o Pokémon ou o cartão antes de arrastar. A alça responde na hora.
+- No teclado, use as setas na alça, ou Alt + setas em um Pokémon do Hall. Esc cancela.
+- Corrigido: ao abrir "Personalizar cartões", a página inteira ganhava uma rolagem vazia.
+
 ## v1.2.1
 
 Pokémon GO Living Dex: as recompensas das pesquisas de campo entram em "Agora".

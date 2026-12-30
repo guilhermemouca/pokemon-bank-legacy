@@ -482,3 +482,15 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Falha isolada:** se só esta lista falhar, o resto é atualizado, ficam as pesquisas da leitura anterior e a tela oferece tentar de novo. Fora isso, nova tentativa só na atualização diária.
 - **Cache.** `pbl-go-cache` passa ao formato 3; o 2 é mantido e só as aparições são relidas. `seen` aceita a origem `research`; o resto do progresso não muda.
 - Substitui a limitação da D-061 sobre pesquisas. Pesquisas especiais, Rocket e selvagens continuam fora.
+
+## D-063 — Arrastar para reordenar e soltar arquivos (v1.3.0)
+
+- **Um mecanismo de reordenação** (`ui/sortable.tsx`), por eventos de ponteiro, como já era o menu. O arraste do S2 só existe dentro das coleções dele (`ListView`, `TableView`), que não comportam cartões com botões, painéis e campos; e o arraste nativo do navegador é irregular no toque.
+- **Duas formas de pegar.** Alça dedicada: começa na hora e usa as setas. Item inteiro (Pokémon do Hall, cartões da Visão geral): no toque exige segurar 350 ms, para não disputar com a rolagem; botões e links internos não iniciam o arraste.
+- **Regra na camada de domínio:** `placeNear` posiciona em relação ao item vizinho, não a um índice, e por isso vale em listas filtradas e entre listas.
+- **Alternativas:** toda lista mantém botões "Mover" ou "Subir/Descer". A posição nova é anunciada a leitores de tela.
+- **Ordem dos saves:** `settings['hall-view']`. Arrastar um save muda a ordenação para "Manual". Save fora da lista salva fica no fim. O esquema não muda.
+- **Entre saves:** o destino é gravado antes da origem; uma falha no meio duplicaria o Pokémon, mas não o perderia.
+- **Arquivos:** `ui/file-drop.ts` com eventos nativos; a `DropZone` do S2 é uma área vazia ilustrada, não um cartão com conteúdo. O envio relê o save antes de gravar. Arquivo fora de uma área é recusado.
+- **Caixas:** favoritas continuam no topo; o arraste não cruza essa divisão.
+- **Fora:** o menu lateral mantém `useNavOrder`, e as posições dentro da caixa mantêm o arraste anterior.

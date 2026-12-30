@@ -1,0 +1,30 @@
+/* Reordenar arrastando e soltar arquivos: mesmos sinais em todas as telas. */
+[data-sort-grip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+[data-sort-grip] img { -webkit-user-drag: none; }
+[data-sort-item][data-dragging] { position: relative; z-index: 5; border-radius: 12px; background: var(--surface, Canvas); opacity: .92; pointer-events: none; filter: drop-shadow(0 6px 12px rgb(0 0 0 / .35)); }
+:root[data-sorting], :root[data-sorting] * { cursor: grabbing !important; user-select: none; }
+
+[data-sort-item][data-drop] { position: relative; }
+[data-sort-item][data-drop]::before { content: ""; position: absolute; z-index: 4; border-radius: 2px; background: var(--accent-ui, currentColor); pointer-events: none; }
+[data-drop][data-drop-axis="y"]::before { inset-inline: 0; height: 4px; }
+[data-drop][data-drop-axis="x"]::before { inset-block: 0; width: 4px; }
+[data-drop="before"][data-drop-axis="y"]::before { top: -6px; }
+[data-drop="after"][data-drop-axis="y"]::before { bottom: -6px; }
+[data-drop="before"][data-drop-axis="x"]::before { left: -6px; }
+[data-drop="after"][data-drop-axis="x"]::before { right: -6px; }
+[data-drop-list], [data-file-over] { outline: 3px dashed var(--accent-ui, currentColor); outline-offset: 2px; }
+
+.sort-handle {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 28px; height: 32px; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; color: color-mix(in srgb, currentColor 72%, transparent); cursor: grab; touch-action: none;
+}
+.sort-handle:hover { color: inherit; background: color-mix(in srgb, currentColor 10%, transparent); }
+.sort-handle:focus-visible { outline: 2px solid light-dark(#0265dc, #4096f3); outline-offset: 1px; }
+@media (pointer: coarse) { .sort-handle { width: 40px; height: 40px; } }
+/* Fixo no canto: absoluto dentro da área rolável, esticaria a página. */
+.sort-live { position: fixed; inset: 0 auto auto 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Visão geral: o cartão inteiro é arrastável; o cabeçalho é o sinal. */
+.ov-slot[data-sort-grip] header { cursor: grab; }
+.for-touch { display: none; }
+@media (pointer: coarse) { .for-touch { display: inline; } .for-mouse { display: none; } }
