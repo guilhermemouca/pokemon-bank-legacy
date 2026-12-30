@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { SettingCard } from './settings/parts';
 
 const COMMON: [string, string][] = [
   ['Ctrl/Cmd + K', 'Buscar tela, de qualquer lugar'],
@@ -21,23 +21,19 @@ const BOXES: [string, string][] = [
   ['Espaço', 'Alternar seleção (quando há seleção ativa)'],
 ];
 
-function Keys({ title, rows }: { title: string; rows: [string, string][] }) {
-  return <>
-    <h4 className={style({ font: 'title-sm', margin: 0 })}>{title}</h4>
-    <dl className={style({ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 16, rowGap: 4, font: 'body-sm' })}>
-      {rows.map(([k, d]) => (<Fragment key={k}><dt className={style({ fontWeight: 'bold' })}><kbd>{k}</kbd></dt><dd className={style({ margin: 0 })}>{d}</dd></Fragment>))}
+function Keys({ title, text, rows }: { title: string; text?: string; rows: [string, string][] }) {
+  return <SettingCard title={title} text={text}>
+    <dl className="set-keys">
+      {rows.map(([k, d]) => (<Fragment key={k}><dt><kbd>{k}</kbd></dt><dd>{d}</dd></Fragment>))}
     </dl>
-  </>;
+  </SettingCard>;
 }
 
-/** Referência compacta de atalhos (sem editor de atalhos). Não vale dentro de campos de texto, listas e diálogos. */
+/** Referência de atalhos (sem editor). Não valem dentro de campos de texto, listas e diálogos. */
 export default function ShortcutsReference() {
-  return (
-    <section aria-labelledby="st-keys" className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-      <h3 id="st-keys" className={style({ font: 'heading-sm', margin: 0 })}>Atalhos de teclado</h3>
-      <Keys title="Em todas as coleções" rows={COMMON} />
-      <Keys title="Caixas da Origin Living Dex e do Pokémon GO" rows={BOXES} />
-      <p className={style({ font: 'body-sm', color: 'neutral-subdued', margin: 0 })}>Os atalhos não atuam enquanto você digita em campos, seletores ou diálogos. Selecionar nunca altera o progresso; só as ações da barra de edição em massa alteram.</p>
-    </section>
-  );
+  return <>
+    <Keys title="Em todas as coleções" rows={COMMON} />
+    <Keys title="Nas caixas" text="Origin Living Dex e Pokémon GO Living Dex." rows={BOXES} />
+    <SettingCard><p className="set-note">Os atalhos não atuam enquanto você digita em campos, seletores ou diálogos. Selecionar nunca altera o progresso; só as ações da barra de edição em massa alteram.</p></SettingCard>
+  </>;
 }

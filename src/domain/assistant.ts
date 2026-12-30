@@ -67,6 +67,7 @@ export const TIPS: Record<RouteId, Tip[]> = {
   profile: [{ text: 'Cadastre um treinador por jogo para o guia de cada Pokémon mostrar o OT certo.' }],
   settings: [
     { text: 'O progresso fica neste navegador. Exporte um backup de vez em quando.', action: BACKUP },
+    { text: 'Vai ficar sem internet? “Baixar tudo” guarda telas, catálogos e imagens no aparelho.', action: { label: 'Abrir uso offline', href: '#/settings?section=offline' } },
     { text: 'Você escolhe os dois atalhos da barra inferior em “Interface e navegação”.' },
   ],
   about: [{ text: 'Achou um dado errado? “Relatar um problema”, no fim da página, abre o formulário.' }],

@@ -55,6 +55,7 @@ Base de projeto: estilo **Original**, claro e escuro; os outros estilos são con
 | Título de tela | `PageTitle` (telas sem coleção); no celular traz o acesso às dicas |
 | Auxiliares | `GuideCard` (recado na página) e `AssistantButton` (dicas da tela). Textos em `domain/assistant.ts`, sempre a partir de dados do app; nunca são a única via de uma informação ou ação |
 | Página longa | `SectionIndex` ao lado do texto a partir de 1240 px |
+| Configurações | Lista de seções com ícone e situação; ajustes em `SettingRow`/`SwitchRow` dentro de `SettingCard` |
 | Recorte rápido | `MissingToggle` "Só faltantes" (`ToggleButton`); outros recortes de um toque também são `ToggleButton` |
 | Seleção | `SelectToggle` "Selecionar (n)"; barra "N selecionados … Limpar seleção" |
 | Filtros | "Filtros (n)"; `ActiveFilters` com etiquetas removíveis; uma única ação "Limpar busca e filtros" |

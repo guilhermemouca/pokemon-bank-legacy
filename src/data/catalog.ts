@@ -82,11 +82,13 @@ export interface Sprites { urlTemplate: string; revision: string; license: strin
 
 export interface Bootstrap { species: SpeciesEntry[]; core: Core; sprites: Sprites }
 
+export const loadSprites = () => once<Sprites>('sprites.json');
+
 export async function loadBootstrap(): Promise<Bootstrap> {
   const [index, core, sprites] = await Promise.all([
     once<{ columns: string[]; rows: IndexRow[] }>('index.json'),
     once<Core>('core.json'),
-    once<Sprites>('sprites.json'),
+    loadSprites(),
   ]);
   const species = index.rows.map(([id, identifier, name, generationId, evolvesFromId, varieties, flags]) => ({
     id, identifier, name, generationId, evolvesFromId, varieties, flags,

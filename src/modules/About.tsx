@@ -25,7 +25,7 @@ const MODULES: [title: string, href: string, text: string][] = [
 const FAQ: [question: string, answer: ReactNode][] = [
   ['Onde fica meu progresso?', <>Neste navegador, neste aparelho. Limpar os dados do site apaga tudo, então <Link href="#/settings?section=backup">exporte um backup</Link> de vez em quando.</>],
   ['Como uso em outro aparelho?', <>Exporte o backup e restaure o arquivo no outro aparelho, ou ative a sincronização com o <Link href="#/settings?section=drive">Google Drive</Link>.</>],
-  ['Funciona sem internet?', <>Sim, para o que você já abriu. Para garantir, baixe os catálogos em <Link href="#/settings?section=offline">Uso offline e instalação</Link>. As imagens ainda não vistas precisam de conexão.</>],
+  ['Funciona sem internet?', <>Sim, para o que você já abriu. Para garantir, toque em “Baixar tudo” em <Link href="#/settings?section=offline">Uso offline e instalação</Link>. Capas dos jogos, Google Drive e a agenda do Pokémon GO sempre precisam de conexão.</>],
   ['O que muda quando o Pokémon Bank encerrar?', <>O encerramento está marcado para {deadline}, no horário do seu aparelho. O site continua funcionando, e o que dependia do Bank passa a constar como encerrado.</>],
   ['Marcar aqui altera meus jogos ou o HOME?', 'Não. O site é uma lista de controle: não acessa sua conta Nintendo, seus saves nem o Pokémon HOME.'],
   ['Encontrei uma informação errada. E agora?', <>Conte qual é o Pokémon, o que está errado e, se possível, a fonte, em <Link href={ISSUES_URL} target="_blank" rel="noreferrer">Relatar um problema</Link>.</>],

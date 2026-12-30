@@ -46,6 +46,7 @@ export function markStatus(desired: MarkId, obtained: MarkId | null): MarkStatus
 export const markLabel = (m: MarkId) => `${MARKS[m].short} · ${MARKS[m].name}`;
 
 export const MARK_ICON_REVISION = 'c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e';
+export const GIGANTAMAX_ICON = cdnUrl(`https://raw.githubusercontent.com/msikma/pokesprite/${MARK_ICON_REVISION}/misc/special-attribute/gigantamax-icon.png`);
 const MARK_ICON_FILE: Partial<Record<MarkId, string>> = { 'game-boy': 'game-boy', pentagon: 'pentagon', clover: 'clover', 'lets-go': 'lets-go', galar: 'galar', sinnoh: 'sinnoh-gen8', hisui: 'hisui', go: 'go' };
 /** URL do símbolo (pokesprite, commit fixado) ou `null` quando não há imagem verificada. */
 export const markIconUrl = (m: MarkId): string | null => m === 'paldea'

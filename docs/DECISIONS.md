@@ -446,6 +446,17 @@ Ordem, dados e progresso não mudam. A marca de origem fica discreta no canto da
 - **`Toolbox`** substitui os painéis recolhíveis empilhados: no celular, a lista da Move Dex começava perto do meio da tela.
 - **Menu do celular** mostra todas as telas em blocos e deixa de repetir "Recentes" (que segue na busca do computador). Os títulos dos grupos somem se a ordem escolhida pela pessoa misturar os grupos.
 
+## D-060 — Configurações em seções e "Baixar tudo" (v1.2.0)
+
+- **Lista e detalhe** no lugar de painéis recolhíveis: ao lado do conteúdo a partir de 1200 px, em telas separadas abaixo disso. A seção continua no endereço (`#/settings?section=`), então os links antigos valem. Cada linha mostra a situação atual, para resolver a dúvida sem abrir.
+- **Tons por grupo** (`settings.css`) são cores próprias em `light-dark()`, sempre com nome ao lado. As miniaturas dos estilos usam as variáveis do próprio tema (`data-look`), sem cor repetida, exceto o fundo do Original.
+- **`offline.json`**, gerado no build, lista os arquivos do app: os nomes têm hash e uma tela nunca aberta não estava em cache algum. O endereço leva a versão, para o Service Worker antigo não entregar a lista anterior.
+- **Ordem:** app, catálogos e, por último, imagens. Se parar no meio, o essencial já funciona. São 16 arquivos por vez, porque o tempo vem da espera por resposta.
+- **O download não é cancelado ao trocar de tela.** É exceção à regra de cancelar `fetch` no desmonte: foi pedido pela pessoa, mostra progresso e pode ser cancelado.
+- **Bloqueado com atualização pendente:** o Service Worker antigo entregaria arquivos da versão anterior, que ficariam no cache da nova.
+- **`SPRITE_MAX`** passou de 600 para 2.500; com 600, o Service Worker apagaria mais da metade do que o "Baixar tudo" guarda.
+- **Fora do pacote:** capas dos jogos, retratos, Google Drive e agenda do Pokémon GO.
+
 ## D-061 — GO Living Dex: revisão das lógicas
 
 Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as seções «GO Living Dex» acima dizem sobre aparições, contagens e avisos.

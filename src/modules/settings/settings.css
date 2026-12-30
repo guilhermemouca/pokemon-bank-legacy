@@ -1,0 +1,93 @@
+/* Configurações: lista de seções com ícone e situação; no computador ela fica ao lado do conteúdo. */
+.set-page { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-content: start; }
+#main[data-page="settings"] > .set-page:has(h1) { max-width: 1120px; }
+.set-panes { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px; align-items: start; }
+
+/* Cada grupo tem um tom, sempre junto do nome da seção. */
+.set-tile {
+  --tile: var(--accent-ui);
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+  color: var(--tile); background: color-mix(in srgb, var(--tile) 14%, var(--surface));
+}
+.set-tile[data-section="navigation"] { --tile: light-dark(#7a3fb0, #d3a6ff); }
+.set-tile:is([data-section="backup"], [data-section="drive"], [data-section="storage"]) { --tile: light-dark(#1c62a8, #8cc4ff); }
+.set-tile[data-section="methods"] { --tile: light-dark(#a34a00, #ffb074); }
+.set-tile:is([data-section="offline"], [data-section="keyboard"], [data-section="about"]), .offline-hero .set-tile { --tile: light-dark(#0b7055, #6fdcb8); }
+.set-page .set-tile svg { width: 20px; height: 20px; }
+.set-page :is(.set-tile, .set-row-icon, .set-nav-go, .set-state, .set-back) svg { --iconPrimary: currentColor; flex: none; }
+
+.set-nav { display: grid; gap: 16px; min-width: 0; }
+#main .set-group > h2 { margin: 0 0 4px; padding-inline: 12px; font-size: .8125rem; font-weight: 700; line-height: 1.4; color: color-mix(in srgb, var(--text) 74%, transparent); }
+.set-group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.set-nav a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 12px; box-sizing: border-box; border-radius: 12px; color: inherit; text-decoration: none; }
+.set-nav a:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.set-nav a[aria-current] { background: var(--tint); box-shadow: inset 0 0 0 1px var(--rim); }
+.set-nav a:focus-visible, .set-back:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.set-nav-text { flex: 1; min-width: 0; display: grid; }
+.set-nav-text strong { font-size: .9375rem; line-height: 1.35; }
+.set-nav-text small { font-size: .8125rem; line-height: 1.35; color: color-mix(in srgb, var(--text) 74%, transparent); overflow-wrap: anywhere; }
+.set-nav-text small[data-alert] { color: light-dark(#a33a00, #ffb074); font-weight: 600; }
+.set-nav-go { display: grid; opacity: .6; }
+.set-panes .set-nav-go { display: none; }
+
+.set-detail { container-type: inline-size; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.set-head { display: flex; align-items: center; gap: 12px; }
+.set-head > .set-tile { width: 48px; height: 48px; border-radius: 14px; }
+/* Sem a moldura que os estilos dão ao título da página: aqui ele vem ao lado do ícone. */
+#main .set-head :is(h1, h2) { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-shadow: none; transform: none; text-transform: none; letter-spacing: normal; color: var(--text); font-size: 1.375rem; font-weight: 800; line-height: 1.25; }
+.set-head :is(h1, h2):focus { outline: none; }
+.set-head p { margin: 2px 0 0; font-size: .875rem; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.set-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline-end: 12px; border-radius: 8px; color: inherit; font-weight: 600; text-decoration: none; }
+
+/* Cartões e linhas */
+#main .set-card { display: grid; grid-template-columns: minmax(0, 1fr); padding: 8px 16px; }
+.set-card > header { padding-block: 8px 4px; }
+#main :is(.set-card > header, .offline-hero) h3 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.set-card > header p, .set-row p, .set-note, .offline-hero p { margin: 0; font-size: .875rem; line-height: 1.45; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.set-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding-block: 12px; }
+.set-card > * + :is(.set-row, .set-switch), .set-card > .set-note { border-block-start: 1px solid var(--divider); }
+.set-card > header + :is(.set-row, .set-switch) { border-block-start: 0; }
+.set-row-icon { display: grid; place-items: center; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.set-row-text { min-width: 0; }
+.set-row-text strong { display: block; font-size: .9375rem; font-weight: 650; line-height: 1.4; }
+.set-row-control { display: flex; align-items: center; justify-content: end; gap: 8px; }
+.set-row-below { grid-column: 2 / -1; padding-block-start: 8px; min-width: 0; }
+.set-switch { cursor: pointer; }
+.set-state { display: flex; align-items: center; gap: 4px; margin-block-start: 2px; }
+.set-state[data-ok] { font-weight: 600; color: light-dark(#0b7055, #6fdcb8); }
+.set-state svg { width: 16px; height: 16px; }
+.set-note { padding-block: 12px; }
+.set-advanced { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; padding-block-end: 8px; }
+
+/* A linha de base é a do nome: o S2 alinha por ela o botão de opção. */
+.look-choice { display: inline-flex; align-items: center; gap: 8px; padding-block: 3px; }
+.look-choice > span:last-child { align-self: baseline; line-height: 30px; }
+/* Miniatura montada com as cores do próprio estilo (`data-look`): barra, cartão e destaque. */
+.look-preview { box-sizing: border-box; width: 44px; height: 30px; padding: 4px; display: grid; grid-template: 4px 1fr / 1fr 1fr; gap: 3px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); background: var(--page); }
+.look-preview[data-look="classic"] { --page: light-dark(#ececec, #1b1b1b); --card: light-dark(#ffffff, #2c2c2c); }
+.look-preview > i { border-radius: 2px; background: var(--card); }
+.look-preview > i:first-child { grid-column: 1 / -1; background: var(--accent-ui); }
+.look-preview > i:last-child { background: color-mix(in srgb, var(--accent-ui) 45%, var(--card)); }
+
+#main .offline-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 16px; border-color: var(--rim); }
+.offline-hero > .set-tile { width: 48px; height: 48px; border-radius: 14px; }
+.offline-hero-text { display: grid; gap: 2px; }
+.offline-hero-run { grid-column: 1 / -1; display: flex; align-items: end; gap: 16px; }
+
+/* Mede o espaço do conteúdo, não o da janela. */
+@container (max-width: 540px) {
+  /* O controle desce para a linha de baixo; interruptores e botões curtos continuam ao lado do texto. */
+  .set-row:not([data-inline]) > .set-row-control { grid-column: 2 / -1; justify-content: start; padding-block-start: 4px; }
+  .set-row:not([data-inline]) { align-items: start; }
+  #main .offline-hero { grid-template-columns: auto minmax(0, 1fr); }
+  .offline-hero > button { grid-column: 1 / -1; }
+  .offline-hero-run { flex-direction: column; align-items: stretch; }
+}
+@media (forced-colors: active) {
+  .set-nav a[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+.set-keys { margin: 0; padding-block: 4px 8px; display: grid; grid-template-columns: minmax(120px, auto) minmax(0, 1fr); gap: 10px 16px; font-size: .875rem; line-height: 1.45; }
+.set-keys dd { margin: 0; }
+.set-keys kbd { font: inherit; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--divider); background: color-mix(in srgb, currentColor 6%, transparent); box-decoration-break: clone; }
+@media (max-width: 599px) { .set-keys { grid-template-columns: minmax(0, 1fr); gap: 2px; } .set-keys dd { margin-block-end: 10px; } }

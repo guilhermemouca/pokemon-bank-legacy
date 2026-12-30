@@ -9,8 +9,8 @@
 }
 :is([data-look="go"], [data-look="home"], [data-look="3ds"], [data-look="scarlet"]) #main { background-color: var(--page); }
 :is([data-look="go"], [data-look="home"], [data-look="3ds"], [data-look="scarlet"]) #main :is(.overview-widgets > section[aria-labelledby]:not([aria-labelledby="ov-reg"]),
-  .overview-registers > li, aside[aria-label]:has(.guide-controls), .interface-options, .page-card, .area-hint, .family-sheet, .area-card, .overview-backup,
-  .settings-fold[id], .sp-tiles li:not([data-done]), .game-progress li button:not([aria-pressed="true"])) {
+  .overview-registers > li, aside[aria-label]:has(.guide-controls), .page-card, .area-hint, .family-sheet, .area-card, .overview-backup,
+  .sp-tiles li:not([data-done]), .game-progress li button:not([aria-pressed="true"])) {
   background-color: var(--card);
   border-color: var(--card-line);
   border-radius: var(--card-radius);

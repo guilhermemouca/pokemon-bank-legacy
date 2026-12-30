@@ -10,7 +10,14 @@ import { Switch } from '@react-spectrum/s2/Switch';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { METHODS, type MethodDef } from '../catalog/acquisition-methods';
 import { CUSTOM_EQUIVALENCES, ORIGIN_GROUPS } from '../domain/origin-equivalence';
+import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
+import Clock from '@react-spectrum/s2/icons/Clock';
+import ListNumbered from '@react-spectrum/s2/icons/ListNumbered';
+import Star from '@react-spectrum/s2/icons/Star';
+import SwitchIcon from '@react-spectrum/s2/icons/Switch';
+import ViewGrid from '@react-spectrum/s2/icons/ViewGrid';
 import { useApp } from '../app/context';
+import { SettingCard, SettingRow, SwitchRow } from './settings/parts';
 import { isExecutableNow, setMany } from '../progress/method-visibility';
 import type { GuideSort } from '../progress/method-prefs';
 
@@ -45,28 +52,11 @@ export default function MethodSettings() {
   const groups = useMemo(() => ORIGIN_GROUPS.filter((g) => g.id !== 'group:go'), []);
 
   return (
-    <div className={col}>
-      <p className={muted}>
-        Desativar um método só o oculta.
-      </p>
-      <Accordion>
-        <AccordionItem id="display">
-          <AccordionItemTitle>Exibição e ordenação</AccordionItemTitle>
-          <AccordionItemPanel>
-            <div className={col}>
-              <Switch isSelected={p.showHistorical} onChange={(v) => set({ showHistorical: v })}>Exibir métodos históricos (encerrados)</Switch>
-              <Switch isSelected={p.onlyExecutable} onChange={(v) => set({ onlyExecutable: v })}>Somente métodos atualmente executáveis</Switch>
-              <Switch isSelected={p.showUnowned} onChange={(v) => set({ showUnowned: v })}>Exibir métodos de jogos que não possuo</Switch>
-              <Switch isSelected={p.prioritizeOwned} onChange={(v) => set({ prioritizeOwned: v })}>Priorizar jogos e recursos possuídos</Switch>
-              <Switch isSelected={p.canTrade} onChange={(v) => set({ canTrade: v })}>Posso realizar trocas</Switch>
-              <Picker label="Ordenação do guia de obtenção" selectedKey={p.sort} onSelectionChange={(k) => set({ sort: k as GuideSort })} items={SORTS}>
-                {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
-              </Picker>
-            </div>
-          </AccordionItemPanel>
-        </AccordionItem>
+    <>
+      <SettingCard title="Seus jogos">
+      <Accordion isQuiet>
         <AccordionItem id="games">
-          <AccordionItemTitle>Jogos principais e paralelos que possuo</AccordionItemTitle>
+          <AccordionItemTitle level={4}>{`Jogos principais e paralelos (${p.ownedGames.length} marcados)`}</AccordionItemTitle>
           <AccordionItemPanel>
             <div className={col}>
               {groups.map((g) => {
@@ -92,11 +82,27 @@ export default function MethodSettings() {
             </div>
           </AccordionItemPanel>
         </AccordionItem>
+      </Accordion>
+      <SwitchRow icon={SwitchIcon} title="Posso realizar trocas" isSelected={p.canTrade} onChange={(v) => set({ canTrade: v })} />
+      </SettingCard>
+      <SettingCard title="O que aparece nas sugestões">
+      <SwitchRow icon={Star} title="Priorizar o que eu tenho" text="Jogos e recursos marcados vêm primeiro." isSelected={p.prioritizeOwned} onChange={(v) => set({ prioritizeOwned: v })} />
+      <SwitchRow icon={ViewGrid} title="Mostrar jogos que não tenho" isSelected={p.showUnowned} onChange={(v) => set({ showUnowned: v })} />
+      <SwitchRow icon={CheckmarkCircle} title="Só o que dá para fazer agora" text="Esconde métodos que dependem de algo encerrado ou indisponível." isSelected={p.onlyExecutable} onChange={(v) => set({ onlyExecutable: v })} />
+      <SwitchRow icon={Clock} title="Mostrar métodos encerrados" text="Distribuições e recursos históricos." isSelected={p.showHistorical} onChange={(v) => set({ showHistorical: v })} />
+      <SettingRow icon={ListNumbered} title="Ordem do guia de obtenção">
+              <Picker aria-label="Ordem do guia de obtenção" styles={style({ width: 240, maxWidth: 'full' })} selectedKey={p.sort} onSelectionChange={(k) => set({ sort: k as GuideSort })} items={SORTS}>
+                {(o) => <PickerItem id={o.id}>{o.name}</PickerItem>}
+              </Picker>
+      </SettingRow>
+      </SettingCard>
+      <SettingCard title="Métodos por geração" text="Desativar um método só o oculta.">
+      <Accordion isQuiet allowsMultipleExpanded>
         {SECTIONS.map((s) => {
           const list = METHODS.filter(s.test);
           return (
             <AccordionItem key={s.id} id={s.id}>
-              <AccordionItemTitle>{`${s.title} (${list.filter(shown).length}/${list.length} exibidos)`}</AccordionItemTitle>
+              <AccordionItemTitle level={4}>{`${s.title} (${list.filter(shown).length}/${list.length} exibidos)`}</AccordionItemTitle>
               <AccordionItemPanel>
                 <div className={col}>
                   <div className={row}>
@@ -123,8 +129,12 @@ export default function MethodSettings() {
             </AccordionItem>
           );
         })}
+      </Accordion>
+      </SettingCard>
+      <SettingCard title="Regras da coleção">
+      <Accordion isQuiet>
         <AccordionItem id="equivalences">
-          <AccordionItemTitle>Equivalências de origem da coleção</AccordionItemTitle>
+          <AccordionItemTitle level={4}>Equivalências de origem da coleção</AccordionItemTitle>
           <AccordionItemPanel>
             <div className={col}>
               {CUSTOM_EQUIVALENCES.map((e) => (
@@ -139,6 +149,7 @@ export default function MethodSettings() {
           </AccordionItemPanel>
         </AccordionItem>
       </Accordion>
-    </div>
+      </SettingCard>
+    </>
   );
 }

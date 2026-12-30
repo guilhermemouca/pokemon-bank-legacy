@@ -1,5 +1,23 @@
 # Histórico de versões
 
+## v1.2.0
+
+Configurações reorganizadas e um botão para deixar o site inteiro pronto para uso sem internet.
+
+### Configurações
+- Cada assunto tem ícone, grupo e a situação atual, como a data do último backup ou o estilo em uso.
+- No computador, a lista de seções fica ao lado do conteúdo. No celular, cada seção abre em uma tela própria, com volta à lista.
+- Cada ajuste tem uma explicação curta, com o controle sempre no mesmo lugar.
+- Modo de cor e estilo visual podem ser trocados ali, com uma miniatura de cada estilo.
+- Métodos de obtenção: seus jogos e o que aparece nas sugestões vêm primeiro.
+
+### Uso sem internet
+- "Baixar tudo" guarda todas as telas, os catálogos e as imagens dos Pokémon (cerca de 4,4 MB), inclusive o que você ainda não abriu.
+- O download continua se você for para outra tela, pode ser cancelado e depois baixa só o que falta.
+- Ainda dá para escolher partes, e cada uma mostra se está guardada e quanto ocupa.
+- Falhas de conexão ou falta de espaço são informadas; antes, o site podia dizer que concluiu mesmo com arquivos faltando.
+- As imagens guardadas não são mais descartadas a partir de 600.
+
 ## v1.1.1
 
 Pokémon GO Living Dex revista: o que aparece como disponível agora está certo na hora, no prazo e no que realmente pode ir ao HOME.

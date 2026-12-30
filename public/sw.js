@@ -7,9 +7,10 @@
 const VERSION = new URL(self.location.href).searchParams.get('v') || '0';
 const SHELL = `pbl-shell-${VERSION}`, DATA = `pbl-data-${VERSION}`, SPRITES = 'pbl-sprites';
 /* Arquivos de `assets/` têm hash no nome (o conteúdo nunca muda): um cache que atravessa versões evita baixar de novo o que não mudou. */
-const ASSETS = 'pbl-assets', ASSETS_MAX = 250;
+const ASSETS = 'pbl-assets', ASSETS_MAX = 400;
 const NAV_TIMEOUT = 3500;
-const SPRITE_MAX = 600;
+/* Acima do total de imagens do "Baixar tudo" (cerca de 1.650), para o limite nunca apagar o que a pessoa baixou. */
+const SPRITE_MAX = 2500;
 const scopeUrl = new URL(self.registration.scope);
 
 self.addEventListener('install', (event) => {

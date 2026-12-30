@@ -9,7 +9,7 @@ export const shortName: Record<RouteId, string> = {
 const aliases: Partial<Record<RouteId, string>> = {
   'origin-living-dex': 'coleção caixas famílias áreas', 'capture-planner': 'capturas tarefas lista planejamento',
   'home-challenges': 'desafios', 'ability-dex': 'habilidades', 'move-dex': 'movimentos ataques',
-  settings: 'dicas auxiliares brigette willow google backup restaurar exportar tema aparência drive sincronização atalhos densidade compacto interface navegação armazenamento espaço persistência offline instalação instalar métodos de obtenção teclado sobre versão', profile: 'treinador avatar ot',
+  settings: 'dicas auxiliares brigette willow google backup restaurar exportar tema estilo aparência drive sincronização atalhos densidade compacto interface navegação armazenamento espaço persistência offline instalação instalar baixar download métodos de obtenção teclado sobre versão', profile: 'treinador avatar ot',
   about: 'ajuda dúvidas perguntas como usar privacidade créditos fontes licença contato termos glossário', changelog: 'novidades atualizações', overview: 'painel resumo', 'special-pokemon': 'eventos', 'hall-of-fame': 'saves equipe campeões pk arquivos',
 };
 export function findModules(routes: RouteDef[], query: string) {
@@ -37,10 +37,10 @@ const destinations = [
   ['backup', 'Backup', 'restaurar exportar'],
   ['drive', 'Google Drive', 'sincronização'],
   ['storage', 'Armazenamento', 'espaço persistência'],
-  ['offline', 'Uso offline e instalação', 'instalar'],
+  ['offline', 'Uso offline e instalação', 'instalar baixar download'],
   ['methods', 'Métodos de obtenção', ''],
   ['keyboard', 'Atalhos de teclado', 'teclado'],
-  ['navigation', 'Interface e navegação', 'atalhos compacto densidade dicas auxiliares brigette willow'],
+  ['navigation', 'Interface e navegação', 'aparencia tema estilo atalhos compacto densidade dicas auxiliares brigette willow'],
   ['about', 'Sobre', 'versão'],
 ] as const;
 

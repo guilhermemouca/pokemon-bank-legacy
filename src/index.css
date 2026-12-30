@@ -152,14 +152,13 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   letter-spacing: -.015em;
 }
 #main :is(aside[aria-label], .area-card) { border-color: var(--rim); }
-#main :is(.interface-options, .page-card) {
+#main .page-card {
   background-color: var(--surface);
   border: 1px solid var(--rim);
   border-radius: var(--panel, 14px);
   padding: var(--space-ui);
   box-shadow: var(--depth, none);
 }
-.interface-options { display: grid; gap: 12px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .shortcut-pickers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
 /* Faixas fixas dentro da página usam o fundo do tema, não o do Spectrum. */
 [data-look]:not([data-look="classic"]) #main .page-sticky { background-color: var(--page); }
@@ -204,7 +203,7 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 #main[data-page="overview"] > div:has(h1) { max-width: 1440px; }
 #main [data-dex-entries] > * { min-width: 0; }
 [data-density="compact"] #main:is([data-page="profile"],[data-page="settings"],[data-page="overview"],[data-page="about"],[data-page="changelog"],[data-page="capture-planner"]) > div:has(h1) { row-gap: 8px; }
-[data-density="compact"] #main :is(.overview-widgets, .overview-registers, .area-groups, .interface-options) { gap: 8px; }
+[data-density="compact"] #main :is(.overview-widgets, .overview-registers, .area-groups) { gap: 8px; }
 [data-density="compact"] #main .area-family { padding: 2px 6px; }
 [data-density="compact"] #main .area-groups { padding: 4px; gap: 4px; }
 [data-density="compact"] #main .area-card > header { padding-block: 4px; }
@@ -221,25 +220,10 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
 @media (pointer: coarse) {
   .dex-history button { min-width: 44px; min-height: 44px; }
 }
-#main[data-page="settings"] [id^="section-"] {
-  scroll-margin-block-start: 12px;
-  padding: var(--space-ui);
-  background-color: var(--surface);
-  border: 1px solid var(--divider);
-  border-radius: 12px;
-  box-shadow: none;
-  min-width: 0;
-}
-#main[data-page="settings"] .settings-fold[id] { padding-block: 4px; }
-#main .settings-fold > * { border-block: 0; }
-#main .settings-fold button[aria-expanded] { min-height: 44px; align-items: center; }
-#main[data-page="settings"] [id^="section-"]:focus-within { border-color: var(--accent-ui); }
-#main[data-page="settings"] h2[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-
 /* Molduras equivalentes compartilham o raio, o contorno e a superfície do tema. */
 #main { --card-radius: 12px; }
-#main :is(aside[aria-label]:has(.guide-controls), .interface-options, .page-card, .area-hint, .family-sheet, .area-card,
-  .overview-backup, .settings-fold[id]) {
+#main :is(aside[aria-label]:has(.guide-controls), .page-card, .area-hint, .family-sheet, .area-card,
+  .overview-backup) {
   border-radius: var(--card-radius);
   border: 1px solid var(--divider);
   background-color: var(--surface);
