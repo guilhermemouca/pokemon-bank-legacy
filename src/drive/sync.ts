@@ -45,14 +45,16 @@ export function forget(){
   try { localStorage.removeItem(ACCOUNT); } catch { /* ignore */ }
   disconnect();
 }
-/** `silent`: tenta reconectar sem abrir janela (conta lembrada); em falha volta a "Reconectar" sem alarme. */
-export async function login(id:string,opts:{silent?:boolean;ctx?:AppCtx}={}){
+/** Abre a janela do Google: chamar só a partir de um toque do usuário. */
+export async function login(id:string,opts:{ctx?:AppCtx}={}){
   const before=savedAccount();
   disconnect();
   const signal=controller.signal;
-  publish({busy:true,message:opts.silent?'Reconectando ao Drive…':'Aguardando o Google…'});
+  publish({busy:true,message:'Aguardando o Google…'});
   try {
-    const token=await authorize(id,{hint:before?.name.includes('@')?before.name:undefined,silent:opts.silent});
+    await loadGoogle();
+    if(signal.aborted) return;
+    const token=await authorize(id,{hint:before?.name.includes('@')?before.name:undefined});
     if(signal.aborted) return;
     const drive=new Drive(token.access_token,signal);
     const account=await drive.account();
@@ -66,21 +68,14 @@ export async function login(id:string,opts:{silent?:boolean;ctx?:AppCtx}={}){
     publish({account:account.name,busy:false,message:'Confirme a conta para sincronizar.'});
     if(same&&before.enabled&&opts.ctx) enable(opts.ctx);
   } catch(e){
-    if(signal.aborted) return;
-    if(opts.silent) publish({busy:false,alert:false,message:'Reconectar'});
-    else error(e);
+    if(!signal.aborted) error(e);
   }
 }
-/** Reconexão automática (sem janela) para a conta lembrada com sincronização ativa. Roda em qualquer página, ao abrir o app e ao voltar a ele,
- *  para que o aparelho puxe as alterações do Drive sem precisar abrir as Configurações. Falha silenciosa → status "Reconectar". */
-let reconnecting=false, triedAuto=false;
-export async function autoConnect(ctx:AppCtx){
-  // Uma única tentativa por carga da página: no celular cada tentativa abre uma janela do Google; repetir a cada retorno ao app causava um laço de logins.
-  if(triedAuto||reconnecting||api||state.busy||!ctx.db||ctx.dbProblem||!clientId()||!savedAccount()?.enabled||!navigator.onLine) return;
-  reconnecting=true; triedAuto=true;
-  try{ await loadGoogle(); if(!api) await login(clientId(),{silent:true,ctx}); }
-  catch{ /* sem rede ou script bloqueado: tenta de novo no próximo retorno ao app */ }
-  finally{ reconnecting=false; }
+/** Conta lembrada: deixa o login do Google carregado para o toque em "Reconectar" abrir a janela sem bloqueio. Não abre nada sozinho. */
+export async function prepareReconnect(){
+  if(api||state.busy||!clientId()||!savedAccount()?.enabled||!navigator.onLine) return;
+  publish({message:'Reconectar'});
+  try{ await loadGoogle(); }catch{ /* sem rede ou script bloqueado: o toque tenta de novo */ }
 }
 export function enable(ctx:AppCtx){
   if(!api||state.busy) return;
@@ -93,10 +88,10 @@ export async function sync(ctx:AppCtx,choice?:'local'|'remote'){
   if(!state.enabled||!drive||!db||state.busy||ctx.dbProblem) return;
   if(!navigator.onLine) return publish({message:'Offline · salvo neste dispositivo'});
   if(Date.now()>=expires){
-    // Token de 1 h expirou: renova em silêncio e retoma; só pede ação do usuário se o Google exigir interação.
-    await login(clientId(),{silent:true,ctx});
-    if(!api||!state.enabled){publish({message:'Autorização expirada. Reconecte o Drive.',alert:true});}
-    return;
+    // Token de 1 h expirou: renovar abriria uma janela do Google, então só avisa. As alterações ficam no aparelho até reconectar.
+    const last=state.last;
+    disconnect();
+    return publish({message:'Reconectar',last});
   }
   const revision=dirty;
   publish({busy:true,message:'Sincronizando…',alert:false});
@@ -166,6 +161,11 @@ export async function sync(ctx:AppCtx,choice?:'local'|'remote'){
   } catch(e){
     if(!signal.aborted)error(e);
   }
+}
+/** Sincronização pedida por toque: se a autorização expirou, pode abrir a janela do Google. */
+export async function syncNow(ctx:AppCtx,choice?:'local'|'remote'){
+  if(state.enabled&&!state.busy&&navigator.onLine&&Date.now()>=expires) return login(clientId(),{ctx});
+  return sync(ctx,choice);
 }
 export function watch(ctx:()=>AppCtx){
   const schedule=(delay:number)=>{

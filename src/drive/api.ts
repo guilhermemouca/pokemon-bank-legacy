@@ -59,22 +59,24 @@ type Token={access_token:string;expires_in:number;error?:string};
 type GoogleWindow=Window & {google?:{accounts:{oauth2:{initTokenClient:(args:Record<string,unknown>)=>{requestAccessToken:()=>void}}}}};
 // Token só na memória (nunca em armazenamento): a conta lembrada serve apenas como dica de login.
 const gis=()=> (window as GoogleWindow).google?.accounts.oauth2;
+let loading:Promise<void>|undefined;
+/** Só baixa o script do Google; não abre janela. */
 export function loadGoogle(){
   if(gis()) return Promise.resolve();
-  return new Promise<void>((resolve,reject)=>{
+  return loading??=new Promise<void>((resolve,reject)=>{
     const s=document.createElement('script');
     s.src='https://accounts.google.com/gsi/client';s.async=true;
-    s.onload=()=>resolve();s.onerror=()=>reject(new Error('O login do Google não carregou. Confira a conexão.'));
+    s.onload=()=>resolve();s.onerror=()=>{loading=undefined;s.remove();reject(new Error('O login do Google não carregou. Confira a conexão.'));};
     document.head.append(s);
   });
 }
-/** `hint` (e-mail já usado) evita o seletor de conta; `silent` não abre nenhuma janela e falha se o Google exigir interação. */
-export function authorize(client_id:string,opts:{hint?:string;silent?:boolean}={}){
+/** Sempre abre uma janela do Google (até com `prompt: 'none'`): chamar só a partir de um toque do usuário (D-067). `hint` (e-mail já usado) evita o seletor de conta. */
+export function authorize(client_id:string,opts:{hint?:string}={}){
   return new Promise<Token>((resolve,reject)=>{
-    const fail=()=>reject(new Error(opts.silent?'Reconexão automática indisponível.':'Login cancelado ou bloqueado. Confira as janelas pop-up e o ID OAuth.'));
+    const fail=()=>reject(new Error('Login cancelado ou bloqueado. Confira as janelas pop-up e o ID OAuth.'));
     const api=gis();
     if(!api) return fail();
-    const prompt=opts.silent?'none':opts.hint?'':'select_account';
+    const prompt=opts.hint?'':'select_account';
     api.initTokenClient({client_id,scope,include_granted_scopes:false,prompt,...(opts.hint?{login_hint:opts.hint}:{}),
       callback:(r:Token)=>r.error||!r.access_token?fail():resolve(r),error_callback:fail}).requestAccessToken();
   });

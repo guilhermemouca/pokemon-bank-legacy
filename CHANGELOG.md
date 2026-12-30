@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## v1.6.1
+
+O Google Drive não abre mais janelas sozinho.
+
+- Abrir o site, entrar em Configurações ou passar de uma hora de uso não abre mais uma aba do Google.
+- Quando a autorização vence, o ícone da nuvem mostra "Reconectar". Toque nele quando quiser sincronizar. Até lá, tudo continua salvo no aparelho.
+
 ## v1.6.0
 
 Todas as telas mais visuais, com a Visão geral redesenhada e só o visual original.

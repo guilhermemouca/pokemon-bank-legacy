@@ -1,15 +1,14 @@
 import {useEffect,useRef} from 'react';
 import {useApp} from '../app/context';
-import {useDrive,watch,clientId,autoConnect,login,savedAccount} from './sync';
+import {useDrive,watch,clientId,prepareReconnect,login,savedAccount} from './sync';
 export default function DriveStatus(){
   const app=useApp(), ref=useRef(app);
   ref.current=app;
   const state=useDrive();
   useEffect(()=>watch(()=>ref.current),[]);
-  // Reconecta e sincroniza ao abrir o app em qualquer página (não só nas Configurações), assim que o banco local estiver pronto.
-  useEffect(()=>{void autoConnect(app);},[app.db]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(()=>{void prepareReconnect();},[]);
   if(!clientId()&&!state.account)return null;
-  // Celular: a reconexão sem janela costuma ser bloqueada. Tocar no ícone (gesto do usuário) reconecta abrindo o login do Google.
+  // A janela do Google só abre neste toque, nunca sozinha (D-067).
   const needs=!state.busy&&!state.account&&!!savedAccount()&&!!clientId();
   const tap=(e:{preventDefault:()=>void})=>{if(needs){e.preventDefault();void login(clientId(),{ctx:app});}};
   return <a href="#/settings?section=drive" onClick={tap} title={'Drive · '+state.message} aria-label={'Google Drive · '+state.message}

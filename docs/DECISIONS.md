@@ -256,6 +256,7 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 - **Atualização:** substitui o critério 24 h/1 h por **uma vez por dia a partir das 10h01 locais** (`isDue`): ao abrir a página ou voltar à aba depois desse horário, se a última atualização for anterior ao último 10h01. Não há agendador em segundo plano (o navegador não executa nada com o app fechado) nem polling; «Atualizar agora» força. Falha mantém o cache e tenta de novo ao reabrir/voltar à aba. Efeito colateral: reides/ovos só são vistos na leitura diária, então aparições curtas entre duas leituras podem não ser registradas.
 
 ## Drive: reconexão sem novo login
+- **Revisto por D-067:** a renovação silenciosa descrita abaixo abria janelas do Google.
 - Problema: o token OAuth (1 h, sem refresh token em página estática) vive só na memória; ao reabrir o site ou expirar, exigia seletor de conta e dois cliques.
 - Decisão: lembrar **apenas** o e-mail da conta e se a sincronização estava ativa (`localStorage['pbl-drive-account-v1']`; nunca o token). Ao abrir Configurações, carrega o Google Identity e tenta `prompt: 'none'` com `login_hint`; a expiração de 1 h também é renovada em silêncio. Se o Google exigir interação (sessão fechada, cookies de terceiros bloqueados), cai em "Reconectar" com um clique, sem seletor de conta. "Desconectar" esquece a conta.
 - Limitação: a renovação silenciosa depende do navegador permitir o fluxo sem interação; não foi testada contra o Google real nesta sessão.
@@ -520,3 +521,9 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Visão geral** (revê a moldura única de D-065): abertura `Hero` e widgets com cenário próprio. Continuam os mesmos dados, a ordem, a escolha de cartões e o arraste.
 - **Cores literais** só em cenários (céu, Bank, Pokédex, gramado, ponte), que retratam objetos e não têm token equivalente. Texto, superfícies e controles usam tokens e componentes do S2.
 - **Contraste** medido na Visão geral, claro e escuro: nenhum texto abaixo de 4,5:1 contra a pior cor do gradiente do cartão.
+
+## D-067 — Google Drive só abre janela por toque (v1.6.1)
+
+- **Problema:** o cliente de token do Google Identity abre uma janela em todo pedido, mesmo com `prompt: 'none'`. A reconexão "silenciosa" abria uma aba ao carregar o site, em Configurações e a cada expiração de 1 h.
+- **Decisão:** `authorize` só é chamado por toque: ícone da nuvem, "Reconectar" ou "Sincronizar agora". Ao abrir, o site apenas carrega o script do Google; ao expirar, mostra "Reconectar" e mantém as alterações no aparelho, que se combinam na reconexão.
+- **Custo:** a sincronização não começa sozinha ao abrir o site. O token continua só na memória; renovar sem janela pediria backend.
