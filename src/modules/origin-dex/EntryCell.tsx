@@ -46,7 +46,7 @@ export interface CellProps {
   /** Celular: o toque na célula marca e desmarca, sem abrir a ficha. */
   tapMarks?: boolean;
   /** Conteúdo da linha (visão por área); `text` entra no nome acessível. */
-  detail?: { node: ReactNode; text: string };
+  detail?: { node: ReactNode; text: string; /** ♂ ou ♀, quando o sexo importa. */ sex?: ReactNode };
 }
 
 /** Um objetivo numa célula compacta. Só re-renderiza quando o objetivo DESTA célula (ou as props) muda. */
@@ -110,7 +110,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
         onPress={(e) => { if (tapMarks && !sel.quick) toggle(!done); else if (sel.quick && !e.shiftKey) sel.toggle(entry.key); else if (e.ctrlKey || e.metaKey || e.shiftKey) sel.pick(entry.key, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else onSelect(entry.key); }}
       >
         <Sprite sprites={sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={sz} female={entry.kind === 'female'} formKey={entry.formKey} />
-        {detail ? <span className="row-text"><span className={name}>{entry.label}{fallback ? ' ≈' : ''}</span>{detail.node}</span>
+        {detail ? <span className="row-text"><span className="row-name"><span className={name}>{entry.label}{fallback ? ' ≈' : ''}</span>{detail.sex}</span>{detail.node}</span>
           : <span className={name} title={fallback ? FALLBACK_TEXT : undefined}>{compact ? `#${entry.speciesId}` : entry.label}{fallback ? ' ≈' : ''}</span>}
         {compact && mark}
         {(suggested || extra || differs || summary || (multi && !sel.quick)) &&

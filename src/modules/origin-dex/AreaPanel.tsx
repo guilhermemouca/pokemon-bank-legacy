@@ -1,6 +1,7 @@
 import './area.css';
 import { Switch } from '@react-spectrum/s2/Switch';
 import { useFamily, FamilyCount } from './family-context';
+import { needNames, sexLabel, sexNeeds, type Member } from '../../domain/families';
 import { AreaHelp } from './AreaHelp';
 import type { AreaStop } from '../../domain/area-stops';
 import { editionItem } from '../../ui/Edition';
@@ -27,6 +28,10 @@ import { Chance, Method } from '../../ui/Encounter';
 const stack = style({ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, font: 'body-sm' });
 const field = style({ width: 'full', minWidth: 0 });
 const toolbar = 'area-toolbar';
+
+/** O símbolo é lido como palavra por leitores de tela (o texto vai no nome do cartão). */
+const SexMark = ({ sex }: { sex: 'male' | 'female' }) => <b className="sex-mark" aria-hidden="true">{sexLabel[sex]}</b>;
+const sexWord = { male: 'macho', female: 'fêmea', any: '', none: '' };
 
 const stopId = (stop: AreaStop) => JSON.stringify([stop.slug, stop.name]);
 
@@ -100,17 +105,30 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   const now = useLocalClock(timed && timeFilter === 'now');
   const current = periods ? encounterPeriod(now.getHours(), generation) : 'clock';
   const period = timeFilter === 'now' ? current : timeFilter;
-  const byKey = useMemo(() => new Map(targets.map(target => [target.key, target])), [targets]);
+  const targetKeys = useMemo(() => new Set(targets.map(target => target.key)), [targets]);
+  /** Evoluções com sexo definido que faltam, por Pokémon que pode dar origem a elas. */
+  const needs = useMemo(() => {
+    const out = new Map<string, Member[]>();
+    if (families) for (const entry of catalog) {
+      const list = sexNeeds(families, entry.key, key => targetKeys.has(key));
+      if (list.length) out.set(entry.key, list);
+    }
+    return out;
+  }, [families, catalog, targetKeys]);
+  /** Alvos e quem os filtros esconderiam (já obtido, por exemplo), mas ainda serve para uma evolução que falta. */
+  const shown = useMemo(() => [...targets, ...catalog.filter(entry => needs.has(entry.key) && !targetKeys.has(entry.key))]
+    .sort((a, b) => Number(a.kind === 'female') - Number(b.kind === 'female')), [targets, catalog, needs, targetKeys]);
+  const byKey = useMemo(() => new Map(shown.map(entry => [entry.key, entry])), [shown]);
   const [retry, setRetry] = useState(0);
   const entries = useMemo(() => {
     const groups = new Map<number, Map<string, string>>();
-    for (const target of targets) {
+    for (const target of shown) {
       const group = groups.get(target.pokemonId) ?? new Map<string, string>();
       group.set(target.key, target.label);
       groups.set(target.pokemonId, group);
     }
     return groups;
-  }, [targets]);
+  }, [shown]);
 
   useEffect(() => {
     if (game === null) return;
@@ -142,21 +160,24 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
     : [], [lines]);
   const stops = useMemo(() => {
     if (!Array.isArray(lines)) return [];
-    const labels = new Map([...entries].map(([id, names]) => [id, [...names.values()]]));
+    const labels = new Map([...entries].map(([id, names]) => [id, [...names].flatMap(([key, name]) => [name, ...(needs.get(key) ?? []).map(m => m.entry.label)])]));
     return areaStops(lines, query, labels, period, now, method, order, { region, details });
-  }, [lines, query, entries, period, now, method, order, region, details]);
+  }, [lines, query, entries, needs, period, now, method, order, region, details]);
   const position = focus ? stops.findIndex(stop => stopId(stop) === focus) : -1;
   const filtered = useMemo(() => focus ? stops.filter(stop => stopId(stop) === focus) : stops, [focus, stops]);
   const sections = useMemo(() => filtered.map(stop => {
-    const groups = new Map<string, { title: string; keys: string[]; done: number }>();
+    const groups = new Map<string, { title: string; keys: string[]; done: number; total: number }>();
     for (const id of stop.targets.keys()) {
       for (const key of entries.get(id)!.keys()) {
         const family = families?.byKey.get(key);
         const groupId = grouped ? family?.id ?? key : 'all';
-        const row = groups.get(groupId) ?? { title: family?.title ?? byKey.get(key)!.label, keys: [] as string[], done: 0 };
+        const row = groups.get(groupId) ?? { title: family?.title ?? byKey.get(key)!.label, keys: [] as string[], done: 0, total: 0 };
         row.keys.push(key);
-        if (family?.members.some(member => member.entry.key === key && member.done)) row.done++;
         groups.set(groupId, row);
+        // Quem só entra para evoluir não muda a contagem dos objetivos filtrados.
+        if (!targetKeys.has(key)) continue;
+        row.total++;
+        if (family?.members.some(member => member.entry.key === key && member.done)) row.done++;
       }
     }
     if (grouped) for (const row of groups.values()) {
@@ -167,15 +188,15 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
       }
     }
     const rows = [...groups.values()];
-    return { stop, groups: rows, total: rows.reduce((n, row) => n + row.keys.length, 0),
+    return { stop, groups: rows, total: rows.reduce((n, row) => n + row.total, 0),
       done: rows.reduce((n, row) => n + row.done, 0) };
-  }), [filtered, entries, grouped, families, byKey]);
+  }), [filtered, entries, grouped, families, byKey, targetKeys]);
   useEffect(() => {
     const results = new Set<BoxEntry>();
     for (const section of sections) for (const row of section.groups)
-      for (const key of row.keys) results.add(byKey.get(key)!);
+      for (const key of row.keys) if (targetKeys.has(key)) results.add(byKey.get(key)!);
     onResults([...results]);
-  }, [sections, byKey, onResults]);
+  }, [sections, byKey, targetKeys, onResults]);
   const visible = sections.slice(0, limit);
   useLayoutEffect(() => {
     if (focus) {
@@ -191,7 +212,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   const count = new Set(visible.flatMap(({ stop }) => [...stop.targets.keys()])).size;
   const areaSearch = <SearchField label="Área, região, Pokémon ou método" styles={field} value={query} autoFocus={!!mobileControls}
     onChange={value => { setQuery(value); setFocus(null); setLimit(8); }} />;
-  const hint = details ? 'Chance e nível por método e condição. Confira forma, sexo e origem no guia.' : 'Confira forma, sexo e origem no guia.';
+  const hint = (generation === 1 ? 'Os jogos da geração 1 não mostram o sexo. ' : '') + (details ? 'Chance e nível por método e condição. Confira forma, sexo e origem no guia.' : 'Confira forma, sexo e origem no guia.');
   const queryChip = query && <ActionButton aria-label={'Limpar busca por ' + query} onPress={() => { setQuery(''); setFocus(null); setLimit(8); }}>
     <span className={style({ truncate: true, maxWidth: 160 })}>{query} ×</span>
   </ActionButton>;
@@ -318,7 +339,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
           <AreaHelp stop={stop} game={edition?.identifier ?? ''} spawns={() => spawnsAt(stop)}
             when={!timed || timeFilter === 'all' ? '' : periods ? times[period] ?? '' : 'Agora'} onSelect={onSelect} />
           <span className="area-meta">{stop.region && stop.region + ' · '}{stop.targets.size} Pokémon</span>
-          <FamilyCount done={done} total={total} />
+          {total > 0 && <FamilyCount done={done} total={total} />}
           {!focus && stops.length > 1 && <ActionButton size="S" aria-label={'Focar em ' + stop.name}
             onPress={() => setFocus(stopId(stop))}>Só esta área</ActionButton>}
         </header>
@@ -327,18 +348,22 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
           style={grouped ? { flexBasis: 280 } : undefined}>
           {grouped && <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'baseline',paddingTop:8}}>
             <strong>{row.title}</strong>
-            <FamilyCount done={row.done} total={row.keys.length}/>
+            {row.total > 0 && <FamilyCount done={row.done} total={row.total}/>}
           </div>}
           <div role="list" aria-label={grouped ? row.title : stop.name} className="area-list">
             {row.keys.map(key => {
               const entry = byKey.get(key)!;
+              const sex = families?.byKey.get(key)?.members.find(member => member.entry.key === key)?.sex ?? 'any';
+              const evolve = needNames(needs.get(key) ?? []);
               return <div role="listitem" key={key} className={style({ minWidth: 0 })}>
                 <EntryCell entry={entry} sprites={sprites} spriteIds={spriteIds} spriteSize={56}
                   selected={selectedKeys.has(key)} dim={false} compact={false} active onSelect={onSelect}
-                  detail={{ text: [...stop.targets.get(entry.pokemonId)!].join('; '), node: [...stop.targets.get(entry.pokemonId)!].map(context => {
+                  detail={{ sex: (sex === 'male' || sex === 'female') && <SexMark sex={sex} />,
+                    text: [sexWord[sex], evolve.length && 'Para evoluir: ' + evolve.map(e => e.name + ' ' + e.sexes.map(s => sexWord[s]).join(' e ')).join(', '), [...stop.targets.get(entry.pokemonId)!].join('; ')].filter(Boolean).join('. '),
+                    node: <>{evolve.length > 0 && <span className="row-evolve">Para evoluir: {evolve.map((e, i) => <span key={e.name}>{e.name}{e.sexes.map(s => (s === 'male' || s === 'female') && <SexMark key={s} sex={s} />)}{i < evolve.length - 1 && ','}</span>)}</span>}{[...stop.targets.get(entry.pokemonId)!].map(context => {
                     const info = stop.info.get(entry.pokemonId + '|' + context)!;
                     return <span className="row-line" key={context}><Method method={info.method} />{info.method !== 'Fixo' && <Chance value={info.chance} />}{info.rest && <span>{info.rest}</span>}</span>;
-                  }) }} />
+                  })}</> }} />
               </div>;
             })}
           </div>

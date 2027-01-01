@@ -1,4 +1,4 @@
-import {buildFamilies,breakdown} from '../src/domain/families';
+import {buildFamilies,breakdown,needNames,sexNeeds} from '../src/domain/families';
 import { dexTarget, candidateFits } from '../src/domain/dex-target';
 import { ownOtNotes } from '../src/domain/own-ot';
 import { groupOf } from '../src/domain/origin-equivalence';
@@ -251,6 +251,20 @@ describe('Famílias · planejamento nacional',()=>{
     expect(breakdown(ix.counters.get('combee')!)).toBe('1 ♂ · 2 ♀');
     expect(breakdown(ix.counters.get('ralts')!)).toBe('1 ♂ · 3 qualquer');
     expect(breakdown(ix.counters.get('snorunt')!)).toBe('1 ♀ · 2 qualquer');
+  });
+  it('aponta as evoluções com sexo definido que cada exemplar capturado pode atender',()=>{
+    const needs=(key:string,index=ix,wanted:(k:string)=>boolean=()=>true)=>sexNeeds(index,key,wanted).map(m=>m.entry.key);
+    expect(needs('ralts')).toEqual(['gallade']);
+    expect(needs('kirlia')).toEqual(['gallade']);
+    expect(needs('gardevoir')).toEqual([]);
+    expect(needs('snorunt')).toEqual(['froslass']);
+    expect(needs('combee')).toEqual([]);
+    expect(needs('combee/female')).toEqual(['vespiquen']);
+    expect(needs('starly')).toEqual(['staravia','staraptor']);
+    expect(needs('starly/female')).toEqual(['staravia/female','staraptor/female']);
+    expect(needs('starly/female',indexFor('staravia/female'))).toEqual(['staraptor/female']);
+    expect(needs('starly/female',ix,k=>k!=='staraptor/female')).toEqual(['staravia/female']);
+    expect(needNames(sexNeeds(ix,'budew',()=>true))).toEqual([{name:'Roselia',sexes:['male','female']},{name:'Roserade',sexes:['male','female']}]);
   });
   it('mantém pares regionais independentes mesmo com origem manual idêntica',()=>{
     for(const data of [ix, indexFor('','growlithe')]){

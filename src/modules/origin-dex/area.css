@@ -32,7 +32,6 @@
   border: 1px solid var(--divider);
   background: transparent;
 }
-.area-groups .area-family [role="listitem"] { width: 100%; max-width: 182px; justify-self: center; }
 .area-groups .area-family strong { overflow-wrap: anywhere; }
 .area-groups .area-family span { font-variant-numeric: tabular-nums; }
 .area-family [role="listitem"] { overflow-wrap: anywhere; }
@@ -123,3 +122,9 @@
 
 /* Respiro entre os controles da página e o seletor de jogo. */
 #main .area-toolbar { padding-top: 8px; }
+
+/* Sexo que importa: a mesma marca do modo Famílias, ao lado do nome. */
+.sex-mark { display: inline-grid; place-items: center; flex: none; min-width: 20px; margin-inline-start: 4px; box-sizing: border-box; border: 1px solid var(--divider); border-radius: 6px; font-size: 1rem; line-height: 18px; }
+.row-name { display: flex; align-items: center; max-width: 100%; min-width: 0; }
+.row-evolve { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-weight: 600; }
+.row-evolve > span { white-space: nowrap; }

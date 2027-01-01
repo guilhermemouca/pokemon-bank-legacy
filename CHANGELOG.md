@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v1.7.1
+
+O modo Por área mostra quando o sexo importa, como o modo Famílias.
+
+- Origin Living Dex: em Por área, cada Pokémon que tem diferença entre macho e fêmea traz ♂ ou ♀ ao lado do nome.
+- Origin Living Dex: a linha "Para evoluir" avisa quando vale pegar outro exemplar. Exemplo: uma Starly fêmea para Staravia e Staraptor fêmeas.
+- Origin Living Dex: com Só faltantes ligado, um Pokémon que você já tem continua na área se ainda servir para uma evolução que falta.
+- Origin Living Dex: a busca da área encontra também pelo nome da evolução que falta.
+- Origin Living Dex: com Agrupar por família, os nomes não são mais cortados e os dados usam toda a largura do cartão.
+
 ## v1.7.0
 
 Busca que encontra tudo, listas mais rápidas de percorrer e telas mais bem acabadas.

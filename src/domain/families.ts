@@ -4,8 +4,8 @@ import type { SpeciesEntry } from '../data/catalog';
 import { dexTarget } from './dex-target';
 import { groupOf } from './origin-equivalence';
 
-type Sex = 'male'|'female'|'any'|'none';
-export type Member = { entry: BoxEntry; sex: Sex; done:boolean; generation:number; depth:number; parent?:string };
+export type Sex = 'male'|'female'|'any'|'none';
+export type Member = { entry: BoxEntry; sex: Sex; done:boolean; generation:number; depth:number; parent?:string; /** Chave da pré-evolução. */ from?:string };
 export type Plan = { base:BoxEntry; origin:string; members:Member[]; count:number; note:string };
 export type Family = { id:string; title:string; plans: Plan[]; members:Member[] };
 export type FamilyIndex = { families:Family[]; byKey:Map<string,Family>; counters:Map<string,Plan> };
@@ -77,7 +77,7 @@ export function buildFamilies(species:Species[], entries:BoxEntry[], obtained:(k
     roots.set(familyKey,family);
     const sex:Sex = e.kind==='female' ? 'female' : e.kind==='species' && lookup.has(e.key+'/female') ? 'male'
       : female.has(sp.id) ? 'female' : male.has(sp.id) ? 'male' : none.has(sp.id) ? 'none':'any';
-    const member:Member={entry:e,sex,done:obtained(e.key),generation:generation(e),depth,parent:parent?.label};
+    const member:Member={entry:e,sex,done:obtained(e.key),generation:generation(e),depth,parent:parent?.label,from:parent?.key};
     // A later baby cannot be the source of an earlier-origin parent.
     for (let i=0;i<10;i++) {
       const next=previous(base);
@@ -110,6 +110,29 @@ export function buildFamilies(species:Species[], entries:BoxEntry[], obtained:(k
   return result;
 }
 export const sexLabel = {male:'♂',female:'♀',any:'qualquer',none:'sem gênero'};
+/** Evoluções que ainda faltam, exigem um sexo e podem vir de um exemplar deste objetivo. */
+export function sexNeeds(index:FamilyIndex, key:string, wanted:(key:string)=>boolean): Member[] {
+  const members=index.byKey.get(key)?.members ?? [];
+  const self=members.find(m=>m.entry.key===key);
+  if(!self) return [];
+  const baseOf=(m:Member)=>m.entry.kind==='female' ? m.entry.speciesIdentifier : m.entry.key;
+  const line=new Set([baseOf(self)]);
+  // Os membros vêm ordenados por etapa: a pré-evolução sempre aparece antes.
+  return members.filter(m=>{
+    if(!m.from || !line.has(m.from)) return false;
+    line.add(baseOf(m));
+    return !m.done && (m.sex==='male' || m.sex==='female') && (self.sex==='any' || self.sex===m.sex) && wanted(m.entry.key);
+  });
+}
+/** Um nome por espécie com os sexos que faltam: `Staravia ♂ ♀`. */
+export function needNames(needs:readonly Member[]) {
+  const names=new Map<string,Sex[]>();
+  for(const m of needs) {
+    const name=m.entry.label.replace(/ \(fêmea\)$/,'');
+    names.set(name,[...(names.get(name) ?? []),m.sex]);
+  }
+  return [...names].map(([name,sexes])=>({name,sexes}));
+}
 export function breakdown(p:Plan) {
   return (['male','female','any','none'] as const).flatMap(s=>{
     const n=p.members.filter(m=>!m.done && m.sex===s).length;

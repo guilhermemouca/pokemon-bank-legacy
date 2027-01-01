@@ -542,3 +542,9 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Estado por aba:** busca e filtros de HOME Challenges, Move Dex e Ability Dex em `sessionStorage` (`useSessionState`); últimas telas em `localStorage['pbl-recent-pages']`. Nada disso é progresso nem entra em backup.
 - **"Tema"** substitui "Modo de cor" na interface: só existem claro, escuro e sistema (D-066).
 - **Mantido:** os recortes do GO continuam quebrando linha no celular, para não ficarem escondidos na rolagem lateral.
+
+## D-070 — Sexo no modo Por área (v1.7.1)
+
+- **Regra:** `sexNeeds` lista as evoluções com sexo definido que faltam, estão no recorte da Dex e podem vir daquele exemplar (mesma linha de evolução e sexo compatível). O cartão mostra ♂/♀ e "Para evoluir".
+- **Recorte:** quem os filtros esconderiam (já obtido, por exemplo) aparece na área se atender a uma dessas evoluções, mas fica fora da contagem de obtidos e da navegação da ficha.
+- **Limite:** o catálogo não informa a chance de cada sexo por encontro; nada é estimado. Nos jogos da geração 1, a tela avisa que o sexo não é mostrado.
