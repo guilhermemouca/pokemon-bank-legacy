@@ -1,3 +1,6 @@
 .release-title { display: flex; align-items: center; gap: 12px; }
-.release-changes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.release-changes li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.release-changes { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.release-changes li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; line-height: 1.5; }
+/* O símbolo acompanha a primeira linha, mesmo em textos longos. */
+.release-changes li > :last-child { padding-block: 2px; text-wrap: pretty; }
+@media (max-width: 599px) { .release-changes { font-size: .9375rem; } .release-changes li { gap: 10px; } }

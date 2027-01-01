@@ -1,8 +1,12 @@
 /* Cartão de treinador: faixa colorida atrás do avatar. */
 #main .profile-card { background-image: linear-gradient(light-dark(#dfe6ff, #26305c), transparent 132px); }
-.profile-marked { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.profile-marked li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 10px 12px; border: 1px solid var(--rim); border-radius: 12px; background: var(--surface); }
-.profile-marked li > :first-child { grid-row: 1 / 3; }
+.profile-marked { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.profile-marked a { height: 100%; box-sizing: border-box; color: inherit; text-decoration: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 10px 12px; border: 1px solid var(--rim); border-radius: 12px; background: var(--surface); }
+.profile-marked a:hover { border-color: currentColor; }
+.profile-marked a:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 2px; }
+.profile-marked a > :first-child { grid-row: 1 / 3; align-self: start; margin-top: 2px; }
+.profile-marked a > :is(span, small):not(:first-child) { grid-column: 2; }
+.profile-marked small { font-size: .8125rem; opacity: .8; }
 .profile-marked b { font-size: 1.25rem; line-height: 1.2; }
 .trainer-empty { display: grid; justify-items: center; gap: 12px; padding: 16px; border: 1px dashed var(--divider); border-radius: 12px; text-align: center; }
 .trainer-empty > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

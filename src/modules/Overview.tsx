@@ -23,7 +23,8 @@ import { useApp } from '../app/context';
 import { GUIDES, homeMessage } from '../domain/assistant';
 import { BANK_DEADLINE } from '../domain/special';
 import { AssistantButton, PageTitle } from '../ui/Assistant';
-import { PLANNER_TASKS_HREF, originEntryHref, useMediaQuery } from '../app/routes';
+import { PLANNER_TASKS_HREF, ROUTES, hrefFor, originEntryHref, useMediaQuery } from '../app/routes';
+import { menuName, readRecent } from '../app/quick-nav';
 import { useBootstrap } from '../app/useCatalog';
 import { useProgressVersion } from '../app/hooks';
 import { Checkbox } from '@react-spectrum/s2/Checkbox';
@@ -267,6 +268,15 @@ function Greeting({ backupDue }: { backupDue: boolean }) {
   </>}>{text}</Hero>;
 }
 
+/** Últimas telas abertas neste aparelho. */
+function Resume() {
+  const [ids] = useState(() => readRecent().filter((id) => id !== 'overview').slice(0, 3));
+  return ids.length ? <nav className="ov-resume" aria-label="Continuar de onde parou">
+    <strong aria-hidden="true">Continuar</strong>
+    {ids.map((id) => { const r = ROUTES.find((x) => x.id === id)!; return <a key={id} href={hrefFor(r)}><RouteTile id={id} size="S" />{menuName(r)}</a>; })}
+  </nav> : null;
+}
+
 export default function Overview() {
   const { prefs, setPref, store, challenges, moveDex, abilityDex, special } = useApp();
   useProgressVersion();
@@ -313,6 +323,7 @@ export default function Overview() {
       {welcome && <Welcome onDismiss={() => setPref('welcomed', true)} />}
       {guided && <Greeting backupDue={backupDue} />}
       {backupDue && !guided && <div className="overview-backup"><strong>Backup pendente</strong><Link href="#/settings?section=backup">Abrir backup</Link></div>}
+      <Resume />
       {cardSort.live}{rowSort.live}
       <div className="overview-widgets" {...cardSort.list('cards')}>
         {enabled.map(id => cards[id] ? <div key={id} {...cardSort.item(id)} {...cardSort.grip(labels.get(id)!)} className="ov-slot" data-size={SMALL.includes(id) && !wide.has(id) ? 'small' : 'medium'}>{cards[id]}</div> : null)}

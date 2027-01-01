@@ -258,7 +258,7 @@ Raridade somada por slots distintos do mesmo grupo (versão/área/método/nívei
 ## Drive: reconexão sem novo login
 - **Revisto por D-067:** a renovação silenciosa descrita abaixo abria janelas do Google.
 - Problema: o token OAuth (1 h, sem refresh token em página estática) vive só na memória; ao reabrir o site ou expirar, exigia seletor de conta e dois cliques.
-- Decisão: lembrar **apenas** o e-mail da conta e se a sincronização estava ativa (`localStorage['pbl-drive-account-v1']`; nunca o token). Ao abrir Configurações, carrega o Google Identity e tenta `prompt: 'none'` com `login_hint`; a expiração de 1 h também é renovada em silêncio. Se o Google exigir interação (sessão fechada, cookies de terceiros bloqueados), cai em "Reconectar" com um clique, sem seletor de conta. "Desconectar" esquece a conta.
+- Decisão: lembrar **apenas** o e-mail da conta e se a sincronização estava ativa (`localStorage['pbl-drive-account-v1']`; nunca o token — exceção temporária por aba em D-068). Ao abrir Configurações, carrega o Google Identity e tenta `prompt: 'none'` com `login_hint`; a expiração de 1 h também é renovada em silêncio. Se o Google exigir interação (sessão fechada, cookies de terceiros bloqueados), cai em "Reconectar" com um clique, sem seletor de conta. "Desconectar" esquece a conta.
 - Limitação: a renovação silenciosa depende do navegador permitir o fluxo sem interação; não foi testada contra o Google real nesta sessão.
 
 ## GO Living Dex: Míticos só com ícone
@@ -527,3 +527,18 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Problema:** o cliente de token do Google Identity abre uma janela em todo pedido, mesmo com `prompt: 'none'`. A reconexão "silenciosa" abria uma aba ao carregar o site, em Configurações e a cada expiração de 1 h.
 - **Decisão:** `authorize` só é chamado por toque: ícone da nuvem, "Reconectar" ou "Sincronizar agora". Ao abrir, o site apenas carrega o script do Google; ao expirar, mostra "Reconectar" e mantém as alterações no aparelho, que se combinam na reconexão.
 - **Custo:** a sincronização não começa sozinha ao abrir o site. O token continua só na memória; renovar sem janela pediria backend.
+
+## D-068 — Autorização do Google na aba por até 1 h (v1.7.0)
+
+- **Revê D-067** ("o token continua só na memória"), a pedido do dono do site.
+- **Decisão:** o token de acesso (1 h, escopo só dos arquivos do app) fica em `sessionStorage['pbl-drive-session-v1']` com validade, client ID e conta. Recarregar retoma a sincronização sem janela. É apagado ao desconectar, ao vencer, em resposta 401 e quando o client ID ou a conta não conferem; fechar a aba também o descarta.
+- **Risco aceito:** um script malicioso na mesma origem poderia ler o token durante essa hora. Continua fora do `localStorage`, dos backups e do IndexedDB.
+- **Limite:** nova aba ou autorização vencida ainda pedem um toque em "Reconectar".
+
+## D-069 — Busca global e rolagem por visita (v1.7.0)
+
+- **Busca:** `Finder` (carregado ao abrir) procura telas, espécies, movimentos e habilidades; os nomes só são lidos na primeira digitação. Abre por `#/tela?open=<chave>` (`useOpenParam`).
+- **Rolagem:** `useScroll` marca cada visita em `history.state.pbl` e guarda as posições na memória: Voltar restaura, link começa no topo. Quem usa `replaceState` deve preservar `history.state`.
+- **Estado por aba:** busca e filtros de HOME Challenges, Move Dex e Ability Dex em `sessionStorage` (`useSessionState`); últimas telas em `localStorage['pbl-recent-pages']`. Nada disso é progresso nem entra em backup.
+- **"Tema"** substitui "Modo de cor" na interface: só existem claro, escuro e sistema (D-066).
+- **Mantido:** os recortes do GO continuam quebrando linha no celular, para não ficarem escondidos na rolagem lateral.

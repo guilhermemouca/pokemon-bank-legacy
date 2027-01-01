@@ -310,7 +310,7 @@ export default function OriginLivingDex() {
       setPref('filters', { ...DEFAULT_FILTERS, generation: generation || null, onlyMissing, speciesOnly: true });
       setPref('view', 'grid');
       setFocusMode(false);
-      window.history.replaceState(null, '', '#/origin-living-dex');
+      window.history.replaceState(window.history.state, '', '#/origin-living-dex');
       return;
     }
     const key = params.get('open');
@@ -323,7 +323,7 @@ export default function OriginLivingDex() {
         setQuery(key);
         setPref('view', 'grid');
       }
-      window.history.replaceState(null, '', '#/origin-living-dex');
+      window.history.replaceState(window.history.state, '', '#/origin-living-dex');
     }
     };
     apply();
@@ -576,7 +576,7 @@ export default function OriginLivingDex() {
                 {matching.length > 0 && <ActionButton size="S" isQuiet onPress={showInGrid}>Ver resultados na grade</ActionButton>}
               </BoxSearchResults>}
               <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={highlight} filtered={search.active || filtering}
-                nextBoxLabel={search.active || advancedFiltering ? 'Próxima caixa com resultados' : 'Próxima caixa com faltantes'}
+                nextBoxLabel={search.active || advancedFiltering ? 'Próxima com resultados' : 'Próxima com faltantes'}
                 mobileControls={mobileControls} mobileActions={mobileBoxActions} selectedKey={selected} onSelect={select} focusRequest={focusRequest} onFocusHandled={finishBoxFocus} />
             </>
           ) : view === 'areas' ? (

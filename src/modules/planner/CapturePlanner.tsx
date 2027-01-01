@@ -1,4 +1,4 @@
-import { plural } from '../../domain/text';
+import { num, plural } from '../../domain/text';
 import { editionItem } from '../../ui/Edition';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@react-spectrum/s2/Badge';
@@ -9,6 +9,8 @@ import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
 import { Link } from '@react-spectrum/s2/Link';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { ProgressBar } from '@react-spectrum/s2/ProgressBar';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import type { TextFieldRef } from '@react-spectrum/s2/TextField';
@@ -74,6 +76,16 @@ const taskKey = (ids: readonly string[]) => [...ids].sort().join('|');
 const inputsKey = (p: PlannerPrefs) => JSON.stringify([p.modules, p.includeNotAssessed]);
 const activeTab = () => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab') === 'list' ? 'list' : 'opps';
 
+/** Etapa em andamento: barra com a contagem quando ela existe ("Calculando rotas 40/360…"). */
+function Working({ text, onCancel }: { text: string; onCancel: () => void }) {
+  const count = /^(.*?) (\d+)\/(\d+)…$/.exec(text);
+  return <span className={style({ display: 'flex', alignItems: 'end', gap: 12, flexGrow: 1, minWidth: 0, maxWidth: 480 })}>
+    {count ? <ProgressBar size="S" label={count[1]!} value={Number(count[2])} maxValue={Number(count[3])} valueLabel={`${num(Number(count[2]))} de ${num(Number(count[3]))}`} styles={style({ flexGrow: 1, width: 'full', minWidth: 0 })} />
+      : <ProgressBar size="S" label={text.replace('…', '')} isIndeterminate styles={style({ flexGrow: 1, width: 'full', minWidth: 0 })} />}
+    <ActionButton size="S" styles={style({ flexShrink: 0 })} onPress={onCancel}>Cancelar</ActionButton>
+  </span>;
+}
+
 /** Capture Planner: cruza as pendências dos cinco módulos, só sob demanda. Recomendações nunca alteram o progresso dos módulos. */
 export default function CapturePlanner() {
   const phone = useMediaQuery('(max-width: 599px)');
@@ -106,6 +118,8 @@ export default function CapturePlanner() {
     window.addEventListener('hashchange', syncTab);
     return () => window.removeEventListener('hashchange', syncTab);
   }, []);
+  /** Para a conta em andamento; o plano anterior, se houver, continua na tela. */
+  const cancel = () => { abort.current.aborted = true; setBusy(null); };
   const selectTab = (key: string) => {
     setTab(key === 'list' ? 'list' : 'opps');
     window.history.replaceState(window.history.state, '', key === 'list' ? PLANNER_TASKS_HREF : '#/capture-planner');
@@ -191,13 +205,15 @@ export default function CapturePlanner() {
   useEffect(() => {
     if (!needsEnc || !result) return;
     let alive = true;
+    const token = { aborted: false };
+    abort.current = token;
     void (async () => {
       const todo = result.opportunities.filter((o) => !o.encounter && o.route?.status === 'resolved');
-      for (let i = 0; i < todo.length && alive; i++) {
+      for (let i = 0; i < todo.length && alive && !token.aborted; i++) {
         setBusy(`Lendo encontros ${i + 1}/${todo.length}…`);
         await loadEncounter(todo[i]!);
       }
-      if (alive) setBusy(null);
+      if (alive && !token.aborted) setBusy(null);
     })();
     return () => { alive = false; };
   }, [needsEnc, result, loadEncounter]);
@@ -314,7 +330,7 @@ export default function CapturePlanner() {
               <div className={row}>
                 <Button variant="accent" isDisabled={!data || !!busy || prefs.modules.length === 0} onPress={() => void generate(prefs)}>{result ? 'Atualizar plano' : 'Gerar plano'}</Button>
                 {!data && !dataError && <ProgressCircle isIndeterminate size="S" aria-label="Carregando catálogo" />}
-                {busy && <span className={row} role="status"><ProgressCircle isIndeterminate size="S" aria-label="Calculando" /><span className={muted}>{busy}</span></span>}
+                {busy && <Working text={busy} onCancel={cancel} />}
                 {result && !busy && <span className={muted}>Atualizado às {new Date(result.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {result.total} {result.total === 1 ? 'objetivo' : 'objetivos'} no plano</span>}
               </div>
               {!result && <Disclosure isExpanded={configOpen ?? prefs.modules.length === 0} onExpandedChange={setConfigOpen}>
@@ -324,6 +340,7 @@ export default function CapturePlanner() {
               {prefs.modules.length === 0 ? <p role="status" className={muted}>Selecione um módulo para gerar o plano.</p> : stalePlan && <p role="status" className={muted}>Atualize o plano para aplicar as mudanças.</p>}
             </section>
 
+            {!result && busy && <div className="planner-wait" aria-hidden="true">{Array.from({ length: 4 }, (_, i) => <i key={i} />)}</div>}
             {!result && !busy && prefs.modules.length > 0 && <GuideCard guide={GUIDES.brigette} title="Vamos montar o seu plano?">
               Eu junto o que você marcou como pendente nas coleções e mostro primeiro o que depende do Pokémon Bank. Use “Gerar plano” para começar.
             </GuideCard>}

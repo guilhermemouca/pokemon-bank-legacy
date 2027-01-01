@@ -3,6 +3,7 @@ import { titleCase } from '../../domain/text';
 import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { ToggleList } from '../ToggleList';
+import { useOpenParam, useSessionState } from '../../app/session';
 import { Faces, type Face } from '../../ui/Faces';
 import { Tile } from '../../ui/Tile';
 import Properties from '@react-spectrum/s2/icons/Properties';
@@ -64,7 +65,7 @@ export default function AbilityDex() {
   const [views, setViews] = useState<AbilityView[] | null>(null);
   const [cat, setCat] = useState<AbCatalog | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [f, setF] = useState<AbilityFilters>(NO_ABILITY_FILTERS);
+  const [f, setF] = useSessionState<AbilityFilters>('pbl-filters-ability-dex', NO_ABILITY_FILTERS);
   const [open, setOpen] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const deferred = useDeferredValue(f.query);
@@ -116,6 +117,7 @@ export default function AbilityDex() {
   const setMissing = (onlyMissing: boolean) => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing }));
   /** Limpa busca e filtros; a ordem escolhida continua. */
   const clearAll = () => { setF((x) => ({ ...NO_ABILITY_FILTERS, sort: x.sort })); setMissing(false); };
+  useOpenParam(!!views && !!data, (key) => { if (views?.some((v) => v.key === key)) setOpen(key); });
   const step = (by: number) => { const i = list.findIndex((x) => x.key === open); const next = i < 0 ? undefined : list[i + by]; if (next) setOpen(next.key); };
   useCollectionShortcuts({
     search: () => searchField.current?.focus(),
@@ -146,6 +148,8 @@ export default function AbilityDex() {
     f.status !== null && { label: `Registro: ${STATUS_LABEL[f.status]}`, clear: () => patch({ status: null }) },
     f.ownedChange && { label: 'Possuídos com rota de alteração', clear: () => patch({ ownedChange: false }) },
   ].flatMap((x) => (x ? [x] : []));
+  const hiddenCount = !list.length && deferred.trim() && (tags.length > 0 || prefs.onlyMissing) ? filterAbilities(views, { ...NO_ABILITY_FILTERS, query: deferred }, { statusOf: abilityDex.statusOf, ownedSpecies }).length : 0;
+  const hidden = hiddenCount ? { count: hiddenCount, show: () => { setF((x) => ({ ...NO_ABILITY_FILTERS, sort: x.sort, query: x.query })); setMissing(false); } } : undefined;
   const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing;
   const current = open ? views.find((v) => v.key === open) ?? null : null;
   const gens = [...new Set(views.map((v) => v.row.generationId))].sort((a, b) => a - b);
@@ -186,7 +190,9 @@ export default function AbilityDex() {
 
   const art = (v: AbilityView) => { const faces = facesOf(v).slice(0, 2); return faces.length ? <Faces sprites={data.sprites} faces={faces} /> : <Tile tone="gray" size="L"><Properties /></Tile>; };
   const fillBar = <FillControls moduleId="ability-dex" store={abilityDex} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="habilidades" done="registradas" />;
-  const controls = current && <GuideBar ids={keys} current={current.key}
+  const pendingKeys = new Set(items.filter((i) => i.eligible && i.status !== 'registered').map((i) => i.key));
+  const pending = (key: string) => pendingKeys.has(key);
+  const controls = current && <GuideBar ids={keys} current={current.key} pending={pending}
     title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} art={art(current)} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
@@ -199,7 +205,7 @@ export default function AbilityDex() {
         brief={list.length !== views.length && `${num(list.length)} de ${plural(views.length, 'habilidade', 'habilidades')}`}
         status={`${list.length === views.length ? plural(views.length, 'habilidade', 'habilidades') : `${num(list.length)} de ${plural(views.length, 'habilidade', 'habilidades')}`} · ${num(progress.eligible - progress.registered)} faltantes`} />
       <Toolbox label="Buscar habilidades" result={`Ver ${plural(list.length, 'habilidade', 'habilidades')}`}
-        search={<SearchField ref={searchField} aria-label="Pesquisar por habilidade ou Pokémon" placeholder={searchHint('Habilidade ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
+        search={<SearchField ref={searchField} aria-label="Pesquisar por habilidade ou Pokémon" placeholder={searchHint('Habilidade ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} onSubmit={() => { if (list.length === 1 || (list.length && deferred.trim() && window.matchMedia('(min-width: 768px)').matches)) setOpen(list[0]!.key); }} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
         toggles={<>
           <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
           <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
@@ -227,9 +233,9 @@ export default function AbilityDex() {
         ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
-        <ToggleList artSize="two" label="Ability Dex" done="Registrada" picking={picking} clear={clearAll} store={abilityDex} missing={mode === 'missing'}
+        <ToggleList artSize="two" label="Ability Dex" query={deferred} current={open} hidden={hidden} done="Registrada" picking={picking} clear={clearAll} store={abilityDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
-          entries={list.map(v => ({ id:v.key, name:v.name, art:art(v), keys:[v.key], facts:`Geração ${v.row.generationId} · ${v.holders.length} Pokémon`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem', suggested:crossLinks.has(`ab:${v.key}`) }))} />
+          entries={list.map(v => ({ id:v.key, name:v.name, art:art(v), keys:[v.key], facts:`Geração ${v.row.generationId} · ${v.holders.length} Pokémon`, outside:v.eligibility !== 'eligible', suggested:crossLinks.has(`ab:${v.key}`) }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção da habilidade" className={style({ width: 500, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             {controls}
@@ -237,7 +243,7 @@ export default function AbilityDex() {
           </aside>
         )}
       </div>
-      <SelectionBar store={abilityDex} items={items} keys={selected} count={selected.size} done="registradas" onClear={() => setSelected(new Set())} />
+      <SelectionBar store={abilityDex} items={items} keys={selected} count={selected.size} done="registradas" names={() => (views ?? []).filter((v) => selected.has(v.key)).map((v) => v.name)} onClear={() => setSelected(new Set())} />
       {!wide && (
         <DialogContainer onDismiss={() => setOpen(null)}>
           {current && <Dialog isDismissible size="L"><Heading>{current.name}</Heading><DialogContent>{controls}{panel}</DialogContent></Dialog>}

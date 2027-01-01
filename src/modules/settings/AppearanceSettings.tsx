@@ -15,7 +15,7 @@ export default function AppearanceSettings() {
   const pins = quickIds(prefs.quickModules);
   return <>
     <SettingCard title="Aparência">
-      <SettingRow icon={BrightnessContrast} title="Modo de cor" text="“Sistema” acompanha o aparelho." below={<ModeChoice />} />
+      <SettingRow icon={BrightnessContrast} title="Tema" text="“Sistema” acompanha o aparelho." below={<ModeChoice />} />
       <SwitchRow icon={LineHeight} title="Layout compacto" text="Menos espaço entre os itens, para ver mais de uma vez."
         isSelected={prefs.compactLayout === true} onChange={(on) => setPref('compactLayout', on)} />
     </SettingCard>

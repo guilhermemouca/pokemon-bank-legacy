@@ -3,6 +3,7 @@ import { useDetailLayout } from '../../app/useDetailLayout';
 import { editionItem } from '../../ui/Edition';
 import { setModuleFill } from '../../progress/fill-prefs';
 import { ToggleList } from '../ToggleList';
+import { useSessionState } from '../../app/session';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -62,7 +63,7 @@ export default function HomeChallenges() {
   const [cat, setCat] = useState<HcCatalog | null>(null);
   const [seed, setSeed] = useState<Seed | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [f, setF] = useState<HcFilters>(NO_FILTERS);
+  const [f, setF] = useSessionState<HcFilters>('pbl-filters-home-challenges', NO_FILTERS);
   const [selected, setSelected] = useState<string | null>(null);
   const [multi, setMulti] = useState<ReadonlySet<string>>(new Set());
   const deferred = useDeferredValue(f.query);
@@ -157,6 +158,8 @@ export default function HomeChallenges() {
     f.completion !== null && { label: `Conclusão: ${COMPLETION_LABEL[f.completion]}`, clear: () => patch({ completion: null }) },
     f.continuity !== null && { label: `Bank: ${CONTINUITY_LABEL[f.continuity]}`, clear: () => patch({ continuity: null }) },
   ].flatMap((x) => (x ? [x] : []));
+  const hiddenCount = !list.length && deferred.trim() && (tags.length > 0 || onlyMissing) ? filterChallenges(cat.challenges, { ...NO_FILTERS, query: deferred }, { gameGeneration: (g) => seed.games.get(g)?.generation, speciesName, confirmedOf, bank: bankOf }).length : 0;
+  const hidden = hiddenCount ? { count: hiddenCount, show: () => { setF((x) => ({ ...NO_FILTERS, query: x.query })); setMissing(false); } } : undefined;
   const filtering = tags.length > 0 || f.query.trim() !== '' || onlyMissing;
   const gameList = [...new Set(cat.challenges.flatMap((c) => gamesOf(c.requirement)))].sort();
   const gens = [...new Set(gameList.map((g) => seed.games.get(g)?.generation).filter((g): g is number => g !== undefined))].sort((a, b) => a - b);
@@ -181,7 +184,7 @@ export default function HomeChallenges() {
     </div>
   );
 
-  const controls = current && <GuideBar ids={list.map(c => c.id)} current={current.id}
+  const controls = current && <GuideBar ids={list.map(c => c.id)} current={current.id} pending={(id) => fillItems.some((i) => i.eligible && i.status !== 'registered' && i.key.startsWith(id + '#'))}
     title={current.label} visit={setSelected} close={wide ? () => setSelected(null) : undefined} art={<ChallengePicture art={arts.get(current.id)!} sprites={data.sprites} />} />;
   const panel = current && <Suspense fallback={<Loading />}><ChallengePanel key={current.id} challenge={current} bootstrap={data} seed={seed} rules={rules} contexts={contexts} speciesName={speciesName} methodPrefs={methodPrefs} /></Suspense>;
   return (
@@ -190,7 +193,7 @@ export default function HomeChallenges() {
         brief={list.length !== cat.challenges.length && `${num(list.length)} de ${plural(cat.challenges.length, 'desafio', 'desafios')}`}
         status={`${list.length === cat.challenges.length ? plural(cat.challenges.length, 'desafio', 'desafios') : `${num(list.length)} de ${plural(cat.challenges.length, 'desafio', 'desafios')}`} · ${num(totals.total - totals.done)} níveis faltantes`} />
       <Toolbox label="Buscar desafios" result={`Ver ${plural(list.length, 'desafio', 'desafios')}`}
-        search={<SearchField ref={searchField} aria-label="Pesquisar desafios" placeholder={searchHint('Desafio, Pokémon ou texto')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
+        search={<SearchField ref={searchField} aria-label="Pesquisar desafios" placeholder={searchHint('Desafio, Pokémon ou texto')} value={f.query} onChange={(v) => patch({ query: v })} onSubmit={() => { if (list.length === 1 || (list.length && deferred.trim() && window.matchMedia('(min-width: 768px)').matches)) setSelected(list[0]!.id); }} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
         toggles={<>
           <MissingToggle value={onlyMissing} onChange={setMissing} />
           <SelectToggle value={picking} count={multi.size} onChange={setPicking} />
@@ -218,7 +221,7 @@ export default function HomeChallenges() {
         ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
-        <ToggleList label="HOME Challenges" done="Concluído" picking={picking} clear={clearAll} store={challenges.registry} missing={mode === 'missing'}
+        <ToggleList label="HOME Challenges" query={deferred} current={selected} hidden={hidden} done="Concluído" picking={picking} clear={clearAll} store={challenges.registry} missing={mode === 'missing'}
           selected={multi} select={setMulti} details={setSelected}
           groupArt={sectionArt}
           entries={list.map(c => ({ id:c.id, name:c.label, art:<ChallengePicture art={arts.get(c.id)!} sprites={data.sprites} />, aside:<ChallengeGames art={arts.get(c.id)!} />, group:SECTION_LABEL[c.section] ?? c.section,
@@ -231,7 +234,7 @@ export default function HomeChallenges() {
           </aside>
         )}
       </div>
-      <SelectionBar store={challenges.registry} items={fillItems} keys={selectedTiers} count={multi.size} done="concluídos" onClear={() => setMulti(new Set())} />
+      <SelectionBar store={challenges.registry} items={fillItems} keys={selectedTiers} count={multi.size} done="concluídos" names={() => cat.challenges.filter((c) => multi.has(c.id)).map((c) => c.label)} onClear={() => setMulti(new Set())} />
       {!wide && (
         <DialogContainer onDismiss={() => setSelected(null)}>
           {current && <Dialog isDismissible size="L"><Heading>{current.label}</Heading><DialogContent>{controls}{panel}</DialogContent></Dialog>}

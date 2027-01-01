@@ -1,7 +1,6 @@
 import { flushAll } from './flush';
-import { settingDestination, findModules, quickIds, rememberPage, shortName } from './quick-nav';
+import { menuName, quickIds, readRecent, rememberPage, shortName } from './quick-nav';
 import Search from '@react-spectrum/s2/icons/Search';
-import { SearchField } from '@react-spectrum/s2/SearchField';
 import { toastNegative } from './lazy-toast';
 import { useNavOrder } from './useNavOrder';
 import { Fragment, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -13,6 +12,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { MobileToolbar, useApp } from './context';
 import { InstallApp } from './InstallApp';
 import { applyUpdate, usePwa } from './pwa';
+import CloudStateDisconnected from '@react-spectrum/s2/icons/CloudStateDisconnected';
 import { Button } from '@react-spectrum/s2/Button';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Text } from '@react-spectrum/s2/Text';
@@ -25,6 +25,8 @@ import { APP_NAME, ICON_URL } from './links';
 import { groupTitles } from './nav-groups';
 import { AssistantButton } from '../ui/Assistant';
 import { RouteTile } from '../ui/Tile';
+import { BackToTop, scrollToTop, useScroll } from './scroll';
+import { isEditable } from '../ui/shortcuts';
 import { ROUTES, hrefFor, useMediaQuery, type RouteDef, type RouteId } from './routes';
 
 const mobileItem = style({
@@ -45,12 +47,20 @@ const COLLECTIONS: RouteId[] = ['origin-living-dex', 'go-living-dex', 'home-chal
 
 const DriveStatus=lazy(()=>import('../drive/DriveStatus'));
 const ThemePicker = lazy(() => import('./ThemePicker'));
+const Finder = lazy(() => import('./Finder'));
 
 /** Estrutura de aplicação: barra superior compacta, navegação lateral retrátil e área de trabalho (o painel contextual pertence ao módulo). */
 export function Shell({ route, children }: { route: RouteDef; children: ReactNode }) {
   const { profiles, prefs, setPref, store, challenges, moveDex, abilityDex, special, specialLinks } = useApp();
   const pwa = usePwa();
   const [saving, setSaving] = useState(false);
+  const wasOnline = useRef(pwa.online);
+  useEffect(() => {
+    if (wasOnline.current === pwa.online) return;
+    wasOnline.current = pwa.online;
+    const text = pwa.online ? 'Conexão de volta.' : 'Sem conexão. Você pode continuar: o que marcar fica salvo neste aparelho.';
+    void import('./toasts').then((m) => m.ToastQueue.info(text), () => undefined);
+  }, [pwa.online]);
   const update = async () => {
     if (saving) return;
     setSaving(true);
@@ -71,12 +81,10 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
-  useEffect(() => {
-    setMenuOpen(false);
-    if (main.current) main.current.scrollTop = 0;
-  }, [route.id]);
+  const far = useScroll(main, route.id);
+  useEffect(() => { setMenuOpen(false); }, [route.id]);
   const [query, setQuery] = useState('');
-  const [history, setHistory] = useState<RouteId[]>([]);
+  const [history, setHistory] = useState<RouteId[]>(readRecent);
   const pins = quickIds(prefs.quickModules);
   const shortcuts: RouteId[] = ['overview', ...pins];
   const recent = history.filter(id => id !== route.id).slice(0, 3);
@@ -85,6 +93,12 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   useEffect(() => { if (!menuOpen) setQuery(''); }, [menuOpen]);
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
+      if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.defaultPrevented && !isEditable(event.target) &&
+          !document.querySelector('[aria-modal="true"], [role="dialog"]')) {
+        event.preventDefault();
+        window.location.hash = '#/settings?section=keyboard';
+        return;
+      }
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k' ||
           event.isComposing || event.defaultPrevented || event.repeat) return;
       if (!menuOpen && document.querySelector('[aria-modal="true"]')) return;
@@ -109,56 +123,19 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
           <Link href={hrefFor(r)} isStandalone isQuiet variant="secondary"
             aria-label={r.title} aria-current={active ? 'page' : undefined}
             aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-            onPress={() => setMenuOpen(false)} styles={style({ width: 'full' })}>
+            onPress={() => { setMenuOpen(false); if (active) scrollToTop(); }} styles={style({ width: 'full' })}>
             <span className={narrow ? 'menu-tile' : navItem({ isCurrent: active })} title={collapsed ? r.title : undefined}>
               <RouteTile id={r.id} size={narrow ? 'M' : 'S'} />
-              {!collapsed && (active ? <strong>{r.title}</strong> : <span>{r.title}</span>)}
+              {!collapsed && (active ? <strong>{menuName(r)}</strong> : <span>{menuName(r)}</span>)}
             </span>
           </Link>
         </Fragment>;
       })}
     </nav>
   );
-  const matches = findModules(routes, query);
-  const destination = settingDestination(query);
-  function closeFinder(href: string) {
-    setMenuOpen(false);
-    if (destination && href === window.location.hash) window.dispatchEvent(new Event('pbl-setting-focus'));
-  }
-  const recentLinks = recent.filter(id => !pins.includes(id));
-  const others = routes.filter(r => !pins.includes(r.id) && !recent.includes(r.id));
-  function links(ids: RouteId[], markRecent = false) {
-    return ids.map(id => {
-      const item = ROUTES.find(r => r.id === id)!;
-      const target = id === 'settings' ? destination : undefined;
-      const href = target?.href ?? hrefFor(item);
-      return <Link key={id} isStandalone isQuiet variant="secondary" href={href}
-        aria-current={id === route.id ? 'page' : undefined} onPress={() => closeFinder(href)}>
-        <span className="quick-link"><RouteTile id={id} size="S" />{item.title}{target && ' · ' + target.label}
-          {markRecent && recent.includes(id) && <small className={style({ marginStart: 'auto', font: 'detail-sm', color: 'neutral-subdued' })}>Recente</small>}
-        </span>
-      </Link>;
-    });
-  }
-  const finder = <div className={'quick-finder ' + style({ font: 'body-sm', color: 'neutral' })}>
-    <SearchField aria-label="Buscar tela" placeholder="Buscar tela" autoFocus={!narrow} value={query}
-      styles={style({ width: 'full', minWidth: 0 })} onChange={setQuery}
-      onSubmit={() => {
-        if (!query.trim() || !matches[0]) return;
-        const href = matches[0].id === 'settings' && destination ? destination.href : hrefFor(matches[0]);
-        closeFinder(href);
-        window.location.hash = href;
-      }} />
-    {query.trim() ? <>
-      <span role="status">{matches.length ? matches.length === 1 ? '1 resultado' : matches.length + ' resultados' : 'Nenhuma tela encontrada. Tente outro termo.'}</span>
-      {links(matches.map(r => r.id))}
-    </> : !narrow && <>
-      <strong>Atalhos</strong>{links(pins, true)}
-      {recentLinks.length > 0 && <><strong>Recentes</strong>{links(recentLinks)}</>}
-      <strong>Outras telas</strong>
-      {links(others.map(r => r.id))}
-    </>}
-  </div>;
+  const finder = <Suspense fallback={<div className="quick-finder"><span role="status">Abrindo a busca…</span></div>}>
+    <Finder routes={routes} current={route.id} pins={pins} recent={recent} narrow={narrow} close={() => setMenuOpen(false)} query={query} setQuery={setQuery} />
+  </Suspense>;
   const avatar = profiles.avatar ?? ICON_URL;
   const account = (
     <Link isStandalone isQuiet variant="secondary" styles={style({ minWidth: 0, maxWidth: 200 })} href="#/profile" aria-label={'Perfil de ' + (profiles.nickname || 'treinador')}
@@ -171,6 +148,9 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       </span>
     </Link>
   );
+  const offline = <span role="status" className={style({ display: 'inline-flex', alignItems: 'center', alignSelf: 'start', gap: 4, font: 'ui-sm', color: 'gray-1000', paddingX: 8, minHeight: 24, borderRadius: 'full', backgroundColor: 'notice-subtle' })}>
+    <CloudStateDisconnected aria-hidden="true" />Sem conexão
+  </span>;
   return (
     <div data-scheme={scheme} data-density={prefs.compactLayout === true ? 'compact' : 'regular'} className={style({
       '--mint': { type: 'color', value: 'green-600' }, '--sea': { type: 'color', value: 'turquoise-700' },
@@ -191,9 +171,9 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
         <span className={style({ font: 'title', truncate: true, flexShrink: 1, minWidth: 0 })}>{APP_NAME}</span>
         <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'end', gap: 8, flexGrow: 1, flexShrink: 0 })}>
           <DialogTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
-            <ActionButton aria-label="Buscar tela" aria-keyshortcuts="Control+k Meta+k">
+            <ActionButton aria-label="Buscar telas, Pokémon, movimentos e habilidades" aria-keyshortcuts="Control+k Meta+k">
               <Search />
-              <Text><span className="finder-trigger">Buscar tela <kbd>Ctrl K</kbd></span></Text>
+              <Text><span className="finder-trigger">Buscar <kbd>Ctrl K</kbd></span></Text>
             </ActionButton>
             <Popover placement="bottom end" size="S" aria-label="Acesso rápido" styles={style({ width: 336 })}>
               <div className="desktop-finder">{finder}</div>
@@ -201,7 +181,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
           </DialogTrigger>
           <AssistantButton route={route.id} labelled />
           <Suspense fallback={null}><DriveStatus/></Suspense>
-          {!pwa.online && <span role="status" className={style({ font: 'detail', color: 'neutral-subdued' })}>Offline</span>}
+          {!pwa.online && offline}
           {pwa.updateReady && <Button variant="accent" size="S" isDisabled={saving} onPress={() => void update()}>{saving ? "Salvando…" : "Atualizar app"}</Button>}
         </div>
         </>}
@@ -216,6 +196,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
               const active = route.id === id;
               const label = shortName[id];
               return <Link key={id} href={hrefFor(item)} aria-label={item.title} aria-current={active ? 'page' : undefined}
+                onPress={() => { if (active) scrollToTop(); }}
                 isStandalone isQuiet variant="secondary" styles={style({ width: 'full' })}>
                 <span data-shortcut="" className={mobileItem({ isCurrent: active })}>
                   <IconContext.Provider value={{ styles: style({ size: 22 }) }}><Icon /></IconContext.Provider>
@@ -233,7 +214,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
                     {navigation}
                     <InstallApp />
                     <Suspense fallback={null}><DriveStatus /></Suspense>
-                    {!pwa.online && <span role="status">Offline</span>}
+                    {!pwa.online && offline}
                     {pwa.updateReady && <Button variant="accent" isDisabled={saving} onPress={() => void update()}>{saving ? "Salvando…" : "Atualizar app"}</Button>}
                     </>}
                   </div>
@@ -264,6 +245,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       <main id="main" tabIndex={-1} aria-label={route.title} data-page={route.id} ref={main} className={style({ gridArea: 'main', minWidth: 0, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' })}>
         <MobileToolbar.Provider value={toolbar}>{children}</MobileToolbar.Provider>
       </main>
+      <BackToTop end={far} main={main} />
     </div>
   );
 }

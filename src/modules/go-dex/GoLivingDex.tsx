@@ -1,3 +1,4 @@
+import AlertTriangle from '@react-spectrum/s2/icons/AlertTriangle';
 import { num, plural } from '../../domain/text';
 import { useMediaQuery } from '../../app/routes';
 import { SourceGlyph } from '../../ui/SourceGlyph';
@@ -531,8 +532,9 @@ export default function GoLivingDex() {
         )}
         {go.saveError && <div role="alert" className={style({ color: 'negative', font: 'body-sm' })}>Não foi possível salvar: {go.saveError}</div>}
         {go.problems.length > 0 && known && (
-          <div role="status" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, font: 'body-sm' })}>
-            <span>Não atualizou: {go.problems.join(', ')}.</span>
+          <div role="status" className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, font: 'body-sm', padding: 8, borderRadius: 'default', backgroundColor: 'notice-subtle' })}>
+            <AlertTriangle aria-hidden="true" />
+            <span className={style({ flexGrow: 1, flexBasis: 160, minWidth: 0 })}><strong>Não atualizou:</strong> {go.problems.join(', ')}. Os dados já lidos continuam aqui.</span>
             <ActionButton size="S" isPending={go.busy} onPress={() => void go.refresh(true)}>Tentar novamente</ActionButton>
           </div>
         )}

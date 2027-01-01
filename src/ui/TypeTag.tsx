@@ -1,4 +1,4 @@
-import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { lightDark, style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { TYPE_NAME } from '../domain/movedex';
 
 /** Matizes do Spectrum mais próximos dos usados nos jogos. O nome do tipo sempre acompanha a cor (D-02). */
@@ -19,7 +19,7 @@ const dot = style({
     default: 'gray',
     type: {
       2: 'red', 3: 'cyan', 4: 'fuchsia', 5: 'brown', 6: 'cinnamon', 7: 'chartreuse', 8: 'purple', 9: 'silver', 10: 'orange', 11: 'blue', 12: 'green',
-      13: 'yellow', 14: 'magenta', 15: 'turquoise', 16: 'indigo', 17: 'neutral', 18: 'pink', 10002: 'purple',
+      13: 'yellow', 14: 'magenta', 15: 'turquoise', 16: 'indigo', 17: lightDark('gray-800', 'gray-600'), 18: 'pink', 10002: 'purple',
     },
   },
 });

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ActionButton, Text } from '@react-spectrum/s2/ActionButton';
 import { Button } from '@react-spectrum/s2/Button';
 import { ButtonGroup } from '@react-spectrum/s2/ButtonGroup';
@@ -60,6 +60,13 @@ interface HeaderProps {
 export function CollectionHeader({ title, label, done, total, unit, status, brief, history, children, beside, tips = true }: HeaderProps) {
   const narrow = useMediaQuery('(max-width: 767px)');
   const line = narrow ? brief : status;
+  // Aviso só quando a última marcação fecha a conta; abrir uma coleção já completa não avisa nada.
+  const before = useRef({ done, total });
+  useEffect(() => {
+    const was = before.current;
+    before.current = { done, total };
+    if (total > 0 && was.total === total && was.done < total && done >= total) ToastQueue.positive(`${title} completa: ${num(total)} de ${num(total)}!`);
+  }, [done, total, title]);
   return <div className="collection-header">
     <div className="collection-title">
       <RouteTile id={parseHash(window.location.hash).id} size={narrow ? 'M' : 'L'} />
@@ -67,8 +74,8 @@ export function CollectionHeader({ title, label, done, total, unit, status, brie
       {line && <span role="status" aria-live="polite" className={style({ font: 'body-sm', color: 'neutral-subdued' })}>{line}</span>}
     </div>
     <div className="collection-meter">
-      <Meter size="S" label={narrow ? `${label} · ${num(total - done)} faltantes` : label} value={done} minValue={0} maxValue={Math.max(total, 1)}
-        valueLabel={`${num(done)} de ${num(total)}${unit ? ` ${unit}` : ''} · ${percent(done, total)}`} styles={style({ width: 'full', minWidth: 0, flexGrow: 1 })} />
+      <Meter size="S" label={narrow ? `${label.replace(/^\S+ no HOME$/, 'No HOME')} · faltam ${num(total - done)}` : label} value={done} minValue={0} maxValue={Math.max(total, 1)}
+        valueLabel={`${num(done)}${narrow && total > 999 ? '/' : ' de '}${num(total)}${unit && !narrow ? ` ${unit}` : ''} · ${percent(done, total)}`} styles={style({ width: 'full', minWidth: 0, flexGrow: 1 })} />
       {beside}
     </div>
     <div className="collection-actions"><HistoryControls history={history} />{children}{tips && <MobileAssistant />}</div>

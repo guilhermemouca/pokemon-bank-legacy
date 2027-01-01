@@ -81,7 +81,7 @@ const SERVICES: [art: Art, name: string, text: string][] = [
   [['red', Text], 'Adobe Fonts', 'fornece a fonte da interface.'],
   [['magenta', People], 'Nintendo e Pokémon Showdown', 'fornecem capas dos jogos, retratos de treinadores e os da Brigette e do Willow, nas telas que os mostram.'],
   [['green', Data], 'pokemon-go-api e PoGoAPI', 'fornecem a lista de espécies, na tela do Pokémon GO.'],
-  [['blue', Cloud], 'Google', 'só ao abrir a seção Google Drive ou se você já ativou a sincronização. O site acessa apenas a própria pasta de dados no Drive e guarda o e-mail da conta neste aparelho.'],
+  [['blue', Cloud], 'Google', 'só ao abrir a seção Google Drive ou se você já ativou a sincronização. O site acessa apenas a própria pasta de dados no Drive e guarda o e-mail da conta neste aparelho e a autorização, por até 1 hora, só na aba aberta.'],
 ];
 
 const SECTION_ART: Record<string, Art> = {

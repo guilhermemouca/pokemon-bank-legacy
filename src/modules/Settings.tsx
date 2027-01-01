@@ -64,8 +64,8 @@ export default function Settings() {
 
   const groups: [string, Section[]][] = [
     ['Aparência', [
-      { id: 'navigation', label: 'Interface e navegação', icon: Brush, text: 'Modo de cor, dicas e atalhos.',
-        now: `Modo de cor: ${MODES[prefs.theme].toLowerCase()}` },
+      { id: 'navigation', label: 'Interface e navegação', icon: Brush, text: 'Tema, dicas e atalhos.',
+        now: `Tema: ${MODES[prefs.theme].toLowerCase()}` },
     ]],
     ['Seus dados', [
       { id: 'backup', label: 'Backup', icon: SaveFloppy, text: 'Guarde o progresso em um arquivo ou volte a uma cópia.', now: last ? `Último em ${new Date(last).toLocaleDateString('pt-BR')}` : 'Nenhum neste aparelho', alert: !last },

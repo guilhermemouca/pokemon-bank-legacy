@@ -16,12 +16,12 @@ export default function ThemePicker() {
   const [name, Icon] = modes[prefs.theme];
   return (
     <DialogTrigger>
-      <ActionButton aria-label={`Modo de cor: ${name}`} styles={style({ flexShrink: 0 })}>
+      <ActionButton aria-label={`Tema: ${name}`} styles={style({ flexShrink: 0 })}>
         <Icon />
-        <Text>{name}</Text>
+        <Text>Tema</Text>
       </ActionButton>
-      <Popover aria-label="Modo de cor" placement="bottom end">
-        <div className={style({ padding: 16 })}><ModeChoice label="Modo de cor" /></div>
+      <Popover aria-label="Tema" placement="bottom end">
+        <div className={style({ padding: 16 })}><ModeChoice label="Tema" /></div>
       </Popover>
     </DialogTrigger>
   );

@@ -8,11 +8,10 @@ import { useApp } from '../app/context';
 import { ICON_URL } from '../app/links';
 import { PageTitle } from '../ui/Assistant';
 import { fileDrop } from '../ui/file-drop';
-import { num } from '../domain/text';
+import { num, plural } from '../domain/text';
 import { isObtainedState } from '../data/origins-view';
 import { tally } from '../progress/tally';
 import { RouteTile } from '../ui/Tile';
-import { Link } from '@react-spectrum/s2/Link';
 import { useProgressVersion } from '../app/hooks';
 import TrainerSettings from './TrainerSettings';
 import './profile.css';
@@ -43,12 +42,12 @@ function Marked() {
   const { store, challenges, moveDex, abilityDex, special } = useApp();
   useProgressVersion();
   const items = [
-    ['origin-living-dex', 'Origin Living Dex', [...store.entries()].filter(([, g]) => isObtainedState(g.state)).length],
-    ['home-challenges', 'HOME Challenges', tally(challenges.registry).reg], ['move-dex', 'Move Dex', tally(moveDex).reg],
-    ['ability-dex', 'Ability Dex', tally(abilityDex).reg], ['special-pokemon', 'Special Pokémon', tally(special).reg],
+    ['origin-living-dex', 'Origin Living Dex', { reg: [...store.entries()].filter(([, g]) => isObtainedState(g.state)).length, pend: 0 }],
+    ['home-challenges', 'HOME Challenges', tally(challenges.registry)], ['move-dex', 'Move Dex', tally(moveDex)],
+    ['ability-dex', 'Ability Dex', tally(abilityDex)], ['special-pokemon', 'Special Pokémon', tally(special)],
   ] as const;
   return <ul className="profile-marked" aria-label="Marcados por coleção">
-    {items.map(([id, title, n]) => <li key={id}><RouteTile id={id} /><b>{num(n)}</b><Link href={'#/' + id}>{title}</Link></li>)}
+    {items.map(([id, title, n]) => <li key={id}><a href={'#/' + id}><RouteTile id={id} /><b>{num(n.reg)}</b><span>{title}</span>{n.pend > 0 && <small>{plural(n.pend, 'pendente', 'pendentes')}</small>}</a></li>)}
   </ul>;
 }
 

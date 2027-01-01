@@ -9,3 +9,9 @@
 .planner-art > :first-child { justify-self: center; }
 .planner-tiles { display: inline-flex; gap: 4px; }
 .planner-module { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Lugar do plano enquanto as rotas são calculadas. */
+.planner-wait { display: grid; gap: 12px; }
+.planner-wait > i { height: 96px; border-radius: 12px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+@media (prefers-reduced-motion: no-preference) { .planner-wait > i { animation: planner-wait 1.4s ease-in-out infinite alternate; } .planner-wait > i:nth-child(even) { animation-delay: .35s; } }
+@keyframes planner-wait { to { opacity: .45; } }

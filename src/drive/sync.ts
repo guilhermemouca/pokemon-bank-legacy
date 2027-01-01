@@ -1,6 +1,6 @@
 import type { AppCtx } from '../app/context';
 import { makeBackup, type Backup } from '../progress/backup';
-import { authorize, Drive, heads, loadGoogle, type Version } from './api';
+import { authorize, Drive, Expired, heads, loadGoogle, type Version } from './api';
 import { checked,merge,signature } from './merge';
 import { useSyncExternalStore } from 'react';
 
@@ -24,15 +24,34 @@ function publish(patch:Partial<State>){
 const subscribe=(fn:()=>void)=>{listeners.add(fn);return ()=>{listeners.delete(fn);};};
 export const useDrive=()=>useSyncExternalStore(subscribe,()=>state);
 export const getState=()=>state;
+// Autorização da aba (D-068): vale só nesta aba, some ao fechá-la, ao vencer (até 1 h) e ao desconectar. Nunca vai para o localStorage nem para backups.
+const SESSION='pbl-drive-session-v1';
+type Session={token:string;expires:number;client:string;id:string;name:string};
+function readSession():Session|undefined{
+  try {
+    const v=JSON.parse(sessionStorage.getItem(SESSION)||'null');
+    if(v&&[v.token,v.client,v.id,v.name].every(x=>typeof x==='string'&&x)&&Number(v.expires)>Date.now()) return v;
+    sessionStorage.removeItem(SESSION);
+  } catch { /* armazenamento indisponível */ }
+  return undefined;
+}
+function dropSession(){ try { sessionStorage.removeItem(SESSION); } catch { /* ignore */ } }
+/** Autorização vencida ou recusada: avisa sem abrir janela; as alterações ficam no aparelho até reconectar. */
+function expire(){
+  const last=state.last;
+  disconnect();publish({message:'Reconectar',last});
+}
 function error(e:unknown) {
-  publish({busy:false,alert:true,message:e instanceof Error?e.message:'Falha na sincronização.'});
+  if(e instanceof Expired) return expire();
+  publish({busy:false,alert:true,message:e instanceof TypeError?'Sem conexão com o Google Drive. Nova tentativa quando a rede voltar ou você editar algo.':e instanceof Error?e.message:'Falha na sincronização.'});
 }
 export function disconnect(){
+  dropSession();
   controller.abort();controller=new AbortController();api=undefined;anchor='';reviewed='';
   window.clearTimeout(timer);
   state={busy:false,message:'Desconectado',files:[]};publish({});
 }
-// Conta lembrada neste dispositivo (só o e-mail e se a sincronização estava ativa; nunca o token).
+// Conta lembrada neste dispositivo (só o e-mail e se a sincronização estava ativa; nunca o token, que só fica nesta aba: ver SESSION).
 type Saved={name:string;enabled:boolean};
 export function savedAccount():Saved|undefined{
   try { const v=JSON.parse(localStorage.getItem(ACCOUNT)||'null'); return v&&typeof v.name==='string'?{name:v.name,enabled:!!v.enabled}:undefined; } catch { return undefined; }
@@ -61,6 +80,7 @@ export async function login(id:string,opts:{ctx?:AppCtx}={}){
     if(signal.aborted) return;
     localStorage.setItem(CLIENT,id);
     expires=Date.now()+Number(token.expires_in)*1000-30000;
+    try { sessionStorage.setItem(SESSION,JSON.stringify({token:token.access_token,expires,client:id,id:account.id,name:account.name} satisfies Session)); } catch { /* sem armazenamento: vale só até recarregar */ }
     anchor='drive-base:'+id+':'+account.id;
     api=drive;
     const same=before?.name===account.name;
@@ -71,9 +91,18 @@ export async function login(id:string,opts:{ctx?:AppCtx}={}){
     if(!signal.aborted) error(e);
   }
 }
-/** Conta lembrada: deixa o login do Google carregado para o toque em "Reconectar" abrir a janela sem bloqueio. Não abre nada sozinho. */
-export async function prepareReconnect(){
-  if(api||state.busy||!clientId()||!savedAccount()?.enabled||!navigator.onLine) return;
+/** Conta lembrada: retoma a autorização guardada nesta aba; sem ela, deixa o login do Google carregado para o toque em "Reconectar" abrir a janela sem bloqueio. Não abre nada sozinho. */
+export async function prepareReconnect(ctx:AppCtx){
+  if(api||state.busy||!clientId()||!savedAccount()?.enabled||!ctx.db||ctx.dbProblem) return;
+  const kept=readSession();
+  if(kept&&kept.client===clientId()&&kept.name===savedAccount()?.name){
+    api=new Drive(kept.token,controller.signal);
+    expires=kept.expires;anchor='drive-base:'+kept.client+':'+kept.id;
+    publish({account:kept.name});
+    return enable(ctx);
+  }
+  dropSession();
+  if(!navigator.onLine) return;
   publish({message:'Reconectar'});
   try{ await loadGoogle(); }catch{ /* sem rede ou script bloqueado: o toque tenta de novo */ }
 }
@@ -88,10 +117,7 @@ export async function sync(ctx:AppCtx,choice?:'local'|'remote'){
   if(!state.enabled||!drive||!db||state.busy||ctx.dbProblem) return;
   if(!navigator.onLine) return publish({message:'Offline · salvo neste dispositivo'});
   if(Date.now()>=expires){
-    // Token de 1 h expirou: renovar abriria uma janela do Google, então só avisa. As alterações ficam no aparelho até reconectar.
-    const last=state.last;
-    disconnect();
-    return publish({message:'Reconectar',last});
+    return expire(); // Renovar abriria uma janela do Google (D-067).
   }
   const revision=dirty;
   publish({busy:true,message:'Sincronizando…',alert:false});

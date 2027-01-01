@@ -190,7 +190,7 @@ export default function SpecialPokemon() {
   );
 
   const fillBar = <FillControls moduleId="special-pokemon" store={special} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="objetivos" />;
-  const controls = current && <GuideBar ids={guideIds} current={current.id}
+  const controls = current && <GuideBar ids={guideIds} current={current.id} pending={(id) => items.some((i) => i.key === id && i.eligible && i.status !== 'registered')}
     title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} art={current.dex !== undefined && <Sprite sprites={data.sprites} ids={spriteIds} pokemonId={spriteIdOf(current)} fallbackId={current.dex} size={56} formKey={current.form} />} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
@@ -297,7 +297,7 @@ export default function SpecialPokemon() {
           </aside>
         )}
       </div>
-      <SelectionBar store={special} items={items} keys={selected} count={selected.size} done="registrados" onClear={() => setSelected(new Set())} />
+      <SelectionBar store={special} items={items} keys={selected} count={selected.size} done="registrados" names={() => entries.filter((e) => selected.has(e.id)).map((e) => e.name)} onClear={() => setSelected(new Set())} />
       {!wide && (
         <DialogContainer onDismiss={() => setOpen(null)}>
           {current && <Dialog isDismissible size="L"><Heading>{current.name}</Heading><DialogContent>{controls}{panel}</DialogContent></Dialog>}

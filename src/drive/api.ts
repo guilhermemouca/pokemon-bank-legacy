@@ -10,11 +10,13 @@ export function heads(files:Version[]){
   const parents=new Set(files.flatMap(f=>Object.entries(f.appProperties??{}).filter(([k])=>/^parent\d+$/.test(k)).map(([,v])=>v)));
   return files.filter(f=>!parents.has(f.id));
 }
+/** O Google recusou a autorização (vencida ou revogada). */
+export class Expired extends Error { constructor(){super('Autorização expirada. Reconecte o Drive.');} }
 export class Drive {
   constructor(private token:string,private signal:AbortSignal){}
   private async call(endpoint:string,method='GET',body?:BodyInit) {
     const response=await fetch(endpoint,{method,signal:this.signal,body,cache:'no-store',credentials:'omit',headers:{Authorization:'Bearer '+this.token}});
-    if(response.status===401) throw new Error('Autorização expirada. Reconecte o Drive.');
+    if(response.status===401) throw new Expired();
     if(!response.ok) throw new Error('Drive ('+response.status+'). '+(response.status===429?'Limite de uso atingido. Tente mais tarde.':response.status===403?'Confira a permissão, a API do Drive e o espaço disponível.':'Confira a conexão e tente novamente.'));
     return response;
   }
@@ -57,7 +59,7 @@ export class Drive {
 
 type Token={access_token:string;expires_in:number;error?:string};
 type GoogleWindow=Window & {google?:{accounts:{oauth2:{initTokenClient:(args:Record<string,unknown>)=>{requestAccessToken:()=>void}}}}};
-// Token só na memória (nunca em armazenamento): a conta lembrada serve apenas como dica de login.
+// A conta lembrada serve apenas como dica de login; o token fica na memória e na aba (sync.ts, D-068).
 const gis=()=> (window as GoogleWindow).google?.accounts.oauth2;
 let loading:Promise<void>|undefined;
 /** Só baixa o script do Google; não abre janela. */

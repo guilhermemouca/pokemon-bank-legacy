@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import { Badge } from '@react-spectrum/s2/Badge';
 import { PageTitle } from '../ui/Assistant';
 import { RouteTile, Tile } from '../ui/Tile';
 import type { RouteId } from '../app/routes';
@@ -42,7 +43,7 @@ export default function Changelog() {
       <PageTitle>Histórico de versões</PageTitle>
       {(all ? releases : releases.slice(0, 5)).map(({ version, intro, groups }, i) => (
         <section key={version} aria-labelledby={`release-${version}`} className={'page-card release ' + style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-          <h2 id={`release-${version}`} className={'release-title ' + style({ font: 'heading', margin: 0 })}><Tile tone={i ? 'brown' : 'blue'}><Tag /></Tile>{version}</h2>
+          <h2 id={`release-${version}`} className={'release-title ' + style({ font: 'heading', margin: 0 })}><Tile tone={i ? 'brown' : 'blue'}><Tag /></Tile>{version}{i === 0 && <Badge variant="informative" fillStyle="subtle">Mais recente</Badge>}</h2>
           {intro.map((text) => <p key={text} className={style({ margin: 0 })}>{text}</p>)}
           {groups.map(({ title, changes }) => <div key={title}>
             {title && <h3 className={style({ font: 'title', marginTop: 4, marginBottom: 4 })}>{title}</h3>}

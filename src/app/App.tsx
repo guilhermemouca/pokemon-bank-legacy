@@ -220,7 +220,7 @@ function Session({boot:b,setBoot}:{boot:Boot;setBoot:(next:Boot)=>void}) {
 
 export function Loading() {
   return (
-    <div className={style({ display: 'flex', justifyContent: 'center', padding: 32 })}>
+    <div className={'page-loading ' + style({ display: 'flex', justifyContent: 'center', padding: 32 })}>
       <ProgressCircle isIndeterminate aria-label="Carregando" />
     </div>
   );

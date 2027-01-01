@@ -1,5 +1,44 @@
 # Histórico de versões
 
+## v1.7.0
+
+Busca que encontra tudo, listas mais rápidas de percorrer e telas mais bem acabadas.
+
+### Busca e navegação
+
+- A busca (Ctrl + K, ou Menu no celular) agora encontra também Pokémon, movimentos e habilidades, e abre a ficha direto. As setas percorrem os resultados.
+- Voltar no navegador devolve você ao mesmo ponto da lista. Em listas longas, um botão leva de volta ao topo.
+- Tocar no menu na tela em que você já está também leva ao topo.
+- Visão geral: "Continuar" reúne as últimas telas que você abriu.
+- A tecla ? abre a lista de atalhos.
+
+### Listas de HOME Challenges, Move Dex e Ability Dex
+
+- A busca e os filtros continuam como você deixou ao trocar de tela.
+- Quando os filtros escondem o que você procura, aparece "Ver sem os filtros".
+- O trecho buscado fica destacado, e Enter abre o primeiro resultado no computador.
+- As setas do teclado andam pela lista, e Shift + clique seleciona um intervalo.
+- O guia ganhou "Próx. faltante", e a seleção, "Copiar nomes".
+- Os grupos mostram quanto já foi feito, acompanham a rolagem e têm atalhos no topo.
+- O item aberto no guia fica marcado, e "Fora da contagem" virou uma etiqueta.
+- As figuras não deixam mais espaços vazios, e o tipo Dark tem a cor certa no tema escuro.
+
+### Outras telas
+
+- Capture Planner: barra com o andamento do cálculo e botão para cancelar.
+- Perfil: os cartões das coleções são clicáveis por inteiro e mostram os pendentes.
+- Ajuda e sobre: cada cartão de tela também é clicável por inteiro.
+- Special Pokémon: cartões de jogo alinhados, com progresso mais visível.
+- Pokémon GO Living Dex: o aviso de dados desatualizados ficou mais claro.
+- Hall da Fama: os seis espaços do time cabem em uma linha no celular.
+
+### Aparelho e Google Drive
+
+- Recarregar o site não pede mais para reconectar o Google Drive, se a autorização tiver menos de 1 hora e a aba for a mesma.
+- O ícone da nuvem muda conforme a situação e mostra a hora da última sincronização.
+- O site avisa quando a conexão cai e quando volta.
+- No celular, o progresso das coleções cabe em uma linha, e o recado da Visão geral não encosta mais na borda.
+
 ## v1.6.1
 
 O Google Drive não abre mais janelas sozinho.

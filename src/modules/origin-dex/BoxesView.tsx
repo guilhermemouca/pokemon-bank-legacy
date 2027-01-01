@@ -261,10 +261,10 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
         </div>
         {narrow && <ActionButton size="S" aria-label={nextBoxLabel} isDisabled={nextMatch === null} onPress={goNext} styles={style({ flexShrink: 0 })}>Faltante ›</ActionButton>}
         {!narrow && <ActionButton size="S" isDisabled={nextMatch === null} onPress={goNext}>{nextBoxLabel}</ActionButton>}
-        {!narrow && <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 152 })}>
+        {!narrow && <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 140 })}>
           {r => editionItem({ ...r, region: r.id })}
         </Picker>}
-        {!narrow && <Picker aria-label="Categoria" size="S" selectedKey={box.category} onSelectionChange={(k) => go(first((b) => b.category === k && b.region === box.region) ?? first((b) => b.category === k) ?? current)} items={CATEGORY_ITEMS} styles={style({ width: 180 })}>
+        {!narrow && <Picker aria-label="Categoria" size="S" selectedKey={box.category} onSelectionChange={(k) => go(first((b) => b.category === k && b.region === box.region) ?? first((b) => b.category === k) ?? current)} items={CATEGORY_ITEMS} styles={style({ width: 156 })}>
           {(c) => <PickerItem id={c.id}>{c.name}</PickerItem>}
         </Picker>}
         {narrow ? mobileActions && createPortal(selectionMenu, mobileActions) : selectionMenu}

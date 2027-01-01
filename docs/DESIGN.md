@@ -69,6 +69,10 @@ Há um só visual, claro e escuro (D-066). Todo item de lista tem uma figura do 
 | Visão geral | `Hero` na abertura; `Card` com `foot` para as ações; cenários com cor literal só dentro do próprio cartão |
 | Vazio | `EmptyState`: título "Nenhum …", motivo e saída |
 | Retorno | Aviso com "Desfazer" após marcar; "Desfeito: …" / "Refeito: …" |
+| Listas | `ToggleList`: setas andam, Shift + clique seleciona intervalo, título do grupo fixo com "x de y", trecho buscado em `<mark>`, item aberto com contorno; `hidden` oferece ver o que os filtros escondem |
+| Guia | `GuideBar`: anterior, próximo e "Próx. faltante" (`pending`) |
+| Busca global | `Finder` (Ctrl K); tela que abre um item por endereço usa `useOpenParam` |
+| Espera longa | `ProgressBar` com contagem e "Cancelar"; o lugar do resultado fica reservado |
 | Atalhos | `useCollectionShortcuts`; o campo de busca mostra "(/)" onde há mouse |
 
 **Termos:** *Obtido* = você tem o exemplar (Origin). *Registrado* = consta no HOME (Move, Ability, Special). *Concluído* = nível de desafio. *No HOME* = enviado do GO. *Faltante* = qualquer item que conta e ainda não chegou ao estado acima. *Pendente* = conferido e ausente. *Não avaliado* = sem informação. *Switch* fica para preferências; contagens usam `plural()`, nunca "(s)".

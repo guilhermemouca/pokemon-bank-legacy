@@ -27,7 +27,7 @@ const PLANNER: Action = { label: 'Abrir o Capture Planner', href: '#/capture-pla
 export const TIPS: Record<RouteId, Tip[]> = {
   overview: [
     { text: 'Em “Personalizar cartões”, no fim da página, você escolhe o que aparece aqui e em que ordem.' },
-    { text: 'Ctrl + K abre a busca de telas de qualquer lugar.', only: 'desktop' },
+    { text: 'Ctrl + K busca telas, Pokémon, movimentos e habilidades de qualquer lugar.', only: 'desktop' },
     { text: 'O botão Menu mostra todas as telas. Segure uma delas para mudar a ordem.', only: 'mobile' },
   ],
   'origin-living-dex': [

@@ -6,6 +6,8 @@ export const shortName: Record<RouteId, string> = {
   'ability-dex': 'Hab.', 'move-dex': 'Moves', 'home-challenges': 'HOME', 'special-pokemon': 'Esp.', 'hall-of-fame': 'Hall',
   'go-living-dex': 'GO', settings: 'Ajustes', about: 'Ajuda', changelog: 'Versões',
 };
+/** Nome no menu, curto o bastante para uma linha. O nome completo continua no título e para leitores de tela. */
+export const menuName = (r: RouteDef) => r.id === 'go-living-dex' ? 'GO Living Dex' : r.title;
 const aliases: Partial<Record<RouteId, string>> = {
   'origin-living-dex': 'coleção caixas famílias áreas', 'capture-planner': 'capturas tarefas lista planejamento',
   'home-challenges': 'desafios', 'ability-dex': 'habilidades', 'move-dex': 'movimentos ataques',
@@ -29,8 +31,18 @@ export function quickIds(saved: unknown): RouteId[] {
   }
   return [...ids];
 }
+const RECENT = 'pbl-recent-pages';
+/** Últimas telas abertas neste aparelho; não entram nos backups. */
+export function readRecent(): RouteId[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(RECENT) ?? '[]');
+    return Array.isArray(saved) ? ROUTES.filter(r => saved.includes(r.id)).map(r => r.id).sort((a, b) => saved.indexOf(a) - saved.indexOf(b)).slice(0, 4) : [];
+  } catch { return []; }
+}
 export function rememberPage(previous: RouteId[], current: RouteId) {
-  return [current, ...previous.filter(id => id !== current)].slice(0, 4);
+  const next = [current, ...previous.filter(id => id !== current)].slice(0, 4);
+  try { localStorage.setItem(RECENT, JSON.stringify(next)); } catch { /* vale só nesta visita */ }
+  return next;
 }
 
 const destinations = [

@@ -9,6 +9,8 @@
 /* Abertura */
 .ov-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: 20px; padding: 0 0 0 24px; min-height: 216px; border-radius: 24px; color: var(--text);
   background: linear-gradient(115deg, light-dark(#dbe6ff, #1c2850), light-dark(#ece4ff, #2f2556) 52%, light-dark(#ffe3d3, #54301f)); }
+/* Sem o retrato (offline ou fonte fora do ar), o texto ocupa o lugar dele. */
+.ov-hero:has(> .ov-hero-guide[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ov-hero-guide { width: 160px; height: 160px; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; }
 .ov-hero-text { align-self: center; display: grid; justify-items: start; gap: 6px; padding-block: 24px; min-width: 0; line-height: 1.5; }
 .ov-hero-name { padding: 2px 10px; border-radius: 99px; font-size: .8125rem; font-weight: 700; background: color-mix(in srgb, var(--surface) 78%, transparent); }
@@ -22,12 +24,13 @@
 .ov-walkers > * { width: 22%; height: auto; min-width: 0; }
 .ov-hero-extra { grid-column: 1 / -1; margin-inline-start: -24px; padding: 20px 24px; background: color-mix(in srgb, var(--surface) 82%, transparent); }
 @media (max-width: 900px) {
-  .ov-hero { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; padding: 0; }
+  .ov-hero { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; padding: 0 0 0 16px; }
+  .ov-hero:has(> .ov-hero-guide[hidden]) { grid-template-columns: minmax(0, 1fr); }
   .ov-hero-guide { width: 104px; height: 104px; align-self: center; }
   .ov-hero-text { padding: 16px 16px 8px 0; }
-  .ov-bridge { grid-column: 1 / -1; }
+  .ov-bridge { grid-column: 1 / -1; margin-inline-start: -16px; }
   .ov-bridge > svg { mask-image: none; }
-  .ov-hero-extra { margin: 0; padding: 16px; }
+  .ov-hero-extra { margin: 0 0 0 -16px; padding: 16px; }
 }
 
 /* Passos da primeira visita */
@@ -180,3 +183,11 @@
   .ov-sky li { flex: 1; }
 }
 @media (forced-colors: active) { .ov-card, .ov-sky, .ov-bank, .ov-hero { border: 1px solid CanvasText; } }
+
+/* Últimas telas abertas: um toque para continuar. */
+.ov-resume { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ov-resume > strong { font-size: .875rem; }
+.ov-resume a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px 4px 6px; box-sizing: border-box; border: 1px solid var(--rim); border-radius: 99px; background: var(--surface); color: inherit; font-size: .875rem; font-weight: 600; text-decoration: none; }
+.ov-resume a:hover { border-color: currentColor; }
+.ov-resume a:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 2px; }
+@media (max-width: 599px) { .ov-resume { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding: 2px 12px; } .ov-resume > * { flex: none; } }

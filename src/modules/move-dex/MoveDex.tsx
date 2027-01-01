@@ -4,6 +4,7 @@ import { editionItem } from '../../ui/Edition';
 import { TypeTag } from '../../ui/TypeTag';
 import { ClassGlyph, TypeTile } from '../../ui/TypeTile';
 import { ToggleList } from '../ToggleList';
+import { useOpenParam, useSessionState } from '../../app/session';
 import { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -54,7 +55,7 @@ export default function MoveDex() {
   const [cat, setCat] = useState<MvCatalog | null>(null);
   const [seed, setSeed] = useState<Seed | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [f, setF] = useState<MoveFilters>(NO_MOVE_FILTERS);
+  const [f, setF] = useSessionState<MoveFilters>('pbl-filters-move-dex', NO_MOVE_FILTERS);
   const [open, setOpen] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [speciesMoves, setSpeciesMoves] = useState<{ ids: Set<number> | null; loading: boolean; names: string[] }>({ ids: null, loading: false, names: [] });
@@ -106,6 +107,7 @@ export default function MoveDex() {
   const setMissing = (onlyMissing: boolean) => setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing }));
   /** Limpa busca e filtros; a ordem escolhida continua. */
   const clearAll = () => { setF((x) => ({ ...NO_MOVE_FILTERS, sort: x.sort })); setMissing(false); };
+  useOpenParam(!!views && !!data, (key) => { if (views?.some((v) => v.key === key)) setOpen(key); });
   const step = (by: number) => { const i = list.findIndex((x) => x.key === open); const next = i < 0 ? undefined : list[i + by]; if (next) setOpen(next.key); };
   useCollectionShortcuts({
     search: () => searchField.current?.focus(),
@@ -136,6 +138,8 @@ export default function MoveDex() {
     f.eligibility !== null && { label: ELIGIBILITY_LABEL[f.eligibility], clear: () => patch({ eligibility: null }) },
     f.status !== null && { label: `Registro: ${STATUS_LABEL[f.status]}`, clear: () => patch({ status: null }) },
   ].flatMap((x) => (x ? [x] : []));
+  const hiddenCount = !list.length && deferred.trim() && (tags.length > 0 || prefs.onlyMissing) ? filterMoves(views, { ...NO_MOVE_FILTERS, query: deferred }, { statusOf: moveDex.statusOf, speciesMoveIds: speciesMoves.ids }).length : 0;
+  const hidden = hiddenCount ? { count: hiddenCount, show: () => { setF((x) => ({ ...NO_MOVE_FILTERS, sort: x.sort, query: x.query })); setMissing(false); } } : undefined;
   const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing;
   const current = open ? views.find((v) => v.key === open) ?? null : null;
   const gens = [...new Set(views.map((v) => v.row.generationId))].sort((a, b) => a - b);
@@ -172,7 +176,9 @@ export default function MoveDex() {
   );
 
   const fillBar = <FillControls moduleId="move-dex" store={moveDex} items={items} filteredKeys={keys} selected={selected} onSelect={setSelected} noun="movimentos" />;
-  const controls = current && <GuideBar ids={keys} current={current.key}
+  const pendingKeys = new Set(items.filter((i) => i.eligible && i.status !== 'registered').map((i) => i.key));
+  const pending = (key: string) => pendingKeys.has(key);
+  const controls = current && <GuideBar ids={keys} current={current.key} pending={pending}
     title={current.row.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} art={<TypeTile typeId={current.row.typeId} size="L" />} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
@@ -185,7 +191,7 @@ export default function MoveDex() {
         brief={list.length !== views.length && `${num(list.length)} de ${plural(views.length, 'movimento', 'movimentos')}${learning}`}
         status={`${list.length === views.length ? plural(views.length, 'movimento', 'movimentos') : `${num(list.length)} de ${plural(views.length, 'movimento', 'movimentos')}`} · ${num(progress.eligible - progress.registered)} faltantes${learning}`} />
       <Toolbox label="Buscar movimentos" result={`Ver ${plural(list.length, 'movimento', 'movimentos')}`}
-        search={<SearchField ref={searchField} aria-label="Pesquisar por movimento ou Pokémon" placeholder={searchHint('Movimento ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
+        search={<SearchField ref={searchField} aria-label="Pesquisar por movimento ou Pokémon" placeholder={searchHint('Movimento ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} onSubmit={() => { if (list.length === 1 || (list.length && deferred.trim() && window.matchMedia('(min-width: 768px)').matches)) setOpen(list[0]!.key); }} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
         toggles={<>
           <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
           <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
@@ -216,9 +222,9 @@ export default function MoveDex() {
         ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
-        <ToggleList label="Move Dex" done="Registrado" picking={picking} clear={clearAll} store={moveDex} missing={mode === 'missing'}
+        <ToggleList label="Move Dex" query={deferred} current={open} hidden={hidden} done="Registrado" picking={picking} clear={clearAll} store={moveDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
-          entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], art:<TypeTile typeId={v.row.typeId} size="L" />, tag:<><TypeTag typeId={v.row.typeId} /><ClassGlyph classId={v.row.classId} /></>, facts:`${CLASS_NAME[v.row.classId] ?? '—'} · Geração ${v.row.generationId}`, extra:v.eligibility === 'eligible' ? '' : 'fora da contagem' }))} />
+          entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], art:<TypeTile typeId={v.row.typeId} size="L" />, tag:<><TypeTag typeId={v.row.typeId} /><ClassGlyph classId={v.row.classId} /></>, facts:`${CLASS_NAME[v.row.classId] ?? '—'} · Geração ${v.row.generationId}`, outside:v.eligibility !== 'eligible' }))} />
         {wide && current && (
           <aside aria-label="Guia de obtenção do movimento" className={style({ width: 480, flexShrink: 0, minHeight: 0, overflow: 'auto', backgroundColor: 'layer-1', borderRadius: 'lg' })}>
             {controls}
@@ -226,7 +232,7 @@ export default function MoveDex() {
           </aside>
         )}
       </div>
-      <SelectionBar store={moveDex} items={items} keys={selected} count={selected.size} done="registrados" onClear={() => setSelected(new Set())} />
+      <SelectionBar store={moveDex} items={items} keys={selected} count={selected.size} done="registrados" names={() => (views ?? []).filter((v) => selected.has(v.key)).map((v) => v.row.name)} onClear={() => setSelected(new Set())} />
       {!wide && (
         <DialogContainer onDismiss={() => setOpen(null)}>
           {current && <Dialog isDismissible size="L"><Heading>{current.row.name}</Heading><DialogContent>{controls}{panel}</DialogContent></Dialog>}

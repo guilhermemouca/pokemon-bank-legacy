@@ -247,3 +247,19 @@ nav a:focus-visible, #main button:focus-visible { outline: 2px solid currentColo
   [role="group"][aria-label="Controles da coleção"] > :first-child { width: 88px; min-width: 0; }
   [role="group"][aria-label="Controles da coleção"] > button:last-child { flex-shrink: 0; }
 }
+
+/* Voltar ao topo: aparece depois de uma tela e meia de rolagem. */
+.back-top { grid-area: main; align-self: end; justify-self: end; z-index: 3; margin-block-end: 16px; border-radius: 99px; background: var(--surface); box-shadow: 0 2px 10px rgb(0 0 0 / .22); }
+.back-top button { border-radius: 99px; }
+#root:has([role="toolbar"][aria-label="Edição em massa"]) .back-top { margin-block-end: 72px; }
+.quick-group { display: flex; flex-direction: column; gap: 3px; }
+.quick-group > strong { margin: 8px 6px 2px; font-size: .82rem; }
+.quick-link > span:not([aria-hidden]) { min-width: 0; overflow-wrap: anywhere; }
+.quick-link > :is(img, div) { margin: -6px; flex: none; }
+
+/* A tela nova surge em vez de piscar; o indicador de carregamento só aparece se a espera for perceptível. */
+@media (prefers-reduced-motion: no-preference) {
+  #main > div { animation: page-in 160ms ease-out; }
+  #main > .page-loading { animation: page-in 160ms ease-out 180ms backwards; }
+}
+@keyframes page-in { from { opacity: 0; } }
