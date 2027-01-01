@@ -7,12 +7,23 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { Button } from '@react-spectrum/s2/Button';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { FamilyCount, PlanLabel } from './family-context';
+import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { useApp } from '../../app/context';
+import { ToastQueue } from '../../app/toasts';
+import { undoable } from './mobile';
 import { EntryCell } from './EntryCell';
 
 export default function FamiliesView({families, visible, sprites, spriteIds, selectedKey, onSelect, empty}: {
   families:Family[]; visible:Set<string>; sprites:Sprites; spriteIds:ReadonlySet<number>;
   selectedKey:string|null; onSelect:(key:string)=>void; empty:ReactNode;
 }) {
+  const { store } = useApp();
+  const obtain = (f: Family) => {
+    const keys = f.members.filter((m) => !m.done).map((m) => m.entry.key);
+    const failed = store.applyBulk({ kind: 'state', state: 'obtained' }, keys, `Família ${f.title}: obtidos (${keys.length})`);
+    if (failed.length) ToastQueue.negative(`Não foi possível salvar ${failed.length} de ${keys.length}.`);
+    else undoable(store, `Família de ${f.title} completa: ${keys.length} marcados.`);
+  };
   const [limit,setLimit] = useState(18);
   const ref=useRef<HTMLDivElement>(null);
   const ids=families.map(f=>f.id).join(',');
@@ -34,6 +45,7 @@ export default function FamiliesView({families, visible, sprites, spriteIds, sel
         <header className="family-heading">
           <h3 className={style({ margin: 0, font: 'title' })}>{f.title}</h3>
           <FamilyCount done={done} total={f.members.length}/>
+          {f.members.length - done > 1 && <ActionButton size="S" isQuiet aria-label={`Marcar os ${f.members.length - done} que faltam da família de ${f.title}`} onPress={() => obtain(f)}>{`Marcar os ${f.members.length - done}`}</ActionButton>}
         </header>
         {f.plans.map(p=>{
           const cards=p.members.filter(m=>visible.has(m.entry.key));

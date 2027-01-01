@@ -1,3 +1,4 @@
+import { conditionText } from '../domain/condition-text';
 import { fold } from '../domain/text';
 import type { CandidateTuple, Locations, SpeciesEntry } from './catalog';
 import type { Core, EncounterRow } from '../importer/types';
@@ -218,4 +219,4 @@ const NON_WILD = new Set(['Gift', 'Gift Egg', 'Only One', 'Npc Trade']);
 export const isWildMethod = (method: string) => !NON_WILD.has(method);
 /** Chance de encontro selvagem em %; para presentes/únicos mostra a natureza da obtenção, nunca um percentual. */
 export const chanceCell = (l: { method: string; chance: number | null; conditions?: readonly string[] }) =>
-  isWildMethod(l.method) ? `${chanceText(l.chance)}${l.chance !== null && l.conditions?.length ? ` (${l.conditions.join(', ')})` : ''}` : 'Não se aplica (obtenção fixa)';
+  isWildMethod(l.method) ? `${chanceText(l.chance)}${l.chance !== null && l.conditions?.length ? ` (${l.conditions.map(conditionText).join(', ')})` : ''}` : 'Não se aplica (obtenção fixa)';

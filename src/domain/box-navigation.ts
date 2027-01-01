@@ -41,3 +41,7 @@ export function nextMatchingBox(matches: readonly boolean[], start: number, visi
   }
   return null;
 }
+
+/** “Quase completa”: falta pouco para fechar a caixa. */
+export const NEARLY = 5;
+export const nearlyDone = ({ done, total }: { done: number; total: number }) => total - done > 0 && total - done <= NEARLY;

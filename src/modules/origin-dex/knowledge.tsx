@@ -7,6 +7,9 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 /** Alvos da coleção por chave estável, incluindo formas e fêmeas. */
 export const PreferredContext = createContext<Readonly<Record<string, string | null>> | null>(null);
 export const usePreferred = () => useContext(PreferredContext);
+/** Complemento do aviso de marcação: quantos ainda faltam na caixa daquele objetivo (texto já com espaço, ou vazio). */
+export const AfterMarkContext = createContext<(key: string) => string>(() => '');
+export const useAfterMark = () => useContext(AfterMarkContext);
 
 const chip = style({
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', font: 'detail-sm', paddingX: 4, minWidth: 20, boxSizing: 'border-box', borderRadius: 'sm', borderWidth: 1,

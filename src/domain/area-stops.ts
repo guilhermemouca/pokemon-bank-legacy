@@ -1,4 +1,5 @@
 import { isWildMethod, normalizeText, type EncounterLine } from '../data/origins-view';
+import { conditionText, placeName } from './condition-text';
 import { times, methodName } from './rank-spots';
 
 // Faixas de encontros das gerações II e IV, fontes em docs/DATA_SOURCES.md.
@@ -17,10 +18,8 @@ const windows: Record<string, [number, number]> = {
 };
 
 function conditionLabel(condition: string) {
-  if (condition === 'Swarm Yes') return 'Com surto';
-  if (condition === 'Swarm No') return 'Sem surto';
   const range = windows[condition];
-  if (!range) return times[condition] ?? condition;
+  if (!range) return conditionText(condition);
   const [start, end] = range.map(n => String(n).padStart(2, '0'));
   return condition.startsWith('Time Minute') ? 'Min. ' + start + '–' + end : start + ':00–' + end + ':59';
 }
@@ -54,7 +53,7 @@ export function areaStops(lines: EncounterLine[], query: string, labels: Readonl
     if (options.region && line.mapRegion !== options.region) continue;
     if (methodFilter && line.method !== methodFilter) continue;
     if (!isWildMethod(line.method) || !line.conditions.every(c => matchesClock(c, period, now))) continue;
-    const name = [line.location, line.area].filter(Boolean).join(' · ');
+    const name = placeName(line.location, line.area);
     const names = labels.get(line.pokemonId);
     if (!names?.length) continue;
     const method = methodName[line.method] ?? line.method;

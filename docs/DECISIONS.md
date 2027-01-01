@@ -548,3 +548,14 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Regra:** `sexNeeds` lista as evoluções com sexo definido que faltam, estão no recorte da Dex e podem vir daquele exemplar (mesma linha de evolução e sexo compatível). O cartão mostra ♂/♀ e "Para evoluir".
 - **Recorte:** quem os filtros esconderiam (já obtido, por exemplo) aparece na área se atender a uma dessas evoluções, mas fica fora da contagem de obtidos e da navegação da ficha.
 - **Limite:** o catálogo não informa a chance de cada sexo por encontro; nada é estimado. Nos jogos da geração 1, a tela avisa que o sexo não é mostrado.
+
+## D-071 — Ficha por tarefa e recortes da living dex (v1.8.0)
+
+- **Ficha:** responde na ordem do uso: onde guardar, como pegar, onde aparece, quem mais falta ali, família. O resto (exemplar, guia completo, origem, tarefas) continua disponível em seções recolhidas e lembradas.
+- **Sugestão principal:** jogos que a pessoa tem; depois captura direta com chance de 10% ou mais; depois a maior chance. Evoluir vem primeiro quando não há captura ou ela fica abaixo de 10%. Chances nunca são somadas; para fêmeas o percentual não aparece, porque o catálogo não informa a chance por sexo.
+- **Recortes:** `dex-focus.ts`, um por vez, fora do progresso e das metas. "Passa pelo Bank" cobre GBA a 3DS e Virtual Console e usa a origem obtida ou, sem ela, a desejada.
+- **Ritmo:** pendentes que passam pelo Bank divididos pelos dias inteiros até `BANK_DEADLINE`; é conta simples, não previsão.
+- **Hoje:** diferença para o total na primeira abertura do dia, limitada aos registros alterados no dia, só neste aparelho.
+- **Por área:** a ordem "Mais faltantes" é calculada ao abrir ou filtrar; marcar não move os cartões.
+- **Teclas de uma letra:** valem só na Origin Living Dex e podem ser desligadas (WCAG 2.1.4). Na Lista, as letras continuam na busca por digitação da tabela.
+- **Condições de encontro:** traduzidas em `condition-text.ts`; sem tradução certa, fica o nome da fonte.

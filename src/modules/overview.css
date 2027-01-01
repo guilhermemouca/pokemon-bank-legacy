@@ -191,3 +191,11 @@
 .ov-resume a:hover { border-color: currentColor; }
 .ov-resume a:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 2px; }
 @media (max-width: 599px) { .ov-resume { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding: 2px 12px; } .ov-resume > * { flex: none; } }
+
+/* Qual jogo abrir e Minha caça */
+.ov-card .ov-games-list { display: grid; gap: 6px; }
+.ov-games-list > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 8px; }
+.ov-games-list b { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.ov-games-list em { grid-column: 2 / -1; }
+.ov-card .ov-hunt { display: grid; gap: 4px; }
+.ov-hunt > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; }

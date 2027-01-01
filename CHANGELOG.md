@@ -1,5 +1,41 @@
 # Histórico de versões
 
+## v1.8.0
+
+Uma ficha que diz como pegar cada Pokémon e uma Origin Living Dex mais fácil de percorrer até o fim.
+
+### Ficha do Pokémon refeita
+
+- "Como pegar" mostra o passo a passo: onde capturar ou o que evoluir, e o caminho até o HOME com os dias que restam no Bank.
+- "Onde aparece" lista os melhores lugares de cada jogo. Tocar em um lugar abre Por área nele.
+- "Aproveite a viagem" mostra quem mais falta no mesmo lugar.
+- A família inteira aparece com estado, sexo, requisito de evolução e uma caixa para marcar ali mesmo.
+- A posição na caixa vem com um mapinha, e as quatro etapas ficam em uma linha.
+- Exemplar, guia completo, origem e tarefas ficam em seções recolhidas. A ficha lembra quais você deixou abertas.
+
+### Completar a living dex
+
+- Origin Living Dex: cinco recortes prontos com contagem: Falta evoluir, Passa pelo Bank, Levar ao HOME, Diferença de sexo e Formas.
+- Origin Living Dex: o Mapa das caixas mostra todas em uma tela, com o que falta em cada uma e as que estão quase completas.
+- Origin Living Dex: a Grade pode ser separada por origem ou por caixa, com o progresso de cada parte.
+- Origin Living Dex: Por área sugere os jogos com mais faltantes, lembra o último jogo e começa pelas áreas em que mais falta gente.
+- Origin Living Dex: "Caçar os N" coloca na caça todos os faltantes de uma área.
+- Origin Living Dex: em Famílias, um botão marca de uma vez os que faltam.
+- Origin Living Dex: ao marcar, o aviso diz quantos ainda faltam naquela caixa, e o topo conta os marcados hoje.
+- Origin Living Dex: a lista de faltantes sai por jogo ou por caixa.
+- Origin Living Dex: os filtros de geração e região dizem quantos faltam em cada uma.
+- Visão geral: "Qual jogo abrir" aponta as origens com mais faltantes e o ritmo por dia até o Bank fechar.
+- Visão geral: "Minha caça" traz quem você está caçando, para riscar sem abrir a Dex.
+
+### Navegação
+
+- A busca (Ctrl + K) diz se você já tem o Pokémon e em que caixa ele fica, marca como obtido, encontra caixas pelo nome e guarda as fichas recentes.
+- Origin Living Dex: "Voltar para" refaz o caminho entre fichas, tocar de novo na célula fecha o painel e recarregar a página mantém a ficha aberta.
+- Origin Living Dex: novas teclas: M marca, 1 a 4 mudam a etapa e N abre o próximo faltante. Dá para desligá-las em Configurações.
+- Origin Living Dex: a Lista ordena por qualquer coluna, a Grade tem três tamanhos e a legenda das caixas pode ser recolhida.
+- Origin Living Dex: condições de encontro em português, linhas repetidas reunidas e nome da área sempre à vista ao rolar.
+- Origin Living Dex: a lista de faltantes pode ser compartilhada, onde o aparelho permite.
+
 ## v1.7.1
 
 O modo Por área mostra quando o sexo importa, como o modo Famílias.

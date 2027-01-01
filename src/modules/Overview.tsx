@@ -4,7 +4,7 @@ import { Card, Icon } from './overview/Card';
 import { useRotation } from './overview/rotate';
 import { Welcome } from './overview/Welcome';
 import { HallTeam, Partner, Today, Weather } from './overview/Extras';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Button } from '@react-spectrum/s2/Button';
 import { LinkButton } from '@react-spectrum/s2/LinkButton';
 import { Hero } from './overview/Hero';
@@ -42,6 +42,9 @@ import { PLANNER_TASKS_KEY, normalizeTasks, type PlannerTask } from '../progress
 import { getLastBackup, getReminderDays, reminderDue } from '../progress/backup-reminder';
 import { tally } from '../progress/tally';
 import { useFace } from '../ui/useFace';
+
+const NextGame = lazy(() => import('./overview/Hunt').then((m) => ({ default: m.NextGame })));
+const HuntList = lazy(() => import('./overview/Hunt').then((m) => ({ default: m.HuntList })));
 
 /** Iniciais de cada geração: o trio que ilustra o progresso. */
 const STARTERS = [[1, 4, 7], [152, 155, 158], [252, 255, 258], [387, 390, 393], [495, 498, 501], [650, 653, 656], [722, 725, 728], [810, 813, 816], [906, 909, 912]];
@@ -242,6 +245,8 @@ const widgets = [
   ['hall', 'Último time no Hall'],
   ['planner', 'Capture Planner'],
   ['collection', 'Origin Living Dex'],
+  ['games', 'Qual jogo abrir'],
+  ['hunt', 'Minha caça'],
   ['captures', 'Próximas capturas'],
   ['generations', 'Progresso por geração'],
   ['recent', 'Atividade recente'],
@@ -250,10 +255,10 @@ const widgets = [
 
 type WidgetId = typeof widgets[number][0];
 const CATALOG_WIDGETS: WidgetId[] = ['partner', 'hall', 'collection', 'captures', 'generations', 'recent'];
-const DEFAULT_WIDGETS: WidgetId[] = ['weather', 'bank', 'collection', 'today', 'captures', 'partner', 'planner', 'recent'];
+const DEFAULT_WIDGETS: WidgetId[] = ['weather', 'bank', 'collection', 'games', 'hunt', 'today', 'captures', 'partner', 'planner', 'recent'];
 const SMALL: WidgetId[] = ['bank', 'collection', 'partner', 'hall', 'planner'];
 /** Cartões criados depois de o usuário poder salvar a escolha: entram uma vez na lista salva, sem mudar o que já havia. */
-const ADDED: WidgetId[] = ['today', 'weather', 'partner', 'hall', 'recent'];
+const ADDED: WidgetId[] = ['today', 'weather', 'partner', 'hall', 'recent', 'games', 'hunt'];
 
 /** Recado da Brigette: o que é mais urgente agora e o atalho para resolver. */
 function Greeting({ backupDue }: { backupDue: boolean }) {
@@ -283,7 +288,7 @@ export default function Overview() {
   const fresh = ADDED.filter(id => !prefs.widgetsSeen?.includes(id));
   const saved = Array.isArray(prefs.widgets) ? [...prefs.widgets, ...fresh] : DEFAULT_WIDGETS;
   const enabled = [...new Set(saved)].filter((id): id is WidgetId => widgets.some(([key]) => id === key));
-  const cards = { ...useCollectionWidgets(enabled), today: <Today />, weather: <Weather />, bank: <BankTimer />, planner: <Planner />, registries: <Registries /> };
+  const cards = { ...useCollectionWidgets(enabled), today: <Today />, weather: <Weather />, bank: <BankTimer />, planner: <Planner />, games: <Suspense fallback={<Loading />}><NextGame /></Suspense>, hunt: <Suspense fallback={<Loading />}><HuntList /></Suspense>, registries: <Registries /> };
   const [notice, setNotice] = useState('');
   /* Como numa tela inicial: os pequenos andam em par; um pequeno sem vizinho ocupa a linha do par. */
   const wide = new Set<WidgetId>();

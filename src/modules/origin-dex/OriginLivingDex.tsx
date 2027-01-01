@@ -6,7 +6,6 @@ import { FamilyContext } from './family-context';
 import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import type { TextFieldRef } from '@react-spectrum/s2/TextField';
-import { TextArea } from '@react-spectrum/s2/TextArea';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SegmentedControl, SegmentedControlItem, Text } from '@react-spectrum/s2/SegmentedControl';
 import Archive from '@react-spectrum/s2/icons/Archive';
@@ -46,7 +45,7 @@ import { ORIGIN_GROUPS } from '../../domain/origin-equivalence';
 import { applicableProfiles } from '../../progress/trainer-profiles';
 import { Link } from '@react-spectrum/s2/Link';
 import { DEFAULT_FILTERS } from '../../app/context';
-import { PreferredContext, SelectionContext, type SelectionApi } from './knowledge';
+import { AfterMarkContext, PreferredContext, SelectionContext, type SelectionApi } from './knowledge';
 import { EMPTY_SELECTION, boxKeys, addKeys, applyPick, extendTo, replaceKeys, selectionOrder, toggleKey, type SelState } from '../../domain/selection';
 import './entry-selection.css';
 import { ToastQueue } from '../../app/toasts';
@@ -55,8 +54,15 @@ import { isEditable, searchHint } from '../../ui/shortcuts';
 import { indexBoxEntries, locationText, primaryLocation, type BoxEntry } from '../../domain/boxes';
 import { dexShortcuts, indexDexSearch, searchDex } from '../../domain/dex-search';
 import { detailNeighbors } from '../../domain/detail-navigation';
+import { FOCUS, inFocus, isFocus, pairedKeys, type FocusId } from '../../domain/dex-focus';
+import { groupEntries, sortEntries, type DexSort, type GridGroup, type OrderContext } from '../../domain/dex-order';
+import { obtainedToday } from '../../app/today-count';
+import { rememberEntry } from '../../app/recent-entries';
+import { loadOrigins, loadSpeciesDetail } from '../../data/catalog';
+import { areaId, areaMemory } from './area-memory';
+import FocusBar from './FocusBar';
 import { BoxSearchResults } from '../../ui/BoxSearchResults';
-import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState } from '../../data/origins-view';
+import { GOAL_STATE_ORDER, STATE_LABEL, isObtainedState, originVersionIdentifier } from '../../data/origins-view';
 import type { GoalState } from '../../progress/schema';
 import { BoxesView } from './BoxesView';
 import { SHORT } from './EntryCell';
@@ -83,11 +89,18 @@ const BoxEditor = lazy(() => import('./BoxEditor'));
 const DetailPanel = lazy(() => import('./DetailPanel'));
 const FamiliesView = lazy(()=>import('./FamiliesView'));
 const AreaPanel = lazy(() => import('./AreaPanel'));
+const MissingList = lazy(() => import('./MissingList'));
 const ReviewPanel = lazy(() => import('./ReviewDialog'));
 const BulkBar = lazy(() => import('./BulkBar'));
 const markNames = Object.values(MARKS).map((m) => ({ id: m.id as string, name: m.id === 'none' ? m.name : `${m.short} · ${m.name}` }));
 const DESIRED_MARK_ITEMS = [{ id: 'all', name: 'Marca desejada: todas' }, ...markNames];
 const OBTAINED_MARK_ITEMS = [{ id: 'all', name: 'Marca obtida: todas' }, ...markNames];
+/** As palavras dos botões de etapa da ficha. */
+const STAGE: Partial<Record<GoalState, string>> = { pending: 'falta', planned: 'caçando', obtained: 'obtido', registration_confirmed: 'no HOME' };
+const OPEN_KEY = 'pbl-dex-open';
+/** A ficha aberta só volta quando a página foi recarregada; entrar na Dex por um link começa sem ficha. */
+let reopen = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
+const withMissing = (name: string, n: number | undefined) => (n === undefined ? name : n > 0 ? `${name} · ${n === 1 ? 'falta' : 'faltam'} ${n}` : `${name} · ✓`);
 const REGION_ITEMS = [{ id: 'all', name: 'Região: todas' }, ...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
 
 const sheetBar = style({ backgroundColor: 'layer-2' });
@@ -96,7 +109,10 @@ export default function OriginLivingDex() {
   const { store, prefs, setPref, methodPrefs, profiles } = useApp();
   const [areaResults, setAreaResults] = useState<BoxEntry[]>([]);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [missingList, setMissingList] = useState<string | null>(null);
+  const [missingList, setMissingList] = useState<BoxEntry[] | null>(null);
+  const [sort, setSort] = useState<DexSort | null>(null);
+  const [trail, setTrail] = useState<string[]>([]);
+  const [areaVisit, setAreaVisit] = useState(0);
   const { data, error, retry } = useBootstrap();
   const { layout: baseLayout, error: layoutError } = useLayout(data);
   const bl = useBoxLayout(baseLayout);
@@ -156,9 +172,19 @@ export default function OriginLivingDex() {
   const preferred = useMemo(() => layout ? Object.fromEntries([...layout.entries.values()].map(e => [e.key, dexTarget(e)])) : null, [layout]);
   const ordered = useMemo(() => (layout ? [...layout.entries.values()].sort((a, b) => layout.locations.get(a.key)![0]!.boxIndex - layout.locations.get(b.key)![0]!.boxIndex || layout.locations.get(a.key)![0]!.slot - layout.locations.get(b.key)![0]!.slot) : []), [layout]);
 
+  const familyIndex=useMemo(()=>buildFamilies(data?.species ?? [],ordered,
+    k=>isObtainedState(store.stateOf(k)), k=>store.get(k)?.desiredOriginId),[data,ordered,store,version]);
+  const focus: FocusId | null = isFocus(f.focus) ? f.focus : null;
+  const paired = useMemo(() => pairedKeys(ordered), [ordered]);
+  const focusContext = useMemo(() => ({ state: store.stateOf, families: familyIndex, paired,
+    origin: (key: string) => { const g = store.get(key); return (g && isObtainedState(g.state) && g.obtainedOriginId) || g?.desiredOriginId || (preferred?.[key] ?? null); },
+  }), [store, familyIndex, paired, preferred]);
+  /** Sem recorte ligado, uma marcação não refaz a lista inteira. */
+  const activeFocus = focus ? focusContext : null;
   const stateKey = f.state || f.onlyMissing || f.desiredMark || f.obtainedMark || f.desiredGroup ? version : 0;
   /** Recorte da coleção (o que conta no progresso): sem “somente faltantes” e sem etapa, que escondem os obtidos. */
   /** Filtros de geração/região/estado/faltantes. Em Boxes só esmaecem; em Grade/Lista removem. Nunca alteram posições. */
+  const originOf = useCallback((key: string) => entryOrigin(store.get(key), preferred?.[key] ?? null, methodPrefs.equivalences), [store, preferred, methodPrefs.equivalences]);
   const inScope = useCallback((e: BoxEntry) => {
     const sp = speciesById.get(e.speciesId);
     if (f.speciesOnly && e.kind !== 'species') return false;
@@ -176,8 +202,22 @@ export default function OriginLivingDex() {
   const matches = useCallback((e: BoxEntry) => {
     if (!inScope(e)) return false;
     const st = store.stateOf(e.key);
-    return (f.state === null || st === f.state) && !(f.onlyMissing && isObtainedState(st));
-  }, [inScope, store, f.state, f.onlyMissing]);
+    if (focus && activeFocus && !inFocus(focus, e, activeFocus)) return false;
+    return (f.state === null || st === f.state) && !(f.onlyMissing && focus !== 'home' && focus !== 'bank' && isObtainedState(st));
+  }, [inScope, store, f.state, f.onlyMissing, focus, activeFocus]);
+  const focusCounts = useMemo(() => Object.fromEntries(FOCUS.map((x) => [x.id, ordered.reduce((n, e) => n + (inScope(e) && inFocus(x.id, e, focusContext) ? 1 : 0), 0)])) as Record<FocusId, number>, [ordered, inScope, focusContext]);
+  /** Quanto falta por geração e por região, para os próprios filtros dizerem onde ir. */
+  const missingBy = useMemo(() => {
+    const generation = new Map<number, number>(), region = new Map<string, number>();
+    for (const e of ordered) {
+      if (f.speciesOnly && e.kind !== 'species') continue;
+      const n = isObtainedState(store.stateOf(e.key)) ? 0 : 1, g = speciesById.get(e.speciesId)?.generationId, r = regionOfKey.get(e.key);
+      if (g) generation.set(g, (generation.get(g) ?? 0) + n);
+      if (r) region.set(r, (region.get(r) ?? 0) + n);
+    }
+    return { generation, region };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ordered, store, version, speciesById, regionOfKey, f.speciesOnly]);
 
   /** Faltantes por origem desejada: responde “qual jogo abrir agora?”. */
   const originItems = useMemo(() => {
@@ -198,8 +238,7 @@ export default function OriginLivingDex() {
   const matching = useMemo(() => search.active ? search.hits.filter((e) => visible.has(e.key)) : eligible, [search, visible, eligible]);
   const matchingKeys = useMemo(() => new Set(matching.map((e) => e.key)), [matching]);
   const highlight = useCallback((entry: BoxEntry) => matchingKeys.has(entry.key), [matchingKeys]);
-  const familyIndex=useMemo(()=>buildFamilies(data?.species ?? [],ordered,
-    k=>isObtainedState(store.stateOf(k)), k=>store.get(k)?.desiredOriginId),[data,ordered,store,version]);
+  const orderContext = useMemo<OrderContext | null>(() => layout && ({ layout, state: store.stateOf, desired: (k) => originOf(k).desired, obtained: (k) => originOf(k).obtained }), [layout, store, originOf]);
   const familyView=useMemo(()=>{
     if(view!=='families') return {families:[],visible:new Set<string>(),flat:matching};
     const titleHits = new Set(search.active ? searchDex(indexDexSearch(familyIndex.families, (fam) => ({ number: -1, names: [fam.title] })), deferred).hits : []);
@@ -213,13 +252,18 @@ export default function OriginLivingDex() {
     const flat=families.flatMap(fam=>fam.plans.flatMap(p=>p.members.map(m=>m.entry).filter(e=>visible.has(e.key))));
     return {families,flat,visible};
   },[view,matching,familyIndex,search,deferred,visible]);
-  const flat = view === 'areas' ? areaResults : familyView.flat;
+  const scope = useMemo(() => (view !== 'boxes' && search.active ? search.hits : ordered).filter(inScope), [view, search, ordered, inScope]);
+  const gridGroup: GridGroup = prefs.gridGroup ?? 'none';
+  const sections = useMemo(() => view === 'grid' && orderContext ? groupEntries(matching, scope, gridGroup, orderContext, (k) => isObtainedState(store.stateOf(k))) : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [view, matching, scope, gridGroup, orderContext, store, version]);
+  const listed = useMemo(() => view === 'list' && orderContext ? sortEntries(matching, sort, orderContext) : matching, [view, matching, sort, orderContext]);
+  const flat = useMemo(() => view === 'areas' ? areaResults : view === 'families' ? familyView.flat : view === 'grid' ? sections.flatMap((s) => s.entries) : listed, [view, areaResults, familyView, sections, listed]);
   const detailOrder = useMemo(() => [...new Set(flat.map((entry) => entry.key))], [flat]);
   const neighbors = detailNeighbors(detailOrder, selected, previousDetailOrder.current, (key) => !isObtainedState(store.stateOf(key)));
   useLayoutEffect(() => {
     if (selected === null || neighbors.index >= 0) previousDetailOrder.current = detailOrder;
   }, [detailOrder, neighbors.index, selected]);
-  const scope = useMemo(() => (view !== 'boxes' && search.active ? search.hits : ordered).filter(inScope), [view, search, ordered, inScope]);
   const doneInView = useMemo(() => scope.reduce((n, e) => n + (isObtainedState(store.stateOf(e.key)) ? 1 : 0), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scope, store, version]);
@@ -242,6 +286,18 @@ export default function OriginLivingDex() {
       const next = ev.key === ']' ? neighbors.next : neighbors.prev;
       if (next) { ev.preventDefault(); select(next); }
       return;
+    }
+    // Na lista, as letras pertencem à busca por digitação da própria tabela.
+    if (prefs.letterKeys !== false && !mod && !ev.altKey && !ev.shiftKey && !quick && !(ev.target instanceof Element && ev.target.closest('[role="grid"] [role="row"]') && view === 'list')) {
+      const focused = ev.target instanceof Element ? ev.target.closest<HTMLElement>('[data-key]')?.dataset.key : undefined;
+      const target = selected ?? focused;
+      const stage = ({ 1: 'pending', 2: 'planned', 3: 'obtained', 4: 'registration_confirmed' } as Record<string, GoalState>)[ev.key];
+      if (target && layout?.entries.has(target) && (k === 'm' || stage)) { ev.preventDefault(); setStage(target, stage ?? (isObtainedState(store.stateOf(target)) ? 'pending' : 'obtained')); return; }
+      if (k === 'n' && (neighbors.nextMissing || flat.length)) {
+        const next = neighbors.nextMissing ?? flat.find((e) => !isObtainedState(store.stateOf(e.key)))?.key;
+        if (next) { ev.preventDefault(); select(next); }
+        return;
+      }
     }
     if (ev.key === '/' && !mod && !ev.altKey) {
       ev.preventDefault();
@@ -271,8 +327,37 @@ export default function OriginLivingDex() {
     if (quick) return;
     const target = document.activeElement;
     if (k && target instanceof HTMLElement && entriesSection.current?.contains(target)) detailsTrigger.current = target;
+    setTrail([]);
     setSelected(k);
   }, [quick]);
+  /** Aberto de dentro de outra ficha: guarda o caminho de volta. */
+  const follow = (k: string) => { if (selected && k !== selected) { const path = [...trail, selected].slice(-8); select(k); setTrail(path); } };
+  const comeBack = trail.length ? { label: layout?.entries.get(trail.at(-1)!)?.label ?? 'anterior', go: () => { const path = trail.slice(0, -1), key = trail.at(-1)!; select(key); setTrail(path); } } : undefined;
+  /** Quantos faltam na caixa do objetivo recém-marcado; a caixa completa tem aviso próprio. */
+  const afterMark = useCallback((key: string) => {
+    const box = layout && primaryLocation(layout, key)?.boxIndex;
+    if (!layout || box === undefined || box === null) return '';
+    const left = boxKeys(layout, box).filter((k) => !isObtainedState(store.stateOf(k))).length;
+    return left ? ` ${left === 1 ? 'Falta' : 'Faltam'} ${left} em ${layout.boxes[box]!.name}.` : ` ${layout.boxes[box]!.name} completa!`;
+  }, [layout, store]);
+  function setStage(key: string, next: GoalState) {
+    const was = store.stateOf(key), name = layout!.entries.get(key)!.label;
+    if (was === next) return;
+    if (next === 'pending' && (was === 'transferred' || was === 'registration_confirmed')) { ToastQueue.info(`${name} já está no HOME. Para desmarcar, use a ficha.`); return; }
+    const r = store.setState(key, next);
+    if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`);
+    else undoable(store, `${name}: ${STAGE[next] ?? STATE_LABEL[next]}.${isObtainedState(next) ? afterMark(key) : ''}`);
+  }
+  const openArea = (game: string, slug: string | undefined, place: string) => {
+    const version = data?.core.versions.find((v) => v.identifier === originVersionIdentifier(game));
+    if (!version) return;
+    areaMemory.now = { ...areaMemory.now, game: version.id, focus: areaId(slug, place), query: '', region: '', method: '', timeFilter: 'all' };
+    setQuery('');
+    if (filtering) setPref('filters', DEFAULT_FILTERS);
+    setPref('view', 'areas');
+    setAreaVisit((n) => n + 1);
+    if (!wide) setSelected(null);
+  };
   function closeDetails() {
     setSelected(null);
     if (!wide) return;
@@ -280,6 +365,10 @@ export default function OriginLivingDex() {
     else searchField.current?.focus();
     detailsTrigger.current = null;
   }
+  const pickRef = useRef<(k: string | null) => void>(select);
+  pickRef.current = (k) => { if (wide && k !== null && k === selected) closeDetails(); else select(k); };
+  /** Clicar de novo na célula aberta fecha o painel. Identidade estável: as células são memorizadas. */
+  const pick = useCallback((k: string | null) => pickRef.current(k), []);
   const focusInBox = useCallback((key: string) => setFocusRequest({ key }), []);
   const finishBoxFocus = useCallback((request: { key: string }) => setFocusRequest((current) => current === request ? null : current), []);
   const jumpToBox = (key: string) => { detailsTrigger.current = null; setSelected(null); focusInBox(key); };
@@ -304,7 +393,24 @@ export default function OriginLivingDex() {
     const apply = () => {
     if (!window.location.hash.startsWith('#/origin-living-dex?')) return;
     const params = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+    const box = params.get('box');
+    const at = box ? layout.boxes.findIndex((b) => b.id === box) : -1;
+    if (at >= 0) {
+      setPref('view', 'boxes');
+      setPref('box', at);
+      setSelected(null);
+      window.history.replaceState(window.history.state, '', '#/origin-living-dex');
+      return;
+    }
     const generation = Number(params.get('generation'));
+    const origin = params.get('origin'), wanted = params.get('focus');
+    if (origin || isFocus(wanted) || params.get('state') === 'planned') {
+      setPref('filters', { ...DEFAULT_FILTERS, desiredGroup: origin, onlyMissing: !!origin, focus: isFocus(wanted) ? wanted : null, state: params.get('state') === 'planned' ? 'planned' : null });
+      setPref('view', 'grid');
+      setFocusMode(false);
+      window.history.replaceState(window.history.state, '', '#/origin-living-dex');
+      return;
+    }
     const onlyMissing = params.get('missing') === 'all';
     if (onlyMissing || generation > 0) {
       setPref('filters', { ...DEFAULT_FILTERS, generation: generation || null, onlyMissing, speciesOnly: true });
@@ -334,7 +440,26 @@ export default function OriginLivingDex() {
   useBackToClose(narrow && (selected !== null || mobileSearchOpen), () => { setSelected(null); setMobileSearchOpen(false); });
   const swipeEntry = useSwipe((step) => { const next = step > 0 ? neighbors.next : neighbors.prev; if (next) select(next); });
 
-  useEffect(() => { asideRef.current?.scrollTo({ top: 0 }); }, [selected]);
+  useEffect(() => { asideRef.current?.scrollTo({ top: 0 }); if (selected) rememberEntry(selected); }, [selected]);
+  // Recarregar (inclusive para atualizar o site) devolve a ficha que estava aberta.
+  useEffect(() => {
+    if (!layout) return;
+    if (reopen) {
+      reopen = false;
+      let saved: string | null = null;
+      try { saved = sessionStorage.getItem(OPEN_KEY); } catch { /* sem armazenamento */ }
+      if (saved && !selected && layout.entries.has(saved)) { setSelected(saved); return; }
+    }
+    try { if (selected) sessionStorage.setItem(OPEN_KEY, selected); else sessionStorage.removeItem(OPEN_KEY); } catch { /* sem armazenamento */ }
+  }, [layout, selected]);
+  // A próxima ficha já vem carregada.
+  const ahead = selected ? neighbors.nextMissing ?? neighbors.next : undefined;
+  useEffect(() => {
+    const next = ahead ? layout?.entries.get(ahead) : undefined;
+    if (!next) return;
+    const timer = window.setTimeout(() => void Promise.all([loadOrigins(next.speciesIdentifier, next.speciesId), loadSpeciesDetail(next.speciesId)]).catch(() => undefined), 600);
+    return () => window.clearTimeout(timer);
+  }, [ahead, layout]);
 
   const fail = error ?? layoutError;
   if (fail) {
@@ -353,7 +478,7 @@ export default function OriginLivingDex() {
   const species = entry ? speciesById.get(entry.speciesId) ?? null : null;
   const hasPanel = !!(entry && species);
   const generations = data.core.generations;
-  const advancedFiltering = !!f.speciesOnly || f.generation !== null || f.region !== null || f.state !== null || f.desiredMark !== null || f.obtainedMark !== null || !!f.desiredGroup;
+  const advancedFiltering = !!f.speciesOnly || f.generation !== null || f.region !== null || f.state !== null || f.desiredMark !== null || f.obtainedMark !== null || !!f.desiredGroup || focus !== null;
   const filtering = advancedFiltering || f.onlyMissing;
   const hiddenByFilters = search.active && matching.length === 0 && search.hits.length > 0;
   const filterTags = [
@@ -361,6 +486,7 @@ export default function OriginLivingDex() {
     f.generation !== null && { label: `Geração ${f.generation}`, clear: { generation: null } },
     f.region && { label: REGION_ITEMS.find((item) => item.id === f.region)?.name ?? f.region, clear: { region: null } },
     f.desiredGroup && { label: `Origem: ${ORIGIN_GROUPS.find((g) => g.id === f.desiredGroup)?.label ?? f.desiredGroup}`, clear: { desiredGroup: null } },
+    focus && { label: FOCUS.find((x) => x.id === focus)!.label, clear: { focus: null } },
     f.state && { label: STATE_LABEL[f.state as GoalState] ?? f.state, clear: { state: null } },
     f.desiredMark && { label: `Desejada: ${DESIRED_MARK_ITEMS.find((item) => item.id === f.desiredMark)?.name ?? f.desiredMark}`, clear: { desiredMark: null } },
     f.obtainedMark && { label: `Obtida: ${OBTAINED_MARK_ITEMS.find((item) => item.id === f.obtainedMark)?.name ?? f.obtainedMark}`, clear: { obtainedMark: null } },
@@ -368,12 +494,8 @@ export default function OriginLivingDex() {
   const exportScope = view === 'boxes' ? matching : flat;
   const hasMissing = exportScope.some((target) => !isObtainedState(store.stateOf(target.key)));
   const showMissingList = () => {
-    const unique = new Map(exportScope.map((target) => [target.key, target]));
-    const lines = [...unique.values()].filter((target) => !isObtainedState(store.stateOf(target.key))).map((target) => {
-      const location = primaryLocation(layout, target.key);
-      return [`#${String(target.speciesId).padStart(4, '0')} ${target.label}`, location && locationText(location)].filter(Boolean).join(' · ');
-    });
-    if (lines.length) setMissingList(lines.join('\n'));
+    const list = [...new Set(exportScope)].filter((target) => !isObtainedState(store.stateOf(target.key)));
+    if (list.length) setMissingList(list);
   };
   const boxResults = view === 'boxes' && search.active ? dexShortcuts(matching, (entry) => entry.speciesId).flatMap((entry) => {
     const location = primaryLocation(layout, entry.key);
@@ -383,10 +505,10 @@ export default function OriginLivingDex() {
   const searchBar = (
   <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingY: 8 })}>
     <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => setFilter({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: { default: 'full', sm: 150 } })}
-      items={[{ id: 'all', name: 'Geração: todas' }, ...generations.map((g) => ({ id: String(g.id), name: `Geração ${g.id}` }))]}>
+      items={[{ id: 'all', name: 'Geração: todas' }, ...generations.map((g) => ({ id: String(g.id), name: withMissing(`Geração ${g.id}`, missingBy.generation.get(g.id)) }))]}>
       {(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}
     </Picker>
-    <Picker aria-label="Filtrar por região" selectedKey={f.region ?? 'all'} onSelectionChange={(k) => setFilter({ region: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 160 } })} items={REGION_ITEMS}>
+    <Picker aria-label="Filtrar por região" selectedKey={f.region ?? 'all'} onSelectionChange={(k) => setFilter({ region: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 160 } })} items={REGION_ITEMS.map((r) => ({ ...r, name: withMissing(r.name, missingBy.region.get(r.id)) }))}>
       {i => editionItem({ ...i, region: i.id })}
     </Picker>
     <Picker aria-label="Filtrar por marca desejada" selectedKey={f.desiredMark ?? 'all'} onSelectionChange={(k) => setFilter({ desiredMark: k === 'all' ? null : String(k) })} styles={style({ width: { default: 'full', sm: 170 } })} items={DESIRED_MARK_ITEMS}>
@@ -426,6 +548,19 @@ export default function OriginLivingDex() {
   const hunting = ordered.reduce((n, e) => n + (store.stateOf(e.key) === 'planned' ? 1 : 0), 0);
   const huntButton = (hunting > 0 || f.state === 'planned') && <ToggleButton styles={style({ flexShrink: 0 })} size="S" isSelected={f.state === 'planned'}
     onChange={(on) => { setFilter({ state: on ? 'planned' : null, onlyMissing: false }); if (on && view === 'boxes') setPref('view', 'grid'); }}>{narrow ? `Caça (${hunting})` : `Minha caça (${hunting})`}</ToggleButton>;
+  const setFocusFilter = (next: FocusId | null) => {
+    setFilter({ focus: next, state: null });
+    if (next && view === 'boxes') setPref('view', 'grid');
+  };
+  const focusBar = <FocusBar value={focus} counts={focusCounts} onChange={setFocusFilter} />;
+  const gridTools = view === 'grid' && <>
+    <Picker aria-label="Separar a grade" size="S" selectedKey={gridGroup} onSelectionChange={(k) => setPref('gridGroup', k as GridGroup)} styles={style({ width: 160 })}>
+      <PickerItem id="none">Sem separação</PickerItem><PickerItem id="origin">Por origem</PickerItem><PickerItem id="box">Por caixa</PickerItem>
+    </Picker>
+    <Picker aria-label="Tamanho da grade" size="S" selectedKey={prefs.gridSize ?? 'M'} onSelectionChange={(k) => setPref('gridSize', k as 'S' | 'M' | 'L')} styles={style({ width: 140 })}>
+      <PickerItem id="S">Grade pequena</PickerItem><PickerItem id="M">Grade média</PickerItem><PickerItem id="L">Grade grande</PickerItem>
+    </Picker>
+  </>;
   const clearCriteria = () => { updateQuery(''); setPref('filters', DEFAULT_FILTERS); searchField.current?.focus(); };
   const tags: FilterTag[] = filterTags.flatMap((tag) => (tag ? [{ label: tag.label, clear: () => { setFilter(tag.clear); if (!narrow) searchField.current?.focus(); } }] : []));
   const activeFilters = <ActiveFilters tags={tags} canClear={!!query || filtering} onClear={clearCriteria} />;
@@ -445,6 +580,8 @@ export default function OriginLivingDex() {
             {trainerHint}
             <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start' })}><div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>{missingToggle}{selectToggle}</div>{stagePicker}</div>
             {activeFilters}
+            <h3 className="filter-section">O que fazer agora</h3>
+            {focusBar}
             <h3 className="filter-section">Refinar</h3>
           </>}
           {searchBar}
@@ -452,6 +589,7 @@ export default function OriginLivingDex() {
           <h3 className="filter-section">{view === 'boxes' ? 'Caixas e listas' : 'Listas'}</h3>
           <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingY: 4 })}>
             {narrow && <ActionButton size="S" onPress={() => setFocusMode(true)}>Ocultar controles</ActionButton>}
+            {narrow && gridTools}
             {view === 'boxes' && <>
               <Picker aria-label="Layout das caixas" size="S" selectedKey={bl.setting.active} onSelectionChange={(k) => bl.setSetting({ ...bl.setting, active: String(k) as PresetId })} styles={style({ width: 250, maxWidth: 'full' })}>
                 {(['classic', 'optimized', 'national', 'custom'] as PresetId[]).map((id) => <PickerItem key={id} id={id} isDisabled={id === 'custom' && !bl.setting.custom}>{PRESET_LABEL[id]}</PickerItem>)}
@@ -475,6 +613,7 @@ export default function OriginLivingDex() {
     </DialogTrigger>
   );
   const history = historyOf(store);
+  const today = obtainedToday(store);
   const viewPicker = (
     <Picker aria-label="Modo de visualização" size="M" menuWidth={168} selectedKey={view} onSelectionChange={(k) => setPref('view', String(k) as typeof view)} styles={style({ width: 96, flexShrink: 0 })}>
       <PickerItem id="boxes">Caixas</PickerItem><PickerItem id="families">Famílias</PickerItem><PickerItem id="grid">Grade</PickerItem><PickerItem id="list">Lista</PickerItem><PickerItem id="areas">Por área</PickerItem>
@@ -486,7 +625,7 @@ export default function OriginLivingDex() {
     if (!isObtainedState(store.stateOf(entry.key))) {
       const r = store.setState(entry.key, 'obtained');
       if (!r.ok) { ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`); return; }
-      undoable(store, `${entry.label} obtido.`);
+      undoable(store, `${entry.label} obtido.${afterMark(entry.key)}`);
     }
     if (neighbors.nextMissing) select(neighbors.nextMissing);
     else setSelected(null);
@@ -507,9 +646,10 @@ export default function OriginLivingDex() {
     <FamilyContext.Provider value={familyIndex}>
     <PreferredContext.Provider value={preferred}>
     <SelectionContext.Provider value={selApi}>
+    <AfterMarkContext.Provider value={afterMark}>
     <div data-collection-layout="" className={style({ display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 })}>
       <CollectionHeader title="Origin Living Dex" label="Obtidos" done={doneInView} total={scope.length} history={history}
-        status={!narrow && <>{view === 'boxes' ? `${num(layout.boxes.length)} caixas · ${num(ordered.length)} objetivos` : view === 'families' ? `${plural(familyView.families.length, 'família', 'famílias')} · ${plural(flat.length, 'objetivo', 'objetivos')}` : `${num(flat.length)} de ${num(ordered.length)} objetivos`} · {num(scope.length - doneInView)} faltantes</>}
+        status={!narrow && <>{view === 'boxes' ? `${num(layout.boxes.length)} caixas · ${num(ordered.length)} objetivos` : view === 'families' ? `${plural(familyView.families.length, 'família', 'famílias')} · ${plural(flat.length, 'objetivo', 'objetivos')}` : `${num(flat.length)} de ${num(ordered.length)} objetivos`} · {num(scope.length - doneInView)} faltantes{today > 0 && <strong>{` · hoje: +${num(today)}`}</strong>}</>}
         beside={narrow && <>
             {query && <ActionButton size="S" aria-label={'Limpar busca: ' + query} onPress={() => updateQuery('')} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{query} ×</span></ActionButton>}
             {!focusMode && originGroup && <ActionButton size="S" aria-label={'Remover origem: ' + originGroup.label} onPress={() => setFilter({ desiredGroup: null })} styles={style({ maxWidth: 120 })}><span className={style({ truncate: true })}>{originGroup.label} ×</span></ActionButton>}
@@ -547,6 +687,7 @@ export default function OriginLivingDex() {
             {filterMenu}
           </div>
           </div>
+          <div className={style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 8 })}>{focusBar}{gridTools}</div>
           {trainerHint}
           {activeFilters}
           {searchAll}
@@ -577,21 +718,21 @@ export default function OriginLivingDex() {
               </BoxSearchResults>}
               <BoxesView layout={layout} sprites={data.sprites} spriteIds={spriteIds} highlight={highlight} filtered={search.active || filtering}
                 nextBoxLabel={search.active || advancedFiltering ? 'Próxima com resultados' : 'Próxima com faltantes'}
-                mobileControls={mobileControls} mobileActions={mobileBoxActions} selectedKey={selected} onSelect={select} focusRequest={focusRequest} onFocusHandled={finishBoxFocus} />
+                mobileControls={mobileControls} mobileActions={mobileBoxActions} selectedKey={selected} onSelect={pick} focusRequest={focusRequest} onFocusHandled={finishBoxFocus} />
             </>
           ) : view === 'areas' ? (
             <Suspense fallback={<Loading />}>
-              <AreaPanel mobileControls={mobileControls} core={data.core} catalog={ordered} targets={matching} onResults={setAreaResults}
-                sprites={data.sprites} spriteIds={spriteIds} onSelect={select}
+              <AreaPanel key={areaVisit} mobileControls={mobileControls} core={data.core} catalog={ordered} targets={matching} onResults={setAreaResults}
+                sprites={data.sprites} spriteIds={spriteIds} onSelect={pick}
                 lead={narrow ? viewPicker : undefined} extra={narrow ? filterMenu : undefined}
                 selectedKeys={quick ? selState.keys : new Set(selected ? [selected] : [])} />
             </Suspense>
           ) : view === 'families' ? (
-            <Suspense fallback={<Loading />}><FamiliesView families={familyView.families} visible={familyView.visible} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyState}/></Suspense>
+            <Suspense fallback={<Loading />}><FamiliesView families={familyView.families} visible={familyView.visible} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={pick} empty={emptyState}/></Suspense>
           ) : view === 'grid' ? (
-            <GridView entries={flat} resetKey={JSON.stringify([deferred, f, bl.setting.active])} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyState} />
+            <GridView sections={sections} size={prefs.gridSize ?? 'M'} resetKey={JSON.stringify([deferred, f, bl.setting.active, gridGroup])} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={pick} empty={emptyState} />
           ) : (
-            <ListTable narrow={narrow} inlinePanel={wide} entries={flat} layout={layout} core={data.core} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyState} />
+            <ListTable sort={sort} onSort={setSort} narrow={narrow} inlinePanel={wide} entries={flat} layout={layout} core={data.core} sprites={data.sprites} spriteIds={spriteIds} selectedKey={selected} onSelect={select} empty={emptyState} />
           )}
         </section>
         {wide && hasPanel && (
@@ -600,7 +741,7 @@ export default function OriginLivingDex() {
               <div className={style({ flexGrow: 1, minWidth: 0 })}>{navigation}</div>
               <ActionButton isQuiet aria-label="Fechar detalhes (Esc)" onPress={closeDetails}><Close /></ActionButton>
             </div>
-            <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} onSelect={select} onLocate={locate} onNextMissing={neighbors.nextMissing ? () => select(neighbors.nextMissing!) : undefined} /></Suspense>
+            <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} onSelect={follow} back={comeBack} onArea={openArea} onLocate={locate} onNextMissing={neighbors.nextMissing ? () => select(neighbors.nextMissing!) : undefined} /></Suspense>
           </aside>
         )}
       </div>
@@ -649,7 +790,7 @@ export default function OriginLivingDex() {
               <Content>
                 <div {...swipeEntry}>
                   <p className="sheet-position" key={entry!.key} ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>{neighbors.index >= 0 ? `${neighbors.index + 1} de ${num(detailOrder.length)}` : 'Fora do filtro'}</p>
-                  <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} /></Suspense></div>
+                  <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={follow} back={comeBack} onArea={openArea} onLocate={locate} /></Suspense></div>
               <div className={'sheet-actions ' + sheetBar} role="group" aria-label="Ações da ficha">
                 <ActionButton aria-label="Fechar ficha" onPress={() => setSelected(null)}><Close /></ActionButton>
                 <ActionButton aria-label="Entrada anterior" isDisabled={!neighbors.prev} onPress={() => neighbors.prev && select(neighbors.prev)}><ChevronLeft /></ActionButton>
@@ -662,7 +803,7 @@ export default function OriginLivingDex() {
             <Dialog isDismissible size="L">
               <Heading>{entry!.label}</Heading>
               <DialogContent>
-                <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={select} onLocate={locate} onNextMissing={neighbors.nextMissing ? () => select(neighbors.nextMissing!) : undefined} /></Suspense>
+                <Suspense fallback={<Loading />}><DetailPanel key={entry!.key} entry={entry!} species={species!} bootstrap={data} layout={layout} inDialog onSelect={follow} back={comeBack} onArea={openArea} onLocate={locate} onNextMissing={neighbors.nextMissing ? () => select(neighbors.nextMissing!) : undefined} /></Suspense>
               </DialogContent>
               <Footer>{navigation}</Footer>
             </Dialog>
@@ -678,23 +819,10 @@ export default function OriginLivingDex() {
         )}
       </DialogContainer>
       <DialogContainer onDismiss={() => setMissingList(null)}>
-        {missingList !== null && <Dialog isDismissible size="L">
-          <Heading>Faltantes da visualização atual</Heading>
-          <DialogContent>
-            <div className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-              <TextArea label="Pokémon e posições nas caixas" isReadOnly value={missingList} styles={style({ width: 'full' })} />
-              <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>
-                <Button variant="accent" onPress={async () => {
-                  try { await navigator.clipboard.writeText(missingList); ToastQueue.positive('Lista copiada.'); }
-                  catch { ToastQueue.info('Selecione o texto da lista para copiar.'); }
-                }}>Copiar lista</Button>
-                <Button variant="secondary" onPress={() => setMissingList(null)}>Fechar lista</Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>}
+        {missingList !== null && orderContext && <Suspense fallback={null}><MissingList entries={missingList} context={orderContext} onClose={() => setMissingList(null)} /></Suspense>}
       </DialogContainer>
     </div>
+    </AfterMarkContext.Provider>
     </SelectionContext.Provider>
     </PreferredContext.Provider>
     </FamilyContext.Provider>

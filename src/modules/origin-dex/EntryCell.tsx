@@ -21,7 +21,7 @@ import { isObtainedState } from '../../data/origins-view';
 import type { Sprites } from '../../data/catalog';
 import type { GoalState } from '../../progress/schema';
 import { FALLBACK_TEXT, Sprite, spriteSource, type SpriteSize } from './Sprite';
-import { useSelection } from './knowledge';
+import { useAfterMark, useSelection } from './knowledge';
 import { useSuggested } from '../../ui/CrossLink';
 
 /** Texto curto do estado do objetivo (sempre texto, nunca só cor). */
@@ -68,10 +68,11 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const fallback = entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own';
 
   /** Toque errado é comum no celular: toda marcação rápida oferece desfazer. */
+  const after = useAfterMark();
   const quickSet = (next: GoalState, message: string) => {
     const r = store.setState(entry.key, next);
     if (!r.ok) ToastQueue.negative(`Não foi possível salvar: ${r.errors.join('; ')}`);
-    else undoable(store, message);
+    else undoable(store, message + (isObtainedState(next) ? after(entry.key) : ''));
   };
   const toggle = (on: boolean) => {
     if (on) {
@@ -96,7 +97,7 @@ export const EntryCell = memo(function EntryCell({ entry, sprites, spriteIds, se
   const extra = sel.quick || (state !== 'pending' && state !== 'obtained');
   return (
     <div role={slot == null ? 'group' : 'gridcell'} aria-selected={slot == null ? undefined : selected || multi}
-      className="dex-entry" data-small={compact || undefined} data-dim={dim || undefined}
+      className="dex-entry" data-key={entry.key} data-small={compact || undefined} data-dim={dim || undefined}
       data-active={selected || multi || undefined} data-missing={missing || undefined} data-done={done || undefined} data-planned={state === 'planned' || undefined} {...menu}
       onKeyDownCapture={ev => {
         if (ev.key === ' ' && sel.keys.size > 0 && (ev.target as HTMLElement).closest('[data-dex-card]')) {

@@ -1,6 +1,7 @@
 import { EditionIcon, editionItem } from '../../ui/Edition';
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { DialogContainer } from '@react-spectrum/s2/Dialog';
 import { createPortal } from 'react-dom';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
@@ -28,6 +29,7 @@ import { undoable } from './mobile';
 import { boxKeys, rangeKeys, selectionOrder } from '../../domain/selection';
 import { BOX_KEYS, nearestOccupied, nextMatchingBox, occupiedInDirection } from '../../domain/box-navigation';
 
+const BoxMap = lazy(() => import('./BoxMap'));
 const REGION_ITEMS = [...REGIONS.map((r) => ({ id: r.id as string, name: r.name })), { id: 'unknown', name: 'Unknown Origin' }];
 const CATEGORY_ITEMS: { id: Category; name: string }[] = [
   { id: 'dex', name: 'Pokédex regional' }, { id: 'females', name: 'Diferenças de sexo' }, { id: 'collection', name: 'Coleções' },
@@ -91,6 +93,7 @@ const RESERVED_COMPACT = style({ minHeight: 72, borderRadius: 'default', borderW
 export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nextBoxLabel, mobileControls, mobileActions, selectedKey, onSelect, focusRequest, onFocusHandled }: BoxesViewProps) {
   const { prefs, setPref, store } = useApp();
   const sel = useSelection();
+  const [map, setMap] = useState(false);
   const [tapMarks, setTapMarks] = useState(false);
   const [awake, setAwake] = useState(false);
   useWakeLock(awake);
@@ -227,6 +230,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
       <ActionButton size={narrow ? 'M' : 'S'} styles={style({ flexShrink: 0 })}>Mais</ActionButton>
       <Menu aria-label="Mais ações das caixas" onAction={(id) => {
         if (id === 'next') goNext();
+        else if (id === 'map') setMap(true);
         else if (id === 'tap') setTapMarks((v) => !v);
         else if (id === 'mark') markBox();
         else if (id === 'copy') copyMissing();
@@ -238,6 +242,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           if (anchor !== undefined && lastKey) sel.add(rangeKeys(order, order[anchor]!, lastKey));
         } else sel.clear();
       }}>
+        {narrow ? <MenuItem id="map">Mapa das caixas</MenuItem> : null}
         {narrow ? <MenuItem id="next" isDisabled={nextMatch === null}>{nextBoxLabel}</MenuItem> : null}
         {narrow ? <MenuItem id="tap">{tapMarks ? 'Toque volta a abrir a ficha' : 'Toque para marcar'}</MenuItem> : null}
         {narrow ? <MenuItem id="mark">Marcar caixa como obtida</MenuItem> : null}
@@ -260,6 +265,7 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           <ActionButton size="S" aria-label="Próxima caixa" isDisabled={current >= total - 1} onPress={() => go(current + 1)}><ChevronRight /></ActionButton>
         </div>
         {narrow && <ActionButton size="S" aria-label={nextBoxLabel} isDisabled={nextMatch === null} onPress={goNext} styles={style({ flexShrink: 0 })}>Faltante ›</ActionButton>}
+        {!narrow && <ActionButton size="S" onPress={() => setMap(true)}>Mapa das caixas</ActionButton>}
         {!narrow && <ActionButton size="S" isDisabled={nextMatch === null} onPress={goNext}>{nextBoxLabel}</ActionButton>}
         {!narrow && <Picker aria-label="Região" size="S" selectedKey={box.region} onSelectionChange={(k) => go(first((b) => b.region === k && b.category === box.category) ?? first((b) => b.region === k) ?? current)} items={REGION_ITEMS} styles={style({ width: 140 })}>
           {r => editionItem({ ...r, region: r.id })}
@@ -320,7 +326,11 @@ export function BoxesView({ layout, sprites, spriteIds, highlight, filtered, nex
           );
         })}
       </div>
-      {narrow ? <details className="box-legend"><summary>Legenda</summary><Legend family={false} /></details> : <Legend family />}
+      <details className="box-legend" open={prefs.legend ?? !narrow} onToggle={(ev) => { if (ev.currentTarget.open !== (prefs.legend ?? !narrow)) setPref('legend', ev.currentTarget.open); }}>
+        <summary>Legenda</summary><Legend family={!narrow} /></details>
+      <DialogContainer onDismiss={() => setMap(false)}>
+        {map && <Suspense fallback={null}><BoxMap boxes={layout.boxes} progress={progress} current={Array.from({ length: count }, (_, i) => current + i)} onGo={go} onClose={() => setMap(false)} /></Suspense>}
+      </DialogContainer>
     </div>
   );
 }

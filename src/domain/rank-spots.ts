@@ -1,4 +1,5 @@
 import { isWildMethod, normalizeText, type EncounterLine } from '../data/origins-view';
+import { conditionText } from './condition-text';
 import type { GuideEntry } from './guide';
 
 export const methodName: Record<string,string> = {Walk:'A pé',Surf:'Surfe','Old Rod':'Vara velha','Good Rod':'Vara boa','Super Rod':'Supervara', 'Headbutt':'Cabeçada','Headbutt Low':'Cabeçada (baixa)','Headbutt Normal':'Cabeçada (normal)','Headbutt High':'Cabeçada (alta)','Static':'Fixo'};
@@ -14,7 +15,7 @@ export function canRank(e: GuideEntry) {
 export function rankSpots(spots: Spot[], off: ReadonlySet<string>, query: string, hideChance=false) {
   const q = normalizeText(query);
   return spots.filter(({entry:e,line:l}) => canRank(e) && isWildMethod(l.method) && !off.has(e.start)
-    && (!q || normalizeText([l.location,l.area,l.method,methodName[l.method],...l.conditions,...l.conditions.map(c=>times[c])].join(' ')).includes(q)))
+    && (!q || normalizeText([l.location,l.area,l.method,methodName[l.method],...l.conditions,...l.conditions.map(conditionText)].join(' ')).includes(q)))
     .sort((a,b) => (hideChance ? 0 : (b.line.chance ?? -1) - (a.line.chance ?? -1))
       || a.entry.steps - b.entry.steps || a.line.location.localeCompare(b.line.location)
       || a.entry.start.localeCompare(b.entry.start) || a.line.minLevel - b.line.minLevel);

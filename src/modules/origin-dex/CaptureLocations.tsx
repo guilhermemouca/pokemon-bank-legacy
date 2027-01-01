@@ -6,11 +6,13 @@ import { SearchField } from '@react-spectrum/s2/SearchField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { levelText } from '../../data/origins-view';
 import { Chance, Method } from '../../ui/Encounter';
-import { times, methodName, rankSpots, type Spot } from '../../domain/rank-spots';
+import { methodName, rankSpots, type Spot } from '../../domain/rank-spots';
+import { conditionText, placeName } from '../../domain/condition-text';
 import type { GuideEntry } from '../../domain/guide';
 
 const pref = 'pbl-capture-games-off-v1';
-function readOff(): Set<string> {
+/** Jogos desligados no guia, lembrados neste aparelho. */
+export function readOff(): Set<string> {
   try {
     const list: unknown = JSON.parse(localStorage.getItem(pref) ?? '[]');
     if (Array.isArray(list)) return new Set(list.filter(x => typeof x === 'string'));
@@ -56,7 +58,7 @@ export function CaptureLocations({spots, label, target, hideChance, showRoute}: 
       {(all ? results : results.slice(0,8)).map(({entry:e,line:l})=>
         <li key={e.id+'|'+l.id} style={{borderTop:'1px solid color-mix(in srgb,currentColor 15%,transparent)',paddingBlock:9}}>
           <div style={{display:'grid',gridTemplateColumns:'1fr auto',gap:8}}>
-            <strong>{l.location}{l.area ? ' · '+l.area : ''}</strong>
+            <strong>{placeName(l.location, l.area)}</strong>
             {!hideChance && <span><Chance value={l.chance} /></span>}
           </div>
           <div className={row} style={{justifyContent:'space-between'}}>
@@ -65,7 +67,7 @@ export function CaptureLocations({spots, label, target, hideChance, showRoute}: 
               {e.methodIds.includes('amethod:time-capsule')?'Time Capsule →':e.directness==='direct'?'Direta →':'Indireta →'}
             </ActionButton>
           </div>
-          {l.conditions.length>0 && <p className={muted}>{l.conditions.map(c=>times[c] ?? c).join(' · ')}</p>}
+          {l.conditions.length>0 && <p className={muted}>{l.conditions.map(conditionText).join(' · ')}</p>}
           {e.routeStatus!=='rule-backed' && <p className={muted}>Transferência a verificar</p>}
         </li>)}
     </ol>

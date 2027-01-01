@@ -13,7 +13,7 @@ import type { CrossLinks } from '../progress/cross-links';
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type ViewPref = 'boxes' | 'families' | 'grid' | 'list' | 'areas';
 /** Filtros persistidos da Origin Living Dex (a busca textual não persiste). */
-export interface DexFilters { speciesOnly?: boolean; generation: number | null; region: string | null; state: string | null; onlyMissing: boolean; desiredMark: string | null; obtainedMark: string | null; desiredGroup?: string | null }
+export interface DexFilters { speciesOnly?: boolean; generation: number | null; region: string | null; state: string | null; onlyMissing: boolean; desiredMark: string | null; obtainedMark: string | null; desiredGroup?: string | null; /** Recorte pronto (`FocusId`). */ focus?: string | null }
 export interface Prefs {
   navOrder?: string[];
   quickModules?: string[];
@@ -27,9 +27,13 @@ export interface Prefs {
   widgetsSeen?: string[];
   theme: ThemePref; view: ViewPref; familyCounters?:boolean; navCollapsed: boolean | null;
   /** Último índice de caixa visto (global e estável) e quantas caixas mostrar lado a lado. */
+  /** Seções e tamanho da grade; legenda das caixas aberta. */
+  gridGroup?: 'none' | 'origin' | 'box'; gridSize?: 'S' | 'M' | 'L'; legend?: boolean;
+  /** Teclas de uma letra na Origin Living Dex (WCAG 2.1.4: podem ser desligadas). */
+  letterKeys?: boolean;
   box: number; boxCount: 0 | 1 | 2 | 3 | 4 | 5 | 6; /* 0 = automático: ocupa toda a largura */ filters: DexFilters;
 }
-export const DEFAULT_FILTERS: DexFilters = { generation: null, region: null, state: null, onlyMissing: false, desiredMark: null, obtainedMark: null, desiredGroup: null };
+export const DEFAULT_FILTERS: DexFilters = { generation: null, region: null, state: null, onlyMissing: false, desiredMark: null, obtainedMark: null, desiredGroup: null, focus: null };
 export const DEFAULT_PREFS: Prefs = { theme: 'auto', view: 'boxes', navCollapsed: null, box: 0, boxCount: 0, filters: DEFAULT_FILTERS };
 
 export interface AppCtx {

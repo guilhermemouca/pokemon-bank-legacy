@@ -11,12 +11,14 @@ import { entryOrigin } from '../../domain/entry-origin';
 import { groupOf } from '../../domain/origin-equivalence';
 import { MarkChip, usePreferred, useSelection } from './knowledge';
 import { STATE_LABEL, originLabel, versionNameMap } from '../../data/origins-view';
+import type { DexSort } from '../../domain/dex-order';
 import type { Core } from '../../importer/types';
 import type { Sprites } from '../../data/catalog';
 import { Sprite } from './Sprite';
 
 /** Tabela compacta e virtualizada (TableView do Spectrum 2): sprite, número, nome, forma, origens, estado e caixa. */
-export function ListTable({ entries, layout, core, sprites, spriteIds, selectedKey, onSelect, empty, inlinePanel, narrow }: {
+export function ListTable({ entries, layout, core, sprites, spriteIds, selectedKey, onSelect, empty, inlinePanel, narrow, sort, onSort }: {
+  sort: DexSort | null; onSort: (next: DexSort) => void;
   narrow: boolean;
   inlinePanel: boolean; entries: BoxEntry[]; layout: BoxLayout; core: Core; sprites: Sprites; spriteIds: ReadonlySet<number>; selectedKey: string | null; onSelect: (k: string | null) => void; empty: ReactNode;
 }) {
@@ -60,15 +62,17 @@ export function ListTable({ entries, layout, core, sprites, spriteIds, selectedK
         onSelect(keys[0] ?? null);
       }}
       onAction={sel.quick ? undefined : (k) => onSelect(String(k))}
+      {...(sort ? { sortDescriptor: sort } : {})}
+      onSortChange={(d) => onSort({ column: String(d.column), direction: d.direction })}
       styles={style({ width: 'full', height: 'full' })}
     >
       <TableHeader>
-        <Column id="name" isRowHeader width={narrow ? 188 : 240} minWidth={148}>Pokémon</Column>
-        <Column id="state" width={narrow ? 160 : 150} minWidth={110}>Estado</Column>
-        <Column id="box" width={230} minWidth={150}>Localização</Column>
-        <Column id="form" width={140} minWidth={96}>Forma</Column>
-        <Column id="desired" width={230} minWidth={140}>Origem desejada</Column>
-        <Column id="obtained" width={230} minWidth={140}>Origem obtida</Column>
+        <Column allowsSorting id="name" isRowHeader width={narrow ? 188 : 240} minWidth={148}>Pokémon</Column>
+        <Column allowsSorting id="state" width={narrow ? 160 : 150} minWidth={110}>Estado</Column>
+        <Column allowsSorting id="box" width={230} minWidth={150}>Localização</Column>
+        <Column allowsSorting id="form" width={140} minWidth={96}>Forma</Column>
+        <Column allowsSorting id="desired" width={230} minWidth={140}>Origem desejada</Column>
+        <Column allowsSorting id="obtained" width={230} minWidth={140}>Origem obtida</Column>
       </TableHeader>
       <TableBody items={rows} dependencies={[version, names, preferred, methodPrefs.equivalences]} renderEmptyState={() => empty}>
         {(r) => (

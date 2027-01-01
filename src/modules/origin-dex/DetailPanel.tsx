@@ -1,12 +1,16 @@
 import { plural } from '../../domain/text';
 import { EditionIcon, editionItem } from '../../ui/Edition';
-import { FamilySummary, useFamily } from './family-context';
+import { useFamily } from './family-context';
+import { FamilyRows } from './FamilyRows';
+import { HuntCard, RouteLine, type RouteNode } from './HuntCard';
+import { useEvolutionTexts, useSources } from './hunt-data';
 import { GigantamaxToggle } from './GigantamaxToggle';
 import { dexTarget, candidateFits, ancestorId, introductionGroup } from '../../domain/dex-target';
 import { ownOtNotes } from '../../domain/own-ot';
 import { ProgressIcon } from './ProgressIcon';
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { ActionButton } from '@react-spectrum/s2/ActionButton';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ActionButton, Text } from '@react-spectrum/s2/ActionButton';
+import Copy from '@react-spectrum/s2/icons/Copy';
 import { Badge } from '@react-spectrum/s2/Badge';
 import { Disclosure, DisclosureTitle, DisclosurePanel } from '@react-spectrum/s2/Disclosure';
 import { InlineAlert, Heading, Content } from '@react-spectrum/s2/InlineAlert';
@@ -22,8 +26,8 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
 import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
 import { useApp } from '../../app/context';
-import { BANK_DEADLINE } from '../../domain/special';
 import { originTaskDraftHref } from '../../app/routes';
+import { BOX_COLUMNS, BOX_SIZE } from '../../catalog/boxspec';
 import { useGoal, useProgressVersion } from '../../app/hooks';
 import { loadManifest, loadOrigins, loadSpeciesDetail, loadSeed, type Bootstrap, type Manifest, type SpeciesEntry } from '../../data/catalog';
 import {
@@ -38,7 +42,7 @@ import { entryOrigin } from '../../domain/entry-origin';
 import { buildGuide, sortGuide, type GuideEntry } from '../../domain/guide';
 import { MARKS } from '../../domain/origin-marks';
 import { GuideTab, type GuideScope } from './GuideTab';
-import { MarkChip } from './knowledge';
+import { MarkChip, useAfterMark } from './knowledge';
 import { SpecimenForm } from './SpecimenForm';
 import type { SpeciesDetail } from '../../importer/types';
 import type { GoalState } from '../../progress/schema';
@@ -63,9 +67,34 @@ const small = style({ font: 'body-sm', margin: 0 });
 const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 const pickedLine = style({ font: 'body', margin: 0, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' });
 
-interface PanelProps { entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootstrap; layout: BoxLayout; inDialog?: boolean; onSelect: (key: string) => void; onLocate: (key: string) => void; onNextMissing?: () => void }
+const openKey = 'pbl-ficha-open';
+/** Seções abertas da ficha: a escolha vale para todos os Pokémon neste aparelho. */
+let openSections: Record<string, boolean> | null = null;
+function readOpen(): Record<string, boolean> {
+  if (openSections) return openSections;
+  try { const v: unknown = JSON.parse(localStorage.getItem(openKey) ?? '{}'); openSections = v && typeof v === 'object' ? v as Record<string, boolean> : {}; } catch { openSections = {}; }
+  return openSections;
+}
+function Section({ id, title, start = false, children }: { id: string; title: string; start?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(() => readOpen()[id] ?? start);
+  return <Disclosure isExpanded={open} styles={style({ width: 'full' })} onExpandedChange={(v) => {
+    setOpen(v);
+    openSections = { ...readOpen(), [id]: v };
+    try { localStorage.setItem(openKey, JSON.stringify(openSections)); } catch { /* vale só nesta visita */ }
+  }}>
+    <DisclosureTitle>{title}</DisclosureTitle>
+    <DisclosurePanel>{open && <div className={col}>{children}</div>}</DisclosurePanel>
+  </Disclosure>;
+}
 
-export default function DetailPanel({ entry, species, bootstrap, layout, inDialog, onSelect, onLocate, onNextMissing }: PanelProps) {
+interface PanelProps {
+  /** Volta à ficha de onde se veio pela família ou por “Aproveite a viagem”. */
+  back?: { label: string; go: () => void };
+  onArea: (game: string, slug: string | undefined, place: string) => void;
+ entry: BoxEntry; species: SpeciesEntry; bootstrap: Bootstrap; layout: BoxLayout; inDialog?: boolean; onSelect: (key: string) => void; onLocate: (key: string) => void; onNextMissing?: () => void }
+
+export default function DetailPanel({ entry, species, bootstrap, layout, inDialog, onSelect, onLocate, onNextMissing, back, onArea }: PanelProps) {
+  const after = useAfterMark();
   const { store, methodPrefs, profiles } = useApp();
   const key = entry.key;
   const preferred = dexTarget(entry);
@@ -112,7 +141,10 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   const spriteIds = useMemo(() => new Set(bootstrap.sprites.defaultFront), [bootstrap.sprites]);
   const locs = layout.locations.get(key) ?? [];
   const primary = locs.find((l) => !l.alias) ?? locs[0];
-  const evolvesFrom = useFamily()?.byKey.get(key)?.members.find(m=>m.entry.key===key)?.parent;
+  const families = useFamily();
+  const family = families?.byKey.get(key);
+  const evolutions = useEvolutionTexts(family, guide.desired, bootstrap.core);
+  const sources = useSources(entry, guide.entries, load.status === 'ready', family, guide.desired, bootstrap.core, methodPrefs);
   const siblings = [...layout.entries.values()].filter((e) => e.speciesId === species.id && e.key !== key);
   const dexNumber = `#${String(species.id).padStart(4, '0')}`;
   const state: GoalState = goal?.state ?? 'pending';
@@ -130,19 +162,18 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
       return;
     }
     const r = store.setState(key, next, { transferRouteRuleIds: next === 'transferred' ? cand?.hops : undefined });
-    if (r.ok) undoable(store, `${entry.label}: ${STATE_LABEL[next]}.`);
+    if (r.ok) undoable(store, `${entry.label}: ${STATE_LABEL[next]}.${isObtainedState(next) ? after(key) : ''}`);
     else apply(r);
   };
 
+  const title = <>{entry.label} <span className={muted}>{dexNumber}</span></>;
   const header = (
     <div className={style({ display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderRadius: 'lg', backgroundColor: 'layer-2', borderWidth: 1, borderStyle: 'solid', borderColor: 'gray-200' })}>
-    <div className={inDialog ? 'hunt-head' : 'hunt-head hunt-head-tall'}>
-      <div className={style({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 })}>
-        <div className="hunt-ball"><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
-        {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
-      </div>
+    {back && <div><ActionButton size="S" onPress={back.go}><ChevronLeft /><Text>{`Voltar para ${back.label}`}</Text></ActionButton></div>}
+    <div className="hunt-head">
+      <div className="hunt-ball"><Sprite sprites={bootstrap.sprites} ids={spriteIds} pokemonId={entry.pokemonId} fallbackId={entry.speciesId} size={96} female={entry.kind === 'female'} formKey={entry.formKey} /></div>
       <div className="hunt-info">
-        {!inDialog && <h2 className={style({ font: 'heading', margin: 0 })}>{entry.label} <span className={muted}>{dexNumber}</span></h2>}
+        {!inDialog && <h2 className={style({ font: 'heading', margin: 0 })}>{title}</h2>}
         <div className={row}>
           <Badge variant="gray" fillStyle="subtle">{`Geração ${species.generationId}`}</Badge>
           {species.flags & 1 ? <Badge variant="gray" fillStyle="subtle">Bebê</Badge> : null}
@@ -150,42 +181,43 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
           {species.flags & 4 ? <Badge variant="gray" fillStyle="subtle">Mítico</Badge> : null}
         </div>
         {primary && (
-          <div className={row + ' hunt-where'}>
-            <span className={small}>{locationText(primary)}</span>
-            <ActionButton size="S" isQuiet onPress={() => onLocate(key)}>Ver na caixa</ActionButton>
-            <ActionButton size="S" isQuiet onPress={async () => {
+          <div className="hunt-where">
+            <button type="button" className="hunt-slot" onClick={() => onLocate(key)} aria-label={`Ver na caixa: ${locationText(primary)}`} title="Ver na caixa">
+              <span aria-hidden="true" className="hunt-slot-map">{Array.from({ length: BOX_SIZE }, (_, i) => <i key={i} data-on={i === (primary.row - 1) * BOX_COLUMNS + primary.column - 1 || undefined} />)}</span>
+              <span>{primary.boxName}<small>{`linha ${primary.row} · coluna ${primary.column}`}</small></span>
+            </button>
+            <ActionButton size="S" isQuiet aria-label="Copiar posição" onPress={async () => {
               try { await navigator.clipboard.writeText(`${dexNumber} ${entry.label} · ${locationText(primary)}`); ToastQueue.positive('Posição copiada.'); }
               catch { ToastQueue.info('Não foi possível copiar; selecione o texto da posição.'); }
-            }}>{inDialog ? 'Copiar' : 'Copiar posição'}</ActionButton>
+            }}><Copy /></ActionButton>
           </div>
         )}
-        {locs.filter((l) => l !== primary).map((l) => <p key={l.boxId} className={muted}>Também aparece em {locationText(l)} (mesmo objetivo, sem duplicar progresso)</p>)}
-        {ancestor && <p className={muted}>Origem via {ancestor.name} · {groupOf(preferred).label}. Confira o jogo da evolução antes de transferir.</p>}
-        {evolvesFrom && <p className={muted}>Evolui de {evolvesFrom}</p>}
       </div>
     </div>
       <div className="hunt-steps" role="group" aria-label="Etapa da caça">
-        {([['pending', 'Falta'], ['planned', 'Caçando'], ['obtained', 'Obtido'], ['registration_confirmed', 'HOME']] as const).map(([id, name]) =>
-          <ToggleButton key={id} isEmphasized isSelected={id === (state === 'transferred' ? 'obtained' : state)} onChange={() => { if (id !== (state === 'transferred' ? 'obtained' : state)) changeState(id); }}>{name}</ToggleButton>)}
+        {([['pending', 'Falta'], ['planned', 'Caçando'], ['obtained', 'Obtido'], ['registration_confirmed', 'HOME']] as const).map(([id, name], i) =>
+          <ToggleButton key={id} size="S" aria-keyshortcuts={inDialog ? undefined : String(i + 1)} isEmphasized isSelected={id === (state === 'transferred' ? 'obtained' : state)} onChange={() => { if (id !== (state === 'transferred' ? 'obtained' : state)) changeState(id); }}>{name}</ToggleButton>)}
       </div>
-      <div className={style({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 })}>
-        {(onNextMissing || (!inDialog && !isObtainedState(state))) && <Button variant="accent" onPress={() => {
+      {(onNextMissing || !inDialog || entry.gigantamaxEligible) && <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>
+        {(onNextMissing || (!inDialog && !isObtainedState(state))) && <Button variant="accent" styles={style({ flexGrow: 1 })} onPress={() => {
           if (!isObtainedState(state)) {
             const r = store.setState(key, 'obtained');
             if (!r.ok) { apply(r); return; }
-            undoable(store, `${entry.label} obtido.`);
+            undoable(store, `${entry.label} obtido.${after(key)}`);
           }
           onNextMissing?.();
         }}>{isObtainedState(state) ? 'Próximo faltante' : onNextMissing ? 'Peguei! Próximo' : 'Peguei!'}</Button>}
         {entry.gigantamaxEligible && <GigantamaxToggle entry={entry} expanded />}
-      </div>
+      </div>}
+      {entry.kind !== 'species' && spriteSource(spriteIds, entry.pokemonId, entry.speciesId, true, entry.kind === 'female', entry.formKey) !== 'own' && <span className={muted} title={FALLBACK_TEXT}>Sprite da espécie-base (substituto)</span>}
+      {locs.filter((l) => l !== primary).map((l) => <p key={l.boxId} className={muted}>Também aparece em {locationText(l)} (mesmo objetivo, sem duplicar progresso)</p>)}
+      {ancestor && <p className={muted}>Origem via {ancestor.name} · {groupOf(preferred).label}. Confira o jogo da evolução antes de transferir.</p>}
     </div>
   );
   const progress = (
     <section aria-labelledby="dp-state" className={col}>
-      <CrossLinkPrompts target={`old:${key}`} />
       <div className={row}>
-        <h3 id="dp-state" className={h3}>Meu progresso</h3>
+        <h3 id="dp-state" className={h3}>Etapa</h3>
         <span role="status" className={small}>{STATE_LABEL[state]}</span>
       </div>
       {!isObtainedState(state) && <p className={muted}>Registrar no HOME também registra a obtenção.</p>}
@@ -196,32 +228,34 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
     </section>
   );
   const related = siblings.length > 0 && (
-    <Disclosure>
-      <DisclosureTitle>{`Outros objetivos desta espécie (${siblings.length})`}</DisclosureTitle>
-      <DisclosurePanel><SiblingsList siblings={siblings} layout={layout} stateOf={(id) => store.stateOf(id)} onSelect={onSelect} /></DisclosurePanel>
-    </Disclosure>
+    <Section id="siblings" title={`Outras formas e sexos desta espécie (${siblings.length})`}>
+      <SiblingsList siblings={siblings} layout={layout} stateOf={(id) => store.stateOf(id)} onSelect={onSelect} />
+    </Section>
   );
-  const speciesNote = entry.kind !== 'species' && (
-    <InlineAlert variant="notice">
-      <Heading>{entry.kind === 'female' ? 'Objetivo de sexo' : 'Objetivo de forma'}</Heading>
-      <Content>Este objetivo tem estado e origem próprios e <strong>não herda</strong> automaticamente os encontros de {species.name}. {entry.kind === 'female' ? 'Sexo: usa a espécie com ressalva (proporção de sexo não verificada).' : entry.pokemonId !== entry.speciesId ? 'Exibe só encontros desta variedade (PokéAPI).' : 'Não há dados específicos desta forma (lacuna).'} Compatibilidade com o HOME: não confirmada individualmente.</Content>
-    </InlineAlert>
-  );
+  /** O alerta longo virou uma linha; a explicação inteira fica no guia completo. */
+  const speciesNote = entry.kind !== 'species' && <p className={muted}>{entry.kind === 'female'
+    ? `Objetivo só da fêmea. Os lugares são os de ${species.name}; a proporção de sexo não foi verificada.`
+    : entry.pokemonId !== entry.speciesId ? 'Objetivo desta forma. Só aparecem os encontros dela.' : 'Objetivo desta forma. Ainda não há dados de captura próprios dela.'} Compatibilidade com o HOME não confirmada individualmente.</p>;
+  const familyRows = family && families && family.members.length > 1 && <FamilyRows family={family} families={families} current={key} evolutions={evolutions} store={store} bootstrap={bootstrap} spriteIds={spriteIds} onSelect={onSelect} />;
+  const prompts = <CrossLinkPrompts target={`old:${key}`} />;
+  const shell = style({ paddingY: 16, paddingX: { default: 16, isInDialog: 0 }, display: 'flex', flexDirection: 'column', gap: 12 })({ isInDialog: !!inDialog });
 
   if (load.status === 'loading') {
-    return <div className={style({ paddingY: 16, paddingX: { default: 16, isInDialog: 0 }, display: 'flex', flexDirection: 'column', gap: 12 })({ isInDialog: !!inDialog })}>{header}{progress}{related}<ProgressCircle isIndeterminate aria-label="Carregando guia de obtenção" /></div>;
+    return <div className={shell}>{header}{prompts}{familyRows}<ProgressCircle isIndeterminate aria-label="Carregando guia de obtenção" /></div>;
   }
   if (load.status === 'error') {
     return (
-      <div className={style({ paddingY: 16, paddingX: { default: 16, isInDialog: 0 }, display: 'flex', flexDirection: 'column', gap: 12 })({ isInDialog: !!inDialog })}>
+      <div className={shell}>
         {header}
-        {progress}
-        {related}
+        {prompts}
         <InlineAlert variant="negative">
           <Heading>Guia de obtenção indisponível</Heading>
           <Content>{load.message}. Verifique a conexão para carregar o guia.</Content>
         </InlineAlert>
         <ActionButton onPress={() => setAttempt((n) => n + 1)}>Tentar novamente</ActionButton>
+        {familyRows}
+        <Section id="progress" title="Meu progresso e tarefas">{progress}</Section>
+        {related}
       </div>
     );
   }
@@ -237,8 +271,7 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
   const eo = entryOrigin(goal, preferred ?? null, methodPrefs.equivalences);
   const choose = (origin: string) => { setAltIndex(0); apply(store.selectOrigin(key, origin)); };
   const originSection = (
-      <section aria-labelledby="dp-origin" className={col}>
-        <h3 id="dp-origin" className={h3}>Origem desejada</h3>
+      <section aria-label="Origem desejada" className={col}>
         {groups.length > 0 && (
           <>
             {selInfo ? (
@@ -278,35 +311,54 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
         )}
       </section>
   );
-  const first = guide.entries[0];
   const trainers = selected ? applicableProfiles(profiles, selected) : [];
   const trainer = trainers[0]?.name ?? profiles.nickname;
-  const daysLeft = Math.floor((Date.parse(BANK_DEADLINE) - Date.now()) / 86_400_000);
-  const summary = !isObtainedState(state) && selInfo && <dl className="hunt-summary" aria-label="Resumo da caça">
-    <div><dt>Onde</dt><dd><EditionIcon id={first?.start ?? selected!} name={label(first?.start ?? selected!)} />{label(first?.start ?? selected!)}</dd></div>
-    <div><dt>Caminho</dt><dd>{first ? `${first.directness === 'direct' ? 'Direto' : 'Indireto'} · ${first.steps} ${first.steps === 1 ? 'etapa' : 'etapas'}` : 'Sem rota no catálogo'}</dd></div>
-    <div data-warn={(first && BANK_LABEL[first.bank]?.startsWith('Depende')) || undefined}><dt>Bank</dt><dd>{!first ? '—' : BANK_LABEL[first.bank] ?? first.bank}{first && BANK_LABEL[first.bank]?.startsWith('Depende') && daysLeft > 0 ? ` · ${daysLeft} dias` : ''}</dd></div>
-    <div><dt>OT</dt><dd>{trainer ?? <Link href="#/profile">Cadastrar</Link>}</dd></div>
-  </dl>;
+  const routeOf = (from: GuideEntry | undefined): RouteNode[] | null => {
+    const hops = (from?.best ?? cand)?.hops.map((id) => seed.rules.get(id));
+    return hops?.length && hops.every((r) => !!r) ? [hops[0]!.from, ...hops.flatMap((r) => [...(r!.via ? [r!.via] : []), r!.to])].map((id) => ({ id, name: nodeLabel(id, seed, label) })) : null;
+  };
+  const obtainedEntry = obtained ? guide.entries.find((e) => groupOf(e.start).id === groupOf(obtained).id) : undefined;
+  const route = routeOf(obtainedEntry);
+  const notes = methods.length > 0 && <div className="hunt-notes">
+    {methods.map(({ group, method }, i) => <div key={i}>
+      <strong className="hunt-game"><EditionIcon id={group} />{label(group)}</strong>
+      <span className={small}>{method}</span>
+      {group !== selected && <div><ActionButton size="S" onPress={() => choose(group)}>Usar esta origem</ActionButton></div>}
+    </div>)}
+    <span className={muted}>{entry.key === 'greninja/battle-bond' ? 'Battle Bond tem OT fixo. ' : 'Prioridade ao seu OT. '}Guia de referência: eventos e pesquisas podem exigir acesso anterior.</span>
+  </div>;
+  const openGuide = <span className={small}>{options.length > 1 ? `Sem lugar de captura catalogado para ${selInfo?.label ?? 'esta origem'}. Veja as alternativas em “Guia completo”.` : 'Sem lugar de captura catalogado. Isso não quer dizer que seja impossível.'}</span>;
+  const hunt = <HuntCard entry={entry} sources={sources} evolutions={evolutions} member={family?.members.find((m) => m.entry.key === key)} layout={layout} store={store} bootstrap={bootstrap} spriteIds={spriteIds}
+    label={label} routeOf={routeOf} trainer={trainer} notes={notes} fallback={openGuide} onSelect={onSelect} onArea={onArea} />;
+  const obtainedNow = isObtainedState(state);
 
   return (
-    <div className={style({ paddingX: { default: 16, isInDialog: 0 }, paddingTop: 0, paddingBottom: 16, display: 'flex', flexDirection: 'column', gap: 16 })({ isInDialog: !!inDialog })}>
+    <div className={style({ paddingX: { default: 16, isInDialog: 0 }, paddingTop: 0, paddingBottom: 16, display: 'flex', flexDirection: 'column', gap: 12 })({ isInDialog: !!inDialog })}>
       {header}
-      {summary}
-      {speciesNote}
-      {methods.length > 0 && <section className={col} aria-label="Como obter">
-        <h3 className={h3}>{entry.key === 'greninja/battle-bond' ? 'Battle Bond · OT fixo' : 'Como obter · prioridade ao seu OT'}</h3>
-        {methods.map(({group,method},i) => <div key={i} style={{borderInlineStart:'3px solid currentColor',paddingInlineStart:10}}>
-          <strong><EditionIcon id={group} />{label(group)}</strong>
-          <p className={small}>{method}</p>
-          {group !== selected && <ActionButton size="S" onPress={() => choose(group)}>Usar esta origem</ActionButton>}
-        </div>)}
-        <span className={muted}>Guia parcial de referência. Verifique as condições de OT e de forma antes da captura. Eventos e pesquisas podem exigir acesso anterior. A disponibilidade da transferência é avaliada à parte.</span>
+      {prompts}
+      {state === 'obtained' && <section className="hunt-card" aria-labelledby="dp-next">
+        <h3 id="dp-next" className={h3}>Falta levar ao HOME</h3>
+        {route && <RouteLine route={route} />}
+        <div><ActionButton onPress={() => changeState('registration_confirmed')}>Já está no HOME</ActionButton></div>
       </section>}
+      {!obtainedNow && hunt}
+      {!obtainedNow && speciesNote}
+      {familyRows}
+      {ev?.verdict === 'different' && (
+        <InlineAlert variant="notice"><Heading>Origem obtida difere da desejada</Heading><Content>O exemplar fica registrado como obtido ({obtained ? label(obtained) : ''}), mas o objetivo de origem ({selInfo?.label}) <strong>não</strong> está cumprido. Marca desejada: {MARKS[eo.desiredMark].name}; obtida: {eo.obtainedMark ? MARKS[eo.obtainedMark].name : '—'}.</Content></InlineAlert>
+      )}
+      {obtainedNow && <Section id="specimen" title={`Meu exemplar · ${obtained ? label(obtained) : 'origem não declarada'}`}>
+          <SpecimenForm goal={goal} desired={selected} profiles={profiles} eq={methodPrefs.equivalences} onChange={(d) => apply(store.setSpecimen(key, d))} />
+          {ev?.verdict === 'satisfied' && (
+            <p className={small}>{ev.via === 'custom-equivalence' ? `Aceita pela equivalência personalizada «${CUSTOM_EQUIVALENCES.find((e) => e.id === ev.equivalenceId)?.label ?? ''}»; o jogo de origem registrado (${obtained ? label(obtained) : ''}) não foi alterado.` : `Origem obtida (${obtained ? label(obtained) : ''}) pertence ao grupo desejado.`} {eo.obtainedMark && <MarkChip origin={obtained} mark={eo.obtainedMark} kind="obtained" />}</p>
+          )}
+      </Section>}
+      {obtainedNow && <Section id="again" title="Como pegar outro">{hunt}{speciesNote}</Section>}
+      <Section id="guide" title="Guia completo">
       <Tabs aria-label="Detalhes de obtenção" selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
         <TabList aria-label="Seções">
-          <Tab id="obtain">Como obter</Tab>
-          <Tab id="alts">Alternativas</Tab>
+          <Tab id="obtain">Todos os métodos</Tab>
+          <Tab id="alts">Outras origens</Tab>
           <Tab id="route">Transferência</Tab>
           <Tab id="evidence">Fontes</Tab>
         </TabList>
@@ -325,25 +377,10 @@ export default function DetailPanel({ entry, species, bootstrap, layout, inDialo
           {detail && <p className={muted}>Variedades da espécie na PokéAPI: {detail.varieties.length}. Nenhuma é presumida armazenável no HOME; a seleção das caixas é uma especificação curada e não verificada.</p>}
         </TabPanel>
       </Tabs>
-      {inDialog ? <Disclosure><DisclosureTitle>Meu progresso</DisclosureTitle><DisclosurePanel>{progress}</DisclosurePanel></Disclosure> : progress}
+      </Section>
+      <Section id="origin" title={`Origem desejada · ${selInfo?.label ?? 'não definida'}`}>{originSection}</Section>
       {related}
-      <FamilySummary id={entry.key} onSelect={onSelect}/>
-
-      {inDialog ? <Disclosure><DisclosureTitle>Origem desejada</DisclosureTitle><DisclosurePanel>{originSection}</DisclosurePanel></Disclosure> : originSection}
-
-      {isObtainedState(state) && (
-        <section aria-labelledby="dp-specimen" className={col}>
-          <h3 id="dp-specimen" className={h3}>Exemplar obtido</h3>
-          <SpecimenForm goal={goal} desired={selected} profiles={profiles} eq={methodPrefs.equivalences} onChange={(d) => apply(store.setSpecimen(key, d))} />
-          {ev?.verdict === 'different' && (
-            <InlineAlert variant="notice"><Heading>Origem obtida difere da desejada</Heading><Content>O exemplar fica registrado como obtido ({obtained ? label(obtained) : ''}), mas o objetivo de origem ({selInfo?.label}) <strong>não</strong> está cumprido. Marca desejada: {MARKS[eo.desiredMark].name}; obtida: {eo.obtainedMark ? MARKS[eo.obtainedMark].name : '—'}.</Content></InlineAlert>
-          )}
-          {ev?.verdict === 'satisfied' && (
-            <p className={small}>{ev.via === 'custom-equivalence' ? `Aceita pela equivalência personalizada «${CUSTOM_EQUIVALENCES.find((e) => e.id === ev.equivalenceId)?.label ?? ''}»; o jogo de origem registrado (${obtained ? label(obtained) : ''}) não foi alterado.` : `Origem obtida (${obtained ? label(obtained) : ''}) pertence ao grupo desejado.`} {eo.obtainedMark && <MarkChip origin={obtained} mark={eo.obtainedMark} kind="obtained" />}</p>
-          )}
-        </section>
-      )}
-
+      <Section id="progress" title="Meu progresso e tarefas">{progress}</Section>
     </div>
   );
 }

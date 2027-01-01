@@ -73,6 +73,8 @@ Há um só visual, claro e escuro (D-066). Todo item de lista tem uma figura do 
 | Guia | `GuideBar`: anterior, próximo e "Próx. faltante" (`pending`) |
 | Busca global | `Finder` (Ctrl K); tela que abre um item por endereço usa `useOpenParam` |
 | Espera longa | `ProgressBar` com contagem e "Cancelar"; o lugar do resultado fica reservado |
+| Recortes prontos | `FocusBar`: `ToggleButton` com contagem, um por vez; também no painel de filtros do celular |
+| Ficha da Dex | `HuntCard` e `FamilyRows` à vista; detalhes em `Section` recolhida e lembrada (D-071) |
 | Atalhos | `useCollectionShortcuts`; o campo de busca mostra "(/)" onde há mouse |
 
 **Termos:** *Obtido* = você tem o exemplar (Origin). *Registrado* = consta no HOME (Move, Ability, Special). *Concluído* = nível de desafio. *No HOME* = enviado do GO. *Faltante* = qualquer item que conta e ainda não chegou ao estado acima. *Pendente* = conferido e ausente. *Não avaliado* = sem informação. *Switch* fica para preferências; contagens usam `plural()`, nunca "(s)".

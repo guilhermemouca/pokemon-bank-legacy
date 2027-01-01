@@ -11,7 +11,7 @@ import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import { loadEncounters, loadLocations, type Bootstrap } from '../../data/catalog';
-import { isWildMethod, encounterLines, type EncounterLine } from '../../data/origins-view';
+import { isObtainedState, isWildMethod, encounterLines, type EncounterLine } from '../../data/origins-view';
 import type { BoxEntry } from '../../domain/boxes';
 import { createPortal } from 'react-dom';
 import { DialogTrigger } from '@react-spectrum/s2/Dialog';
@@ -23,6 +23,15 @@ import { defaultTrainer } from '../../progress/trainer-profiles';
 import { EntryCell } from './EntryCell';
 import { times, methodName } from '../../domain/rank-spots';
 import { areaStops, encounterPeriod } from '../../domain/area-stops';
+import { areaId, areaMemory, rememberArea } from './area-memory';
+import { mergeEncounters } from '../../domain/condition-text';
+import { tallyOrigins } from '../../domain/dex-focus';
+import { groupById } from '../../domain/origin-equivalence';
+import { dexTarget } from '../../domain/dex-target';
+import { plural } from '../../domain/text';
+import { ToastQueue } from '../../app/toasts';
+import { undoable } from './mobile';
+import { EditionIcon } from '../../ui/Edition';
 import { Chance, Method } from '../../ui/Encounter';
 
 const stack = style({ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, font: 'body-sm' });
@@ -33,7 +42,7 @@ const toolbar = 'area-toolbar';
 const SexMark = ({ sex }: { sex: 'male' | 'female' }) => <b className="sex-mark" aria-hidden="true">{sexLabel[sex]}</b>;
 const sexWord = { male: 'macho', female: 'fêmea', any: '', none: '' };
 
-const stopId = (stop: AreaStop) => JSON.stringify([stop.slug, stop.name]);
+const stopId = (stop: AreaStop) => areaId(stop.slug, stop.name);
 
 function useLocalClock(enabled: boolean) {
   const [now, setNow] = useState(() => new Date());
@@ -61,9 +70,6 @@ function useLocalClock(enabled: boolean) {
   return now;
 }
 
-// Mantém somente as escolhas desta sessão. Recarregar a página reinicia os filtros.
-let previous = { region: '', details: false, method: '', order: 'count', grouped: false, focus: null as string | null, game: null as number | null, query: '', timeFilter: 'now' };
-
 export default function AreaPanel({ core, mobileControls, sprites, spriteIds, catalog, targets, onSelect, onResults, selectedKeys, lead, extra }: {
   /** Celular: seletor de visão e filtros da Dex, para haver uma única barra. */
   lead?: ReactNode;
@@ -79,6 +85,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   onSelect: (key: string) => void;
 }) {
   const families = useFamily();
+  const [previous] = useState(areaMemory.now);
   const [region, setRegion] = useState(previous.region);
   const [details, setDetails] = useState(previous.details);
   const [method, setMethod] = useState(previous.method);
@@ -93,9 +100,9 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
   const [lines, setLines] = useState<EncounterLine[] | 'error' | null>(null);
   const [timeFilter, setTimeFilter] = useState(previous.timeFilter);
   useEffect(() => {
-    previous = { region, details, method, order, grouped, focus, game, query, timeFilter };
+    rememberArea({ region, details, method, order, grouped, focus, game, query, timeFilter });
   }, [region, details, method, order, grouped, focus, game, query, timeFilter]);
-  const { profiles } = useApp();
+  const { profiles, store } = useApp();
   const edition = core.versions.find(v => v.id === game);
   const trainer = defaultTrainer(profiles, edition && 'game:' + edition.identifier);
   const group = edition?.versionGroupId;
@@ -158,10 +165,26 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
     ? [...new Set(lines.map(line => line.method).filter(isWildMethod))]
         .sort((a, b) => (methodName[a] ?? a).localeCompare(methodName[b] ?? b, 'pt-BR'))
     : [], [lines]);
+  /** Objetivos do recorte que ainda faltam nesta área. */
+  const missingAt = (stop: AreaStop) => [...stop.targets.keys()].flatMap(id => [...(entries.get(id)?.keys() ?? [])]).filter(key => targetKeys.has(key) && !isObtainedState(store.stateOf(key)));
+  const hunt = (stop: AreaStop) => {
+    const keys = missingAt(stop).filter(key => store.stateOf(key) === 'pending');
+    const failed = store.applyBulk({ kind: 'state', state: 'planned' }, keys, `Caça em ${stop.name} (${keys.length})`);
+    if (failed.length) ToastQueue.negative(`Não foi possível salvar ${failed.length} de ${keys.length}.`);
+    else undoable(store, `${plural(keys.length, 'Pokémon entrou', 'Pokémon entraram')} na sua caça.`);
+  };
+  const suggestions = useMemo(() => game !== null ? [] : tallyOrigins(targets, key => store.get(key)?.desiredOriginId ?? dexTarget(byKey.get(key)!), key => !isObtainedState(store.stateOf(key)))
+    .filter(t => t.missing > 0).map(t => ({ ...t, versions: core.versions.filter(v => groupById(t.id)?.members.includes(v.identifier) || groupById(t.id)?.members.includes(v.identifier + ':vc')) }))
+    .filter(t => t.versions.length).slice(0, 6), [game, targets, byKey, store, core]);
   const stops = useMemo(() => {
     if (!Array.isArray(lines)) return [];
     const labels = new Map([...entries].map(([id, names]) => [id, [...names].flatMap(([key, name]) => [name, ...(needs.get(key) ?? []).map(m => m.entry.label)])]));
-    return areaStops(lines, query, labels, period, now, method, order, { region, details });
+    const found = areaStops(lines, query, labels, period, now, method, order === 'name' ? 'name' : 'count', { region, details });
+    if (order !== 'missing') return found;
+    // A ordem é calculada ao abrir ou filtrar: marcar um Pokémon não faz os cartões trocarem de lugar.
+    const left = new Map(found.map(stop => [stop, missingAt(stop).length]));
+    return found.sort((a, b) => left.get(b)! - left.get(a)!);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines, query, entries, needs, period, now, method, order, region, details]);
   const position = focus ? stops.findIndex(stop => stopId(stop) === focus) : -1;
   const filtered = useMemo(() => focus ? stops.filter(stop => stopId(stop) === focus) : stops, [focus, stops]);
@@ -234,6 +257,7 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
         <Picker label="Ordenar áreas" styles={field} selectedKey={order} onSelectionChange={key => {
           setOrder(String(key)); setLimit(8);
         }}>
+          <PickerItem id="missing">Mais faltantes</PickerItem>
           <PickerItem id="count">Mais Pokémon</PickerItem>
           <PickerItem id="name">Nome e número</PickerItem>
         </Picker>
@@ -308,6 +332,10 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
     {game === null && <div className="area-hint">
       <strong>Escolha um jogo para começar</strong>
       <span>Combine local, região, Pokémon ou método na busca. Experimente “Rota 1 Pidgey”.</span>
+      {suggestions.length > 0 && <div className="area-suggest" role="group" aria-label="Jogos com mais faltantes">{suggestions.map(t => <div key={t.id}>
+        <span><EditionIcon id={t.id} /><strong>{t.label}</strong> · {t.missing === 1 ? 'falta' : 'faltam'} {t.missing}{t.bank && ' · passa pelo Bank'}</span>
+        <div>{t.versions.map(v => <ActionButton key={v.id} size="S" onPress={() => { setLines(null); setGame(v.id); }}>{v.name ?? v.identifier}</ActionButton>)}</div>
+      </div>)}</div>}
     </div>}
     {game !== null && (lines === 'error' ? <>
       <span role="alert">Falha ao carregar os encontros.</span>
@@ -338,8 +366,9 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
           <h3 className={style({ font: 'title-sm', margin: 0 })}>{stop.name}</h3>
           <AreaHelp stop={stop} game={edition?.identifier ?? ''} spawns={() => spawnsAt(stop)}
             when={!timed || timeFilter === 'all' ? '' : periods ? times[period] ?? '' : 'Agora'} onSelect={onSelect} />
-          <span className="area-meta">{stop.region && stop.region + ' · '}{stop.targets.size} Pokémon</span>
+          <span className="area-meta">{stop.region && stop.region + ' · '}{total > done ? <strong>{total - done === 1 ? 'Falta 1' : 'Faltam ' + (total - done)}</strong> : stop.targets.size + ' Pokémon'}</span>
           {total > 0 && <FamilyCount done={done} total={total} />}
+          {(() => { const n = missingAt(stop).filter(key => store.stateOf(key) === 'pending').length; return n > 0 && <ActionButton size="S" aria-label={`Colocar na caça ${plural(n, 'faltante', 'faltantes')} de ${stop.name}`} onPress={() => hunt(stop)}>{n === 1 ? 'Caçar este' : `Caçar os ${n}`}</ActionButton>; })()}
           {!focus && stops.length > 1 && <ActionButton size="S" aria-label={'Focar em ' + stop.name}
             onPress={() => setFocus(stopId(stop))}>Só esta área</ActionButton>}
         </header>
@@ -360,10 +389,11 @@ export default function AreaPanel({ core, mobileControls, sprites, spriteIds, ca
                   selected={selectedKeys.has(key)} dim={false} compact={false} active onSelect={onSelect}
                   detail={{ sex: (sex === 'male' || sex === 'female') && <SexMark sex={sex} />,
                     text: [sexWord[sex], evolve.length && 'Para evoluir: ' + evolve.map(e => e.name + ' ' + e.sexes.map(s => sexWord[s]).join(' e ')).join(', '), [...stop.targets.get(entry.pokemonId)!].join('; ')].filter(Boolean).join('. '),
-                    node: <>{evolve.length > 0 && <span className="row-evolve">Para evoluir: {evolve.map((e, i) => <span key={e.name}>{e.name}{e.sexes.map(s => (s === 'male' || s === 'female') && <SexMark key={s} sex={s} />)}{i < evolve.length - 1 && ','}</span>)}</span>}{[...stop.targets.get(entry.pokemonId)!].map(context => {
-                    const info = stop.info.get(entry.pokemonId + '|' + context)!;
-                    return <span className="row-line" key={context}><Method method={info.method} />{info.method !== 'Fixo' && <Chance value={info.chance} />}{info.rest && <span>{info.rest}</span>}</span>;
-                  })}</> }} />
+                    node: <>{evolve.length > 0 && <span className="row-evolve">Para evoluir: {evolve.map((e, i) => <span key={e.name}>{e.name}{e.sexes.map(s => (s === 'male' || s === 'female') && <SexMark key={s} sex={s} />)}{i < evolve.length - 1 && ','}</span>)}</span>}{(() => {
+                    const rows = [...stop.targets.get(entry.pokemonId)!].map(context => stop.info.get(entry.pokemonId + '|' + context)!);
+                    // Com os níveis à mostra cada linha é única; sem eles, condições equivalentes viram uma linha só.
+                    return (details ? rows : mergeEncounters(rows)).map((info, i) => <span className="row-line" key={i}><Method method={info.method} />{info.method !== 'Fixo' && <Chance value={info.chance} />}{info.rest && <span>{info.rest}</span>}</span>);
+                  })()}</> }} />
               </div>;
             })}
           </div>

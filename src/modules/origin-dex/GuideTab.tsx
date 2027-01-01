@@ -1,7 +1,7 @@
 import { plural } from '../../domain/text';
 import { editionItem } from '../../ui/Edition';
 import { CaptureLocations } from './CaptureLocations';
-import { canRank, type Spot } from '../../domain/rank-spots';
+import { readEncounters, type EncounterInfo } from './encounter-info';
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Badge } from '@react-spectrum/s2/Badge';
@@ -11,11 +11,11 @@ import { Picker, PickerItem } from '@react-spectrum/s2/Picker';
 import { ProgressCircle } from '@react-spectrum/s2/ProgressCircle';
 import { SearchField } from '@react-spectrum/s2/SearchField';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import { loadEncounters, loadLocations, loadSpeciesDetail, type Bootstrap, type SpeciesEntry } from '../../data/catalog';
+import { loadSpeciesDetail, type Bootstrap, type SpeciesEntry } from '../../data/catalog';
 import { describeEvolution } from '../../domain/breeding';
-import { AVAILABILITY_LABEL, BANK_LABEL, FACT_LABEL, breedingNoteLabel, encounterLines, originVersionIdentifier, prettify } from '../../data/origins-view';
+import { AVAILABILITY_LABEL, BANK_LABEL, FACT_LABEL, breedingNoteLabel, originVersionIdentifier, prettify } from '../../data/origins-view';
 import { methodById } from '../../catalog/acquisition-methods';
-import { CATEGORY_LABEL, CATEGORY_ORDER, bestChance, isWildLine, sortGuide, type GuideEntry } from '../../domain/guide';
+import { CATEGORY_LABEL, CATEGORY_ORDER, sortGuide, type GuideEntry } from '../../domain/guide';
 import { MARKS } from '../../domain/origin-marks';
 import type { GuideSort, MethodPrefs } from '../../progress/method-prefs';
 import { isExecutableNow } from '../../progress/method-visibility';
@@ -73,40 +73,16 @@ interface Props {
   prefs: MethodPrefs; label: (o: string) => string; selectedIndex: number; onSelect: (i: number) => void; desiredLabel: string;
 }
 
-/** Uma leitura por geração, compartilhada pelo ranking e pelos detalhes por jogo. */
-function useEncounterInfo(entries: GuideEntry[], species: SpeciesEntry, pokemonId: number, core: Bootstrap['core'], enabled: boolean, onlyPokemon: boolean) {
-  const [info, setInfo] = useState<{ chance: Map<string, number | null>; present: Set<string>; spots: Spot[]; source: GuideEntry[]; failed: boolean } | null>(null);
+/** Encontros dos métodos exibidos; refeito quando a origem desejada muda. */
+function useEncounterInfo(entries: GuideEntry[], species: SpeciesEntry, pokemonId: number, core: Bootstrap['core'], enabled: boolean) {
+  const [info, setInfo] = useState<(EncounterInfo & { source: GuideEntry[] }) | null>(null);
   useEffect(() => {
     if (!enabled) { setInfo(null); return; }
     let alive = true;
-    void (async () => {
-      const spots: Spot[] = [];
-      const loaded = new Map<number,Awaited<ReturnType<typeof loadEncounters>>>();
-      let failed = false;
-      const loc = await loadLocations();
-      const chance = new Map<string, number | null>(), present = new Set<string>();
-      for (const e of entries) {
-        if (!alive) return;
-        if (e.acquisition !== 'encounter' && !canRank(e)) continue;
-        const ident = originVersionIdentifier(e.start);
-        const v = ident ? core.versions.find((x) => x.identifier === ident) : undefined;
-        const gen = v ? core.versionGroups.find((g) => g.id === v.versionGroupId)?.generationId : undefined;
-        const sid = e.acquisition === 'evolution' && e.viaSpecies ? undefined : species.id;
-        if (!v || !gen || sid === undefined) { chance.set(e.id, null); continue; }
-        let rows = loaded.get(gen);
-        if (!rows) {
-          try { rows = await loadEncounters(sid, gen); loaded.set(gen,rows); }
-          catch { failed = true; continue; }
-        }
-        const lines = encounterLines(rows, v.id, core, loc).filter(l => l.pokemonId === pokemonId);
-        if (canRank(e)) for (const line of lines) if (isWildLine(line.method)) spots.push({entry:e,line});
-        if (lines.length) present.add(e.id);
-        chance.set(e.id, bestChance(lines.map((l) => ({ wild: isWildLine(l.method), chance: l.chance }))));
-      }
-      if (alive) setInfo({ chance, present, spots, source:entries, failed });
-    })().catch(() => alive && setInfo({ chance: new Map(), present: new Set(), spots:[], source:entries, failed:true }));
+    readEncounters(entries, species.id, pokemonId, core, () => alive).catch((): EncounterInfo => ({ chance: new Map(), present: new Set(), spots: [], fixed: [], failed: true }))
+      .then((found) => { if (alive) setInfo({ ...found, source: entries }); });
     return () => { alive = false; };
-  }, [entries, species.id, pokemonId, core, enabled, onlyPokemon]);
+  }, [entries, species.id, pokemonId, core, enabled]);
   return info?.source === entries ? info : null;
 }
 
@@ -118,7 +94,7 @@ export function GuideTab({ entries, hidden, scope, species, pokemonId, bootstrap
   const [text, setText] = useState('');
   const [open, setOpen] = useState<Set<string>>(new Set());
   const variety = scope === 'variety';
-  const info = useEncounterInfo(entries, species, pokemonId, core, scope !== 'gap', variety);
+  const info = useEncounterInfo(entries, species, pokemonId, core, scope !== 'gap');
 
   const base = useMemo(() => (variety ? entries.filter((e) => e.acquisition === 'encounter' && info?.present.has(e.id)) : entries), [entries, variety, info]);
   const filtered = useMemo(() => base.filter((e) => (game === 'all' || e.start === game) && (cat === 'all' || e.category === cat)), [base, game, cat]);
