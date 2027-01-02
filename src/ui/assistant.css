@@ -5,7 +5,8 @@
 }
 .guide-portrait[data-guide="willow"] { --guide: light-dark(#dbe6f5, #2f4159); }
 .guide-portrait > img { position: absolute; max-width: none; image-rendering: pixelated; }
-.guide-trigger { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+/* `vertical-align` evita que a linha de base do retrato (imagem ou inicial) empurre o rótulo para cima. */
+.guide-trigger { display: inline-flex; vertical-align: middle; align-items: center; gap: 8px; white-space: nowrap; }
 
 #main .guide-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
 .guide-card .guide-portrait { border-radius: 16px; }

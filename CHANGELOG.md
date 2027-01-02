@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## v1.8.1
+
+Alinhamentos corrigidos na navegação e na Origin Living Dex.
+
+- No computador, o símbolo do site, os ícones do menu e a sua foto ficam na mesma linha vertical, com o menu aberto ou recolhido.
+- O botão Dicas fica na mesma altura dos outros botões do topo.
+- Origin Living Dex: a marca de origem e o círculo de marcar não encostam mais na borda do Pokémon selecionado.
+- Origin Living Dex: na ficha, a família usa o mesmo círculo de marcar das outras visões, com a Poké Ball quando obtido.
+- Origin Living Dex: passar o mouse não esconde mais o contorno do Pokémon selecionado ou obtido.
+- Origin Living Dex: o contorno de foco do teclado envolve o Pokémon inteiro, sem cortar o círculo de marcar.
+
 ## v1.8.0
 
 Uma ficha que diz como pegar cada Pokémon e uma Origin Living Dex mais fácil de percorrer até o fim.

@@ -559,3 +559,8 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 - **Por área:** a ordem "Mais faltantes" é calculada ao abrir ou filtrar; marcar não move os cartões.
 - **Teclas de uma letra:** valem só na Origin Living Dex e podem ser desligadas (WCAG 2.1.4). Na Lista, as letras continuam na busca por digitação da tabela.
 - **Condições de encontro:** traduzidas em `condition-text.ts`; sem tradução certa, fica o nome da fonte.
+
+## D-072 — Eixo da navegação e marcação única (v1.8.1)
+
+- **Eixo:** no computador, logo, ícones do menu e foto têm o mesmo centro horizontal (34 px), com o menu aberto ou recolhido; os textos começam em 60 px. Mudar um deles exige conferir os outros.
+- **Marcar como obtido:** a mesma forma (círculo vazio, Poké Ball quando obtido) nas células e na família da ficha. Com cores forçadas, a ficha volta à caixa nativa.

@@ -193,7 +193,7 @@
 /* Caixa marcada em forma de Poké Ball; área de toque maior que o desenho. */
 #main .entry-actions .entry-check { border-radius: 50%; }
 .entry-check::after { content: ""; position: absolute; inset: -7px; }
-#main .entry-actions .entry-check:has(:checked) { border: 2px solid #1c1c22; background: radial-gradient(circle, #fff 0 17%, #1c1c22 19% 29%, transparent 31%), linear-gradient(#d8343c 0 45%, #1c1c22 45% 55%, #fff 55%); }
+#main :is(.entry-actions .entry-check:has(:checked), .hunt-check > input:checked) { border: 2px solid #1c1c22; background: radial-gradient(circle, #fff 0 17%, #1c1c22 19% 29%, transparent 31%), linear-gradient(#d8343c 0 45%, #1c1c22 45% 55%, #fff 55%); }
 #main .entry-actions .entry-check:has(:checked) svg { visibility: hidden; }
 .box-count { border: 0; color: inherit; font-family: inherit; cursor: pointer; min-height: 32px; align-content: end; background-color: transparent; }
 .box-count[aria-pressed="true"] { outline: 2px solid var(--accent-ui); outline-offset: 2px; border-radius: 4px; }
@@ -258,3 +258,12 @@
   /* O anel vazio continua legível sobre a arte ampliada. */
   #main [data-box] .entry-actions .entry-check:not(:has(:checked)) { background: color-mix(in srgb, var(--card, var(--surface)) 72%, transparent); }
 }
+
+/* Marca de origem e caixa de marcação afastadas da moldura; a margem negativa mantém a altura da célula. */
+#main .dex-entry:not([data-small]) .entry-tools { padding: 6px 6px 0; margin-block-end: -3px; }
+/* O realce do ponteiro não cobre a moldura de selecionado, obtido ou planejado. */
+#main .dex-entry:is([data-active], [data-done], [data-planned]) .entry-open[data-hovered] { background: transparent; }
+/* O anel de foco contorna a célula inteira, sem cortar o círculo de marcar. */
+#main .dex-entry:has(> .entry-open:focus-visible) { outline: 2px solid currentColor; outline-offset: 1px; }
+#main .dex-entry > .entry-open:focus-visible { outline: none; }
+#main .area-list .dex-entry:not([data-small]) .entry-tools { padding-block: 0; margin-block-end: 0; }

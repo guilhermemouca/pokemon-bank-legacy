@@ -62,7 +62,11 @@
 .hunt-family > li > button > span { display: grid; min-width: 0; }
 .hunt-family small { font-size: .8125rem; line-height: 1.35; }
 .hunt-check { display: grid; place-items: center; align-self: stretch; min-width: 44px; cursor: pointer; }
-.hunt-check > input { width: 20px; height: 20px; margin: 0; accent-color: light-dark(#05834e, #2fb574); }
+/* O mesmo círculo das células (preenchido em entry.css). */
+.hunt-check > input { appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin: 0; border: 1px solid color-mix(in srgb, var(--text) 48%, var(--surface)); border-radius: 50%; cursor: inherit; }
+.hunt-check > input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.hunt-check:has(:disabled) { cursor: default; }
+@media (forced-colors: active) { .hunt-check > input { appearance: auto; } }
 @media (hover: hover) { :is(.hunt-slot, .hunt-near > button, .hunt-family > li > button:not(:disabled)):hover { background: color-mix(in srgb, currentColor 8%, transparent); } }
 :is(.hunt-slot, .hunt-near > button, .hunt-family > li > button, .hunt-where-game li > button, .map-boxes > button):focus-visible { outline: 2px solid light-dark(#274dea, #8fb0ff); outline-offset: 2px; }
 @media (max-width: 359px) { .hunt-ball { width: 80px; height: 80px; } .hunt-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

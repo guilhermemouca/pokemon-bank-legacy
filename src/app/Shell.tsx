@@ -140,8 +140,8 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
   const account = (
     <Link isStandalone isQuiet variant="secondary" styles={style({ minWidth: 0, maxWidth: 200 })} href="#/profile" aria-label={'Perfil de ' + (profiles.nickname || 'treinador')}
       onPress={() => setMenuOpen(false)}>
-      <span className={style({ display: 'flex', alignItems: 'center', gap: 12, paddingY: 12, paddingX: 4, borderRadius: 'lg', backgroundColor: { default: 'transparent', ':hover': 'gray-100' } })}>
-        <Avatar size={40} src={avatar} alt="" />
+      <span className={style({ display: 'flex', alignItems: 'center', gap: 8, paddingY: 12, paddingX: 8, borderRadius: 'lg', backgroundColor: { default: 'transparent', ':hover': 'gray-100' } })}>
+        <Avatar size={36} src={avatar} alt="" />
         {!collapsed && <span className={style({ display: 'flex', flexDirection: 'column', minWidth: 0, gap: 4 })}>
           <strong className={style({ truncate: true })}>{profiles.nickname || 'Meu perfil'}</strong>
         </span>}
@@ -164,7 +164,7 @@ export function Shell({ route, children }: { route: RouteDef; children: ReactNod
       gridTemplateRows: { default: ['minmax(0, 1fr)', 'auto'], md: ['auto', 'minmax(0, 1fr)'] },
     })}>
       <button className="skip-main" onClick={() => main.current?.focus()}>Ir para o conteúdo</button>
-      <header className={style({ gridArea: 'header', display: 'flex', flexDirection: { default: 'column', md: 'row' }, alignItems: 'center', gap: { default: 4, sm: 12 }, paddingX: { default: 12, md: 16 }, paddingTop: { default: 4, md: 0 }, minHeight: 48, paddingBottom: { default: '[calc(8px + env(safe-area-inset-bottom, 0px))]', md: 0 }, backgroundColor: 'layer-2' })}>
+      <header className={style({ gridArea: 'header', display: 'flex', flexDirection: { default: 'column', md: 'row' }, alignItems: 'center', gap: { default: 4, sm: 12 }, paddingStart: { default: 12, md: 20 }, paddingEnd: { default: 12, md: 16 }, paddingTop: { default: 4, md: 0 }, minHeight: 48, paddingBottom: { default: '[calc(8px + env(safe-area-inset-bottom, 0px))]', md: 0 }, backgroundColor: 'layer-2' })}>
         {dexBar && <div ref={setToolbar} className={style({ width: 'full' })} />}
         {!narrow && <>
         <img src={ICON_URL} alt="" width="28" height="28" />
