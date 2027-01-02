@@ -1,13 +1,14 @@
-import { useContext, useId, useState, type ReactNode } from 'react';
+import { useContext, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ActionButton } from '@react-spectrum/s2/ActionButton';
 import { Button } from '@react-spectrum/s2/Button';
 import { ButtonGroup } from '@react-spectrum/s2/ButtonGroup';
 import { Content, Dialog, DialogContainer, Heading } from '@react-spectrum/s2/Dialog';
 import { Text } from '@react-spectrum/s2/Text';
-import ChevronDown from '@react-spectrum/s2/icons/ChevronDown';
+import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import ChevronUp from '@react-spectrum/s2/icons/ChevronUp';
 import Apps from '@react-spectrum/s2/icons/Apps';
+import Collection from '@react-spectrum/s2/icons/Collection';
 import Filter from '@react-spectrum/s2/icons/Filter';
 import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
 import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
@@ -19,9 +20,9 @@ import { useMediaQuery } from '../app/routes';
 import './toolbox.css';
 
 /** Um símbolo por ferramenta, o mesmo em todas as coleções. */
-const TOOL_ICON: Record<string, typeof Filter> = { filters: Filter, games: Apps, types: Shapes, categories: Shapes, bulk: ListMultiSelect, coverage: InfoCircle, config: Settings };
+const TOOL_ICON: Record<string, typeof Filter> = { filters: Filter, games: Apps, types: Shapes, categories: Shapes, combos: Collection, bulk: ListMultiSelect, coverage: InfoCircle, config: Settings };
 
-export interface Tool { id: string; label: string; content: (close: () => void) => ReactNode }
+export interface Tool { id: string; label: string; /** Conteúdo para percorrer, não só escolher: usa mais altura. */ tall?: boolean; content: (close: () => void) => ReactNode }
 
 /**
  * Ferramentas de uma coleção. No computador: uma única linha, e a ferramenta aberta aparece logo abaixo (uma por vez).
@@ -34,16 +35,22 @@ export function Toolbox({ label, search, toggles, tools, result }: { label: stri
   const id = useId();
   const close = () => setOpen(null);
   const current = tools.find((t) => t.id === open);
+  const row = useRef<HTMLDivElement>(null);
+  /** Recolhe e devolve o foco ao botão da ferramenta, que continua no lugar. */
+  const collapse = () => { row.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus(); close(); };
 
   if (!phone) {
-    return <div className="toolbox">
-      <div role="search" aria-label={label} className="toolbox-row">
+    return <div className="toolbox" onKeyDown={(e) => { if (e.key === 'Escape' && current && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); collapse(); } }}>
+      <div role="search" aria-label={label} className="toolbox-row" ref={row}>
         {search}{toggles}
-        {tools.map((t) => { const Icon = TOOL_ICON[t.id]; return <ActionButton key={t.id} aria-expanded={t.id === open} aria-controls={t.id === open ? id : undefined} onPress={() => setOpen(t.id === open ? null : t.id)}>
-          {Icon && <Icon />}<Text>{t.label}</Text>{t.id === open ? <ChevronUp /> : <ChevronDown />}
-        </ActionButton>; })}
+        {tools.map((t) => { const Icon = TOOL_ICON[t.id]; const shown = t.id === open; return <ToggleButton key={t.id} isSelected={shown} aria-expanded={shown} aria-controls={shown ? id : undefined} onChange={(on) => setOpen(on ? t.id : null)}>
+          {Icon && <Icon />}<Text>{t.label}<svg className="toolbox-chevron" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" /></svg></Text>
+        </ToggleButton>; })}
       </div>
-      {current && <section id={id} aria-label={current.label} className="toolbox-panel page-card">{current.content(close)}</section>}
+      {current && <section id={id} aria-label={current.label} className="toolbox-panel page-card" data-tall={current.tall}>
+        <div className="toolbox-head"><h2>{current.label}</h2><ActionButton size="S" onPress={collapse}><ChevronUp /><Text>Recolher</Text></ActionButton></div>
+        <div className="toolbox-content">{current.content(close)}</div>
+      </section>}
     </div>;
   }
   const [first, ...rest] = tools;
@@ -63,7 +70,7 @@ export function Toolbox({ label, search, toggles, tools, result }: { label: stri
           <div className="toolbox-dialog">
             {shown.map((t) => <section key={t.id} aria-label={t.label}>
               {open === 'more' && <h3>{t.label}</h3>}
-              {t.content(close)}
+              {open === 'more' && t.tall ? <Button variant="secondary" onPress={() => setOpen(t.id)}>{`Ver ${t.label.toLowerCase()}`}</Button> : t.content(close)}
             </section>)}
           </div>
         </Content>

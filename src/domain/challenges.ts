@@ -201,6 +201,9 @@ export interface HcFilters {
 export const NO_FILTERS: HcFilters = { query: '', generation: null, game: null, category: null, section: null, lifecycle: null, completion: null, continuity: null };
 export const normalizeText = fold;
 
+/** Recorte "Só Bank": pede a ação no Bank ou Pokémon que só chegam ao HOME por ele. */
+export const challengeNeedsBank = (b: BankInfo) => b.continuity === 'direct-bank-action' || b.continuity === 'existing-specimens';
+
 export interface FilterEnv {
   gameGeneration: (gameId: string) => number | undefined;
   speciesName: (subjectId: string) => string;

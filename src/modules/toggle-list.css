@@ -18,6 +18,8 @@
 .pbl-entry button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
 .pbl-entry button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 .pbl-check{flex:1;text-align:left;gap:9px;padding:8px 10px;overflow-wrap:anywhere;min-width:0}
+.pbl-box{flex:none;width:44px;justify-content:center;padding:0}
+.pbl-box+.pbl-check{padding-left:0}
 .pbl-check>small:last-child{flex:none;margin-left:auto}
 /* A ilustração tem largura fixa: os nomes começam todos no mesmo ponto. */
 .pbl-art{flex:none;display:grid;place-items:center;width:calc(48px*var(--s2-scale,1));height:calc(48px*var(--s2-scale,1))}

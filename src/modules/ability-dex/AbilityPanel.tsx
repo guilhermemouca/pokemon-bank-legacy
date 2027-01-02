@@ -18,7 +18,9 @@ import type { MethodPrefs } from '../../progress/method-prefs';
 import type { ProgressStore } from '../../progress/store';
 import type { RegistryStore } from '../../progress/registry-store';
 import { EvidenceBadge } from '../../ui/Evidence';
-import { BANK_BADGE, ROUTE_BANK_LABEL, STATUS_LABEL, pretty } from './labels';
+import { Easiest } from '../../ui/Easiest';
+import { baseVg, hopsToHome, normalCounts, rankHolders } from '../../domain/easiest';
+import { BANK_BADGE, HOW_LABEL, ROUTE_BANK_LABEL, STATUS_LABEL, pretty } from './labels';
 
 const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
 const row = style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' });
@@ -27,7 +29,7 @@ const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 const h3 = style({ font: 'heading-xs', margin: 0 });
 const MAX_ROWS = 400;
 
-interface Props { view: AbilityView; bootstrap: Bootstrap; cat: AbCatalog; methodPrefs: MethodPrefs; store: ProgressStore; abilityDex: RegistryStore; mode: FillMode; ownedSpecies: ReadonlySet<string> }
+interface Props { view: AbilityView; /** Todas as habilidades, para saber quantas cada Pokémon pode ter. */ views: readonly AbilityView[]; bootstrap: Bootstrap; cat: AbCatalog; methodPrefs: MethodPrefs; store: ProgressStore; abilityDex: RegistryStore; mode: FillMode; ownedSpecies: ReadonlySet<string> }
 
 const livingDexHref = (speciesIdent: string, pokemonIdent: string) => {
   const form = pokemonIdent.startsWith(`${speciesIdent}-`) ? pokemonIdent.slice(speciesIdent.length + 1) : '';
@@ -35,7 +37,7 @@ const livingDexHref = (speciesIdent: string, pokemonIdent: string) => {
 };
 
 /** Guia da habilidade: separa o que é fato dos dados, regra de item, rota derivada e hipótese; nunca presume a habilidade de um exemplar possuído. */
-export default function AbilityPanel({ view, bootstrap, cat, methodPrefs, store, abilityDex, mode, ownedSpecies }: Props) {
+export default function AbilityPanel({ view, views, bootstrap, cat, methodPrefs, store, abilityDex, mode, ownedSpecies }: Props) {
   useSyncExternalStore(abilityDex.subscribe, abilityDex.getVersion);
   useSyncExternalStore(store.subscribe, store.getVersion);
   const status = abilityDex.statusOf(view.key);
@@ -48,6 +50,8 @@ export default function AbilityPanel({ view, bootstrap, cat, methodPrefs, store,
   const games = (vgs: number[]) => (vgs.length ? vgs.map((v) => vgName.get(v) ?? String(v)).join('; ') : '—');
   const holderLabel = (h: Holder) => { const sp = speciesByIdent.get(h.speciesIdentifier); return sp && h.identifier === h.speciesIdentifier ? sp.name : `${sp?.name ?? pretty(h.speciesIdentifier)} (${pretty(h.identifier)})`; };
   const { special } = view;
+  const normals = useMemo(() => normalCounts(views), [views]);
+  const bases = [...new Set(view.routes.filter((r) => r.holder && HOW_LABEL[r.method]).flatMap((r) => r.games.map(baseVg)))].filter((b) => hopsToHome(b) !== null);
 
   const routeRows = useMemo(() => {
     const list = view.routes.map((r, i) => ({ r, i, owned: r.holder ? ownedSpecies.has(r.holder.speciesIdentifier) : false }));
@@ -75,6 +79,9 @@ export default function AbilityPanel({ view, bootstrap, cat, methodPrefs, store,
         </div>
         <Checkbox isSelected={controlChecked(status, mode)} onChange={() => { const r = abilityDex.set(view.key, nextStatus(status, mode)); if (!r.ok) ToastQueue.negative(r.error); }}>{`${controlLabel(mode)} — declaração sua sobre a Ability Dex do HOME`}</Checkbox>
       </div>
+
+      <Easiest data={bootstrap} store={store} prefs={methodPrefs} bases={bases} rank={(env, storable) => rankHolders(view, normals, storable, env)}
+        how={(p) => { const how = HOW_LABEL[p.method] ?? ''; return p.method === 'capture' || p.method === 'capture-legacy' ? (normals.get(p.pokemonId) === 1 ? 'única habilidade comum' : 'uma das habilidades comuns') : how; }} />
 
       <section aria-labelledby="ab-facts" className={col}>
         <h3 id="ab-facts" className={h3}>O que cada fato significa</h3>

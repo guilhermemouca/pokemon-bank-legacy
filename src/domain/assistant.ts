@@ -40,10 +40,12 @@ export const TIPS: Record<RouteId, Tip[]> = {
     { text: '“Por jogo” mostra quantos níveis citam cada jogo e quantos ainda faltam.' },
   ],
   'move-dex': [
+    { text: '“Combos” mostra quais Pokémon resolvem vários movimentos e habilidades que faltam de uma vez.' },
     { text: 'Digite o nome de um Pokémon na busca para incluir os movimentos que ele aprende.' },
     { text: 'Movimentos “fora da contagem” aparecem na lista, mas não mudam o seu progresso.' },
   ],
   'ability-dex': [
+    { text: 'Abra uma habilidade para ver os Pokémon mais fáceis de obter com ela, no geral ou por jogo.' },
     { text: 'Digite o nome de um Pokémon na busca para achar as habilidades dele.' },
     { text: 'Habilidades “fora da contagem” aparecem na lista, mas não mudam o seu progresso.' },
   ],

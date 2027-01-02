@@ -39,7 +39,7 @@ import { CrossLinkPrompts } from '../../ui/CrossLink';
 import { FillControls } from '../../ui/FillControls';
 import { SelectionBar } from '../../ui/SelectionBar';
 import { Toolbox } from '../../ui/Toolbox';
-import { ActiveFilters, CollectionHeader, EmptyState, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
+import { ActiveFilters, BankToggle, CollectionHeader, EmptyState, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, useBankTag, type FilterTag } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { setModuleFill } from '../../progress/fill-prefs';
 import { CATEGORY_ORDER, STATUS_BADGE, STATUS_LABEL } from './labels';
@@ -90,9 +90,9 @@ export default function SpecialPokemon() {
   const items = useMemo(() => fillItemsOf(entries, statusOf, enabled),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [entries, enabled, version]);
-  const list = useMemo(() => filterEntries(entries, { ...f, query: deferred }, { now, statusOf, enabled, onlyMissing: prefs.onlyMissing, speciesName }),
+  const list = useMemo(() => filterEntries(entries, { ...f, query: deferred }, { now, statusOf, enabled, onlyMissing: prefs.onlyMissing, speciesName }).filter((e) => !prefs.onlyBank || e.bank === 'required'),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [entries, f, deferred, enabled, prefs.onlyMissing, version, now, speciesName]);
+    [entries, f, deferred, enabled, prefs.onlyMissing, prefs.onlyBank, version, now, speciesName]);
   const progress = useMemo(() => fillProgress(items), [items]);
   const cats = useMemo(() => (cat ? CATEGORY_ORDER.filter((c) => cat.categories.some((x) => x.id === c)) : []), [cat]);
   const byCat = useMemo(() => progressByCategory(entries, statusOf, cats.filter((c) => enabled.has(c))),
@@ -116,8 +116,10 @@ export default function SpecialPokemon() {
 
   const patch = (p: Partial<SpFilters>) => setF((x) => ({ ...x, ...p }));
   const setMissing = (onlyMissing: boolean) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing }));
+  const setBank = (onlyBank: boolean) => setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyBank }));
+  const bankTag = useBankTag(prefs.onlyBank === true, () => setBank(false));
   /** Limpa busca e filtros; a ordem escolhida continua. */
-  const clearAll = () => { setF((x) => ({ ...NO_SP_FILTERS, sort: x.sort })); setMissing(false); };
+  const clearAll = () => { setF((x) => ({ ...NO_SP_FILTERS, sort: x.sort })); setFillPrefs((p) => setModuleFill(p, 'special-pokemon', { onlyMissing: false, onlyBank: false })); };
   const tags: FilterTag[] = [
     f.dex !== null && { label: `Espécie: ${speciesName(f.dex) ?? f.dex}`, clear: () => patch({ dex: null }) },
     f.game !== null && { label: `Jogo: ${f.game}`, clear: () => patch({ game: null }) },
@@ -127,8 +129,9 @@ export default function SpecialPokemon() {
     f.bank !== null && { label: `Bank: ${BANK_LABEL[f.bank]}`, clear: () => patch({ bank: null }) },
     f.group !== null && { label: `Grupo: ${GROUP_LABEL[f.group]}`, clear: () => patch({ group: null }) },
     f.status !== null && { label: `Registro: ${STATUS_LABEL[f.status]}`, clear: () => patch({ status: null }) },
+    ...bankTag,
   ].flatMap((x) => (x ? [x] : []));
-  const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing;
+  const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing || prefs.onlyBank === true;
   /** Ordem do guia: a mesma das categorias na tela. */
   const guideIds = cats.filter((c) => enabled.has(c)).flatMap((c) => list.filter((e) => e.category === c).map((e) => e.id));
   const step = (by: number) => { const i = open ? guideIds.indexOf(open) : -1; const next = i < 0 ? undefined : guideIds[i + by]; if (next) setOpen(next); };
@@ -157,7 +160,7 @@ export default function SpecialPokemon() {
     .map((d) => ({ id: String(d), name: `#${d} ${speciesName(d) ?? ''}`.trim() }));
   const toggle = (e: SpEntry) => { const r = special.set(e.id, nextStatus(statusOf(e.id), mode)); if (!r.ok) ToastQueue.negative(r.error); else undoable(special, `${e.name}: marcação atualizada.`); };
   /** Busca ou filtro além do jogo escolhido na vista “Por jogo”. */
-  const filteringText = f.query.trim() !== '' || prefs.onlyMissing || tags.some((t) => !byGame || !t.label.startsWith('Jogo: '));
+  const filteringText = f.query.trim() !== '' || prefs.onlyMissing || prefs.onlyBank === true || tags.some((t) => !byGame || !t.label.startsWith('Jogo: '));
   const enabledCount = entries.filter((e) => enabled.has(e.category)).length;
 
   const note = (
@@ -168,6 +171,7 @@ export default function SpecialPokemon() {
 
   const searchBar = (
     <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
+      <BankToggle place="filters" value={prefs.onlyBank === true} onChange={setBank} />
       <Picker aria-label="Filtrar por espécie" selectedKey={f.dex === null ? 'all' : String(f.dex)} onSelectionChange={(k) => patch({ dex: pick(k) === null ? null : Number(k) })} styles={style({ width: 200 })}
         items={all('Espécie: todas', speciesOpts)}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo" selectedKey={f.game ?? 'all'} onSelectionChange={(k) => patch({ game: pick(k) })} styles={style({ width: 230 })}
@@ -238,6 +242,7 @@ export default function SpecialPokemon() {
         search={<SearchField ref={searchField} aria-label="Pesquisar objetivo, espécie ou jogo" placeholder={searchHint('Objetivo, espécie ou jogo')} value={f.query} onChange={(v) => patch({ query: v })} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
         toggles={<>
           <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
+          <BankToggle value={prefs.onlyBank === true} onChange={setBank} />
           <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
           {mode === 'missing' && <strong>Marcando pendentes</strong>}
         </>}

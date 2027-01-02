@@ -25,11 +25,11 @@ import { GuideBar } from '../../ui/GuideBar';
 import { useApp } from '../../app/context';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
-import { loadAbCatalog, type AbCatalog } from '../../catalog/ab';
-import { loadAbilities, loadAbilityMap, loadForms, loadPokemonTable, loadSpeciesBank } from '../../data/catalog';
+import type { AbCatalog } from '../../catalog/ab';
+import { loadAbilityViews } from '../../data/views';
 import { fillProgress, controlChecked, controlLabel, nextStatus, type FillItem } from '../../domain/fill';
 import {
-  ABILITY_BANK_LABEL, CATEGORY_LABEL, ELIGIBILITY_LABEL, NO_ABILITY_FILTERS, ROUTE_METHOD_LABEL, abilityRowOf, availabilityOfAbility, buildAbilityViews, filterAbilities,
+  ABILITY_BANK_LABEL, CATEGORY_LABEL, ELIGIBILITY_LABEL, NO_ABILITY_FILTERS, ROUTE_METHOD_LABEL, filterAbilities,
   type AbilityBankClass, type AbilityCategory, type AbilityFilters, type AbilitySort, type AbilityView, type Eligibility, type RouteMethod,
 } from '../../domain/abilitydex';
 import { AVAILABILITY_LABEL, type Availability } from '../../domain/movedex';
@@ -38,12 +38,13 @@ import { evidenceLabel } from '../../domain/evidence';
 import { FillControls } from '../../ui/FillControls';
 import { SelectionBar } from '../../ui/SelectionBar';
 import { Toolbox } from '../../ui/Toolbox';
-import { ActiveFilters, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
+import { ActiveFilters, BankToggle, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, useBankTag, type FilterTag } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { STATUS_LABEL } from './labels';
 import { setModuleFill } from '../../progress/fill-prefs';
 
 const AbilityPanel = lazy(() => import('./AbilityPanel'));
+const Combos = lazy(() => import('../combos/Combos'));
 type Opt = { id: string; name: string };
 const all = (label: string, opts: Opt[]): Opt[] => [{ id: 'all', name: label }, ...opts];
 /** Um rosto por espécie, na ordem da Pokédex, para ilustrar quem tem a habilidade. */
@@ -77,14 +78,9 @@ export default function AbilityDex() {
   useEffect(() => {
     if (!data) return;
     let alive = true;
-    Promise.all([loadAbilities(), loadAbilityMap(), loadPokemonTable(), loadForms(), loadSpeciesBank(), loadAbCatalog()]).then(([a, map, pk, forms, sb, c]) => {
+    loadAbilityViews(data).then((a) => {
       if (!alive) return;
-      setCat(c);
-      setViews(buildAbilityViews({
-        rows: a.rows.map(abilityRowOf), map, pokemon: pk.rows, forms, speciesBank: sb, cat: c,
-        speciesName: new Map(data.species.map((s) => [s.id, { identifier: s.identifier, name: s.name }])),
-        vgGeneration: new Map(data.core.versionGroups.map((g) => [g.id, g.generationId])),
-      }));
+      setCat(a.cat); setViews(a.views);
     }, (e: Error) => alive && setLoadError(e.message));
     return () => { alive = false; };
   }, [data]);
@@ -99,9 +95,9 @@ export default function AbilityDex() {
   const items = useMemo<FillItem[]>(() => (views ?? []).map((v) => ({ key: v.key, status: abilityDex.statusOf(v.key), eligible: v.eligibility === 'eligible' })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [views, abilityDex, version]);
-  const list = useMemo(() => (views ? filterAbilities(views, { ...f, query: deferred, onlyMissing: prefs.onlyMissing }, { statusOf: abilityDex.statusOf, ownedSpecies }) : []),
+  const list = useMemo(() => (views ? filterAbilities(views, { ...f, query: deferred, onlyMissing: prefs.onlyMissing, onlyBank: prefs.onlyBank === true }, { statusOf: abilityDex.statusOf, ownedSpecies }) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [views, f, deferred, prefs.onlyMissing, abilityDex, version, ownedSpecies]);
+    [views, f, deferred, prefs.onlyMissing, prefs.onlyBank, abilityDex, version, ownedSpecies]);
   const progress = useMemo(() => fillProgress(items), [items]);
   const byCategory = useMemo(() => {
     const out = new Map<AbilityCategory, ReturnType<typeof fillProgress>>();
@@ -115,8 +111,11 @@ export default function AbilityDex() {
 
   const patch = (p: Partial<AbilityFilters>) => setF((x) => ({ ...x, ...p }));
   const setMissing = (onlyMissing: boolean) => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing }));
+  const setBank = (onlyBank: boolean) => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyBank }));
+  const bankTag = useBankTag(prefs.onlyBank === true, () => setBank(false));
   /** Limpa busca e filtros; a ordem escolhida continua. */
-  const clearAll = () => { setF((x) => ({ ...NO_ABILITY_FILTERS, sort: x.sort })); setMissing(false); };
+  const clearCuts = () => setFillPrefs((p) => setModuleFill(p, 'ability-dex', { onlyMissing: false, onlyBank: false }));
+  const clearAll = () => { setF((x) => ({ ...NO_ABILITY_FILTERS, sort: x.sort })); clearCuts(); };
   useOpenParam(!!views && !!data, (key) => { if (views?.some((v) => v.key === key)) setOpen(key); });
   const step = (by: number) => { const i = list.findIndex((x) => x.key === open); const next = i < 0 ? undefined : list[i + by]; if (next) setOpen(next.key); };
   useCollectionShortcuts({
@@ -147,10 +146,11 @@ export default function AbilityDex() {
     f.eligibility !== null && { label: ELIGIBILITY_LABEL[f.eligibility], clear: () => patch({ eligibility: null }) },
     f.status !== null && { label: `Registro: ${STATUS_LABEL[f.status]}`, clear: () => patch({ status: null }) },
     f.ownedChange && { label: 'Possuídos com rota de alteração', clear: () => patch({ ownedChange: false }) },
+    ...bankTag,
   ].flatMap((x) => (x ? [x] : []));
-  const hiddenCount = !list.length && deferred.trim() && (tags.length > 0 || prefs.onlyMissing) ? filterAbilities(views, { ...NO_ABILITY_FILTERS, query: deferred }, { statusOf: abilityDex.statusOf, ownedSpecies }).length : 0;
-  const hidden = hiddenCount ? { count: hiddenCount, show: () => { setF((x) => ({ ...NO_ABILITY_FILTERS, sort: x.sort, query: x.query })); setMissing(false); } } : undefined;
-  const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing;
+  const hiddenCount = !list.length && deferred.trim() && (tags.length > 0 || prefs.onlyMissing || prefs.onlyBank === true) ? filterAbilities(views, { ...NO_ABILITY_FILTERS, query: deferred }, { statusOf: abilityDex.statusOf, ownedSpecies }).length : 0;
+  const hidden = hiddenCount ? { count: hiddenCount, show: () => { setF((x) => ({ ...NO_ABILITY_FILTERS, sort: x.sort, query: x.query })); clearCuts(); } } : undefined;
+  const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing || prefs.onlyBank === true;
   const current = open ? views.find((v) => v.key === open) ?? null : null;
   const gens = [...new Set(views.map((v) => v.row.generationId))].sort((a, b) => a - b);
   const vgs = [...new Set(views.flatMap((v) => v.games))].sort((a, b) => a - b);
@@ -164,6 +164,7 @@ export default function AbilityDex() {
 
   const searchBar = (
     <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
+      <BankToggle place="filters" value={prefs.onlyBank === true} onChange={setBank} />
       <Picker aria-label="Filtrar por geração de introdução" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: pick(k) === null ? null : Number(k) })} styles={style({ width: 150 })}
         items={all('Geração: todas', gens.map((g) => ({ id: String(g), name: `Geração ${g}` })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo de uma rota de obtenção" selectedKey={f.vg === null ? 'all' : String(f.vg)} onSelectionChange={(k) => patch({ vg: pick(k) === null ? null : Number(k) })} styles={style({ width: 230 })}
@@ -196,7 +197,7 @@ export default function AbilityDex() {
     title={current.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} art={art(current)} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
-      <AbilityPanel key={current.key} view={current} bootstrap={data} cat={cat} methodPrefs={methodPrefs} store={store} abilityDex={abilityDex} mode={mode} ownedSpecies={ownedSpecies} />
+      <AbilityPanel key={current.key} view={current} views={views} bootstrap={data} cat={cat} methodPrefs={methodPrefs} store={store} abilityDex={abilityDex} mode={mode} ownedSpecies={ownedSpecies} />
     </Suspense>
   );
   return (
@@ -208,11 +209,13 @@ export default function AbilityDex() {
         search={<SearchField ref={searchField} aria-label="Pesquisar por habilidade ou Pokémon" placeholder={searchHint('Habilidade ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} onSubmit={() => { if (list.length === 1 || (list.length && deferred.trim() && window.matchMedia('(min-width: 768px)').matches)) setOpen(list[0]!.key); }} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
         toggles={<>
           <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
+          <BankToggle value={prefs.onlyBank === true} onChange={setBank} />
           <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
           {mode === 'missing' && <strong>Marcando pendentes</strong>}
         </>}
         tools={[
           { id: 'filters', label: filtersLabel(tags.length), content: () => searchBar },
+          { id: 'combos', label: 'Combos', tall: true, content: () => <Suspense fallback={<Loading />}><Combos data={data} onlyBank={prefs.onlyBank === true} /></Suspense> },
           { id: 'games', label: 'Por jogo', content: (close) => <GamePanel selected={f.vg === null ? null : String(f.vg)} onSelect={(id) => { patch({ vg: id === null ? null : Number(id) }); close(); }}
             note="Habilidades com rota de obtenção em cada jogo. Uma habilidade conta em vários jogos."
             rows={vgs.map((g) => { const own = views.filter((v) => v.eligibility === 'eligible' && v.games.includes(g)); return { id: String(g), name: vgLabel(g), total: own.length, done: own.filter((v) => abilityDex.statusOf(v.key) === 'registered').length }; })} /> },
@@ -233,7 +236,7 @@ export default function AbilityDex() {
         ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
-        <ToggleList artSize="two" label="Ability Dex" query={deferred} current={open} hidden={hidden} done="Registrada" picking={picking} clear={clearAll} store={abilityDex} missing={mode === 'missing'}
+        <ToggleList opens artSize="two" label="Ability Dex" query={deferred} current={open} hidden={hidden} done="Registrada" picking={picking} clear={clearAll} store={abilityDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
           entries={list.map(v => ({ id:v.key, name:v.name, art:art(v), keys:[v.key], facts:`Geração ${v.row.generationId} · ${v.holders.length} Pokémon`, outside:v.eligibility !== 'eligible', suggested:crossLinks.has(`ab:${v.key}`) }))} />
         {wide && current && (

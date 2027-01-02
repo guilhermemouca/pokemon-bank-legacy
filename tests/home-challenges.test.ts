@@ -5,7 +5,7 @@ import hcRaw from '../src/catalog/hc/challenges.json';
 import { parseHcCatalog, type HcChallenge } from '../src/catalog/hc';
 import { allRules } from '../src/catalog/templates';
 import {
-  availabilityOf, bankInfoOf, bankRouteOf, buildContexts, completionOf, evaluateChallenge, exactGameOf, filterChallenges, gamesOf, leavesOf, lifecycleOf,
+  availabilityOf, bankInfoOf, bankRouteOf, buildContexts, challengeNeedsBank, completionOf, evaluateChallenge, exactGameOf, filterChallenges, gamesOf, leavesOf, lifecycleOf,
   NO_FILTERS, progressBy, progressOf, type DexGoal, type FilterEnv,
 } from '../src/domain/challenges';
 import { openProgressDb } from '../src/progress/db';
@@ -151,6 +151,7 @@ describe('Legacy, ocultos, Bank e prazos', () => {
     expect(bankInfoOf(byId('bdsp-dialga'), rules)).toMatchObject({ continuity: 'independent', dependency: 'none' });
     // ausência de dados não vira impossibilidade
     expect(bankInfoOf(byId('meloetta'), rules).continuity).toBe('unknown');
+    expect(['move-from-bank', 'kanto-vc-venusaur', 'bdsp-dialga', 'meloetta'].map((id) => challengeNeedsBank(bankInfoOf(byId(id), rules)))).toEqual([true, true, false, false]);
   });
   it('rota Gen VII → HOME usa regra oficial atualizada (Bank) e SV/PLA → HOME é oficial; Z-A segue não verificado', () => {
     const sun = bankRouteOf('game:ultra-sun', rules);

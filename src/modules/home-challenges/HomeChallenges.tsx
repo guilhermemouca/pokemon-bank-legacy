@@ -32,14 +32,14 @@ import History from '@react-spectrum/s2/icons/History';
 import More from '@react-spectrum/s2/icons/More';
 import Switch from '@react-spectrum/s2/icons/Switch';
 import {
-  NO_FILTERS, bankInfoOf, buildContexts, completionOf, evaluateChallenge, filterChallenges, gamesOf, lifecycleOf, progressBy, progressOf, tiersOf,
+  NO_FILTERS, bankInfoOf, buildContexts, challengeNeedsBank, completionOf, evaluateChallenge, filterChallenges, gamesOf, lifecycleOf, progressBy, progressOf, tiersOf,
   type Completion, type Continuity, type HcFilters, type Lifecycle,
 } from '../../domain/challenges';
 import { allRulesList } from './seed-view';
 import { FillControls } from '../../ui/FillControls';
 import { SelectionBar } from '../../ui/SelectionBar';
 import { Toolbox } from '../../ui/Toolbox';
-import { ActiveFilters, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
+import { ActiveFilters, BankToggle, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, useBankTag, type FilterTag } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { hcKey } from '../../progress/registry-store';
 import type { FillItem } from '../../domain/fill';
@@ -57,6 +57,7 @@ export default function HomeChallenges() {
   useSyncExternalStore(crossLinks.subscribe, crossLinks.getVersion);
   const mode = fillPrefs.modules['home-challenges'].mode;
   const onlyMissing = fillPrefs.modules['home-challenges'].onlyMissing;
+  const onlyBank = fillPrefs.modules['home-challenges'].onlyBank === true;
   const { data, error: dataError } = useBootstrap();
   const dexVersion = useProgressVersion();
   const hcVersion = useChallengeVersion();
@@ -110,9 +111,10 @@ export default function HomeChallenges() {
     const base = filterChallenges(cat.challenges, { ...f, query: deferred }, {
       gameGeneration: (g) => seed.games.get(g)?.generation, speciesName, confirmedOf, bank: bankOf,
     });
-    return onlyMissing ? base.filter((c) => tiersOf(c).some((t) => challenges.statusOfTier(c.id, t) !== 'registered')) : base;
+    const inBank = onlyBank ? base.filter((c) => challengeNeedsBank(bankOf(c))) : base;
+    return onlyMissing ? inBank.filter((c) => tiersOf(c).some((t) => challenges.statusOfTier(c.id, t) !== 'registered')) : inBank;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cat, seed, f, deferred, speciesName, confirmedOf, bankOf, hcVersion, onlyMissing]);
+  }, [cat, seed, f, deferred, speciesName, confirmedOf, bankOf, hcVersion, onlyMissing, onlyBank]);
 
   /** Unidade de preenchimento = nível de um desafio. Elegível só com situação conhecida e concluível (ativo/legacy). */
   const fillItems = useMemo<FillItem[]>(() => (cat ? cat.challenges.flatMap((c) => {
@@ -130,8 +132,11 @@ export default function HomeChallenges() {
 
   const patch = (p: Partial<HcFilters>) => setF((x) => ({ ...x, ...p }));
   const setMissing = (onlyMissing: boolean) => setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing }));
+  const setBank = (onlyBank: boolean) => setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyBank }));
+  const bankTag = useBankTag(onlyBank, () => setBank(false));
   /** Limpa busca e filtros; a ordem escolhida continua. */
-  const clearAll = () => { setF(NO_FILTERS); setMissing(false); };
+  const clearCuts = () => setFillPrefs((p) => setModuleFill(p, 'home-challenges', { onlyMissing: false, onlyBank: false }));
+  const clearAll = () => { setF(NO_FILTERS); clearCuts(); };
   const step = (by: number) => { const i = list.findIndex((x) => x.id === selected); const next = i < 0 ? undefined : list[i + by]; if (next) setSelected(next.id); };
   useCollectionShortcuts({
     search: () => searchField.current?.focus(),
@@ -157,16 +162,18 @@ export default function HomeChallenges() {
     f.lifecycle !== null && { label: `Situação: ${LIFECYCLE_LABEL[f.lifecycle]}`, clear: () => patch({ lifecycle: null }) },
     f.completion !== null && { label: `Conclusão: ${COMPLETION_LABEL[f.completion]}`, clear: () => patch({ completion: null }) },
     f.continuity !== null && { label: `Bank: ${CONTINUITY_LABEL[f.continuity]}`, clear: () => patch({ continuity: null }) },
+    ...bankTag,
   ].flatMap((x) => (x ? [x] : []));
-  const hiddenCount = !list.length && deferred.trim() && (tags.length > 0 || onlyMissing) ? filterChallenges(cat.challenges, { ...NO_FILTERS, query: deferred }, { gameGeneration: (g) => seed.games.get(g)?.generation, speciesName, confirmedOf, bank: bankOf }).length : 0;
-  const hidden = hiddenCount ? { count: hiddenCount, show: () => { setF((x) => ({ ...NO_FILTERS, query: x.query })); setMissing(false); } } : undefined;
-  const filtering = tags.length > 0 || f.query.trim() !== '' || onlyMissing;
+  const hiddenCount = !list.length && deferred.trim() && (tags.length > 0 || onlyMissing || onlyBank) ? filterChallenges(cat.challenges, { ...NO_FILTERS, query: deferred }, { gameGeneration: (g) => seed.games.get(g)?.generation, speciesName, confirmedOf, bank: bankOf }).length : 0;
+  const hidden = hiddenCount ? { count: hiddenCount, show: () => { setF((x) => ({ ...NO_FILTERS, query: x.query })); clearCuts(); } } : undefined;
+  const filtering = tags.length > 0 || f.query.trim() !== '' || onlyMissing || onlyBank;
   const gameList = [...new Set(cat.challenges.flatMap((c) => gamesOf(c.requirement)))].sort();
   const gens = [...new Set(gameList.map((g) => seed.games.get(g)?.generation).filter((g): g is number => g !== undefined))].sort((a, b) => a - b);
   const current = selected ? cat.challenges.find((c) => c.id === selected) ?? null : null;
 
   const searchBar = (
     <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
+      <BankToggle place="filters" value={onlyBank} onChange={setBank} />
       <Picker aria-label="Filtrar por geração" selectedKey={f.generation === null ? 'all' : String(f.generation)} onSelectionChange={(k) => patch({ generation: k === 'all' ? null : Number(k) })} styles={style({ width: 150 })}
         items={[{ id: 'all', name: 'Geração: todas' }, ...gens.map((g) => ({ id: String(g), name: `Geração ${g}` }))]}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por jogo" selectedKey={f.game ?? 'all'} onSelectionChange={(k) => patch({ game: k === 'all' ? null : String(k) })} styles={style({ width: 190 })}
@@ -196,6 +203,7 @@ export default function HomeChallenges() {
         search={<SearchField ref={searchField} aria-label="Pesquisar desafios" placeholder={searchHint('Desafio, Pokémon ou texto')} value={f.query} onChange={(v) => patch({ query: v })} onSubmit={() => { if (list.length === 1 || (list.length && deferred.trim() && window.matchMedia('(min-width: 768px)').matches)) setSelected(list[0]!.id); }} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
         toggles={<>
           <MissingToggle value={onlyMissing} onChange={setMissing} />
+          <BankToggle value={onlyBank} onChange={setBank} />
           <SelectToggle value={picking} count={multi.size} onChange={setPicking} />
           {mode === 'missing' && <strong>Marcando pendentes</strong>}
         </>}

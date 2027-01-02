@@ -7,6 +7,7 @@ import { Meter } from '@react-spectrum/s2/Meter';
 import { ToggleButton } from '@react-spectrum/s2/ToggleButton';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Close from '@react-spectrum/s2/icons/Close';
+import Lock from '@react-spectrum/s2/icons/Lock';
 import SelectMulti from '@react-spectrum/s2/icons/SelectMulti';
 import Target from '@react-spectrum/s2/icons/Target';
 import Redo from '@react-spectrum/s2/icons/Redo';
@@ -86,12 +87,23 @@ export function MissingToggle({ value, onChange }: { value: boolean; onChange: (
   const icons = useMediaQuery('(min-width: 768px)');
   return <ToggleButton isSelected={value} onChange={onChange}>{icons && <Target />}<Text>Só faltantes</Text></ToggleButton>;
 }
+/** Só o que depende do Pokémon Bank, que encerra em 2027. */
+export function BankToggle({ value, onChange, place = 'bar' }: { value: boolean; onChange: (v: boolean) => void; /** No celular a barra não comporta mais um botão: ele vai para "Filtros". */ place?: 'bar' | 'filters' }) {
+  const icons = useMediaQuery('(min-width: 768px)'), phone = useMediaQuery('(max-width: 599px)');
+  if (phone !== (place === 'filters')) return null;
+  return <ToggleButton isSelected={value} onChange={onChange}>{icons && <Lock />}<Text>Só Bank</Text></ToggleButton>;
+}
 export function SelectToggle({ value, count, onChange }: { value: boolean; count: number; onChange: (v: boolean) => void }) {
   const icons = useMediaQuery('(min-width: 768px)');
   return <ToggleButton isSelected={value} onChange={onChange}>{icons && <SelectMulti />}<Text>{count ? `Selecionar (${count})` : 'Selecionar'}</Text></ToggleButton>;
 }
 
 export interface FilterTag { label: string; clear: () => void }
+/** No celular, onde o botão "Só Bank" não está à vista, o recorte ativo aparece como etiqueta. */
+export function useBankTag(active: boolean, clear: () => void): FilterTag[] {
+  const phone = useMediaQuery('(max-width: 599px)');
+  return phone && active ? [{ label: 'Só Bank', clear }] : [];
+}
 export const filtersLabel = (n: number, base = 'Filtros') => (n ? `${base} (${n})` : base);
 /** Filtros em uso, cada um removível, e uma única ação de limpeza. */
 export function ActiveFilters({ tags, canClear, onClear }: { tags: readonly FilterTag[]; canClear: boolean; onClear: () => void }) {

@@ -24,7 +24,9 @@ const dot = style({
   },
 });
 
-export function TypeTag({ typeId }: { typeId: number }) {
+/** `label`: nome do movimento no lugar do tipo, que continua disponível a leitores de tela e ao passar o mouse. */
+export function TypeTag({ typeId, label }: { typeId: number; label?: string }) {
   const type = String(typeId) as '2';
-  return <span className={tag({ type })} lang="en"><span className={dot({ type })} aria-hidden="true" />{TYPE_NAME[typeId] ?? '—'}</span>;
+  const name = TYPE_NAME[typeId] ?? '—';
+  return <span className={tag({ type })} lang="en" title={label && `Tipo ${name}`}><span className={dot({ type })} aria-hidden="true" />{label ?? name}</span>;
 }

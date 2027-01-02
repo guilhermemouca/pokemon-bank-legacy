@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v1.9.0
+
+Quais Pokémon pegar: os mais fáceis para cada movimento ou habilidade, e os que resolvem vários faltantes de uma vez.
+
+- Move Dex e Ability Dex: clique no movimento ou na habilidade para ver os Pokémon mais fáceis de obter, no geral ou por jogo. Para marcar, use a caixa ao lado.
+- Combos, nas duas telas: cada cartão é um Pokémon que resolve vários faltantes, com até 4 movimentos e 1 habilidade. Os que dependem do Bank vêm primeiro, e um botão marca tudo de uma vez.
+- "Só Bank" em HOME Challenges, Move Dex, Ability Dex e Special Pokémon: mostra só o que depende do Pokémon Bank. No celular, fica em "Filtros".
+- Painéis como "Por jogo" têm o botão "Recolher" e uma seta que mostra se estão abertos. Esc também fecha.
 ## v1.8.1
 
 Alinhamentos corrigidos na navegação e na Origin Living Dex.

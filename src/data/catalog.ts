@@ -226,6 +226,10 @@ export async function loadMoveLearnMany(ids: readonly number[], opts: { signal?:
   return out;
 }
 
+/** Uma geração inteira de aprendizado ou de encontros, sem reter: quem chama guarda só o resumo (`data/ease.ts`). */
+export const loadLearnGeneration = (gen: number) => fetchJson<import('../importer/types').LearnSet>(`learnsets/g${gen}.json`);
+export const loadEncounterGeneration = (gen: number) => fetchJson<Record<string, EncounterRow[]>>(`encounters/g${gen}.json`);
+
 const speciesMovesCache = new Lru<Set<number>>(8);
 /**
  * Todos os movimentos que uma espécie (qualquer variedade) aprende em qualquer jogo — busca por Pokémon na Move Dex.

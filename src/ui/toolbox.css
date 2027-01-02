@@ -1,7 +1,15 @@
 .toolbox { flex-shrink: 0; padding-block: 8px; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 .toolbox-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.toolbox-panel { max-height: min(50vh, 440px); overflow: auto; }
-.toolbox-panel > p, .toolbox-dialog p { margin: 0 0 8px; font-size: .8125rem; }
+.toolbox-chevron { display: inline-block; margin-inline-start: 6px; vertical-align: middle; transition: transform .15s; }
+[aria-expanded="true"] > * .toolbox-chevron, [aria-expanded="true"] .toolbox-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .toolbox-chevron { transition: none; } }
+/* O cabeçalho fica fora da rolagem: "Recolher" está sempre à vista. */
+#main .toolbox-panel { display: flex; flex-direction: column; max-height: min(50vh, 440px); padding: 0; overflow: hidden; }
+#main .toolbox-panel[data-tall] { max-height: 68vh; }
+.toolbox-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--divider); }
+.toolbox-head h2 { margin: 0; font-size: 1rem; }
+.toolbox-content { overflow: auto; padding: 12px 16px 16px; }
+.toolbox-content > p, .toolbox-dialog p { margin: 0 0 8px; font-size: .8125rem; }
 .toolbox-dialog { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
 .toolbox-dialog h3 { margin: 0 0 8px; font-size: 1rem; }
 /* Na janela do celular cada filtro ocupa a linha inteira. */

@@ -158,6 +158,9 @@ describe('Filtros e prioridade de exemplares possuídos', () => {
     expect(filterAbilities(views, { ...NO_ABILITY_FILTERS, query: 'battle bond' }, env()).map((v) => v.row.identifier)).toContain('battle-bond');
     expect(filterAbilities(views, { ...NO_ABILITY_FILTERS, query: 'greninja' }, env()).map((v) => v.row.identifier)).toContain('battle-bond');
     expect(filterAbilities(views, { ...NO_ABILITY_FILTERS, bank: 'bank-documented' }, env())).toHaveLength(1);
+    const onlyBank = filterAbilities(views, { ...NO_ABILITY_FILTERS, onlyBank: true }, env());
+    expect(onlyBank.map((v) => v.row.identifier)).toContain('battle-bond');
+    expect(onlyBank.some((v) => v.bank === 'switch' || v.bank === 'unknown')).toBe(false);
     expect(filterAbilities(views, { ...NO_ABILITY_FILTERS, method: 'patch' }, env()).every((v) => v.methods.includes('patch'))).toBe(true);
     expect(filterAbilities(views, { ...NO_ABILITY_FILTERS, vg: 25 }, env()).every((v) => v.games.includes(25))).toBe(true);
   });

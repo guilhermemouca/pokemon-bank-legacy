@@ -62,6 +62,8 @@ export const ABILITY_BANK_LABEL: Record<AbilityBankClass, string> = {
   'bank-documented': 'Exige o Bank (documentado)', 'bank-inferred': 'Provavelmente exige o Bank (hipótese)', switch: 'Rota em jogo de Switch (hipótese a partir dos dados)',
   historical: 'Só em gerações anteriores (habilidade substituída)', unknown: 'Disponibilidade desconhecida',
 };
+/** Recorte "Só Bank": nenhuma rota em jogo de Switch nos dados. */
+export const abilityNeedsBank = (v: Pick<AbilityView, 'bank'>) => v.bank === 'bank-documented' || v.bank === 'bank-inferred' || v.bank === 'historical';
 export const availabilityOfAbility = (c: AbilityBankClass): Availability =>
   c === 'switch' ? 'switch' : c === 'bank-documented' || c === 'bank-inferred' ? 'bank-only' : c === 'historical' ? 'historical' : 'unknown';
 /** Quanto menor, mais urgente (o Bank encerra em 2027-02-26). */
@@ -264,10 +266,10 @@ export type AbilitySort = 'urgency' | 'number' | 'name';
 export interface AbilityFilters {
   query: string; generation: number | null; vg: number | null; method: RouteMethod | null; category: AbilityCategory | null;
   availability: Availability | null; grade: EvidenceGrade | null; bank: AbilityBankClass | null; eligibility: Eligibility | null; status: FillStatus | null;
-  onlyMissing: boolean; ownedChange: boolean; sort: AbilitySort;
+  onlyMissing: boolean; onlyBank: boolean; ownedChange: boolean; sort: AbilitySort;
 }
 export const NO_ABILITY_FILTERS: AbilityFilters = {
-  query: '', generation: null, vg: null, method: null, category: null, availability: null, grade: null, bank: null, eligibility: null, status: null, onlyMissing: false, ownedChange: false, sort: 'urgency',
+  query: '', generation: null, vg: null, method: null, category: null, availability: null, grade: null, bank: null, eligibility: null, status: null, onlyMissing: false, onlyBank: false, ownedChange: false, sort: 'urgency',
 };
 export interface AbilityFilterEnv { statusOf: (key: string) => FillStatus; ownedSpecies: ReadonlySet<string> }
 
@@ -288,6 +290,7 @@ export function filterAbilities(list: readonly AbilityView[], f: AbilityFilters,
     const st = env.statusOf(v.key);
     if (f.status && st !== f.status) return false;
     if (f.onlyMissing && !isMissingStatus(st)) return false;
+    if (f.onlyBank && !abilityNeedsBank(v)) return false;
     if (f.ownedChange && !ownedChangeRoutes(v, env.ownedSpecies).length) return false;
     if (q) {
       const byAbility = normalizeText(`${v.row.name} ${v.row.identifier}`).includes(q);

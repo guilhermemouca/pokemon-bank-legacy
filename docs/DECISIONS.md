@@ -564,3 +564,13 @@ Conferida contra as respostas reais das fontes em 30/12/2026. Substitui o que as
 
 - **Eixo:** no computador, logo, ícones do menu e foto têm o mesmo centro horizontal (34 px), com o menu aberto ou recolhido; os textos começam em 60 px. Mudar um deles exige conferir os outros.
 - **Marcar como obtido:** a mesma forma (círculo vazio, Poké Ball quando obtido) nas células e na família da ficha. Com cores forçadas, a ficha volta à caixa nativa.
+
+## D-073 — Mais fáceis de obter, Combos e "Só Bank" (v1.9.0)
+
+- **Painéis da `Toolbox`:** já fechavam, mas nada indicava isso. Agora há seta, estado ativo, botão "Recolher" e Esc, com o foco de volta no botão.
+- **Clique na linha** (Move e Ability Dex): abre os detalhes; só a caixa marca. HOME Challenges continua marcando pela linha, pois ali o detalhe é secundário.
+- **Facilidade** (`domain/easiest.ts`): é uma estimativa do app, não um dado da fonte. Pesam, nesta ordem, transferências até o HOME, encontro, forma de aprender, raridade e estágio evolutivo; jogos e espécies que a pessoa tem contam a favor. Rotas documentadas (`mv`, D-030) vêm antes da estimativa.
+- **Encontros:** Max Raid e Dynamax Adventure, presente, encontro fixo e troca são informados à parte de "selvagem". Distribuições encerradas não contam.
+- **Combos:** cobertura gulosa, com até 4 movimentos e 1 habilidade por exemplar. Um jogo antigo só entra com o que não tem aprendiz no Switch. Não garante o menor número possível de Pokémon.
+- **Limites:** os dados não dizem se dois Egg Moves podem ser herdados juntos, nem se todos os movimentos seguem com o Pokémon após a transferência; a tela avisa. Smeargle fica fora. O que não tem Pokémon nos dados (Z-Moves, movimentos de evento como Happy Hour) aparece como "Fora dos dados" ou fora da contagem.
+- **"Só Bank":** mostra o que não tem caminho sem o Bank, inclusive o que já não pode mais ser obtido. Na Ability Dex, inclui os casos inferidos. `onlyBank` é opcional em `fill-prefs`; o esquema não muda.

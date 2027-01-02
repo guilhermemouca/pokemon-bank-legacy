@@ -20,6 +20,8 @@ type Props = {
   /** Modo de seleção: o toque escolhe em vez de marcar. */
   picking: boolean;
   clear: () => void;
+  /** O nome abre os detalhes e só a caixa marca: para listas em que saber como obter vem antes de marcar. */
+  opens?: boolean;
   /** Símbolo de cada grupo, ao lado do título. */
   groupArt?: (title: string) => ReactNode;
   /** Largura reservada à ilustração. */
@@ -48,7 +50,7 @@ function Name({ name, query }: { name: string; query: string }) {
   const parts = matchParts(name, query);
   return parts ? <>{parts[0]}<mark>{parts[1]}</mark>{parts[2]}</> : <>{name}</>;
 }
-export function ToggleList({label, entries, store, missing, selected, select, details, done, picking, clear, groupArt, artSize = 'one', query = '', current = null, hidden}: Props) {
+export function ToggleList({label, entries, store, missing, selected, select, details, done, picking, clear, opens = false, groupArt, artSize = 'one', query = '', current = null, hidden}: Props) {
   const root = useRef<HTMLElement>(null);
   /** Último item escolhido: início do intervalo com Shift. */
   const anchor = useRef<string | null>(null);
@@ -76,8 +78,10 @@ export function ToggleList({label, entries, store, missing, selected, select, de
   };
   const onKeyDown = (ev: KeyboardEvent<HTMLElement>) => {
     const from = ev.target as HTMLElement;
-    if (!from.matches('.pbl-check') || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
-    const all = [...ev.currentTarget.querySelectorAll<HTMLElement>('.pbl-check')];
+    // Na lista em que o nome abre os detalhes, as setas seguem na coluna em que se está: caixas ou nomes.
+    const kind = from.matches('.pbl-box') ? '.pbl-box' : '.pbl-check';
+    if (!from.matches(kind) || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+    const all = [...ev.currentTarget.querySelectorAll<HTMLElement>(kind)];
     const at = all.indexOf(from);
     const next = ev.key === 'ArrowRight' ? all[at + 1] : ev.key === 'ArrowLeft' ? all[at - 1] : ev.key === 'ArrowDown' ? besideRow(all, from, 1)
       : ev.key === 'ArrowUp' ? besideRow(all, from, -1) : ev.key === 'Home' ? all[0] : ev.key === 'End' ? all.at(-1) : undefined;
@@ -106,8 +110,16 @@ export function ToggleList({label, entries, store, missing, selected, select, de
             { id: 'details', label: 'Ver detalhes', run: () => details(id) },
             { id: 'select', label: selected.has(id) ? 'Tirar da seleção' : 'Selecionar', run: () => pick(id, false) },
           ]);
+          const box = <span className="pbl-check-icon" aria-hidden="true">{mixed ? '−' : active ? '✓' : ''}</span>;
+          const body = <>
+            {art && <span className="pbl-art" aria-hidden="true">{art}</span>}
+            <span className="pbl-name"><span lang="en"><Name name={name} query={query} /></span>{(facts || extra || outside) && <small>{tag}{[facts, extra].filter(Boolean).join(' · ')}{outside && <em>Fora da contagem</em>}</small>}</span>
+            {aside}
+            {keys.length > 1 && <small>{count}/{keys.length}</small>}
+          </>;
+          const split = opens && !picking;
           return <div key={id} className="pbl-entry" data-id={id} data-current={current === id || undefined} data-selected={selected.has(id)} data-active={mixed ? 'mixed' : active} {...menu}>
-            <button type="button" className="pbl-check" aria-pressed={picking ? selected.has(id) : mixed ? 'mixed' : active}
+            <button type="button" className={split ? 'pbl-box' : 'pbl-check'} aria-pressed={picking ? selected.has(id) : mixed ? 'mixed' : active}
               aria-label={`${picking ? 'Selecionar' : missing ? 'Pendente' : done} · ${name}`}
               onClick={e => {
                 if (picking || e.ctrlKey || e.metaKey || e.shiftKey) {
@@ -117,16 +129,13 @@ export function ToggleList({label, entries, store, missing, selected, select, de
                 if (e.detail > 1) return;
                 quick(name, keys);
               }}>
-              <span className="pbl-check-icon" aria-hidden="true">{mixed ? '−' : active ? '✓' : ''}</span>
-              {art && <span className="pbl-art" aria-hidden="true">{art}</span>}
-              <span className="pbl-name"><span lang="en"><Name name={name} query={query} /></span>{(facts || extra || outside) && <small>{tag}{[facts, extra].filter(Boolean).join(' · ')}{outside && <em>Fora da contagem</em>}</small>}</span>
-              {aside}
-              {keys.length > 1 && <small>{count}/{keys.length}</small>}
+              {box}{!split && body}
             </button>
+            {split && <button type="button" className="pbl-check" aria-haspopup="dialog" aria-expanded={current === id} title="Ver como obter" onClick={e => { if (e.ctrlKey || e.metaKey || e.shiftKey) pick(id, e.shiftKey); else details(id); }}>{body}</button>}
             {suggested && !active && <button type="button" className="pbl-suggested" aria-label={'A confirmar: ' + name} onClick={() => details(id)}>A confirmar</button>}
-            <button type="button" className="pbl-info" aria-label={'Detalhes de ' + name} aria-expanded={current === id} title="Detalhes" onClick={() => details(id)}>
+            {!split && <button type="button" className="pbl-info" aria-label={'Detalhes de ' + name} aria-expanded={current === id} title="Detalhes" onClick={() => details(id)}>
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><circle cx="8" cy="8" r="6.4"/><path d="M8 7v5M8 4v1.5"/></svg>
-            </button>
+            </button>}
           </div>;
         })}
       </div>

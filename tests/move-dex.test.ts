@@ -12,7 +12,7 @@ import {
   controlChecked, controlLabel, fillProgress, invertSelection, nextStatus, planFill, planInitializeRegistered, type FillItem,
 } from '../src/domain/fill';
 import {
-  NO_MOVE_FILTERS, availabilityOf, bankClassOf, buildViews, eligibilityOf, filterMoves, moveKind, moveRowOf, planMoveGroups, recentLevelUpMoves, recentWindow,
+  NO_MOVE_FILTERS, availabilityOf, bankClassOf, buildViews, eligibilityOf, filterMoves, moveKind, moveRowOf, recentLevelUpMoves, recentWindow,
   type MoveView,
 } from '../src/domain/movedex';
 import { catalog } from './helpers';
@@ -150,6 +150,16 @@ describe('Filtros, busca e ordenação', () => {
     expect(filterMoves(views, f({ grade: 'documented' }), env()).length).toBe(cat.entries.length);
     expect(filterMoves(views, f({ eligibility: 'unverified' }), env()).every((v) => v.eligibility === 'unverified')).toBe(true);
   });
+  it('"Só Bank" deixa apenas o que não tem outro caminho, e a preferência só é gravada quando ligada', () => {
+    const only = filterMoves(views, f({ onlyBank: true }), env());
+    expect(only.length).toBeGreaterThan(0);
+    expect(only.every((v) => v.bank === 'bank-documented' || v.bank === 'historical')).toBe(true);
+    expect(only.map((v) => v.row.identifier)).not.toContain('pursuit'); // tem rota sem o Bank
+    const on = setModuleFill(DEFAULT_FILL_PREFS, 'move-dex', { onlyBank: true });
+    expect(normalizeFillPrefs(on).modules['move-dex'].onlyBank).toBe(true);
+    expect(normalizeFillPrefs(on).modules['ability-dex']).not.toHaveProperty('onlyBank');
+    expect(normalizeFillPrefs(setModuleFill(on, 'move-dex', { onlyBank: false }))).toEqual(DEFAULT_FILL_PREFS);
+  });
   it('busca por movimento e por Pokémon (rotas documentadas e aprendizes carregados)', () => {
     expect(filterMoves(views, f({ query: 'magni' }), env()).map((v) => v.row.identifier)).toEqual(['magnitude']);
     expect(filterMoves(views, f({ query: 'geodude' }), env()).map((v) => v.row.identifier).sort()).toEqual(['magnitude', 'mud-sport']);
@@ -169,12 +179,6 @@ describe('Filtros, busca e ordenação', () => {
     expect(byNum[0]!.row.id).toBe(1);
     const byName = filterMoves(views, f({ sort: 'name' }), env());
     expect(byName[0]!.row.name.localeCompare(byName[1]!.row.name, 'en')).toBeLessThanOrEqual(0);
-  });
-  it('agrupamento futuro de até 4 movimentos por exemplar (modelo)', () => {
-    const o = new Map([['a', new Set(['x|20'])], ['b', new Set(['x|20', 'y|20'])], ['c', new Set(['x|20'])], ['d', new Set(['x|20'])], ['e', new Set(['x|20'])], ['f', new Set(['z|18'])]]);
-    const g = planMoveGroups(o, 4);
-    expect(g.every((x) => x.moves.length <= 4)).toBe(true);
-    expect(g.flatMap((x) => x.moves).sort()).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
   });
   it('moveSlug colapsa separadores e mantém ids válidos', () => {
     expect(moveSlug('breakneck-blitz--physical')).toBe('breakneck-blitz-physical');

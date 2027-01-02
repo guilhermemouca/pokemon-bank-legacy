@@ -51,12 +51,14 @@ Há um só visual, claro e escuro (D-066). Todo item de lista tem uma figura do 
 | Elemento | Padrão |
 |---|---|
 | Cabeçalho | `CollectionHeader`: título; "N itens · N faltantes"; progresso "x de y · z%"; setas de desfazer/refazer |
-| Ferramentas | `Toolbox`: no computador, uma linha com busca, recortes e ferramentas, com um painel aberto por vez; até 599 px, busca no topo, o resto na barra inferior e cada ferramenta em janela. O conteúdo só é calculado ao abrir |
+| Ferramentas | `Toolbox`: no computador, uma linha com busca, recortes e ferramentas, com um painel aberto por vez; até 599 px, busca no topo, o resto na barra inferior e cada ferramenta em janela. O conteúdo só é calculado ao abrir. Painel com cabeçalho e "Recolher"; Esc fecha e devolve o foco |
 | Título de tela | `PageTitle` (telas sem coleção); no celular traz o acesso às dicas |
 | Auxiliares | `GuideCard` (recado na página) e `AssistantButton` (dicas da tela). Textos em `domain/assistant.ts`, sempre a partir de dados do app; nunca são a única via de uma informação ou ação |
 | Página longa | `SectionIndex` ao lado do texto a partir de 1240 px |
 | Configurações | Lista de seções com ícone e situação; ajustes em `SettingRow`/`SwitchRow` dentro de `SettingCard` |
-| Recorte rápido | `MissingToggle` "Só faltantes" (`ToggleButton`); outros recortes de um toque também são `ToggleButton` |
+| Recorte rápido | `MissingToggle` "Só faltantes" (`ToggleButton`); outros recortes de um toque também são `ToggleButton`. `BankToggle` "Só Bank" fica em "Filtros" no celular |
+| Linha da lista | `ToggleList`: com `opens`, a caixa marca e o resto da linha abre os detalhes (Move e Ability Dex) |
+| Sugestão de Pokémon | `PickCard`: sprite, jogo, forma de obter e etiquetas do que ele resolve; usado em `Easiest` e Combos |
 | Seleção | `SelectToggle` "Selecionar (n)"; barra "N selecionados … Limpar seleção" |
 | Filtros | "Filtros (n)"; `ActiveFilters` com etiquetas removíveis; uma única ação "Limpar busca e filtros" |
 | Reordenar | `useSortable` + `SortHandle`; sempre com botões "Mover" como alternativa ao arraste (WCAG 2.5.7) |

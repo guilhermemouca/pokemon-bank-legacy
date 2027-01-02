@@ -28,6 +28,7 @@ import type { RegistryStore } from '../../progress/registry-store';
 import { POSSESSED_STATES } from '../../domain/movedex-owned';
 import { EvidenceBadge } from '../../ui/Evidence';
 import { METHOD_LABEL, STATUS_LABEL } from './labels';
+import { MoveEase } from './MoveEase';
 
 type Seed = Awaited<ReturnType<typeof loadSeed>>;
 const col = style({ display: 'flex', flexDirection: 'column', gap: 8 });
@@ -37,10 +38,10 @@ const muted = style({ font: 'body-sm', margin: 0, color: 'neutral-subdued' });
 const h3 = style({ font: 'heading-xs', margin: 0 });
 const MAX_ROWS = 4000;
 
-interface Props { view: MoveView; bootstrap: Bootstrap; cat: MvCatalog; seed: Seed; methodPrefs: MethodPrefs; store: ProgressStore; moveDex: RegistryStore; mode: FillMode }
+interface Props { view: MoveView; /** Todos os movimentos, para dizer o que mais o mesmo Pokémon resolve. */ views: readonly MoveView[]; bootstrap: Bootstrap; cat: MvCatalog; seed: Seed; methodPrefs: MethodPrefs; store: ProgressStore; moveDex: RegistryStore; mode: FillMode }
 
 /** Guia de obtenção: o que está documentado (comunidade) + o que os dados da PokéAPI mostram, sempre rotulado e separado. */
-export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, store, moveDex, mode }: Props) {
+export default function MovePanel({ view, views, bootstrap, cat, seed, methodPrefs, store, moveDex, mode }: Props) {
   const { row: m } = view;
   useSyncExternalStore(moveDex.subscribe, moveDex.getVersion);
   useSyncExternalStore(store.subscribe, store.getVersion);
@@ -124,6 +125,8 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
         <Checkbox isSelected={controlChecked(status, mode)} onChange={() => { const r = moveDex.set(view.key, nextStatus(status, mode)); if (!r.ok) ToastQueue.negative(r.error); }}>{`${controlLabel(mode)} — declaração sua sobre a Move Dex do HOME`}</Checkbox>
       </div>
 
+      {data ? <MoveEase view={view} views={views} entry={view.entry} options={data.options} data={bootstrap} store={store} prefs={methodPrefs} moveDex={moveDex} /> : !error && <ProgressCircle isIndeterminate aria-label="Carregando aprendizado" />}
+
       <section aria-labelledby="mv-facts" className={col}>
         <h3 id="mv-facts" className={h3}>O que cada fato significa</h3>
         <ul className={style({ margin: 0, paddingStart: 20, font: 'body-sm' })}>
@@ -168,7 +171,6 @@ export default function MovePanel({ view, bootstrap, cat, seed, methodPrefs, sto
         <h3 id="mv-learn" className={h3}>Aprendizado nos dados da PokéAPI</h3>
         <p className={muted}>Aprender em um jogo não significa poder transferir nem registrar. A coluna de rota usa as regras de transferência do catálogo (Bank/HOME) e o moveset resultante só é afirmado onde há fonte; nos demais fica “não presumido”. Evolução e mudança de forma: veja o método “Mudança de forma” e os aprendizes da pré-evolução (a PokéAPI lista por variedade).</p>
         {error && <InlineAlert variant="negative"><Heading>Falha ao carregar o aprendizado</Heading><Content>{error}</Content></InlineAlert>}
-        {!data && !error && <ProgressCircle isIndeterminate aria-label="Carregando aprendizado" />}
         {data && (
           <>
             <div className={row}>

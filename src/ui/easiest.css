@@ -1,0 +1,24 @@
+/* Sugestões de Pokémon (detalhe de movimento e habilidade) e combos. */
+.ease { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.ease-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ease h3 { margin: 0; font-size: 1rem; }
+.ease-group { display: grid; gap: 6px; }
+.ease-group h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin: 8px 0 0; font-size: .875rem; }
+.ease-group h4 small { font-weight: 400; }
+.ease-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ease-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px 12px 6px 6px; border: 1px solid var(--divider, color-mix(in srgb, currentColor 20%, transparent)); border-radius: 12px; background: var(--surface, transparent); }
+.ease-body { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.ease-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ease-facts { font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
+.ease-note { margin: 0; font-size: .75rem; color: color-mix(in srgb, currentColor 78%, transparent); }
+.ease-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 2px; font-size: .75rem; }
+
+.combos-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.combos-head p { margin: 0; }
+.combos .ease-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 8px; }
+.combos h3 { margin: 16px 0 8px; font-size: 1rem; }
+.combos .ease-card { align-items: start; padding-block: 10px; }
+.combo-moves { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; padding: 0; list-style: none; }
+.combo-moves li { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; }
+.combo-count { display: grid; place-items: center; flex: none; align-self: start; min-width: 44px; padding: 4px 6px; box-sizing: border-box; border-radius: 10px; background: var(--tint, color-mix(in srgb, currentColor 10%, transparent)); font-size: .6875rem; line-height: 1.2; text-align: center; }
+.combo-count b { font-size: 1.25rem; line-height: 1; font-variant-numeric: tabular-nums; }

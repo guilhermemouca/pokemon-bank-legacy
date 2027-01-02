@@ -21,11 +21,12 @@ import { GuideBar } from '../../ui/GuideBar';
 import { useApp } from '../../app/context';
 import { useBootstrap } from '../../app/useCatalog';
 import { Loading } from '../../app/App';
-import { loadMvCatalog, type MvCatalog } from '../../catalog/mv';
-import { loadMoves, loadSeed, loadSpeciesMoveIds } from '../../data/catalog';
+import type { MvCatalog } from '../../catalog/mv';
+import { loadSpeciesMoveIds, type loadSeed } from '../../data/catalog';
+import { loadMoveViews } from '../../data/views';
 import { fillProgress, controlChecked, controlLabel, nextStatus, type FillItem } from '../../domain/fill';
 import {
-  AVAILABILITY_LABEL, BANK_CLASS_LABEL, CLASS_NAME, ELIGIBILITY_LABEL, NO_MOVE_FILTERS, TYPE_NAME, buildViews, filterMoves, moveRowOf, hasBit,
+  AVAILABILITY_LABEL, BANK_CLASS_LABEL, CLASS_NAME, ELIGIBILITY_LABEL, NO_MOVE_FILTERS, TYPE_NAME, filterMoves, hasBit,
   type Availability, type BankClass, type Eligibility, type MoveFilters, type MoveSort, type MoveView,
 } from '../../domain/movedex';
 import { evidenceLabel } from '../../domain/evidence';
@@ -33,13 +34,14 @@ import { normalizeText } from '../../domain/challenges';
 import { FillControls } from '../../ui/FillControls';
 import { SelectionBar } from '../../ui/SelectionBar';
 import { Toolbox } from '../../ui/Toolbox';
-import { ActiveFilters, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, type FilterTag } from '../../ui/Collection';
+import { ActiveFilters, BankToggle, CollectionHeader, MissingToggle, SelectToggle, filtersLabel, historyOf, replay, useBankTag, type FilterTag } from '../../ui/Collection';
 import { searchHint, useCollectionShortcuts } from '../../ui/shortcuts';
 import { METHOD_LABEL, STATUS_LABEL } from './labels';
 import { ToastQueue } from '../../app/toasts';
 import { setModuleFill } from '../../progress/fill-prefs';
 
 const MovePanel = lazy(() => import('./MovePanel'));
+const Combos = lazy(() => import('../combos/Combos'));
 type Seed = Awaited<ReturnType<typeof loadSeed>>;
 type Opt = { id: string; name: string };
 const all = (label: string, opts: Opt[]): Opt[] => [{ id: 'all', name: label }, ...opts];
@@ -67,10 +69,9 @@ export default function MoveDex() {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([loadMoves(), loadMvCatalog(), loadSeed()]).then(([m, c, s]) => {
+    loadMoveViews().then((m) => {
       if (!alive) return;
-      setCat(c); setSeed(s);
-      setViews(buildViews(m.rows.map(moveRowOf), c, s.moveRegistrable));
+      setCat(m.cat); setSeed(m.seed); setViews(m.views);
     }, (e: Error) => alive && setLoadError(e.message));
     return () => { alive = false; };
   }, []);
@@ -92,9 +93,9 @@ export default function MoveDex() {
   const items = useMemo<FillItem[]>(() => (views ?? []).map((v) => ({ key: v.key, status: moveDex.statusOf(v.key), eligible: v.eligibility === 'eligible' })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [views, moveDex, version]);
-  const list = useMemo(() => (views ? filterMoves(views, { ...f, query: deferred, onlyMissing: prefs.onlyMissing }, { statusOf: moveDex.statusOf, speciesMoveIds: speciesMoves.ids }) : []),
+  const list = useMemo(() => (views ? filterMoves(views, { ...f, query: deferred, onlyMissing: prefs.onlyMissing, onlyBank: prefs.onlyBank === true }, { statusOf: moveDex.statusOf, speciesMoveIds: speciesMoves.ids }) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [views, f, deferred, prefs.onlyMissing, moveDex, version, speciesMoves.ids]);
+    [views, f, deferred, prefs.onlyMissing, prefs.onlyBank, moveDex, version, speciesMoves.ids]);
   const progress = useMemo(() => fillProgress(items), [items]);
   const byClass = useMemo(() => {
     const out = new Map<number, ReturnType<typeof fillProgress>>();
@@ -105,8 +106,11 @@ export default function MoveDex() {
 
   const patch = (p: Partial<MoveFilters>) => setF((x) => ({ ...x, ...p }));
   const setMissing = (onlyMissing: boolean) => setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing }));
+  const setBank = (onlyBank: boolean) => setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyBank }));
+  const bankTag = useBankTag(prefs.onlyBank === true, () => setBank(false));
   /** Limpa busca e filtros; a ordem escolhida continua. */
-  const clearAll = () => { setF((x) => ({ ...NO_MOVE_FILTERS, sort: x.sort })); setMissing(false); };
+  const clearCuts = () => setFillPrefs((p) => setModuleFill(p, 'move-dex', { onlyMissing: false, onlyBank: false }));
+  const clearAll = () => { setF((x) => ({ ...NO_MOVE_FILTERS, sort: x.sort })); clearCuts(); };
   useOpenParam(!!views && !!data, (key) => { if (views?.some((v) => v.key === key)) setOpen(key); });
   const step = (by: number) => { const i = list.findIndex((x) => x.key === open); const next = i < 0 ? undefined : list[i + by]; if (next) setOpen(next.key); };
   useCollectionShortcuts({
@@ -137,10 +141,11 @@ export default function MoveDex() {
     f.grade !== null && { label: `Evidência: ${({ documented: 'Documentado', inferred: 'Hipótese', unverified: 'Não verificado' } as Record<string, string>)[f.grade] ?? f.grade}`, clear: () => patch({ grade: null }) },
     f.eligibility !== null && { label: ELIGIBILITY_LABEL[f.eligibility], clear: () => patch({ eligibility: null }) },
     f.status !== null && { label: `Registro: ${STATUS_LABEL[f.status]}`, clear: () => patch({ status: null }) },
+    ...bankTag,
   ].flatMap((x) => (x ? [x] : []));
-  const hiddenCount = !list.length && deferred.trim() && (tags.length > 0 || prefs.onlyMissing) ? filterMoves(views, { ...NO_MOVE_FILTERS, query: deferred }, { statusOf: moveDex.statusOf, speciesMoveIds: speciesMoves.ids }).length : 0;
-  const hidden = hiddenCount ? { count: hiddenCount, show: () => { setF((x) => ({ ...NO_MOVE_FILTERS, sort: x.sort, query: x.query })); setMissing(false); } } : undefined;
-  const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing;
+  const hiddenCount = !list.length && deferred.trim() && (tags.length > 0 || prefs.onlyMissing || prefs.onlyBank === true) ? filterMoves(views, { ...NO_MOVE_FILTERS, query: deferred }, { statusOf: moveDex.statusOf, speciesMoveIds: speciesMoves.ids }).length : 0;
+  const hidden = hiddenCount ? { count: hiddenCount, show: () => { setF((x) => ({ ...NO_MOVE_FILTERS, sort: x.sort, query: x.query })); clearCuts(); } } : undefined;
+  const filtering = tags.length > 0 || f.query.trim() !== '' || prefs.onlyMissing || prefs.onlyBank === true;
   const current = open ? views.find((v) => v.key === open) ?? null : null;
   const gens = [...new Set(views.map((v) => v.row.generationId))].sort((a, b) => a - b);
   const vgs = data.core.versionGroups.filter((g) => views.some((v) => hasBit(v.row.vgMask, g.id - 1)));
@@ -150,6 +155,7 @@ export default function MoveDex() {
 
   const searchBar = (
     <div role="group" aria-label="Filtros" className={style({ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' })}>
+      <BankToggle place="filters" value={prefs.onlyBank === true} onChange={setBank} />
       <Picker aria-label="Filtrar por tipo" selectedKey={f.type === null ? 'all' : String(f.type)} onSelectionChange={(k) => patch({ type: pick(k) === null ? null : Number(k) })} styles={style({ width: 140 })}
         items={all('Tipo: todos', Object.entries(TYPE_NAME).filter(([id]) => views.some((v) => v.row.typeId === Number(id))).map(([id, n]) => ({ id, name: n })))}>{(i) => <PickerItem id={i.id}>{i.name}</PickerItem>}</Picker>
       <Picker aria-label="Filtrar por categoria" selectedKey={f.cls === null ? 'all' : String(f.cls)} onSelectionChange={(k) => patch({ cls: pick(k) === null ? null : Number(k) })} styles={style({ width: 160 })}
@@ -182,7 +188,7 @@ export default function MoveDex() {
     title={current.row.name} visit={setOpen} close={wide ? () => setOpen(null) : undefined} art={<TypeTile typeId={current.row.typeId} size="L" />} />;
   const panel = current && (
     <Suspense fallback={<Loading />}>
-      <MovePanel key={current.key} view={current} bootstrap={data} cat={cat} seed={seed} methodPrefs={methodPrefs} store={store} moveDex={moveDex} mode={mode} />
+      <MovePanel key={current.key} view={current} views={views} bootstrap={data} cat={cat} seed={seed} methodPrefs={methodPrefs} store={store} moveDex={moveDex} mode={mode} />
     </Suspense>
   );
   return (
@@ -194,11 +200,13 @@ export default function MoveDex() {
         search={<SearchField ref={searchField} aria-label="Pesquisar por movimento ou Pokémon" placeholder={searchHint('Movimento ou Pokémon')} value={f.query} onChange={(v) => patch({ query: v })} onSubmit={() => { if (list.length === 1 || (list.length && deferred.trim() && window.matchMedia('(min-width: 768px)').matches)) setOpen(list[0]!.key); }} styles={style({ width: { default: 'full', sm: 180 }, flexGrow: 1, maxWidth: { default: 'full', sm: 320 } })} />}
         toggles={<>
           <MissingToggle value={prefs.onlyMissing} onChange={setMissing} />
+          <BankToggle value={prefs.onlyBank === true} onChange={setBank} />
           <SelectToggle value={picking} count={selected.size} onChange={setPicking} />
           {mode === 'missing' && <strong>Marcando pendentes</strong>}
         </>}
         tools={[
           { id: 'filters', label: filtersLabel(tags.length), content: () => searchBar },
+          { id: 'combos', label: 'Combos', tall: true, content: () => <Suspense fallback={<Loading />}><Combos data={data} onlyBank={prefs.onlyBank === true} /></Suspense> },
           { id: 'types', label: 'Por tipo', content: (close) => <GamePanel noun={['tipo', 'tipos']} selected={f.type === null ? null : String(f.type)} onSelect={(id) => { patch({ type: id === null ? null : Number(id) }); close(); }}
             note="Movimentos de cada tipo que contam para o registro."
             rows={Object.entries(TYPE_NAME).flatMap(([id, name]) => { const own = views.filter((v) => v.eligibility === 'eligible' && v.row.typeId === Number(id)); return own.length ? [{ id, name, art: <TypeTile typeId={Number(id)} size="L" />, total: own.length, done: own.filter((v) => moveDex.statusOf(v.key) === 'registered').length }] : []; })} /> },
@@ -222,7 +230,7 @@ export default function MoveDex() {
         ]} />
       <ActiveFilters tags={tags} canClear={filtering} onClear={clearAll} />
       <div className={style({ display: 'flex', flexGrow: 1, minHeight: 0, gap: 8, paddingBottom: 8 })}>
-        <ToggleList label="Move Dex" query={deferred} current={open} hidden={hidden} done="Registrado" picking={picking} clear={clearAll} store={moveDex} missing={mode === 'missing'}
+        <ToggleList opens label="Move Dex" query={deferred} current={open} hidden={hidden} done="Registrado" picking={picking} clear={clearAll} store={moveDex} missing={mode === 'missing'}
           selected={selected} select={setSelected} details={setOpen}
           entries={list.map(v => ({ id:v.key, name:v.row.name, keys:[v.key], art:<TypeTile typeId={v.row.typeId} size="L" />, tag:<><TypeTag typeId={v.row.typeId} /><ClassGlyph classId={v.row.classId} /></>, facts:`${CLASS_NAME[v.row.classId] ?? '—'} · Geração ${v.row.generationId}`, outside:v.eligibility !== 'eligible' }))} />
         {wide && current && (

@@ -86,6 +86,9 @@ export function bankClassOf(m: Pick<MoveRow, 'vgMask'>, entry: MvEntry | undefin
   return SWITCH_VGS.some((vg) => hasBit(m.vgMask, vg - 1)) ? { cls: 'switch', grade: 'inferred' } : { cls: 'historical', grade: 'inferred' };
 }
 
+/** Recorte "Só Bank": sem aprendiz em jogo de Switch e sem alternativa documentada por FireRed/LeafGreen (Switch) ou Pokémon GO. */
+export const moveNeedsBank = (v: Pick<MoveView, 'bank'>) => v.bank === 'bank-documented' || v.bank === 'historical';
+
 export interface MoveView {
   key: string; row: MoveRow; kind: MoveKind; eligibility: Eligibility; bank: BankClass; grade: EvidenceGrade; entry: MvEntry | undefined;
   /** Espécies das rotas documentadas (busca por Pokémon sem baixar learnsets). */
@@ -104,10 +107,10 @@ export type MoveSort = 'urgency' | 'number' | 'name';
 export interface MoveFilters {
   query: string; type: number | null; cls: number | null; generation: number | null; vg: number | null; method: number | null;
   availability: Availability | null; grade: EvidenceGrade | 'unverified-group' | null; bank: BankClass | null; eligibility: Eligibility | null;
-  status: FillStatus | null; onlyMissing: boolean; sort: MoveSort;
+  status: FillStatus | null; onlyMissing: boolean; onlyBank: boolean; sort: MoveSort;
 }
 export const NO_MOVE_FILTERS: MoveFilters = {
-  query: '', type: null, cls: null, generation: null, vg: null, method: null, availability: null, grade: null, bank: null, eligibility: null, status: null, onlyMissing: false, sort: 'urgency',
+  query: '', type: null, cls: null, generation: null, vg: null, method: null, availability: null, grade: null, bank: null, eligibility: null, status: null, onlyMissing: false, onlyBank: false, sort: 'urgency',
 };
 export interface MoveFilterEnv {
   statusOf: (key: string) => FillStatus;
@@ -131,6 +134,7 @@ export function filterMoves(list: readonly MoveView[], f: MoveFilters, env: Move
     const st = env.statusOf(v.key);
     if (f.status && st !== f.status) return false;
     if (f.onlyMissing && !isMissingStatus(st)) return false;
+    if (f.onlyBank && !moveNeedsBank(v)) return false;
     if (q) {
       const byMove = normalizeText(`${r.name} ${r.identifier}`).includes(q);
       const byRoute = v.routeSpecies.some((s) => s.includes(q));
@@ -208,24 +212,4 @@ export function recentWindow(levelUp: readonly (readonly [number, number])[], mo
   let lo: number | null = null, hi = 0;
   for (let l = 1; l <= maxLevel; l++) if (recentLevelUpMoves(levelUp, l, count).includes(moveId)) { lo ??= l; hi = l; }
   return lo === null ? null : [lo, hi];
-}
-
-/**
- * Preparação para agrupar até 4 movimentos em um mesmo exemplar (não usado na interface ainda): dado, por movimento, o conjunto de
- * "opções de exemplar" compatíveis (ex.: `especie|grupoDeVersões`), forma grupos gulosos de até `max` movimentos com opção em comum.
- */
-export function planMoveGroups(options: ReadonlyMap<string, ReadonlySet<string>>, max = 4): { moves: string[]; option: string }[] {
-  const left = new Set(options.keys());
-  const groups: { moves: string[]; option: string }[] = [];
-  while (left.size) {
-    const tally = new Map<string, string[]>();
-    for (const m of left) for (const o of options.get(m)!) tally.set(o, [...(tally.get(o) ?? []), m]);
-    let best: [string, string[]] | null = null;
-    for (const e of [...tally].sort((a, b) => a[0].localeCompare(b[0]))) if (!best || e[1].length > best[1].length) best = e;
-    if (!best) { for (const m of left) groups.push({ moves: [m], option: '' }); break; }
-    const take = best[1].sort().slice(0, max);
-    groups.push({ moves: take, option: best[0] });
-    take.forEach((m) => left.delete(m));
-  }
-  return groups;
 }
